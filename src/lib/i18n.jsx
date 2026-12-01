@@ -270,7 +270,43 @@ const D = {
   nk_payslip_ready_b: { ar: 'كشف راتب {month}', en: 'Payslip for {month}', ne: '{month} को तलब विवरण', hi: '{month} की सैलरी स्लिप' },
   nk_correction_approved: { ar: 'تم قبول طلب نسيان البصمة', en: 'Your missed punch request was approved', ne: 'छुटेको हाजिरी अनुरोध स्वीकृत भयो', hi: 'छूटी हाज़िरी अनुरोध स्वीकृत हुआ' },
   nk_correction_rejected: { ar: 'تم رفض طلب نسيان البصمة', en: 'Your missed punch request was rejected', ne: 'छुटेको हाजिरी अनुरोध अस्वीकृत भयो', hi: 'छूटी हाज़िरी अनुरोध अस्वीकृत हुआ' },
+
+  // roster (work schedule) + reminders + messages
+  nk_roster_published: { ar: 'جدول دوامك نزل', en: 'Your work schedule is out', ne: 'तपाईंको कामको तालिका आयो', hi: 'आपका काम का शेड्यूल आ गया' },
+  nk_roster_published_b: { ar: 'جدول شهر {month} جاهز. افتحه وشوف أيامك.', en: 'The schedule for {month} is ready. Open it to see your days.', ne: '{month} को तालिका तयार छ। आफ्नो दिनहरू हेर्न खोल्नुहोस्।', hi: '{month} का शेड्यूल तैयार है। अपने दिन देखने के लिए खोलें।' },
+  nk_roster_changed: { ar: 'تغيّر دوامك', en: 'Your schedule changed', ne: 'तपाईंको तालिका परिवर्तन भयो', hi: 'आपका शेड्यूल बदल गया' },
+  nk_roster_changed_b: { ar: 'تغيّر دوامك بتاريخ: {days}', en: 'Changed on: {days}', ne: 'परिवर्तन मिति: {days}', hi: 'बदलाव की तारीख: {days}' },
+  nk_shift_soon: { ar: 'دوامك قرب يبدأ', en: 'Your shift starts soon', ne: 'तपाईंको सिफ्ट छिट्टै सुरु हुँदैछ', hi: 'आपकी शिफ्ट जल्द शुरू होगी' },
+  nk_shift_soon_b: { ar: 'الساعة {time} في فرع {branch}. لا تنسى تبصم حضور.', en: 'At {time} at {branch}. Don\'t forget to check in.', ne: '{time} मा {branch} मा। हाजिरी गर्न नबिर्सनुहोस्।', hi: '{time} बजे {branch} में। चेक इन करना न भूलें।' },
+  nk_shift_late: { ar: 'ما بصمت حضور', en: 'You haven\'t checked in', ne: 'तपाईंले हाजिरी गर्नुभएको छैन', hi: 'आपने चेक इन नहीं किया' },
+  nk_shift_late_b: { ar: 'دوامك بدأ الساعة {time}. إذا وصلت بصّم الحين.', en: 'Your shift started at {time}. If you are there, check in now.', ne: 'तपाईंको सिफ्ट {time} मा सुरु भयो। पुग्नुभएको छ भने अहिले हाजिरी गर्नुहोस्।', hi: 'आपकी शिफ्ट {time} बजे शुरू हुई। पहुँच गए हैं तो अभी चेक इन करें।' },
+  nk_shift_out: { ar: 'لا تنسى تبصم انصراف', en: 'Don\'t forget to check out', ne: 'प्रस्थान गर्न नबिर्सनुहोस्', hi: 'चेक आउट करना न भूलें' },
+  nk_shift_out_b: { ar: 'دوامك خلص الساعة {time} وأنت لسه مسجل حضور.', en: 'Your shift ended at {time} and you are still checked in.', ne: 'तपाईंको सिफ्ट {time} मा सकियो, तर अझै चेक आउट गर्नुभएको छैन।', hi: 'आपकी शिफ्ट {time} बजे खत्म हुई और आपने अभी चेक आउट नहीं किया।' },
+  nk_message: { ar: 'رسالة من الإدارة', en: 'Message from management', ne: 'व्यवस्थापनबाट सन्देश', hi: 'प्रबंधन से संदेश' },
+  nav_schedule: { ar: 'دوامي', en: 'My schedule', ne: 'मेरो तालिका', hi: 'मेरा शेड्यूल' },
+  sched_title: { ar: 'جدول دوامي', en: 'My work schedule', ne: 'मेरो कामको तालिका', hi: 'मेरा काम का शेड्यूल' },
+  sched_today: { ar: 'دوامك اليوم', en: 'Your shift today', ne: 'आजको सिफ्ट', hi: 'आज की शिफ्ट' },
+  sched_off: { ar: 'أوف', en: 'Day off', ne: 'बिदाको दिन', hi: 'छुट्टी का दिन' },
+  sched_leave: { ar: 'إجازة', en: 'Leave', ne: 'बिदा', hi: 'छुट्टी' },
+  sched_sick: { ar: 'مريض', en: 'Sick', ne: 'बिरामी', hi: 'बीमार' },
+  sched_none: { ar: 'جدول دوامك لهالشهر ما نزل للحين', en: 'Your schedule for this month is not out yet', ne: 'यो महिनाको तालिका अझै आएको छैन', hi: 'इस महीने का शेड्यूल अभी नहीं आया' },
+  sched_today_tag: { ar: 'اليوم', en: 'Today', ne: 'आज', hi: 'आज' },
+  sched_tomorrow: { ar: 'بكرة', en: 'Tomorrow', ne: 'भोलि', hi: 'कल' },
+  sched_all: { ar: 'جدول الشهر كامل', en: 'Whole month', ne: 'पूरा महिना', hi: 'पूरा महीना' },
+  app_setup_title: { ar: 'فعّل التنبيهات على جوالك', en: 'Turn on notifications on your phone', ne: 'फोनमा सूचना सक्रिय गर्नुहोस्', hi: 'अपने फ़ोन पर सूचनाएँ चालू करें' },
+  app_setup_sub: { ar: 'عشان يوصلك تذكير البصمة وتغيير الدوام ورسائل الإدارة', en: 'To get punch reminders, schedule changes and messages from management', ne: 'हाजिरी सम्झना, तालिका परिवर्तन र व्यवस्थापनका सन्देश पाउन', hi: 'हाज़िरी याद, शेड्यूल बदलाव और प्रबंधन के संदेश पाने के लिए' },
+  install_app: { ar: 'ثبّت التطبيق على الشاشة', en: 'Install the app', ne: 'एप इन्स्टल गर्नुहोस्', hi: 'ऐप इंस्टॉल करें' },
+  enable_notifs: { ar: 'شغّل التنبيهات', en: 'Turn on notifications', ne: 'सूचना सक्रिय गर्नुहोस्', hi: 'सूचनाएँ चालू करें' },
+  notifs_on: { ar: 'التنبيهات شغالة على هالجوال ✓', en: 'Notifications are on for this phone ✓', ne: 'यो फोनमा सूचना सक्रिय छ ✓', hi: 'इस फ़ोन पर सूचनाएँ चालू हैं ✓' },
+  notifs_denied: { ar: 'التنبيهات مقفولة من إعدادات الجوال. افتح إعدادات المتصفح ← الإشعارات وفعّلها لهالموقع.', en: 'Notifications are blocked in your phone settings. Open browser settings → Notifications and allow this site.', ne: 'फोन सेटिङमा सूचना बन्द छ। ब्राउजर सेटिङ → सूचनामा गएर यो साइटलाई अनुमति दिनुहोस्।', hi: 'फ़ोन सेटिंग में सूचनाएँ बंद हैं। ब्राउज़र सेटिंग → सूचनाएँ में जाकर इस साइट को अनुमति दें।' },
+  notifs_err: { ar: 'ما قدرنا نشغل التنبيهات، جرّب مرة ثانية', en: 'Could not turn on notifications, please try again', ne: 'सूचना सक्रिय गर्न सकिएन, फेरि प्रयास गर्नुहोस्', hi: 'सूचनाएँ चालू नहीं हो सकीं, फिर कोशिश करें' },
+  ios_install_steps: { ar: 'في الآيفون: افتح الموقع في Safari، دوس زر المشاركة ⬆️ وبعدين "إضافة إلى الشاشة الرئيسية"، وافتح التطبيق من الشاشة وفعّل التنبيهات.', en: 'On iPhone: open this site in Safari, tap Share ⬆️ then "Add to Home Screen", open the app from the home screen and turn on notifications.', ne: 'आइफोनमा: Safari मा यो साइट खोल्नुहोस्, Share ⬆️ थिच्नुहोस् र "Add to Home Screen" छान्नुहोस्, त्यसपछि होम स्क्रिनबाट एप खोलेर सूचना सक्रिय गर्नुहोस्।', hi: 'iPhone पर: Safari में यह साइट खोलें, Share ⬆️ दबाएँ और "Add to Home Screen" चुनें, फिर होम स्क्रीन से ऐप खोलकर सूचनाएँ चालू करें।' },
+  android_install_steps: { ar: 'عشان يفتح زي التطبيق: من قائمة Chrome ⋮ اختار "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق".', en: 'To open it like an app: in the Chrome menu ⋮ choose "Add to Home screen" or "Install app".', ne: 'एप जस्तै खोल्न: Chrome मेनु ⋮ बाट "Add to Home screen" वा "Install app" छान्नुहोस्।', hi: 'ऐप की तरह खोलने के लिए: Chrome मेनू ⋮ से "Add to Home screen" या "Install app" चुनें।' },
+  later: { ar: 'بعدين', en: 'Later', ne: 'पछि', hi: 'बाद में' },
 }
+
+// texts used by the phone notification sender (supabase/functions/push-send keeps a copy of the nk_ keys)
+export const NOTIF_TEXTS = Object.fromEntries(Object.entries(D).filter(([k]) => k.startsWith('nk_')))
 
 // names stored in Arabic in the database
 // names that come from the database (categories, units, branches): Arabic -> English,

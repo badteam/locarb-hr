@@ -6,6 +6,7 @@ import { useLang, LangPicker } from '../lib/i18n.jsx'
 import Icon from '../components/Icon.jsx'
 import PunchCode from '../components/PunchCode.jsx'
 import AiBalanceCard from '../components/AiBalanceCard.jsx'
+import AppSetup from '../components/AppSetup.jsx'
 import Avatar, { squarePhoto } from '../components/Avatar.jsx'
 
 // the phone's location is required to punch; tells apart "not allowed" from "couldn't get it"
@@ -32,7 +33,8 @@ const hhmm = (x) => (x ? x.slice(0, 5) : '')
 
 export default function Home() {
   const { access } = useAccess()
-  const { t, tr, tn, fmtDate, fmtTime } = useLang()
+  const { t, tr, tn, fmtDate, fmtTime, lang } = useLang()
+  const [roster, setRoster] = useState(undefined) // today's published roster shift (null = no roster)
   const emp = access.employee
   const [today, setToday] = useState(null)
   const [docAlert, setDocAlert] = useState(null)
@@ -71,6 +73,7 @@ export default function Home() {
     supabase.from('missed_punches').select('id', { count: 'exact', head: true }).eq('employee_id', emp.id).eq('resolved', false).then(({ count }) => setMissed(count || 0))
     supabase.from('overtime_entries').select('status,minutes,approved_minutes').eq('employee_id', emp.id).gte('work_date', todayKuwait().slice(0, 7) + '-01').in('status', ['approved', 'pending'])
       .then(({ data }) => setOt({ a: (data || []).filter((x) => x.status === 'approved').reduce((s, x) => s + (x.approved_minutes || 0), 0), p: (data || []).filter((x) => x.status === 'pending').reduce((s, x) => s + x.minutes, 0) }))
+    supabase.rpc('my_roster_now').then(({ data }) => setRoster(data || null))
     supabase.from('disciplinary_notices').select('id', { count: 'exact', head: true }).eq('employee_id', emp.id).eq('status', 'pending').then(({ count }) => setNotices(count || 0))
   }, [emp.id])
   const { reload } = useAccess()
@@ -106,7 +109,7 @@ export default function Home() {
         if (data?.inside_geofence === false) text += ' · ' + t('outside_branch')
         setMsg({ ok: true, text })
         // punched inside another branch: ask if they moved there
-        if (data?.branch_id && data.branch_id !== emp.branch_id) {
+        if (data?.branch_id && data.branch_id !== (roster?.kind === 'work' ? roster.branch_id : emp.branch_id) && roster?.kind !== 'work') {
           const { data: b } = await supabase.from('branches').select('id,name').eq('id', data.branch_id).single()
           if (b) setMoved({ id: b.id, name: b.name })
         }
@@ -143,6 +146,21 @@ export default function Home() {
       {!photoMsg && !emp.pending_pic_path && emp.pic_note && <div className="warn">{t('photo_rejected_note', { note: emp.pic_note })}</div>}
       <LangPicker />
 
+      <AppSetup />
+
+      {roster ? (
+        <Link to="/my-schedule" className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6, textDecoration: 'none', color: 'inherit' }}>
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <strong>{t('sched_today')}</strong>
+            <span className="sub">{t('nav_schedule')} ›</span>
+          </div>
+          {roster.kind === 'work' ? <>
+            <div style={{ fontSize: 26, fontWeight: 600 }} className="ltr">{hhmm(roster.start_time)} — {hhmm(roster.end_time)}</div>
+            <div className="sub"><Icon name="pin" size={14} /> {lang === 'ar' ? roster.branch_name : (roster.branch_name_en || tn(roster.branch_name))}</div>
+          </> : <div style={{ fontSize: 22, fontWeight: 600 }}>{t(roster.kind === 'off' ? 'sched_off' : roster.kind === 'sick' ? 'sched_sick' : 'sched_leave')}</div>}
+          {roster.note && <div className="sub">{roster.note}</div>}
+        </Link>
+      ) : roster === null && (
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <strong>{fmtDate(new Date())}</strong>
@@ -153,7 +171,7 @@ export default function Home() {
           : emp.work_mode === 'official' && emp.official_start
             ? <div style={{ fontSize: 26, fontWeight: 600 }} className="ltr">{hhmm(emp.official_start)} — {hhmm(emp.official_end)}</div>
             : <div className="sub">{t('flexible_hours', { n: Number(access.daily_hours || 8) })}</div>}
-      </div>
+      </div>)}
 
       {IN_APP && !['device', 'kiosk'].includes(emp.punch_mode) && !done && (
         <div className="warn" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>

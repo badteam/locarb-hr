@@ -1,4 +1,4 @@
-import { Routes, Route, NavLink, Navigate, useLocation, Link } from 'react-router-dom'
+import { Routes, Route, NavLink, Navigate, useLocation, Link, useNavigate } from 'react-router-dom'
 import { useCallback, useEffect, useState } from 'react'
 import { useAccess } from './lib/access.jsx'
 import { supabase } from './lib/supabase'
@@ -56,6 +56,10 @@ import Fleet from './pages/fleet/Fleet.jsx'
 import FleetAlerts from './pages/fleet/FleetAlerts.jsx'
 import FleetVehicles from './pages/fleet/FleetVehicles.jsx'
 import SanadMonitor from './pages/monitor/Monitor.jsx'
+import Roster from './pages/Roster.jsx'
+import Messages from './pages/Messages.jsx'
+import MySchedule from './pages/MySchedule.jsx'
+import { registerSW, refreshPushOwner } from './lib/push.js'
 
 // sections that are their own app (سند, GPS) keep their own notifications: only the ones whose link points into them
 const SECTION_NOTIFS = { '/monitor': '/monitor', '/fleet': '/fleet' }
@@ -100,7 +104,7 @@ function useBadges(enabled, path) {
 }
 
 const BRANCH_PATHS = ['/inventory/orders', '/inventory/stock', '/inventory/count']
-const ADMIN_PATHS = ['/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
+const ADMIN_PATHS = ['/roster', '/messages', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
 
 // a page this account can't open (or an old link): say so instead of silently jumping to the home page
 function NotAllowed() {
@@ -130,6 +134,16 @@ function Shell() {
   const unread = useUnread(!!access, notifPrefix(location.pathname))
   const badges = useBadges(!!access, location.pathname)
   const [more, setMore] = useState(false)
+  const navigate = useNavigate()
+  // phone notifications: the service worker is registered once; a tapped notification opens its page
+  useEffect(() => { registerSW() }, [])
+  useEffect(() => { if (access?.employee?.id) refreshPushOwner() }, [access?.employee?.id])
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return
+    const f = (e) => { if (e.data?.type === 'open' && e.data.link) navigate(e.data.link) }
+    navigator.serviceWorker.addEventListener('message', f)
+    return () => navigator.serviceWorker.removeEventListener('message', f)
+  }, [navigate])
   const adminPage = ADMIN_PATHS.some((p) => location.pathname.startsWith(p)) && !BRANCH_PATHS.some((p) => location.pathname.startsWith(p))
 
   if (session === undefined || loading) return <div className="center sub">{t('loading')}</div>
@@ -143,7 +157,7 @@ function Shell() {
 
   if (access.employee.must_change_password) return <ChangePassword />
 
-  const isManager = can('view_attendance') || can('manage_documents') || can('manage_employees') || can('manage_branch_docs')
+  const isManager = can('view_attendance') || can('manage_documents') || can('manage_employees') || can('manage_branch_docs') || can('manage_roster')
   const canBranchDocs = can('manage_branch_docs') || can('branch_maintenance')
   const canTx = can('manage_branch_docs') || can('manage_documents')
   const canSmart = canTx || can('manage_suppliers')
@@ -164,11 +178,14 @@ function Shell() {
   const hrNav = [
     { to: '/', icon: 'home', label: t('nav_home'), show: true },
     { to: '/my-documents', icon: 'doc', label: t('nav_docs'), show: true },
+    { to: '/my-schedule', icon: 'calendar', label: t('nav_schedule'), show: true },
     { to: '/leaves', icon: 'calendar', label: t('nav_leaves'), show: true },
     { to: '/corrections', icon: 'finger', label: t('nav_corrections'), show: true },
     { to: '/payslips', icon: 'doc', label: t('nav_payslips'), show: true },
     { to: '/notices', icon: 'warn', label: t('nav_notices'), show: true },
     { to: '/dashboard', icon: 'dash', label: tr('لوحة اليوم'), show: isManager, group: 'الإدارة' },
+    { to: '/roster', icon: 'calendar', label: tr('دوام الموظفين'), show: can('manage_roster') },
+    { to: '/messages', icon: 'chat', label: tr('رسائل للموظفين'), show: can('manage_roster') },
     { to: '/payroll', icon: 'box', label: tr('الرواتب'), show: can('manage_payroll') },
     { to: '/overtime', icon: 'calendar', label: tr('الإضافي'), show: can('approve_overtime') },
     { to: '/attendance/board', icon: 'users', label: tr('الحضور والغياب'), show: can('view_attendance') },
@@ -228,7 +245,7 @@ function Shell() {
     : section === 'monitor' ? pick(['/monitor', '/monitor/notifications'])
     : isManager
       ? pick(['/', '/dashboard', '/documents', '/notifications'])
-      : pick(['/', '/leaves', '/my-documents', '/notifications'])
+      : pick(['/', '/my-schedule', '/leaves', '/notifications'])
 
   // HR and inventory are one app with two tabs (same people, same roles); devices, GPS and سند stand alone
   const sectionTitle = { dev: tr('الأجهزة والأبواب'), fleet: tr('GPS السيارات'), monitor: tr('سند · مراقبة الأنظمة') }[section]
@@ -266,6 +283,9 @@ function Shell() {
           <Route path="/my-documents" element={<MyDocuments />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/leaves" element={<Leaves />} />
+          <Route path="/my-schedule" element={<MySchedule />} />
+          {can('manage_roster') && <Route path="/roster" element={<Roster />} />}
+          {can('manage_roster') && <Route path="/messages" element={<Messages />} />}
           <Route path="/corrections" element={<Corrections />} />
           <Route path="/notices" element={<Notices />} />
           <Route path="/payslips" element={<Payslips />} />
