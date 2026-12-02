@@ -363,6 +363,22 @@ const NAMES = {
   'الجهراء': { en: 'Jahra', ne: 'जहरा', hi: 'जहरा' },
 }
 
+
+// Error lines end with a number "(#E-123)" and may start with "ما انحفظ: ". Translate the message and keep the number.
+function trError(text, one) {
+  const m = text.match(/^(.*?)\s*(\(#E-\d+\))$/)
+  if (!m) return null
+  let head = m[1]
+  let pre = ''
+  const c = head.lastIndexOf(': ')
+  if (c > 0 && one(head) == null) { pre = head.slice(0, c + 2); head = head.slice(c + 2) }
+  const f = head.match(/^خانة "(.+)" مطلوبة\. عبّيها وجرّب$/)
+  let body = f ? one('خانة "{f}" مطلوبة. عبّيها وجرّب')?.replace('{f}', one(f[1]) ?? f[1]) : one(head)
+  if (body == null) return null
+  const p2 = pre ? (one(pre.slice(0, -2)) ?? pre.slice(0, -2)) + ': ' : ''
+  return p2 + body + ' ' + m[2]
+}
+
 const LangCtx = createContext(null)
 const stored = () => { try { return localStorage.getItem('lang') } catch { return null } }
 
@@ -387,7 +403,9 @@ export function LangProvider({ employee, children }) {
   }, [lang])
   // translate an Arabic phrase used directly in a page (see phrases.js)
   const tr = useCallback((ar, p = {}) => {
-    const s = lang === 'ar' ? ar : PHRASES[ar]?.[lang] ?? DB_NAMES[ar] ?? ar
+    const one = (x) => (lang === 'ar' ? x : PHRASES[x]?.[lang] ?? DB_NAMES[x] ?? null)
+    let s = one(ar)
+    if (s == null) s = trError(String(ar), one) ?? ar
     return String(s).replace(/\{(\w+)\}/g, (_, k) => (p[k] ?? ''))
   }, [lang])
   const tn = useCallback((name) => (name && lang !== 'ar' ? NAMES[name]?.[lang] ?? DB_NAMES[name] ?? PHRASES[name]?.[lang] ?? name : name), [lang])

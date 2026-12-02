@@ -681,6 +681,7 @@ export default function Inventory() {
   const [items, setItems] = useState([])
   const [resetOpen, setResetOpen] = useState(false)
   const [notice, setNotice] = useState('')
+  const [loadErr, setLoadErr] = useState('')
   const [lookups, setLookups] = useState(null)
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
@@ -704,7 +705,7 @@ export default function Inventory() {
   const placeName = place === 'kitchen' ? tr('المطبخ') : place === 'all' ? tr('كل الأماكن') : tn(lookups?.branches.find((b) => b.id === place)?.name || '')
 
   const load = useCallback(() => {
-    selectAll(() => supabase.from('inv_stock').select('*').order('name_ar').order('id')).then(setItems).catch(() => {})
+    selectAll(() => supabase.from('inv_stock').select('*').order('name_ar').order('id')).then((r) => { setItems(r); setLoadErr('') }).catch((e) => setLoadErr('ما قدرنا نحمّل الأصناف: ' + invErr(e)))
     supabase.from('purchase_invoices').select('id', { count: 'exact', head: true }).eq('price_only', false).in('status', ['draft', 'reading', 'review', 'failed']).then(({ count }) => setPending(count || 0))
   }, [])
   // how many photos each item has (badge on the list thumbnail)
@@ -773,6 +774,7 @@ export default function Inventory() {
       </div>
 
       {notice && <div className="notice" style={{ marginBottom: 14 }}>{notice}</div>}
+      {loadErr && <div className="error" style={{ marginBottom: 14 }}>{tr(loadErr)} <button className="btn ghost sm" onClick={load}>{tr('جرّب مرة ثانية')}</button></div>}
       <div className="grid stats" style={{ marginBottom: 16 }}>
         <div className="card stat"><div className="label">{tr('الأصناف')}</div><div className="value num">{active.length}</div></div>
         <button className="card stat" style={{ textAlign: 'start', cursor: 'pointer', borderColor: low ? '#F3DDA8' : undefined }} onClick={() => setFilter('low')}>

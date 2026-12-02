@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { supabase, errMsg } from './supabase'
 import { registerNames } from './i18n.jsx'
 
 export const kwd = (n) => (n == null || n === '' ? '—' : Number(n).toFixed(3))
@@ -85,27 +85,27 @@ export const clearLookups = () => { lookupsCache = null }
 
 export const invErr = (e) => {
   const m = e?.message || String(e)
-  if (m.includes('not allowed to approve branch')) return 'ما عندك صلاحية الموافقة على طلبات الفروع'
-  if (m.includes('request is not open')) return 'الطلب هذا انقفل من قبل'
-  if (m.includes('every line needs')) return 'كل سطر لازم يكون مربوط بصنف وفيه كمية'
-  if (m.includes('needs a supplier')) return 'اختار المورد أول'
-  if (m.includes('not allowed to approve')) return 'ما عندك صلاحية الموافقة على الفواتير'
-  if (m.includes('is not open')) return 'الفاتورة هذي انقفلت من قبل'
-  if (m.includes('no lines')) return 'الفاتورة ما فيها أصناف'
-  if (m.includes('row-level security')) return 'ما عندك صلاحية لهذا الإجراء'
-  if (m.includes('order has no quantities')) return 'اكتب كمية لصنف واحد على الأقل'
-  if (m.includes('cannot order from itself')) return 'المطبخ المركزي ما يطلب من نفسه. اختار الفرع'
-  if (m.includes('not allowed to order')) return 'ما عندك صلاحية تطلب لهالفرع'
-  if (m.includes('nothing to send')) return 'كل الكميات صفر. لو ما فيه شي ينرسل، ارفض الطلب'
-  if (m.includes('not on the way')) return 'الطلب ما انرسل للحين'
-  if (m.includes('duplicate invoice')) return 'الفاتورة هذي مدخلة من قبل لنفس المورد بنفس الرقم: ' + (m.split('duplicate invoice')[1] || '').trim()
-  if (m.includes('already received')) return 'البضاعة هذي انستلمت من قبل'
-  if (m.includes('not allowed to receive')) return 'ما عندك صلاحية استلام البضاعة'
-  if (m.includes('choose where the goods')) return 'اختار وين استلمت البضاعة'
-  if (m.includes('received invoice cannot be deleted')) return 'الفاتورة انستلمت ودخلت المخزون، ما تنمسح. ارفضها بدال الحذف عشان تطلع كمياتها'
-  if (m.includes('line already in stock')) return 'السطر هذا دخل المخزون. خلّ الكمية المستلمة صفر بدال ما تمسحه'
-  if (m.includes('duplicate key')) return 'موجود من قبل'
-  return m
+  if (m.includes('not allowed to approve branch')) return 'ما عندك صلاحية الموافقة على طلبات الفروع' + ' (#E-301)'
+  if (m.includes('request is not open')) return 'الطلب هذا انقفل من قبل' + ' (#E-302)'
+  if (m.includes('every line needs')) return 'كل سطر لازم يكون مربوط بصنف وفيه كمية' + ' (#E-303)'
+  if (m.includes('needs a supplier')) return 'اختار المورد أول' + ' (#E-304)'
+  if (m.includes('not allowed to approve')) return 'ما عندك صلاحية الموافقة على الفواتير' + ' (#E-305)'
+  if (m.includes('is not open')) return 'الفاتورة هذي انقفلت من قبل' + ' (#E-306)'
+  if (m.includes('no lines')) return 'الفاتورة ما فيها أصناف' + ' (#E-307)'
+  if (m.includes('row-level security')) return 'ما عندك صلاحية لهذا الإجراء' + ' (#E-308)'
+  if (m.includes('order has no quantities')) return 'اكتب كمية لصنف واحد على الأقل' + ' (#E-309)'
+  if (m.includes('cannot order from itself')) return 'المطبخ المركزي ما يطلب من نفسه. اختار الفرع' + ' (#E-310)'
+  if (m.includes('not allowed to order')) return 'ما عندك صلاحية تطلب لهالفرع' + ' (#E-311)'
+  if (m.includes('nothing to send')) return 'كل الكميات صفر. لو ما فيه شي ينرسل، ارفض الطلب' + ' (#E-312)'
+  if (m.includes('not on the way')) return 'الطلب ما انرسل للحين' + ' (#E-313)'
+  if (m.includes('duplicate invoice')) return 'الفاتورة هذي مدخلة من قبل لنفس المورد بنفس الرقم: ' + (m.split('duplicate invoice')[1] || '').trim() + ' (#E-314)'
+  if (m.includes('already received')) return 'البضاعة هذي انستلمت من قبل' + ' (#E-315)'
+  if (m.includes('not allowed to receive')) return 'ما عندك صلاحية استلام البضاعة' + ' (#E-316)'
+  if (m.includes('choose where the goods')) return 'اختار وين استلمت البضاعة' + ' (#E-317)'
+  if (m.includes('received invoice cannot be deleted')) return 'الفاتورة انستلمت ودخلت المخزون، ما تنمسح. ارفضها بدال الحذف عشان تطلع كمياتها' + ' (#E-318)'
+  if (m.includes('line already in stock')) return 'السطر هذا دخل المخزون. خلّ الكمية المستلمة صفر بدال ما تمسحه' + ' (#E-319)'
+  if (m.includes('duplicate key')) return 'موجود من قبل' + ' (#E-320)'
+  return errMsg(e)
 }
 
 // item name in the reader's language: Arabic readers see Arabic first, everyone else English first

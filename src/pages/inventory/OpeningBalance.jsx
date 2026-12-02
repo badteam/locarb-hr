@@ -7,6 +7,7 @@ import { kwd, qtyFmt, loadLookups, invErr, itemNames } from '../../lib/inv'
 import ProductImage from '../../components/ProductImage.jsx'
 import Icon from '../../components/Icon.jsx'
 import { useLang } from '../../lib/i18n.jsx'
+import Missing from '../../components/Missing.jsx'
 
 // Opening balance: quantity + unit cost per item for one place.
 const draftKey = (b) => `opening-draft-${b}`
@@ -208,6 +209,7 @@ export default function OpeningBalance() {
 
       <div className="order-bar">
         <div className="grow"><strong>{filled.length}</strong> {tr('صنف')} · <span className="num">{kwd(total)}</span> {tr('د.ك')}</div>
+        <Missing items={[[!branch, 'اختار الفرع'], [!filled.length, 'اكتب كمية صنف واحد على الأقل']]} />
         <button className="btn primary" disabled={!filled.length || !branch} onClick={() => setConfirm(true)}>{tr('حفظ رصيد أول المدة')}</button>
       </div>
 

@@ -8,6 +8,7 @@ import Icon from '../../components/Icon.jsx'
 import ProductImage from '../../components/ProductImage.jsx'
 import VoiceOrder from '../../components/VoiceOrder.jsx'
 import { qtySuspect, QtyWarn, KgHint } from '../../components/QtyCheck.jsx'
+import Missing from '../../components/Missing.jsx'
 
 const num = (v) => (v === '' || v == null ? null : Number(v))
 
@@ -282,6 +283,7 @@ export default function NewOrder() {
             {' · '}<button type="button" className="linkish" style={{ background: 'none', border: 0, padding: 0, color: 'var(--red)', cursor: 'pointer', fontSize: 12 }} onClick={clearDraft}>{tr('امسح وابدأ من جديد')}</button></div>}</div>
         {unconfirmed > 0 && <span className="sub" style={{ color: 'var(--amber)', fontWeight: 600 }}>{tr('{n} رقم يحتاج تأكيد', { n: unconfirmed })}</span>}
         {blocked.length > 0 && <span className="sub" style={{ color: 'var(--amber)', fontWeight: 600 }}>{tr('{n} صنف موقوف مؤقتاً وما بينطلب', { n: blocked.length })}</span>}
+        <Missing items={[[!branch, 'اختار الفرع'], [!ordered.length, 'اكتب كمية صنف واحد على الأقل']]} />
         <button className="btn primary" disabled={!ordered.length || !branch || unconfirmed > 0} onClick={() => setConfirm(true)}>{tr('راجع وأرسل')}</button>
       </div>
 

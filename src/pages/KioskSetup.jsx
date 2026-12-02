@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Icon from '../components/Icon.jsx'
 import { KIOSK_KEY } from './devices/Devices.jsx'
+import Missing from '../components/Missing.jsx'
 
 // First time on a branch iPad/phone: choose the branch and type the branch punch-screen password (set by HR).
 // No manager login needed; the device then only shows the punch screen.
@@ -39,6 +40,7 @@ export default function KioskSetup({ onDone }) {
             <div className="field"><label htmlFor="kp">الرقم السري للفرع · Branch password</label>
               <input id="kp" className="input" type="password" inputMode="numeric" autoComplete="off" value={pw} onChange={(e) => setPw(e.target.value)} required /></div>
             {err && <div className="error">{err}</div>}
+            <Missing ar items={[[!branch, 'اختار الفرع'], [!pw, 'اكتب كلمة سر الفرع']]} />
             <button className="btn primary block" disabled={busy || !branch || !pw}>{busy ? <span className="spinner" /> : null} افتح صفحة البصمة · Open</button>
           </>}
         <Link to="/" className="sub" style={{ textAlign: 'center' }}>دخول الإدارة</Link>

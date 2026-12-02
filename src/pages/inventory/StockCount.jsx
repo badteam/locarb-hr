@@ -9,6 +9,7 @@ import Icon from '../../components/Icon.jsx'
 import ProductImage from '../../components/ProductImage.jsx'
 import { fmtContent, isMeasureUnit } from '../../components/UnitContent.jsx'
 import { qtySuspect, gramsFix, KgHint } from '../../components/QtyCheck.jsx'
+import Missing from '../../components/Missing.jsx'
 
 const SCOPES = [['fav', 'المفضلة'], ['critical', 'الجرد اليومي'], ['stock', 'الأصناف الموجودة'], ['cat', 'تصنيف'], ['all', 'كل الأصناف']]
 const SCOPE_HINT = {
@@ -200,6 +201,7 @@ export default function StockCount() {
       <div className="order-bar">
         <div className="grow">{tr('{n} صنف انعدّ', { n: entered.length })}{diffs.length ? <span className="sub"> · {tr('{n} فيهم فرق', { n: diffs.length })}</span> : null}</div>
         {unconfirmed.length > 0 && <span className="sub" style={{ color: 'var(--amber)', fontWeight: 600 }}>{tr('{n} رقم يحتاج تأكيد', { n: unconfirmed.length })}</span>}
+        <Missing items={[[!branch, 'اختار الفرع'], [!entered.length, 'اكتب كمية صنف واحد على الأقل']]} />
         <button className="btn primary" disabled={!entered.length || !branch || unconfirmed.length > 0} onClick={() => setConfirm(true)}>{tr('خلّص الجرد')}</button>
       </div>
 

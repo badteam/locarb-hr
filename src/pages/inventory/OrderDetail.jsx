@@ -24,6 +24,7 @@ export default function OrderDetail() {
   const [okBig, setOkBig] = useState({})   // line id -> confirmed a very large number
   const [cats, setCats] = useState({})     // category id -> { order, name }
   const [changes, setChanges] = useState([])  // what the branch changed after sending
+  const [changesErr, setChangesErr] = useState('')
   const [ed, setEd] = useState(null)       // branch editing: { lines: {item_id: qty}, add: {item_id: item}, note, q }
   const [pick, setPick] = useState(null)   // items the branch may add while editing
 
@@ -41,7 +42,7 @@ export default function OrderDetail() {
     const ls = (data.branch_request_lines || []).sort((a, b) => co(a) - co(b) || a.inv_items.name_ar.localeCompare(b.inv_items.name_ar))
     setLines(ls)
     supabase.from('branch_request_changes').select('id,changed_at,changes,employees:changed_by(full_name)').eq('request_id', id).order('changed_at')
-      .then(({ data: c }) => setChanges(c || []))
+      .then(({ data: c, error: ce }) => { setChanges(c || []); if (ce) setChangesErr(invErr(ce)) })
     setEdit(Object.fromEntries(ls.map((l) => [l.id, String(data.status === 'dispatched' ? (l.sent_qty ?? 0) : l.requested_qty)])))
     if (data.status === 'submitted') {
       const ids = ls.map((l) => l.item_id)
@@ -205,6 +206,7 @@ export default function OrderDetail() {
           <button className="btn" disabled={!!busy} onClick={() => setEd(null)}>{tr('إلغاء التعديل')}</button>
         </div>)}
 
+      {changesErr && <div className="error" style={{ marginTop: 12 }}>{tr('ما قدرنا نجيب سجل التعديلات')}: {tr(changesErr)}</div>}
       {changes.length > 0 && (
         <div className="card" style={{ marginTop: 14 }}>
           <strong style={{ fontSize: 14 }}>{tr('تعديلات الفرع بعد الإرسال')}</strong>
