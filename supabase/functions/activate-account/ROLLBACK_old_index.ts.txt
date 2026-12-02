@@ -1,0 +1,34 @@
+// Old activate-account (version 2, verify_jwt=false) kept for rollback only. DISABLED 2026-12-02 (security):
+// anyone who knew an active employee's phone could create that employee's login (password = phone).
+// To roll back: deploy this file as index.ts with verify_jwt=false.
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+// First sign-in: an active employee whose account isn't created yet signs in with
+// phone + password = phone. The account is created and the app then forces a new password.
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  try {
+    const { phone, password } = await req.json();
+    const ph = String(phone ?? "").replace(/\D/g, "");
+    if (ph.length < 8 || /^0+$/.test(ph) || String(password ?? "").replace(/\D/g, "") !== ph) return json({ ok: false }, 400);
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: emp } = await admin.from("employees").select("id,user_id").eq("phone", ph).eq("active", true).maybeSingle();
+    if (!emp || emp.user_id) return json({ ok: false }, 400);
+    const { data, error } = await admin.auth.admin.createUser({ email: `${ph}@staff.locarb.local`, password: ph, email_confirm: true });
+    if (error) return json({ ok: false }, 400);
+    await admin.from("employees").update({ user_id: data.user.id, must_change_password: true, setup_code: null }).eq("id", emp.id);
+    return json({ ok: true });
+  } catch (e) {
+    return json({ ok: false, error: String(e) }, 500);
+  }
+});
