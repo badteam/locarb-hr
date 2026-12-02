@@ -585,7 +585,7 @@ export function EquipmentCensus() {
     setBranchId(b || null)
     if (!b) return
     supabase.from('branches').select('name,name_en').eq('id', b).maybeSingle().then(({ data }) => setBranchName(data ? data.name + (data.name_en ? ' · ' + data.name_en : '') : ''))
-    const { data } = await supabase.from('equipment_census').select('id,kind,name,station,location_note,photo_path,status,employee_id,created_at')
+    const { data } = await supabase.from('equipment_census').select('id,kind,name,station,location_note,photo_path,status,employee_id,created_at,unit:equipment(code)')
       .eq('branch_id', b).neq('status', 'rejected').order('created_at', { ascending: false }).limit(300)
     setRows(data || [])
   }, [])
@@ -680,9 +680,11 @@ export function EquipmentCensus() {
         <div className="sub" style={{ marginBottom: 8 }}>{w('شوف قبل لا تصوّر — لا تكرر نفس الجهاز')}</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 8 }}>
           {rows.map((r) => (
-            <div key={r.id} style={{ border: '1px solid var(--line)', borderRadius: 8, overflow: 'hidden' }}>
+            <div key={r.id} style={{ border: '1px solid var(--line)', borderRadius: 8, overflow: 'hidden', position: 'relative' }}>
+              {r.unit?.code && <Link to={'/equipment/u/' + r.unit.code} aria-label={w('بلّغ عن مشكلة')} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />}
               {thumbs[r.photo_path] ? <img src={thumbs[r.photo_path]} alt="" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block' }} /> : <div style={{ height: 96 }} />}
-              <div style={{ padding: 6, fontSize: 12 }}>{KINDS[r.kind]?.icon} {r.name || w(kindName(r.kind))}<div className="sub" style={{ fontSize: 11 }}>{r.location_note || w(STATIONS[r.station] || '') || ''}</div></div>
+              <div style={{ padding: 6, fontSize: 12 }}>{KINDS[r.kind]?.icon} {r.name || w(kindName(r.kind))}<div className="sub" style={{ fontSize: 11 }}>{r.location_note || w(STATIONS[r.station] || '') || ''}</div>
+                {r.unit?.code && <div style={{ fontSize: 11, fontWeight: 700, marginTop: 2 }}><span className="ltr">{r.unit.code}</span> · {w('بلّغ عن مشكلة')} ›</div>}</div>
             </div>))}
         </div>
       </div>
