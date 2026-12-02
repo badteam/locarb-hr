@@ -8,6 +8,7 @@ import PunchCode from '../components/PunchCode.jsx'
 import AiBalanceCard from '../components/AiBalanceCard.jsx'
 import CvCard from '../components/CvCard.jsx'
 import Avatar, { squarePhoto } from '../components/Avatar.jsx'
+import { MonthCard, ProfileCard, GrowCard } from '../components/HomeCards.jsx'
 
 // the phone's location is required to punch; tells apart "not allowed" from "couldn't get it"
 const getPosition = () => new Promise((resolve) => {
@@ -146,38 +147,31 @@ export default function Home() {
       {!photoMsg && !emp.pending_pic_path && emp.pic_note && <div className="warn">{t('photo_rejected_note', { note: emp.pic_note })}</div>}
       <LangPicker />
 
-      {!emp.personal_pic_path && !emp.pending_pic_path && !photoMsg && (
-        <label className="card row" style={{ cursor: 'pointer', borderColor: '#D69E2E', background: '#FFFAEB' }}>
-          <Icon name="camera" />
-          <span className="grow"><strong>{t('nk_photo_request')}</strong><div className="sub">{t('nk_photo_request_b')}</div></span>
-          <input type="file" accept="image/*" hidden onChange={(e) => { uploadPhoto(e.target.files?.[0]); e.target.value = '' }} />
-        </label>)}
-      <CvCard employeeId={emp.id} />
 
-      {roster ? (
-        <Link to="/my-schedule" className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6, textDecoration: 'none', color: 'inherit' }}>
+      {roster !== undefined && (
+        <Link to="/my-schedule" className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6, textDecoration: 'none', color: 'inherit', borderInlineStart: '5px solid var(--green)' }}>
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <strong>{t('sched_today')}</strong>
-            <span className="sub">{t('nav_schedule')} ›</span>
+            <span className="sub">{fmtDate(new Date())}</span>
+            <span className="sub" style={{ fontWeight: 600 }}>{t('nav_schedule')} ›</span>
           </div>
-          {roster.kind === 'work' ? <>
-            <div style={{ fontSize: 26, fontWeight: 600 }} className="ltr">{hhmm(roster.start_time)} — {hhmm(roster.end_time)}</div>
-            <div className="sub"><Icon name="pin" size={14} /> {lang === 'ar' ? roster.branch_name : (roster.branch_name_en || tn(roster.branch_name))}</div>
-          </> : <div style={{ fontSize: 22, fontWeight: 600 }}>{t(roster.kind === 'off' ? 'sched_off' : roster.kind === 'sick' ? 'sched_sick' : 'sched_leave')}</div>}
-          {roster.note && <div className="sub">{roster.note}</div>}
-        </Link>
-      ) : roster === null && (
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <strong>{fmtDate(new Date())}</strong>
-          {access.shift && <span className="sub">{access.shift.name}</span>}
-        </div>
-        {emp.work_mode === 'shift' && access.shift
-          ? <div style={{ fontSize: 26, fontWeight: 600 }} className="ltr">{hhmm(access.shift.start_time)} — {hhmm(access.shift.end_time)}</div>
-          : emp.work_mode === 'official' && emp.official_start
-            ? <div style={{ fontSize: 26, fontWeight: 600 }} className="ltr">{hhmm(emp.official_start)} — {hhmm(emp.official_end)}</div>
-            : <div className="sub">{t('flexible_hours', { n: Number(access.daily_hours || 8) })}</div>}
-      </div>)}
+          {roster?.kind === 'work' ? <>
+            <div style={{ fontSize: 20, fontWeight: 700 }}><Icon name="pin" size={18} /> {t('now_at', { b: lang === 'ar' ? roster.branch_name : (roster.branch_name_en || tn(roster.branch_name)) })}</div>
+            <div style={{ fontSize: 17 }}>{t('now_hours', { s: hhmm(roster.start_time), e: hhmm(roster.end_time) })}</div>
+          </> : roster ? <div style={{ fontSize: 20, fontWeight: 700 }}>{roster.kind === 'off' ? t('now_off') : t(roster.kind === 'sick' ? 'sched_sick' : 'sched_leave')}</div>
+          : <>
+            {access.branch_name && <div style={{ fontSize: 20, fontWeight: 700 }}><Icon name="pin" size={18} /> {t('now_at', { b: tn(access.branch_name) })}</div>}
+            {emp.work_mode === 'shift' && access.shift
+              ? <div style={{ fontSize: 17 }}>{t('now_hours', { s: hhmm(access.shift.start_time), e: hhmm(access.shift.end_time) })}</div>
+              : emp.work_mode === 'official' && emp.official_start
+                ? <div style={{ fontSize: 17 }}>{t('now_hours', { s: hhmm(emp.official_start), e: hhmm(emp.official_end) })}</div>
+                : <div className="sub">{t('flexible_hours', { n: Number(access.daily_hours || 8) })}</div>}
+          </>}
+          {roster?.kind !== 'off' && roster?.kind !== 'leave' && roster?.kind !== 'sick' && (
+            <div className="sub" style={{ fontWeight: 600, color: today?.check_in_at ? 'var(--green)' : '#B7791F' }}>
+              {today?.check_in_at ? t('st_in', { t: fmtTime(today.check_in_at) }) + ' · ' + (today.late_minutes > 0 ? t('late_by', { n: today.late_minutes }) : t('st_ontime')) : t('st_not_in')}
+            </div>)}
+          {roster?.note && <div className="sub">{roster.note}</div>}
+        </Link>)}
 
       {IN_APP && !['device', 'kiosk'].includes(emp.punch_mode) && !done && (
         <div className="warn" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
@@ -224,6 +218,9 @@ export default function Home() {
       {missed > 0 && <Link to="/corrections" className="warn"><Icon name="finger" /><span className="grow">{t('missed_count', { n: missed })}</span><strong>{t('send_request')}</strong></Link>}
       {notices > 0 && <Link to="/notices" className="warn" style={{ background: 'var(--red-bg)', color: 'var(--red)' }}><Icon name="warn" /><span className="grow">{t('notice_needs_sign')}</span><strong>{t('read')}</strong></Link>}
       {emp.punch_mode !== 'mobile' && <PunchCode />}
+      <MonthCard employeeId={emp.id} missed={missed} />
+      <ProfileCard emp={emp} onPhoto={uploadPhoto} />
+      <div id="cv-card"><CvCard employeeId={emp.id} /></div>
       <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <Link to="/leaves" className="btn">{t('request_leave_balance', { n: emp.leave_balance })}</Link>
         <Link to="/corrections" className="btn">{t('forgot_punch')}</Link>
@@ -235,6 +232,7 @@ export default function Home() {
           <strong>{t('renew')}</strong>
         </Link>
       )}
+      <GrowCard />
     </div>
   )
 }
