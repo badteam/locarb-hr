@@ -7,7 +7,7 @@ import { useLang } from '../lib/i18n.jsx'
 
 // Search sheet to link a written name (from an Excel sheet or an invoice) to an inventory item.
 // items: [{ id, name_ar, name_en, unit, category }]; the closest names are listed first.
-export default function ItemSearchSheet({ items, line, current, onPick, onClose, hint = 'الربط بيتحفظ للمرات الجاية' }) {
+export default function ItemSearchSheet({ items, line, current, onPick, onClose, hint = 'الربط ينحفظ للمرات الجاية' }) {
   const { tr, tn, lang } = useLang()
   const [q, setQ] = useState('')
   const list = useMemo(() => {
@@ -30,7 +30,7 @@ export default function ItemSearchSheet({ items, line, current, onPick, onClose,
               {i.id === current && <Icon name="check" size={18} />}
             </button>
           ))}
-          {list.length === 0 && <div className="empty">{tr('ما لقيت حاجة')}</div>}
+          {list.length === 0 && <div className="empty">{tr('ما لقيت شي')}</div>}
         </div>
       </div>
     </div>

@@ -81,7 +81,7 @@ function AlertSettings() {
   return (
     <div className="card form" style={{ gap: 12 }}>
       <h2 style={{ fontSize: 18 }}>أي تنبيهات توصلك على الجرس؟</h2>
-      <div className="sub">كل التنبيهات تنحفظ في صفحة التنبيهات. اللي تختاره هنا يوصلك كمان إشعار على جرس البورتال.</div>
+      <div className="sub">كل التنبيهات تنحفظ في صفحة التنبيهات. اللي تختاره هنا يوصلك بعد إشعار على جرس البورتال.</div>
       {GROUPS.map((g) => (
         <div key={g.key}><b style={{ fontSize: 14 }}>{g.label}</b>
           <div className="chips" style={{ marginTop: 6 }}>

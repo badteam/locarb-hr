@@ -184,7 +184,7 @@ export default function Reports() {
             <div className="card stat"><div className="label">{tab === 'purchases' ? tr('الموردين') : tr('الأماكن')}</div><div className="value num">{groups.length}</div></div>
             <div className="card stat"><div className="label">{tr('الأصناف')}</div><div className="value num">{new Set(rows.map((r) => r.item)).size}</div></div>
           </div>
-          {missing > 0 && <div className="warn" style={{ marginBottom: 14 }}><Icon name="warn" /> {tr('{missing} صنف انرسل بدون سعر، فقيمته محسوبة صفر. حط سعره من صفحة المخزون أو أول فاتورة مورد بتحدثه.', { missing })}</div>}
+          {missing > 0 && <div className="warn" style={{ marginBottom: 14 }}><Icon name="warn" /> {tr('{missing} صنف انرسل بدون سعر، فقيمته محسوبة صفر. حط سعره من صفحة المخزون أو أول فاتورة مورد تحدّثه.', { missing })}</div>}
 
           <h2 style={{ fontSize: 17, marginBottom: 8 }}>{tab === 'purchases' ? tr('حسب المورد') : tr('حسب الفرع')} <span className="sub">({tr('اضغط عشان تشوف التفاصيل')})</span></h2>
           <Bars rows={groups} total={Math.max(...groups.map((g) => Math.abs(g.value)), 0)} onPick={setPick} picked={pick} />

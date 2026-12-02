@@ -52,7 +52,7 @@ export default function ReviewSheet({ kind, docId, onClose, onSaved, onRenew, re
   const save = async (status) => {
     setMsg(null)
     if (status === 'approved' && !f.document_type_id) { setMsg({ ok: false, t: 'اختار نوع المستند' }); return }
-    if (status === 'approved' && !f.expiry_date && !window.confirm('ما فيه تاريخ انتهاء، يعني ما بيجي تنبيه لهالمستند. تعتمده كذا؟')) return
+    if (status === 'approved' && !f.expiry_date && !window.confirm('ما فيه تاريخ انتهاء، يعني ما راح يوصل تنبيه لهالمستند. تعتمده كذا؟')) return
     if (f.issue_date && f.expiry_date && f.issue_date > f.expiry_date) { setMsg({ ok: false, t: 'تاريخ الإصدار بعد تاريخ الانتهاء! تأكد منهم.' }); return }
     setBusy(status || 'save')
     const { error } = await supabase.from(c.table).update({ ...row(), ...(status ? { review_status: status, review_note: null } : {}) }).eq('id', d.id)

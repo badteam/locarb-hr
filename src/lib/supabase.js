@@ -95,7 +95,7 @@ const ERR = [
   ['price must not be negative', 201, 'السعر ما يصير بالسالب'],
   ['count has no lines', 202, 'اكتب كمية صنف واحد على الأقل في الجرد'],
   ['sheet already imported', 203, 'الشيت هذا انرفع من قبل'],
-  ['invoice is not approved', 204, 'الفاتورة لسه ما اعتمدت'],
+  ['invoice is not approved', 204, 'الفاتورة للحين ما انعتمدت'],
   ['price-only invoice', 205, 'فاتورة الأسعار بس ما تنستلم ولا تنعتمد'],
   ['reopened invoice cannot be rejected', 206, 'الفاتورة انفتحت للتعديل. صلّحها واعتمدها من جديد بدل الرفض'],
   ['request is not on the way', 207, 'الطلب ما انرسل للحين'],

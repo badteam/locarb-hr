@@ -97,7 +97,7 @@ function EmployeeForm({ emp, branches, shifts, roles, onClose, onSaved }) {
     const { data, error } = await supabase.functions.invoke('employee-account', { body: { employee_id: emp.id } })
     const body = data || (await error?.context?.json?.().catch(() => null))
     if (!body?.ok) setErr(body?.error || error?.message || 'صار خطأ')
-    else { setOk(`تم. يدخل برقم ${body.login} وكلمة السر نفس الرقم، وبيطلب منه يغيّرها أول ما يدخل.`); onSaved() }
+    else { setOk(`تم. يدخل برقم ${body.login} وكلمة السر نفس الرقم، ويطلب منه يغيّرها أول ما يدخل.`); onSaved() }
   }
 
   const save = async (e) => {

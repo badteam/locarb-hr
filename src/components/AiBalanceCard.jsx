@@ -23,7 +23,7 @@ export default function AiBalanceCard() {
     const { data } = await supabase.functions.invoke('read-invoice', { body: { test: true } }).catch(() => ({ data: null }))
     setBusy('')
     setCheck(data?.ok ? { ok: true, t: 'شغال ✓ المفتاح فيه رصيد' }
-      : { ok: false, t: data?.error === 'no_credit' ? 'الرصيد خلص' : data?.error === 'invalid_key' ? 'المفتاح غلط أو اتلغى' : data?.error === 'not_configured' ? 'مفيش مفتاح متسجل في الإعدادات' : 'ما قدرتش أوصل له: ' + (data?.error || 'مشكلة اتصال') })
+      : { ok: false, t: data?.error === 'no_credit' ? 'الرصيد خلص' : data?.error === 'invalid_key' ? 'المفتاح غلط أو انلغى' : data?.error === 'not_configured' ? 'ما فيه مفتاح متسجل في الإعدادات' : 'ما قدرت أوصل له: ' + (data?.error || 'مشكلة اتصال') })
     load()
   }
   const saveTopup = async () => {
@@ -49,7 +49,7 @@ export default function AiBalanceCard() {
         <a className="btn" style={{ minHeight: 34 }} href={BILLING} target="_blank" rel="noreferrer">اشحن الرصيد</a>
       </div>
 
-      {dead && <div className="error">{o.bad_key ? 'المفتاح غلط أو اتلغى' : 'الرصيد خلص'}، فقراءة الفواتير والصور وربط الأصناف واقفة. اشحن الرصيد من زرار «اشحن الرصيد» وبعدين اضغط «افحص دلوقتي».</div>}
+      {dead && <div className="error">{o.bad_key ? 'المفتاح غلط أو انلغى' : 'الرصيد خلص'}، فقراءة الفواتير والصور وربط الأصناف واقفة. اشحن الرصيد من زر «اشحن الرصيد» وبعدين اضغط «افحص الحين».</div>}
       {low && <div className="warn"><Icon name="warn" /> الرصيد قرّب يخلص: باقي حوالي {usd(left)}. اشحن قبل ما يقف.</div>}
 
       {left != null ? <>
@@ -58,7 +58,7 @@ export default function AiBalanceCard() {
       </> : <div className="sub">سجّل آخر مبلغ شحنته عشان أحسب لك الباقي وأنبهك قبل ما يخلص.</div>}
 
       <div className="row sub" style={{ gap: 12, flexWrap: 'wrap', fontSize: 13 }}>
-        <span>صرف الشهر ده: <b className="num">{usd(o.month_usd)}</b></span>
+        <span>صرف هالشهر: <b className="num">{usd(o.month_usd)}</b></span>
         <span>آخر مرة اشتغل: {when(o.last_ok)}</span>
         <span>آخر 24 ساعة: {o.calls_24h} طلب{o.fails_24h ? `، فشل ${o.fails_24h}` : ''}</span>
       </div>
@@ -67,18 +67,18 @@ export default function AiBalanceCard() {
 
       {topup != null ? (
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-          <span className="sub">شحنت كام دولار؟</span>
+          <span className="sub">شحنت كم دولار؟</span>
           <input className="input num" style={{ width: 110, height: 38 }} inputMode="decimal" autoFocus value={topup} onChange={(e) => setTopup(e.target.value.replace(/[^\d.]/g, ''))} aria-label="المبلغ بالدولار" />
           <button className="btn primary" style={{ minHeight: 38 }} disabled={!!busy || !(Number(topup) > 0)} onClick={saveTopup}>حفظ</button>
           <button className="btn" style={{ minHeight: 38 }} onClick={() => setTopup(null)}>إلغاء</button>
         </div>
       ) : (
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-          <button className="btn" style={{ minHeight: 36 }} disabled={!!busy} onClick={test}>{busy === 'test' ? <span className="spinner" /> : null} افحص دلوقتي</button>
+          <button className="btn" style={{ minHeight: 36 }} disabled={!!busy} onClick={test}>{busy === 'test' ? <span className="spinner" /> : null} افحص الحين</button>
           <button className="btn" style={{ minHeight: 36 }} onClick={() => setTopup('')}>سجّلت شحن رصيد</button>
         </div>
       )}
-      <div className="sub" style={{ fontSize: 12 }}>الباقي تقديري: محسوب من آخر شحن ناقص اللي صرفه السيستم ده بس. عشان ما يقفش أبدًا، فعّل «الشحن التلقائي» (Auto-reload) من صفحة الشحن.</div>
+      <div className="sub" style={{ fontSize: 12 }}>الباقي تقديري: محسوب من آخر شحن ناقص اللي صرفه هالسيستم بس. عشان ما يوقف أبدًا، فعّل «الشحن التلقائي» (Auto-reload) من صفحة الشحن.</div>
     </div>
   )
 }

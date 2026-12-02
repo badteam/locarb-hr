@@ -170,7 +170,7 @@ export default function OpeningBalance() {
       {msg && <div className="notice" style={{ marginBottom: 12 }}>{msg}</div>}
       {err && <div className="error" style={{ marginBottom: 12 }}>{err}</div>}
       {filled.length > 0 && <div className="warn" style={{ marginBottom: 12 }}><Icon name="warn" />
-        {tr('فيه مسودة لسه ما اتحفظتش: {n} صنف مكتوب له كمية أو سعر', { n: filled.length })}{draftPrices ? ` ${tr('(منهم {draftPrices} سعر لأصناف ما لهاش سعر في السيستم)', { draftPrices })}` : ''}{tr('. المسودة بتظهر لكل اللي بيفتحوا الصفحة، بس ما بتدخلش المخزون إلا لما تضغط «حفظ».')}{draftInfo?.at ? ` ${tr('آخر تعديل {v}', { v: new Date(draftInfo.at).toLocaleString('ar-KW', { timeZone: 'Asia/Kuwait', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) })}.` : ''}</div>}
+        {tr('فيه مسودة للحين ما انحفظت: {n} صنف مكتوب له كمية أو سعر', { n: filled.length })}{draftPrices ? ` ${tr('(منهم {draftPrices} سعر لأصناف ما لها سعر في السيستم)', { draftPrices })}` : ''}{tr('. المسودة تطلع لكل اللي يفتحون الصفحة، بس ما تدخل المخزون إلا لما تضغط «حفظ».')}{draftInfo?.at ? ` ${tr('آخر تعديل {v}', { v: new Date(draftInfo.at).toLocaleString('ar-KW', { timeZone: 'Asia/Kuwait', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) })}.` : ''}</div>}
 
       <div className="toolbar">
         <div className="search"><Icon name="search" size={18} /><input className="input" placeholder={tr('دوّر على صنف')} value={q} onChange={(e) => { setQ(e.target.value); setLimit(120) }} /></div>

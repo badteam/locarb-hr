@@ -98,7 +98,7 @@ function KioskSetup({ branches, onClose }) {
       <form className="sheet form" onSubmit={go}>
         <div className="sheet-head"><h2 style={{ fontSize: 20 }}>تحويل هذا الجهاز لآيباد بصمة</h2>
           <button type="button" className="icon-btn" aria-label="إغلاق" onClick={onClose}><Icon name="x" /></button></div>
-        <div className="warn">سوّ هذي الخطوة من الآيباد أو الآيفون اللي بيظل في الفرع، مو من جوالك. حسابك بيطلع منه، والجهاز يصير يفتح على صفحة الحضور والانصراف بس.</div>
+        <div className="warn">سوّ هذي الخطوة من الآيباد أو الآيفون اللي يظل في الفرع، مو من جوالك. حسابك بيطلع منه، والجهاز يصير يفتح على صفحة الحضور والانصراف بس.</div>
         <div className="field"><label htmlFor="kb">الفرع</label>
           <select id="kb" className="input" value={branch} onChange={(e) => setBranch(e.target.value)} required>
             <option value="">اختار…</option>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
@@ -158,7 +158,7 @@ export default function Devices() {
   }
 
   const toggleKiosk = async (k) => {
-    if (k.active && !window.confirm('توقف هذا الآيباد؟ ما بيقدر أحد يبصم منه لين تفعّل جهاز جديد.')) return
+    if (k.active && !window.confirm('توقف هذا الآيباد؟ ما يقدر أحد يبصم منه لين تفعّل جهاز جديد.')) return
     await supabase.from('kiosk_devices').update({ active: !k.active }).eq('id', k.id)
     load()
   }

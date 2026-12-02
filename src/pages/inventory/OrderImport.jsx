@@ -18,7 +18,7 @@ const lsGet = (k) => { try { return localStorage.getItem(k) || '' } catch { retu
 const lsSet = (k, v) => { try { localStorage.setItem(k, v) } catch { /* private mode */ } }
 const draftKey = (hash) => `order-import-draft:${hash}`
 const fmtDay = (d) => (d ? d.split('-').reverse().join('/') : '—')
-const AI_ERR = { not_configured: 'مفتاح الذكاء مش متسجل في الإعدادات', invalid_key: 'مفتاح الذكاء غلط', no_credit: 'رصيد الذكاء خلص' }
+const AI_ERR = { not_configured: 'مفتاح الذكاء مو متسجل في الإعدادات', invalid_key: 'مفتاح الذكاء غلط', no_credit: 'رصيد الذكاء خلص' }
 const CONF = { saved: ['ok', 'مربوط من قبل'], manual: ['ok', 'ربطته أنت'], high: ['ok', 'الذكاء: متأكد'], medium: ['amber', 'الذكاء: غالباً'], low: ['red', 'الذكاء: تخمين'], guess: ['amber', 'تشابه في الاسم'] }
 
 export default function OrderImport() {
@@ -65,7 +65,7 @@ export default function OrderImport() {
     if (!fl.length) return
     const bad = fl.filter((f) => !/\.xlsx$/i.test(f.name))
     if (bad.length === fl.length) { setErr(tr('الملف لازم يكون إكسل (.xlsx)')); return }
-    setErr(''); setMsg(bad.length ? `${tr('اتجاهلت {n} ملف مش إكسل', { n: bad.length })}.` : ''); setBusy('read'); setSheets([]); setMaps({}); setOv({}); setDone({}); setActive(0)
+    setErr(''); setMsg(bad.length ? `${tr('تجاهلت {n} ملف مو إكسل', { n: bad.length })}.` : ''); setBusy('read'); setSheets([]); setMaps({}); setOv({}); setDone({}); setActive(0)
     try {
       const out = [], got = [], allOv = {}
       for (const f of fl.filter((x) => /\.xlsx$/i.test(x.name))) {
@@ -205,8 +205,8 @@ export default function OrderImport() {
     const skipFor = (place) => {
       const day = kwDay(counts[place]?.[item?.id])
       if (!day || !s.date) return null
-      if (day > s.date) return { ar: `اتجرد ${fmtDay(day)} بعد الطلبية`, show: tr('اتجرد {d} بعد الطلبية', { d: fmtDay(day) }) }
-      if (day === s.date) return { ar: 'اتجرد نفس يوم الطلبية', show: tr('اتجرد نفس يوم الطلبية') }
+      if (day > s.date) return { ar: `انجرد ${fmtDay(day)} بعد الطلبية`, show: tr('انجرد {d} بعد الطلبية', { d: fmtDay(day) }) }
+      if (day === s.date) return { ar: 'انجرد نفس يوم الطلبية', show: tr('انجرد نفس يوم الطلبية') }
       return null
     }
     const kSkip = item && kitchen ? skipFor(kitchen.id) : null
@@ -267,11 +267,11 @@ export default function OrderImport() {
     const bad = []
     for (const x of list) {
       try { const d = await postSheet(x, false); ok++; n += d.lines; value += Number(d.value) || 0 }
-      catch (e) { bad.push(`${fmtDay(x.date)}: ${/already imported/.test(e.message) ? tr('اترفع قبل كده') : postErr(e)}`) }
+      catch (e) { bad.push(`${fmtDay(x.date)}: ${/already imported/.test(e.message) ? tr('انرفع من قبل') : postErr(e)}`) }
     }
     setBusy(''); setConfirm(null); loadHistory()
-    setMsg(`${tr('{label}: اتسجل {ok} يوم ({n} سطر بقيمة {value} د.ك)، كل يوم بتاريخه', { label: g.label, ok, n, value: kwd(value) })}.`)
-    if (bad.length) setErr(tr('ما اتسجلش: ') + bad.join(' — '))
+    setMsg(`${tr('{label}: تسجّل {ok} يوم ({n} سطر بقيمة {value} د.ك)، كل يوم بتاريخه', { label: g.label, ok, n, value: kwd(value) })}.`)
+    if (bad.length) setErr(tr('ما تسجّل: ') + bad.join(' — '))
     const next = groups.find((x) => x.key !== g.key && x.sheets.some((y) => !done[y.key] && !list.includes(y)))
     if (next) setGsel(next.key)
   }
@@ -334,7 +334,7 @@ export default function OrderImport() {
     try {
       const data = await postSheet(s, force)
       setConfirm(null)
-      setMsg(`${tr('اتسجلت طلبية {name} ({date}): {lines} صنف بقيمة {value} د.ك. انخصم من المطبخ {kitchen} صنف، وانضاف للفرع {branch} صنف', { name: s.name, date: fmtDay(s.date), lines: data.lines, value: kwd(data.value), kitchen: data.kitchen, branch: data.branch })}.`)
+      setMsg(`${tr('تسجّلت طلبية {name} ({date}): {lines} صنف بقيمة {value} د.ك. انخصم من المطبخ {kitchen} صنف، وانضاف للفرع {branch} صنف', { name: s.name, date: fmtDay(s.date), lines: data.lines, value: kwd(data.value), kitchen: data.kitchen, branch: data.branch })}.`)
       loadHistory()
       const nextOpen = sheets.findIndex((x, i) => i !== active && !done[x.key])
       if (nextOpen >= 0) { setActive(nextOpen); setFilter('todo') }
@@ -356,8 +356,8 @@ export default function OrderImport() {
       catch (e) { if (/already imported/.test(e.message)) skipped.push(`${x.name} ${fmtDay(x.date)}`); else failed.push(`${x.name} ${fmtDay(x.date)}: ${postErr(e)}`) }
     }
     setBusy(''); setConfirm(null); loadHistory()
-    setMsg(tr('اتسجل {ok} شيت ({lines} سطر بقيمة {value} د.ك).{v}', { ok, lines, value: kwd(value), v: skipped.length ? ` ${tr('ما سجلتش {n} عشان اترفعوا قبل كده: {v}', { n: skipped.length, v: skipped.join(tr('، ')) })}.` : '' }))
-    if (failed.length) setErr(tr('ما اتسجلش: ') + failed.join(' — '))
+    setMsg(tr('تسجّل {ok} شيت ({lines} سطر بقيمة {value} د.ك).{v}', { ok, lines, value: kwd(value), v: skipped.length ? ` ${tr('ما سجّلت {n} عشان انرفعوا من قبل: {v}', { n: skipped.length, v: skipped.join(tr('، ')) })}.` : '' }))
+    if (failed.length) setErr(tr('ما تسجّل: ') + failed.join(' — '))
     const nextOpen = sheets.findIndex((x) => !done[x.key] && !list.includes(x))
     if (nextOpen >= 0) { setActive(nextOpen); setFilter('todo') }
   }
@@ -367,7 +367,7 @@ export default function OrderImport() {
     const { error } = await supabase.rpc('undo_order_import', { p_id: row.id })
     setBusy('')
     if (error) { setErr(tr(invErr(error))); return }
-    setMsg(tr('اتراجعت الطلبية، والكميات رجعت زي ما كانت.'))
+    setMsg(tr('انلغت الطلبية، والكميات رجعت مثل ما كانت.'))
     setDone((d) => Object.fromEntries(Object.entries(d).filter(([, v]) => v.id !== row.id)))
     loadHistory()
   }
@@ -384,7 +384,7 @@ export default function OrderImport() {
       <div className="page-head">
         <div><Link to="/inventory/orders" className="sub" style={{ textDecoration: 'none' }}>{tr('→ طلبات الفروع')}</Link>
           <h1 style={{ marginTop: 4 }}>{tr('رفع طلبيات الفروع من إكسل')}</h1>
-          <div className="sub">{tr('كل شيت = فرع. الطلبية تنسجّل بتاريخها، تنخصم من المطبخ وتنضاف للفرع، إلا الأصناف اللي اتجردت بعد التاريخ ده.')}</div></div>
+          <div className="sub">{tr('كل شيت = فرع. الطلبية تنسجّل بتاريخها، تنخصم من المطبخ وتنضاف للفرع، إلا الأصناف اللي انجردت بعد هالتاريخ.')}</div></div>
       </div>
 
       <label className={'card drop' + (drag ? ' on' : '')} onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
@@ -392,11 +392,11 @@ export default function OrderImport() {
         <input type="file" accept=".xlsx" multiple style={{ display: 'none' }} onChange={(e) => { readFiles(e.target.files); e.target.value = '' }} />
         {busy === 'read' ? <span className="spinner" /> : <Icon name="download" size={26} />}
         <div><strong>{files.length > 1 ? tr('{n} ملفات: {v}', { n: files.length, v: files.map((f) => f.name).join(tr('، ')) }) : files.length ? files[0].name : tr('اسحب ملفات الإكسل هنا (كل الأيام مرة واحدة)')}</strong>
-          <div className="sub">{files.length ? tr('اسحب ملفات تانية أو اضغط عشان تغيّرها') : tr('أو اضغط واختار ملف أو أكتر من جهازك. أي اسم صنف تربطه مرة، بيتربط في كل الملفات والأيام.')}</div></div>
+          <div className="sub">{files.length ? tr('اسحب ملفات ثانية أو اضغط عشان تغيّرها') : tr('أو اضغط واختار ملف أو أكثر من جهازك. أي اسم صنف تربطه مرة، ينربط في كل الملفات والأيام.')}</div></div>
       </label>
 
-      {ai === 'running' && <div className="notice row" style={{ gap: 10, marginTop: 12 }}><span className="spinner" /> {tr('الذكاء بيربط أسامي الأصناف بالمخزن… ممكن ياخد دقيقة.')}</div>}
-      {ai.startsWith('error') && <div className="warn" style={{ marginTop: 12 }}><Icon name="warn" /> {tr('الذكاء ما اشتغلش')} ({(AI_ERR[ai.slice(6)] && tr(AI_ERR[ai.slice(6)])) || (ai.slice(6) === 'network' ? tr('مشكلة اتصال') : ai.slice(6, 120))}){tr('. ربطت اللي أسماؤه قريبة، والباقي اختاره بإيدك.')} <button className="btn" style={{ minHeight: 34, marginInlineStart: 'auto' }} onClick={retryAi}>{tr('حاول تاني')}</button></div>}
+      {ai === 'running' && <div className="notice row" style={{ gap: 10, marginTop: 12 }}><span className="spinner" /> {tr('الذكاء يربط أسماء الأصناف بالمخزن… يمكن ياخذ دقيقة.')}</div>}
+      {ai.startsWith('error') && <div className="warn" style={{ marginTop: 12 }}><Icon name="warn" /> {tr('الذكاء ما اشتغل')} ({(AI_ERR[ai.slice(6)] && tr(AI_ERR[ai.slice(6)])) || (ai.slice(6) === 'network' ? tr('مشكلة اتصال') : ai.slice(6, 120))}){tr('. ربطت اللي أسماؤه قريبة، والباقي اختاره بإيدك.')} <button className="btn" style={{ minHeight: 34, marginInlineStart: 'auto' }} onClick={retryAi}>{tr('حاول مرة ثانية')}</button></div>}
       {msg && <div className="notice" style={{ marginTop: 12 }}>{msg}</div>}
       {err && <div className="error" style={{ marginTop: 12 }}>{err}</div>}
 
@@ -419,7 +419,7 @@ export default function OrderImport() {
               const n = open.reduce((a, x) => { const t = tally(x); return a + t.item + t.factor + t.review }, 0)
               return <button key={g.key} className={'chip' + (g.key === grp.key ? ' on' : '')} onClick={() => { setGsel(g.key); setFilter('todo'); setStick(new Set()) }}>
                 {g.label} <span className="sub" style={{ marginInlineStart: 4 }}>{tr('{n} يوم', { n: g.sheets.length })}</span>
-                {!open.length ? <span className="pill ok" style={{ marginInlineStart: 6 }}>{tr('اتسجل ✓')}</span>
+                {!open.length ? <span className="pill ok" style={{ marginInlineStart: 6 }}>{tr('تسجّل ✓')}</span>
                   : !g.branch ? <span className="pill red" style={{ marginInlineStart: 6 }}>{tr('بدون فرع')}</span>
                   : n ? <span className="badge" style={{ marginInlineStart: 6 }}>{n}</span> : <span className="pill ok" style={{ marginInlineStart: 6 }}>{tr('جاهز')}</span>}</button>
             })}
@@ -438,8 +438,8 @@ export default function OrderImport() {
                     : <input type="date" className="input" style={{ height: 34, width: 150 }} value={x.date} max={kwDay(Date.now())} onChange={(e) => setSheetDate(x.key, e.target.value)} aria-label={tr('تاريخ اليوم')} />}
                 </span>))}
             </div>
-            {!grp.branch && <div className="warn"><Icon name="warn" /> "{grp.label}{tr('" مش لاقي له فرع في السيستم. اختاره من فوق (بيتطبق على كل الأيام)، ولو الفرع مش موجود ضيفه من صفحة الفروع الأول.')}</div>}
-            <div className="sub">{tr('كل اسم بيظهر مرة واحدة ومعاه كمية كل يوم والإجمالي. بتربطه مرة، وكل يوم بيتسجل بتاريخه.')}</div>
+            {!grp.branch && <div className="warn"><Icon name="warn" /> "{grp.label}{tr('" ما لقينا له فرع في السيستم. اختاره من فوق (ينطبق على كل الأيام)، ولو الفرع مو موجود ضيفه من صفحة الفروع أول.')}</div>}
+            <div className="sub">{tr('كل اسم يطلع مرة وحدة ومعاه كمية كل يوم والإجمالي. تربطه مرة، وكل يوم يتسجّل بتاريخه.')}</div>
           </div>
 
           {gOpen.length > 0 && <>
@@ -448,7 +448,7 @@ export default function OrderImport() {
                 <a key={k} href={'#' + k} className={filter === k ? 'on' : ''} onClick={(e) => { e.preventDefault(); setFilter(k); setStick(new Set()) }}>{lb}</a>)}
             </div>
             {grpRows.some((r) => r.state === 'review') && filter !== 'ok' && <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10, gap: 10, flexWrap: 'wrap' }}>
-              <span className="sub">{tr('الأصفر: الذكاء مش متأكد. بص عليهم، غيّر الغلط، وبعدين أكّد الباقي.')}</span>
+              <span className="sub">{tr('الأصفر: الذكاء مو متأكد. شوفهم، غيّر الغلط، وبعدين أكّد الباقي.')}</span>
               <button className="btn" style={{ minHeight: 38 }} onClick={() => { const next = {}; for (const r of grpRows) if (r.state === 'review') for (const k of r.mkeys) if (maps[k]) next[k] = { ...maps[k], src: 'manual' }; setMaps((m) => ({ ...m, ...next })); Object.entries(next).forEach(([k, m]) => saveLink(k, m)) }}>
                 <Icon name="check" size={16} /> {tr('أكّد كل الأصفر')} ({grpRows.filter((r) => r.state === 'review').length})</button></div>}
 
@@ -462,7 +462,7 @@ export default function OrderImport() {
                     <div className="row" style={{ gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                       <div style={{ minWidth: 150, flex: '1 1 180px' }}>
                         <div style={{ fontWeight: 700, direction: 'ltr', textAlign: lang === 'ar' ? 'right' : 'left' }}>{r.names[0]}</div>
-                        {r.names.length > 1 && <div className="cell-sub" style={{ direction: 'ltr', textAlign: lang === 'ar' ? 'right' : 'left' }}>{tr('مكتوب كمان')}: {r.names.slice(1).join(' · ')}</div>}
+                        {r.names.length > 1 && <div className="cell-sub" style={{ direction: 'ltr', textAlign: lang === 'ar' ? 'right' : 'left' }}>{tr('مكتوب بعد')}: {r.names.slice(1).join(' · ')}</div>}
                         <div className="row" style={{ gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
                           {r.days.map((d, i) => <span key={i} className="pill gray" style={{ fontSize: 11 }}>{fmtDay(d.date).slice(0, 5)}: {qtyFmt(d.qty)}{r.units.size > 1 ? ` ${tn(d.unit) || ''}` : ''}{d.extra ? ' +' : ''}</span>)}
                         </div>
@@ -507,16 +507,16 @@ export default function OrderImport() {
                         <span className="grow" />
                         <span style={{ fontWeight: 700 }} className="num">{st === 'factor' ? '—' : `${qtyFmt(r.stock)} ${tn(w.item.unit) || ''}`}</span>
                       </div>)}
-                    {st === 'factor' && <div className="sub" style={{ color: 'var(--red)', fontSize: 13 }}>{tr('الشيت بالـ "{unit}" والصنف في المخزن بالـ "{unit2}". اكتب الـ {unit3} الواحد فيه كام. بيتحفظ للمرات الجاية.', { unit, unit2: tn(w.item.unit), unit3: unit })}</div>}
+                    {st === 'factor' && <div className="sub" style={{ color: 'var(--red)', fontSize: 13 }}>{tr('الشيت بالـ "{unit}" والصنف في المخزن بالـ "{unit2}". اكتب الـ {unit3} الواحد فيه كم. ينحفظ للمرات الجاية.', { unit, unit2: tn(w.item.unit), unit3: unit })}</div>}
                     {(r.skipK > 0 || r.skipB > 0) && st !== 'ignored' && <div className="sub" style={{ fontSize: 12, color: 'var(--amber)' }}>
-                      {r.skipK ? `${tr('{skipK} يوم ما هيتخصمش من المطبخ (اتجرد بعدها)', { skipK: r.skipK })} ` : ''}{r.skipB ? `· ${tr('{skipB} يوم ما هيتضافش للفرع (اتجرد بعدها)', { skipB: r.skipB })}` : ''}</div>}
+                      {r.skipK ? `${tr('{skipK} يوم ما بينخصم من المطبخ (انجرد بعدها)', { skipK: r.skipK })} ` : ''}{r.skipB ? `· ${tr('{skipB} يوم ما بينضاف للفرع (انجرد بعدها)', { skipB: r.skipB })}` : ''}</div>}
                     <div className="row" style={{ justifyContent: 'flex-end' }}>
                       <button className="btn" style={{ minHeight: 30, padding: '0 10px', fontSize: 13 }} onClick={() => ignoreName(r, !r.allIgnored)}>
-                        {r.allIgnored ? tr('رجّع الصنف ده') : tr('تجاهل الصنف ده في كل الأيام')}</button>
+                        {r.allIgnored ? tr('رجّع هالصنف') : tr('تجاهل هالصنف في كل الأيام')}</button>
                     </div>
                   </div>)
               })}
-              {shownRows.length === 0 && <div className="card empty">{filter === 'todo' ? tr('كله تمام في الفرع ده ✓') : tr('ما فيه حاجة هنا')}</div>}
+              {shownRows.length === 0 && <div className="card empty">{filter === 'todo' ? tr('كله تمام في هالفرع ✓') : tr('ما فيه شي هنا')}</div>}
             </div>
           </>}
           {gOpen.length > 0 && <div className="order-bar">
@@ -534,14 +534,14 @@ export default function OrderImport() {
               const tt = tally(s)
               const n = tt.item + tt.factor + tt.review
               return <button key={s.key} className={'chip' + (i === active ? ' on' : '')} onClick={() => { setActive(i); setFilter('todo'); setStick(new Set()) }}>
-                {s.name}{s.date ? <span className="sub" style={{ marginInlineStart: 4 }}>{fmtDay(s.date).slice(0, 5)}</span> : null} {done[s.key] ? <span className="pill ok" style={{ marginInlineStart: 6 }}>{tr('اتسجل ✓')}</span>
+                {s.name}{s.date ? <span className="sub" style={{ marginInlineStart: 4 }}>{fmtDay(s.date).slice(0, 5)}</span> : null} {done[s.key] ? <span className="pill ok" style={{ marginInlineStart: 6 }}>{tr('تسجّل ✓')}</span>
                   : !s.branch ? <span className="pill red" style={{ marginInlineStart: 6 }}>{tr('بدون فرع')}</span>
                   : n ? <span className="badge" style={{ marginInlineStart: 6 }}>{n}</span> : <span className="pill ok" style={{ marginInlineStart: 6 }}>{tr('جاهز')}</span>}</button>
             })}
           </div>
 
           {sheets.length > 1 && <div className="card row" style={{ gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-            <span className="grow sub">{tr('{n} شيت · اتسجل {n2} · جاهز {n3} · محتاج مراجعة {n4}', { n: sheets.length, n2: sheets.filter((x) => done[x.key]).length, n3: readySheets.length, n4: sheets.filter((x) => !done[x.key] && !readySheets.includes(x)).length })}</span>
+            <span className="grow sub">{tr('{n} شيت · تسجّل {n2} · جاهز {n3} · محتاج مراجعة {n4}', { n: sheets.length, n2: sheets.filter((x) => done[x.key]).length, n3: readySheets.length, n4: sheets.filter((x) => !done[x.key] && !readySheets.includes(x)).length })}</span>
             <button className="btn primary" disabled={!readySheets.length || !!busy} onClick={() => setConfirm({ all: true })}>{busy === 'postall' ? <span className="spinner" /> : <Icon name="check" size={16} />} {tr('اعتماد كل الجاهز')} ({readySheets.length})</button>
           </div>}
 
@@ -554,10 +554,10 @@ export default function OrderImport() {
               <input id="id" type="date" className="input" value={sheet.date} disabled={!!isDone} max={kwDay(Date.now())} onChange={(e) => setSheet({ date: e.target.value })} /></div>
             <div className="field"><span className="lbl">{tr('في الشيت')}</span>
               <div className="sub" style={{ lineHeight: 1.7 }}>{tr('{n} سطر', { n: sheet.lines.length })}{sheet.lines.some((l) => l.extra) ? ` ${tr('(منهم {n} طلب إضافي)', { n: sheet.lines.filter((l) => l.extra).length })}` : ''}<br />
-                {t.skipK ? tr('{skipK} صنف ما هيتخصمش من المطبخ', { skipK: t.skipK }) : tr('كله هيتخصم من المطبخ')} · {t.skipB ? tr('{skipB} صنف ما هيتضافش للفرع', { skipB: t.skipB }) : tr('كله هيتضاف للفرع')}</div></div>
+                {t.skipK ? tr('{skipK} صنف ما بينخصم من المطبخ', { skipK: t.skipK }) : tr('كله بينخصم من المطبخ')} · {t.skipB ? tr('{skipB} صنف ما بينضاف للفرع', { skipB: t.skipB }) : tr('كله بينضاف للفرع')}</div></div>
           </div>
-          {!sheet.branch && !isDone && <div className="warn" style={{ marginBottom: 12 }}><Icon name="warn" /> {tr('الشيت "{name}" مش لاقي له فرع في السيستم. اختاره من فوق، ولو الفرع مش موجود ضيفه من صفحة الفروع الأول.', { name: sheet.name })}</div>}
-          {isDone && <div className="notice row" style={{ marginBottom: 12, flexWrap: 'wrap', gap: 10 }}><span className="grow">{tr('الشيت ده اتسجل قبل كده.')}</span>
+          {!sheet.branch && !isDone && <div className="warn" style={{ marginBottom: 12 }}><Icon name="warn" /> {tr('الشيت "{name}" ما لقينا له فرع في السيستم. اختاره من فوق، ولو الفرع مو موجود ضيفه من صفحة الفروع أول.', { name: sheet.name })}</div>}
+          {isDone && <div className="notice row" style={{ marginBottom: 12, flexWrap: 'wrap', gap: 10 }}><span className="grow">{tr('هالشيت تسجّل من قبل.')}</span>
             {isDone.request_id && <Link className="btn" to={`/inventory/orders/${isDone.request_id}`}>{tr('افتح الطلبية')}</Link>}</div>}
 
           {!isDone && <>
@@ -566,7 +566,7 @@ export default function OrderImport() {
                 <a key={k} href={'#' + k} className={filter === k ? 'on' : ''} onClick={(e) => { e.preventDefault(); setFilter(k); setStick(new Set()) }}>{lb}</a>)}
             </div>
             {rows.some(({ w }) => w.state !== 'ignored' && ['medium', 'low', 'guess'].includes(w.m?.src)) && filter !== 'ok' && <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10, gap: 10, flexWrap: 'wrap' }}>
-              <span className="sub">{tr('الأصفر: الذكاء مش متأكد. بص عليهم، غيّر الغلط، وبعدين أكّد الباقي.')}</span>
+              <span className="sub">{tr('الأصفر: الذكاء مو متأكد. شوفهم، غيّر الغلط، وبعدين أكّد الباقي.')}</span>
               <button className="btn" style={{ minHeight: 38 }} onClick={okAllReview}><Icon name="check" size={16} /> {tr('أكّد كل الأصفر')} ({rows.filter(({ w }) => w.state !== 'ignored' && ['medium', 'low', 'guess'].includes(w.m?.src)).length})</button></div>}
 
             <div className="order-list">
@@ -623,8 +623,8 @@ export default function OrderImport() {
                         <span style={{ fontWeight: 700 }} className="num">{w.stock != null ? `${qtyFmt(w.stock)} ${tn(w.item.unit) || ''}` : '—'}</span>
                       </div>
                     )}
-                    {st === 'factor' && <div className="sub" style={{ color: 'var(--red)', fontSize: 13 }}>{tr('الشيت بالـ "{unit}" والصنف في المخزن بالـ "{unit2}". اكتب الـ {unit3} الواحد فيه كام، واختار الوحدة جنبها (كيلو، حبة…). بيتحفظ للمرات الجاية.', { unit: tn(l.unit), unit2: tn(w.item.unit), unit3: tn(l.unit) })}</div>}
-                    {st === 'factor' && contentUnits(w.item).length === 1 && <div className="sub" style={{ fontSize: 12 }}>{tr('عشان تكتبه بالكيلو أو بالحبة، سجّل الـ {unit} فيه كام كيلو/حبة من بطاقة الصنف في المخزون.', { unit: tn(w.item.unit) })}</div>}
+                    {st === 'factor' && <div className="sub" style={{ color: 'var(--red)', fontSize: 13 }}>{tr('الشيت بالـ "{unit}" والصنف في المخزن بالـ "{unit2}". اكتب الـ {unit3} الواحد فيه كم، واختار الوحدة جنبها (كيلو، حبة…). ينحفظ للمرات الجاية.', { unit: tn(l.unit), unit2: tn(w.item.unit), unit3: tn(l.unit) })}</div>}
+                    {st === 'factor' && contentUnits(w.item).length === 1 && <div className="sub" style={{ fontSize: 12 }}>{tr('عشان تكتبه بالكيلو أو بالحبة، سجّل الـ {unit} فيه كم كيلو/حبة من بطاقة الصنف في المخزون.', { unit: tn(w.item.unit) })}</div>}
 
                     {w.item && st !== 'ignored' && (
                       <div className="row" style={{ gap: 14, flexWrap: 'wrap' }}>
@@ -636,12 +636,12 @@ export default function OrderImport() {
                     )}
                     <div className="row" style={{ justifyContent: 'flex-end' }}>
                       <button className="btn" style={{ minHeight: 30, padding: '0 10px', fontSize: 13 }} onClick={() => setLine(l.id, { ignore: !ov[l.id]?.ignore })}>
-                        {st === 'ignored' ? tr('رجّع السطر') : tr('تجاهل السطر ده')}</button>
+                        {st === 'ignored' ? tr('رجّع السطر') : tr('تجاهل هالسطر')}</button>
                     </div>
                   </div>
                 )
               })}
-              {shown.length === 0 && <div className="card empty">{filter === 'todo' ? tr('كله تمام في الشيت ده ✓') : tr('ما فيه حاجة هنا')}</div>}
+              {shown.length === 0 && <div className="card empty">{filter === 'todo' ? tr('كله تمام في هالشيت ✓') : tr('ما فيه شي هنا')}</div>}
             </div>
           </>}
         </>
@@ -649,13 +649,13 @@ export default function OrderImport() {
 
       {history.length > 0 && (
         <div style={{ marginTop: 28 }}>
-          <h2 style={{ fontSize: 18, marginBottom: 8 }}>{tr('اللي اترفع قبل كده')}</h2>
+          <h2 style={{ fontSize: 18, marginBottom: 8 }}>{tr('اللي انرفع من قبل')}</h2>
           <div className="card list" style={{ padding: '2px 14px' }}>
             {history.map((h) => (
               <div key={h.id} className="list-item" style={{ flexWrap: 'wrap' }}>
                 <span className="grow"><div style={{ fontWeight: 600 }}>{tn(h.branches?.name)} · {fmtDay(h.order_date)}</div>
                   <div className="sub">{tr('{lines_count} صنف · {value} د.ك', { lines_count: h.lines_count, value: kwd(h.value) })} · {h.file_name} / {h.sheet_name}</div></span>
-                {h.status === 'undone' ? <span className="pill gray">{tr('اتراجعت')}</span> : <>
+                {h.status === 'undone' ? <span className="pill gray">{tr('انلغت')}</span> : <>
                   {h.request_id && <Link className="btn" style={{ minHeight: 36 }} to={`/inventory/orders/${h.request_id}`}>{tr('عرض')}</Link>}
                   <button className="btn danger" style={{ minHeight: 36 }} disabled={!!busy} onClick={() => undo(h)}>{busy === 'undo:' + h.id ? <span className="spinner" /> : null} {tr('تراجع')}</button></>}
               </div>
@@ -677,7 +677,7 @@ export default function OrderImport() {
           <div className="sheet form">
             <div className="sheet-head"><h2 style={{ fontSize: 20 }}>{tr('اعتماد {label}', { label: grp.label })}</h2>
               <button type="button" className="icon-btn" aria-label={tr('إغلاق')} onClick={() => setConfirm(null)}><Icon name="x" /></button></div>
-            <div className="sub">{tr('كل يوم بيتسجل بتاريخه (عشان التقارير تطلع يوم يوم)، بينخصم من المطبخ وبينضاف للفرع، إلا الأصناف اللي اتجردت بعد اليوم ده.')}</div>
+            <div className="sub">{tr('كل يوم يتسجّل بتاريخه (عشان التقارير تطلع يوم يوم)، ينخصم من المطبخ وينضاف للفرع، إلا الأصناف اللي انجردت بعد هاليوم.')}</div>
             <div className="list">{grp.sheets.filter((x) => readySheets.includes(x)).map((x) => <div key={x.key} className="list-item"><span className="grow">{fmtDay(x.date)}</span><span className="sub">{tr('{ok} صنف', { ok: tally(x).ok })}</span></div>)}</div>
             <button className="btn primary block" disabled={!!busy} onClick={() => postGroup(grp)}>{busy ? <span className="spinner" /> : null} {tr('اعتماد')}</button>
           </div>
@@ -689,7 +689,7 @@ export default function OrderImport() {
           <div className="sheet form">
             <div className="sheet-head"><h2 style={{ fontSize: 20 }}>{tr('اعتماد كل الشيتات الجاهزة')}</h2>
               <button type="button" className="icon-btn" aria-label={tr('إغلاق')} onClick={() => setConfirm(null)}><Icon name="x" /></button></div>
-            <div className="sub">{tr('كل شيت بيتسجل بتاريخه، من الأقدم للأحدث. بينخصم من المطبخ وبينضاف للفرع، إلا الأصناف اللي اتجردت بعد التاريخ ده.')}</div>
+            <div className="sub">{tr('كل شيت يتسجّل بتاريخه، من الأقدم للأحدث. ينخصم من المطبخ وينضاف للفرع، إلا الأصناف اللي انجردت بعد هالتاريخ.')}</div>
             <div className="list" style={{ maxHeight: 300, overflow: 'auto' }}>
               {[...readySheets].sort((a, b) => String(a.date).localeCompare(String(b.date))).map((x) => (
                 <div key={x.key} className="list-item"><span className="grow">{tn(branchOpts.find((b) => b.id === x.branch)?.name)} · {fmtDay(x.date)}</span><span className="sub">{tr('{ok} صنف', { ok: tally(x).ok })}</span></div>))}
@@ -705,14 +705,14 @@ export default function OrderImport() {
             <div className="sheet-head"><h2 style={{ fontSize: 20 }}>{tr('اعتماد طلبية {name}', { name: tn(branchOpts.find((b) => b.id === sheet.branch)?.name) })}</h2>
               <button type="button" className="icon-btn" aria-label={tr('إغلاق')} onClick={() => setConfirm(null)}><Icon name="x" /></button></div>
             {confirm.again ? <>
-              <div className="warn"><Icon name="warn" /> {tr('الشيت ده من نفس الملف اترفع قبل كده. لو سجّلته تاني الكميات هتتخصم مرتين.')}</div>
-              <button className="btn danger block" disabled={!!busy} onClick={() => post(true)}>{busy ? <span className="spinner" /> : null} {tr('سجّله تاني برضه')}</button>
+              <div className="warn"><Icon name="warn" /> {tr('هالشيت من نفس الملف انرفع من قبل. لو سجّلته مرة ثانية الكميات بتنخصم مرتين.')}</div>
+              <button className="btn danger block" disabled={!!busy} onClick={() => post(true)}>{busy ? <span className="spinner" /> : null} {tr('سجّله مرة ثانية على كل حال')}</button>
             </> : <>
               <div>{tr('بتاريخ')} <strong>{fmtDay(sheet.date)}</strong> · {tr('{ok} صنف بقيمة', { ok: t.ok })} <strong className="num">{kwd(total)}</strong> {tr('د.ك')}</div>
               <div className="sub" style={{ lineHeight: 1.8 }}>
-                • {tr('ينخصم من المطبخ المركزي: {v} صنف', { v: t.ok - t.skipK })}{t.skipK ? ` ${tr('(ومش هيتخصم {skipK} صنف اتجردوا بعدها)', { skipK: t.skipK })}` : ''}<br />
-                • {tr('ينضاف لمخزن الفرع: {v} صنف', { v: t.ok - t.skipB })}{t.skipB ? ` ${tr('(ومش هيتضاف {skipB} صنف اتجردوا بعدها)', { skipB: t.skipB })}` : ''}<br />
-                • {tr('الطلبية تظهر في طلبات الفروع وتقرير تكلفة الفرع بتاريخها، والربط بيتحفظ للمرات الجاية.')}
+                • {tr('ينخصم من المطبخ المركزي: {v} صنف', { v: t.ok - t.skipK })}{t.skipK ? ` ${tr('(وما بينخصم {skipK} صنف انجردوا بعدها)', { skipK: t.skipK })}` : ''}<br />
+                • {tr('ينضاف لمخزن الفرع: {v} صنف', { v: t.ok - t.skipB })}{t.skipB ? ` ${tr('(وما بينضاف {skipB} صنف انجردوا بعدها)', { skipB: t.skipB })}` : ''}<br />
+                • {tr('الطلبية تظهر في طلبات الفروع وتقرير تكلفة الفرع بتاريخها، والربط ينحفظ للمرات الجاية.')}
               </div>
               <button className="btn primary block" disabled={!!busy} onClick={() => post(false)}>{busy ? <span className="spinner" /> : null} {tr('اعتماد')}</button>
             </>}

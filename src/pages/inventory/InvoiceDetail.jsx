@@ -58,7 +58,7 @@ function PackHint({ line, info, editable, onFactor, onSaved }) {
     if (mu) {
       const want = +(pk.total / mu[0]).toFixed(3)
       if (Math.abs(want - f) > 0.001) return box(<>
-        <div>{tr('الفاتورة بتقول الكرتونة فيها')} <b>{pk.n} × {fmtContent(pk.each, pk.measure, tr)}</b> = {fmtContent(pk.total, pk.measure, tr)}{tr('. والصنف متسجل بالـ{unit}', { unit })}.</div>
+        <div>{tr('الفاتورة تقول الكرتونة فيها')} <b>{pk.n} × {fmtContent(pk.each, pk.measure, tr)}</b> = {fmtContent(pk.total, pk.measure, tr)}{tr('. والصنف متسجل بالـ{unit}', { unit })}.</div>
         <div><button type="button" className="btn primary" style={{ minHeight: 34 }} onClick={() => onFactor(want)}>{tr('خلي الكرتونة =')} {want} {unit}</button></div></>)
       return null
     }
@@ -67,7 +67,7 @@ function PackHint({ line, info, editable, onFactor, onSaved }) {
       { const ug = Number(info.unit_grams || 0)
       // net weight (e.g. frozen with glaze) can be a bit under the gross weight on the invoice
       if (!ug || ug < pk.total * 0.6 || ug > pk.total * 1.05) return box(<>
-        <div>{tr('الفاتورة بتقول الكرتونة فيها')} <b>{pk.n} × {fmtContent(pk.each, pk.measure, tr)}</b> = {fmtContent(pk.total, pk.measure, tr)}{info.unit_grams ? `${tr('، ')}${tr('والمتسجل في الصنف {unit_grams}', { unit_grams: fmtContent(info.unit_grams, info.unit_measure, tr) })}` : ''}.</div>
+        <div>{tr('الفاتورة تقول الكرتونة فيها')} <b>{pk.n} × {fmtContent(pk.each, pk.measure, tr)}</b> = {fmtContent(pk.total, pk.measure, tr)}{info.unit_grams ? `${tr('، ')}${tr('والمتسجل في الصنف {unit_grams}', { unit_grams: fmtContent(info.unit_grams, info.unit_measure, tr) })}` : ''}.</div>
         <div><button type="button" className="btn primary" disabled={busy} style={{ minHeight: 34 }} onClick={() => save({ unit_grams: pk.total, unit_pieces: pk.n, unit_measure: pk.measure })}>{tr('احفظ: الكرتونة = {total} ({n} حبة)', { total: fmtContent(pk.total, pk.measure, tr), n: pk.n })}</button></div></>) }
       return null
     }
@@ -82,7 +82,7 @@ function PackHint({ line, info, editable, onFactor, onSaved }) {
 
   // weight of the stock unit is unknown: ask once, it is saved on the item
   if (!mu && unit !== 'حبة' && !Number(info.unit_grams) && !(Number(info.unit_pieces) > 1)) {
-    if (!editable) return box(<div>{tr('الـ{unit} فيه كام كيلو؟ ناقص في الصنف، والكوست ما يقدر يحسب سعر الكيلو.', { unit })}</div>)
+    if (!editable) return box(<div>{tr('الـ{unit} فيه كم كيلو؟ ناقص في الصنف، والكوست ما يقدر يحسب سعر الكيلو.', { unit })}</div>)
     const v = c || { grams: null, pieces: info.unit_pieces, measure: info.unit_measure || 'g' }
     return box(<>
       <UnitContent unit={unit} grams={v.grams} pieces={v.pieces} measure={v.measure} required compact onChange={setC} />
@@ -340,7 +340,7 @@ export default function InvoiceDetail() {
     setInv({ ...inv, status: 'reading' })
     const r = await startRead(id)
     await load()
-    if (r?.error === 'not_configured') setErr(tr('قراءة الصور لسه ما تفعّلت. المالك يحط المفتاح من صفحة الإعدادات. تقدر تدخل الأصناف يدوي.'))
+    if (r?.error === 'not_configured') setErr(tr('قراءة الصور للحين ما تفعّلت. المالك يحط المفتاح من صفحة الإعدادات. تقدر تدخل الأصناف يدوي.'))
     else if (r?.error === 'invalid_key') setErr(tr('مفتاح قراءة الفواتير غلط. المالك يغيّره من صفحة الإعدادات.'))
     else if (r?.error === 'no_credit') setErr(tr('رصيد حساب Anthropic خلص. اشحن الرصيد وجرّب من جديد.'))
     else if (r?.error === 'unreadable') setErr(tr('ما قدرنا نقرا الصورة. صوّرها من جديد بإضاءة أوضح، أو دخّل الأصناف يدوي.'))
@@ -394,7 +394,7 @@ export default function InvoiceDetail() {
       {inv.status === 'failed' && <div className="error" style={{ marginBottom: 14 }}>{inv.read_error === 'invalid_key' ? tr('مفتاح قراءة الفواتير غلط. المالك يغيّره من صفحة الإعدادات، وبعدين اضغط "اقرا الصورة من جديد".')
         : inv.read_error === 'no_credit' ? tr('رصيد حساب Anthropic خلص. اشحن الرصيد، وبعدين اضغط "اقرا الصورة من جديد".')
         : tr('ما قدرنا نقرا الفاتورة. جرّب تصورها من جديد بإضاءة أوضح، أو دخّل الأصناف يدوي.')}</div>}
-      {inv.read_error === 'not_configured' && inv.status === 'draft' && <div className="warn" style={{ marginBottom: 14 }}><Icon name="warn" /> {tr('قراءة الصور لسه ما تفعّلت (المالك يفعّلها من صفحة الإعدادات). دخّل الأصناف يدوي، والصورة محفوظة مع الفاتورة.')}</div>}
+      {inv.read_error === 'not_configured' && inv.status === 'draft' && <div className="warn" style={{ marginBottom: 14 }}><Icon name="warn" /> {tr('قراءة الصور للحين ما تفعّلت (المالك يفعّلها من صفحة الإعدادات). دخّل الأصناف يدوي، والصورة محفوظة مع الفاتورة.')}</div>}
       {dup && <div className="error" style={{ marginBottom: 14 }}><Icon name="warn" /> {tr('انتبه: نفس المورد عنده فاتورة مدخلة من قبل بنفس الرقم {dup}. لا تدخلها مرتين.', { dup })}</div>}
       {inv.received_at && <div className="notice" style={{ marginBottom: 10 }}>{tr('استلمها')} {names[inv.received_by] || '—'} · {fmtDate(inv.received_at)}{tr('. البضاعة دخلت المخزون.')}{inv.receive_note ? ` ${tr('ملاحظة: {receive_note}', { receive_note: inv.receive_note })}` : ''}</div>}
       {stage === 'review' && !canReview && <div className="notice" style={{ marginBottom: 14 }}>{tr('الفاتورة الحين عند المحاسب للمراجعة.')}</div>}

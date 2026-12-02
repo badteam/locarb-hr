@@ -44,7 +44,7 @@ export function ItemForm({ item, lookups, onClose, onSaved, presetName }) {
     const unitName = lookups.units.find((u) => u.id === f.unit_id)?.name
     const catName = lookups.categories.find((c) => c.id === f.category_id)?.name
     const needContent = f.unit_id && !isMeasureUnit(unitName) && unitName !== 'حبة' && !NONFOOD_CATS.includes(catName) && f.active
-    if (needContent && !Number(content.grams) && !(Number(content.pieces) > 1)) { setErr(tr('اكتب الـ{unitName} فيه كام حبة، أو وزنه بالكيلو أو الجرام أو اللتر، عشان السيستم يحسب الكوست', { unitName })); return }
+    if (needContent && !Number(content.grams) && !(Number(content.pieces) > 1)) { setErr(tr('اكتب الـ{unitName} فيه كم حبة، أو وزنه بالكيلو أو الجرام أو اللتر، عشان السيستم يحسب الكوست', { unitName })); return }
     setBusy(true)
     let category_id = f.category_id || null
     if (category_id === '__new') {
@@ -104,7 +104,7 @@ export function ItemForm({ item, lookups, onClose, onSaved, presetName }) {
             <option value="">{item?.id ? tr('لا') : tr('يتحدد تلقائي من الاسم')}</option>
             {prot.groups.map((g) => <option key={g.key} value={g.key}>{tn(g.name_ar)}</option>)}
           </select>
-          <div className="sub">{tr('بس للحوم والدواجن والسمك. المراقب بيقارن كام كيلو خرج من المخزون من النوع ده بكام كيلو اتباع في فودكس، وينبهك لو فيه فرق. أي حاجة تانية (خبز، بهارات، تغليف) خليها «لا».')}</div></div>
+          <div className="sub">{tr('بس للحوم والدواجن والسمك. المراقب يقارن كم كيلو طلع من المخزون من هالنوع بكم كيلو انباع في فودكس، وينبهك لو فيه فرق. أي شي ثاني (خبز، بهارات، تغليف) خلّه «لا».')}</div></div>
         <div className="field"><span className="lbl">{tr('القيمة الغذائية لكل ١٠٠ جرام')}</span>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
             {[['kcal_100', tr('سعرات')], ['protein_100', tr('بروتين')], ['carbs_100', tr('كارب')], ['fat_100', tr('دهون')]].map(([k, l]) => (
@@ -181,7 +181,7 @@ export async function fillNutrition(itemId, mode, paths) {
 export const nutritionErr = (e) => ({
   not_configured: 'قراءة الذكاء الاصطناعي ما تفعّلت. المالك يحط المفتاح من صفحة الإعدادات.',
   invalid_key: 'مفتاح الذكاء الاصطناعي غلط. غيّره من الإعدادات.', no_credit: 'رصيد حساب Anthropic خلص.',
-  no_photo: 'ما فيه صورة ملصق محفوظة. صوّر الملصق.', no_table: 'ما قدرنا نقرا جدول السعرات من الصورة. صوّر الملصق من قريب وفي نور كويس.',
+  no_photo: 'ما فيه صورة ملصق محفوظة. صوّر الملصق.', no_table: 'ما قدرنا نقرا جدول السعرات من الصورة. صوّر الملصق من قريب وفي نور زين.',
   not_food: 'هذا مو أكل (تغليف أو تنظيف)، ما له سعرات.', 'not allowed': 'ما عندك صلاحية',
 }[e] || 'صار خطأ: {e}')
 
@@ -256,9 +256,9 @@ function PriceBreakdown({ item, onFix }) {
   const row = (l, v, strong) => <div className="row"><span className="grow sub">{l}</span><span className="num" style={{ fontWeight: strong ? 700 : 500 }}>{v}</span></div>
   return (
     <div className="card form" style={{ gap: 6 }}>
-      <div style={{ fontWeight: 600 }}>{tr('حساب السعر (اللي بيستخدمه كوست الوجبات)')}</div>
+      <div style={{ fontWeight: 600 }}>{tr('حساب السعر (اللي يستخدمه كوست الوجبات)')}</div>
       {row(tr('الـ{unit} فيه', { unit: tn(item.unit) || tr('وحدة') }), grams ? `${fmtContent(grams, ml ? 'ml' : 'g', tr)}${pcs > 1 ? ` · ${tr('{pcs} حبة', { pcs })}` : ''}` : pcs ? tr('{pcs} حبة', { pcs }) : '—')}
-      {row(tr('سعر الـ{unit}', { unit: tn(item.unit) || tr('وحدة') }), price ? tr('{price} د.ك', { price: kwd(price) }) : tr('ما لوش سعر'))}
+      {row(tr('سعر الـ{unit}', { unit: tn(item.unit) || tr('وحدة') }), price ? tr('{price} د.ك', { price: kwd(price) }) : tr('ما له سعر'))}
       {grams > 0 && price > 0 && <>
         {row(tr('سعر {big}', { big }), tr('{v} د.ك', { v: kwd(price / grams * 1000) }), true)}
         {row(tr('سعر {small}', { small }), tr('{v} د.ك', { v: kwd(price / grams * 100) }), true)}
@@ -267,9 +267,9 @@ function PriceBreakdown({ item, onFix }) {
       {pcs > 1 && price > 0 && row(tr('سعر الحبة'), tr('{v} د.ك', { v: kwd(price / pcs) }))}
       {pcs > 1 && grams > 0 && row(tr('وزن الحبة'), fmtContent(grams / pcs, ml ? 'ml' : 'g', tr))}
       {Number(item.avg_cost) > 0 && grams > 0 && Math.abs(Number(item.avg_cost) - price) > 0.0005 && row(tr('متوسط التكلفة لـ{big}', { big }), tr('{v} د.ك', { v: kwd(Number(item.avg_cost) / grams * 1000) }))}
-      {!grams && !(pcs > 1) && item.unit !== 'حبة' && <div className="warn"><Icon name="warn" /> {tr('الـ{unit} فيه كام كيلو أو لتر؟ مش متسجل، فكوست الوجبات ما يقدرش يحسب سعر الكيلو.', { unit: tn(item.unit) })}
+      {!grams && !(pcs > 1) && item.unit !== 'حبة' && <div className="warn"><Icon name="warn" /> {tr('الـ{unit} فيه كم كيلو أو لتر؟ مو متسجل، فكوست الوجبات ما يقدر يحسب سعر الكيلو.', { unit: tn(item.unit) })}
         {onFix && <button className="chip" style={{ minHeight: 28, marginInlineStart: 6 }} onClick={onFix}>{tr('اكتبها')}</button>}</div>}
-      {!price && <div className="warn"><Icon name="warn" /> {tr('الصنف ما لوش سعر. ارفع فاتورة قديمة من «تسعير من فواتير قديمة».')}</div>}
+      {!price && <div className="warn"><Icon name="warn" /> {tr('الصنف ما له سعر. ارفع فاتورة قديمة من «تسعير من فواتير قديمة».')}</div>}
     </div>
   )
 }
@@ -319,8 +319,8 @@ function ItemGallery({ item, canEdit, onChanged }) {
     setBusy('read')
     const r = await fillNutrition(item.id, 'label', paths.slice(0, 4))
     setBusy('')
-    if (r?.ok) setMsg({ ok: tr('اتحدثت الصور واتقرت القيم الغذائية والمكونات من جديد'), err: '' })
-    else setMsg({ ok: tr('الصور اتحفظت'), err: tr(nutritionErr(r?.error), { e: r?.error }) })
+    if (r?.ok) setMsg({ ok: tr('تحدّثت الصور وانقرت القيم الغذائية والمكونات من جديد'), err: '' })
+    else setMsg({ ok: tr('الصور انحفظت'), err: tr(nutritionErr(r?.error), { e: r?.error }) })
     refreshProductImages(); setSel(0); await load(); onChanged?.()
   }
   const makeMain = async (p) => {
@@ -360,7 +360,7 @@ function ItemGallery({ item, canEdit, onChanged }) {
   const undoBar = undo && (
     <div role="status" style={{ position: 'fixed', insetInline: 12, bottom: 'calc(16px + env(safe-area-inset-bottom))', zIndex: 95, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
       <div className="row" style={{ gap: 12, background: '#1F2A22', color: '#fff', borderRadius: 12, padding: '10px 14px', boxShadow: '0 6px 20px rgba(0,0,0,.25)', pointerEvents: 'auto' }}>
-        <span>{tr('اتمسحت الصورة')}</span>
+        <span>{tr('انمسحت الصورة')}</span>
         <button type="button" className="btn" style={{ minHeight: 32 }} onClick={unhide}>{tr('تراجع')}</button>
       </div>
     </div>)
@@ -657,7 +657,7 @@ function ResetStock({ lookups, onClose, onDone }) {
           <label className="check"><input type="radio" name="m" checked={!all} onChange={() => { setMode('qty'); setSure(false) }} /> {tr('الكميات بس (الأصناف تبقى)')}</label>
           <label className="check"><input type="radio" name="m" checked={all} onChange={() => { setMode('items'); setSure(false) }} /> {tr('الكميات وكل الأصناف (أبدأ القائمة من جديد)')}</label></div>
         {all ? <div className="error">{tr('كل الأصناف بتختفي من المخزون والطلبات والجرد وقراءة الفواتير، وكل الكميات بترجع صفر. الفواتير والطلبات القديمة تبقى محفوظة بأسماء أصنافها. بعدها تضيف الأصناف من جديد بالجرد بالصورة أو "صنف جديد".')}</div>
-          : <div className="error">{tr('كل الكميات بترجع صفر. الأصناف والأسعار والفواتير ما تنمسح، وسجل الحركات يفضل محفوظ.')}</div>}
+          : <div className="error">{tr('كل الكميات بترجع صفر. الأصناف والأسعار والفواتير ما تنمسح، وسجل الحركات يظل محفوظ.')}</div>}
         {all ? <label className="check"><input type="checkbox" checked={keepPhoto} onChange={(e) => setKeepPhoto(e.target.checked)} /> {tr('خلّي الأصناف اللي دخلت بالجرد بالصورة (أسماءها جديدة وصحيحة)')}</label>
           : <div className="field"><label htmlFor="rp">{tr('المكان')}</label>
             <select id="rp" className="input" value={place} onChange={(e) => setPlace(e.target.value)}>
@@ -814,7 +814,7 @@ export default function Inventory() {
                     <div><div style={{ fontWeight: 500 }}>{itemNames(i, lang)[0]}{orderRule[i.id] && <span className={'pill ' + (orderRule[i.id] === 'paused' ? 'amber' : 'gray')} style={{ fontSize: 11, padding: '0 6px', marginInlineStart: 6 }}>{orderRule[i.id] === 'paused' ? tr('موقوف للفروع') : tr('مخفي عن الفروع')}</span>}</div><div className="cell-sub">{itemNames(i, lang)[1]}</div>
                       {i.kcal_100 != null ? <div className="cell-sub">{Math.round(i.kcal_100)} {tr('سعرة/١٠٠غ · ب {v} · ك {v2} · د {v3}', { v: Number(i.protein_100 ?? 0).toFixed(0), v2: Number(i.carbs_100 ?? 0).toFixed(0), v3: Number(i.fat_100 ?? 0).toFixed(0) })}{nutSource(i.nutrition_source) ? <> · <span className={'pill ' + nutSource(i.nutrition_source).cls} style={{ fontSize: 11, padding: '0 6px' }}>{tr(nutSource(i.nutrition_source).label)}</span></> : null}</div>
                         : <div className="cell-sub" style={{ color: 'var(--amber)' }}>{tr('بدون سعرات')}</div>}
-                      {needsContent(i) ? <div className="cell-sub" style={{ color: 'var(--amber)' }}>{tr('الـ{unit} فيه كام حبة أو كيلو؟ ناقص', { unit: tn(i.unit) })}</div>
+                      {needsContent(i) ? <div className="cell-sub" style={{ color: 'var(--amber)' }}>{tr('الـ{unit} فيه كم حبة أو كيلو؟ ناقص', { unit: tn(i.unit) })}</div>
                         : (i.unit_grams || Number(i.unit_pieces) > 1) && !isMeasureUnit(i.unit) ? <div className="cell-sub">{tr('الـ{unit}', { unit: tn(i.unit) })} = {[Number(i.unit_pieces) > 1 && tr('{unit_pieces} حبة', { unit_pieces: Number(i.unit_pieces) }), i.unit_grams && fmtContent(i.unit_grams, i.unit_measure, tr)].filter(Boolean).join(' · ')}</div> : null}</div></div></td>
                   <td className="sub">{tn(i.category)}</td>
                   <td><span className="num" style={{ fontWeight: 600, color: qtyOf(i) < 0 ? 'var(--red)' : undefined }}>{qtyFmt(qtyOf(i))}</span> <span className="sub">{tn(i.unit)}</span></td>

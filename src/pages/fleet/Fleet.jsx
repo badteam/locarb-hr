@@ -141,9 +141,9 @@ export default function Fleet() {
 
       {!demo && approved.length === 0 ? (
         <div className="card form" style={{ maxWidth: 640 }}>
-          <h2 style={{ fontSize: 20 }}>لسه ما فيه سيارة موصولة</h2>
+          <h2 style={{ fontSize: 20 }}>للحين ما فيه سيارة موصولة</h2>
           <p className="sub" style={{ margin: 0, fontSize: 14, lineHeight: 1.8 }}>
-            الصفحة جاهزة. أول ما الداش كام في أول سيارة تتصل، هتظهر هنا على الخريطة، وتوصلك تنبيهات تشغيل المحرك وإيقافه والسرعة الزايدة والتدخين والجوال والنعاس على جرس الإشعارات.
+            الصفحة جاهزة. أول ما الداش كام في أول سيارة تتصل، بتطلع هنا على الخريطة، وتوصلك تنبيهات تشغيل المحرك وإيقافه والسرعة الزايدة والتدخين والجوال والنعاس على جرس الإشعارات.
           </p>
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <button className="btn primary" onClick={() => setDemo(true)}>شوف مثال تجريبي بـ ١٨ سيارة</button>

@@ -71,7 +71,7 @@ export default function UnitContent({ unit, grams, pieces, measure, onChange, re
   const g = total(st, pieces), pcs = Number(pieces) || 0
   return (
     <div className="form" style={{ gap: 8, background: required && !ok ? '#FFFBEB' : '#F7F9F5', borderRadius: 10, padding: compact ? 8 : 10 }}>
-      <span className="lbl" style={{ fontSize: compact ? 13 : undefined }}>{tr('الـ{u} الواحد فيه كام؟', { u })}{required ? tr(' (مهم لحساب الكوست)') : ''}</span>
+      <span className="lbl" style={{ fontSize: compact ? 13 : undefined }}>{tr('الـ{u} الواحد فيه كم؟', { u })}{required ? tr(' (مهم لحساب الكوست)') : ''}</span>
       <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
         <span className="sub" style={{ minWidth: 70 }}>{tr('عدد الحبات')}</span>
         <input className="input num" style={{ width: 90 }} type="number" step="1" min="0" value={pieces ?? ''} placeholder={tr('مثلاً 6')}
@@ -91,7 +91,7 @@ export default function UnitContent({ unit, grams, pieces, measure, onChange, re
       </div>
       {(g > 0 || pcs > 1) && <div className="sub" style={{ fontSize: 12 }}>
         {tr('= الـ{u} فيه', { u })} {pcs > 1 ? tr('{pcs} حبة', { pcs }) : ''}{pcs > 1 && g > 0 ? ' · ' : ''}{g > 0 ? fmtContent(g, st.mu === 'l' || st.mu === 'ml' ? 'ml' : 'g', tr) : ''}{pcs > 1 && g > 0 ? ` ${tr('(الحبة {v})', { v: fmtContent(g / pcs, st.mu === 'l' || st.mu === 'ml' ? 'ml' : 'g', tr) })}` : ''}</div>}
-      {!compact && <div className="sub">{tr('اكتب عدد الحبات لو بتستخدمه بالحبة (كيس خبز فيه 6 حبات)، والوزن لو بتستخدمه بالجرام (كرتونة جمبري 10 كيلو). لو تعرف الاتنين اكتبهم، عشان السعرات تتحسب صح.')}</div>}
+      {!compact && <div className="sub">{tr('اكتب عدد الحبات لو تستخدمه بالحبة (كيس خبز فيه 6 حبات)، والوزن لو تستخدمه بالجرام (كرتونة جمبري 10 كيلو). لو تعرف الثنين اكتبهم، عشان السعرات تتحسب صح.')}</div>}
     </div>
   )
 }

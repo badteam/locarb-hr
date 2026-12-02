@@ -41,7 +41,7 @@ function stockPrice(line, item, packFactor) {
   if (perKilo) {
     const g = Number(item.unit_grams)
     if (g) return { price: price * g / 1000, how: ['الفاتورة بالكيلو، والـ{unit} = {g}', { unit, g: { g, m: item.unit_measure } }] }
-    return { price: 0, skip: ['الفاتورة بسعر الكيلو، والـ{unit} مش معروف وزنه. اكتب وزنه في الصنف وارفعها تاني', { unit }] }
+    return { price: 0, skip: ['الفاتورة بسعر الكيلو، والـ{unit} مو معروف وزنه. اكتب وزنه في الصنف وارفعها مرة ثانية', { unit }] }
   }
   if (itemCarton) return { price, ...(w ? { grams: w, measure: wm, ...(pk ? { pieces: pk.n } : {}) } : {}) }
   if (pk && invCarton) return { price: price / pk.n, how: ['الكرتونة فيها {n} {unit}', { n: pk.n, unit }], grams: pk.each, measure: pk.measure }
@@ -49,8 +49,8 @@ function stockPrice(line, item, packFactor) {
 }
 
 const ST = {
-  set: ['اتسعّر', 'ok'], has: ['عنده سعر من قبل', 'gray'], done: ['اتسعّر من فاتورة قبلها', 'gray'],
-  confirm: ['هو ده الصنف؟', 'amber'], wrong: ['مش هو، اتساب', 'gray'], zero: ['السعر صفر في الفاتورة', 'gray'], skip: ['محتاج وزن الوحدة', 'amber'], none: ['مش موجود في المخزون', 'amber'], undone: ['اتلغى', 'gray'],
+  set: ['تسعّر', 'ok'], has: ['عنده سعر من قبل', 'gray'], done: ['تسعّر من فاتورة قبلها', 'gray'],
+  confirm: ['هذا هو الصنف؟', 'amber'], wrong: ['مو هو، انترك', 'gray'], zero: ['السعر صفر في الفاتورة', 'gray'], skip: ['محتاج وزن الوحدة', 'amber'], none: ['مو موجود في المخزون', 'amber'], undone: ['انلغى', 'gray'],
 }
 
 export default function PriceFill() {
@@ -75,7 +75,7 @@ export default function PriceFill() {
         const key = x.id
         if (started.current.has(key)) continue
         started.current.add(key)
-        setJobs((l) => (l.some((j) => j.key === key) ? l : [...l, { key, name: tr('فاتورة اترفعت قبل كده'), id: x.id, state: tr('بيقارن الأسعار…') }]))
+        setJobs((l) => (l.some((j) => j.key === key) ? l : [...l, { key, name: tr('فاتورة انرفعت من قبل'), id: x.id, state: tr('يقارن الأسعار…') }]))
         queue.current = queue.current.then(() => apply(key, x.id))
       }
     })
@@ -94,7 +94,7 @@ export default function PriceFill() {
         setJobs((l) => [...l, { key, name: file.name, state: tr('بشوف كم فاتورة في الملف…') }])
         try { parts = await splitPdf(file, { kind: 'invoices', employeeId: access.employee?.id, onState: (t) => upd(key, { state: t }) }) }
         catch (e) {
-          const m = e.message === 'no_credit' ? tr('رصيد قارئ الفواتير خلص') : e.message === 'not_configured' ? tr('قارئ الفواتير مش متفعّل') : tr('ما قدرت أفتح الـ PDF: ') + (e.message || e)
+          const m = e.message === 'no_credit' ? tr('رصيد قارئ الفواتير خلص') : e.message === 'not_configured' ? tr('قارئ الفواتير مو متفعّل') : tr('ما قدرت أفتح الـ PDF: ') + (e.message || e)
           upd(key, { state: null, error: m }); continue
         }
         setJobs((l) => l.filter((j) => j.key !== key))
@@ -124,8 +124,8 @@ export default function PriceFill() {
       await supabase.from('purchase_invoices').update({ image_paths: paths }).eq('id', inv.id)
       upd(key, { state: tr('قاعد يقرا الفاتورة…'), id: inv.id })
       const r = await startRead(inv.id)
-      if (r?.error) throw new Error(r.error === 'no_credit' ? tr('رصيد قارئ الفواتير خلص') : r.error === 'not_configured' ? tr('قارئ الفواتير مش متفعّل') : r.error)
-      upd(key, { state: tr('بيقارن الأسعار…') })
+      if (r?.error) throw new Error(r.error === 'no_credit' ? tr('رصيد قارئ الفواتير خلص') : r.error === 'not_configured' ? tr('قارئ الفواتير مو متفعّل') : r.error)
+      upd(key, { state: tr('يقارن الأسعار…') })
       return inv.id
     } catch (e) { upd(key, { state: null, error: e.message || String(e) }); return null }
   }
@@ -135,7 +135,7 @@ export default function PriceFill() {
       const { data: inv } = await supabase.from('purchase_invoices')
         .select('id,invoice_no,invoice_date,supplier_id,total_read,supplier_name_read,suppliers(name),purchase_invoice_lines(id,line_no,raw_name,qty,unit_text,unit_price,item_id,match_score,pack_factor,inv_items!purchase_invoice_lines_item_id_fkey(id,name_ar,last_price,avg_cost,alert_base_price,unit_grams,unit_measure,inv_units(name)))')
         .eq('id', id).single()
-      if (!inv) throw new Error(tr('ما قدرتش أفتح الفاتورة بعد القراءة'))
+      if (!inv) throw new Error(tr('ما قدرت أفتح الفاتورة بعد القراءة'))
       const head = { supplier: inv.suppliers?.name || inv.supplier_name_read || tr('مورد غير معروف'), supplier_id: inv.supplier_id, no: inv.invoice_no, date: inv.invoice_date, total: inv.total_read }
 
       // same invoice uploaded before (as a real invoice, or already used for prices)?
@@ -150,7 +150,7 @@ export default function PriceFill() {
       }
       if (dup) {
         await supabase.from('purchase_invoices').update({ status: 'rejected', notes: 'تسعير فقط: فاتورة متدبلة' }).eq('id', id)
-        upd(key, { state: null, head, dup: dup.price_only ? tr('اترفعت قبل كده للتسعير') : tr('موجودة في فواتير الموردين'), rows: [] })
+        upd(key, { state: null, head, dup: dup.price_only ? tr('انرفعت من قبل للتسعير') : tr('موجودة في فواتير الموردين'), rows: [] })
         return
       }
 
@@ -247,16 +247,16 @@ export default function PriceFill() {
   return (
     <div style={{ maxWidth: 900 }}>
       <div className="page-head"><div><h1>{tr('تسعير من فواتير قديمة')}</h1>
-        <div className="sub">{tr('ارفع فواتير قديمة. السيستم ياخد منها')} <b>{tr('الأسعار بس')}</b>: {tr('الكميات ما تدخلش المخزون، والفاتورة ما تتحسبش عليك فلوس.')}</div></div>
+        <div className="sub">{tr('ارفع فواتير قديمة. السيستم ياخذ منها')} <b>{tr('الأسعار بس')}</b>: {tr('الكميات ما تدخل المخزون، والفاتورة ما تنحسب عليك فلوس.')}</div></div>
         <Link className="btn" to="/inventory">{tr('رجوع للمخزون')}</Link></div>
 
       <div className="card" style={{ marginBottom: 14 }}>
         <ul className="sub" style={{ margin: 0, paddingInlineStart: 18, lineHeight: 1.9 }}>
-          <li>{tr('الصنف اللي')} <b>{tr('عنده سعر')}</b> {tr('في المخزون: ما يتغيرش.')}</li>
-          <li>{tr('الصنف اللي')} <b>{tr('ما لوش سعر')}</b>: {tr('ياخد السعر من الفاتورة، مرة واحدة بس، حتى لو الصنف متكرر في كذا فاتورة.')}</li>
-          <li>{tr('الفاتورة')} <b>{tr('المتدبلة')}</b> ({tr('نفس المورد ونفس الرقم، أو نفس التاريخ والمبلغ): تتقال لك ومش بتتقرا.')}</li>
-          <li>{tr('لو اسم الصنف في الفاتورة')} <b>{tr('مش متأكد منه')}</b>{tr('، ')}{tr('بيسألك «هو ده الصنف؟» قبل ما يحط السعر.')}</li>
-          <li>{tr('لو الفاتورة بالكرتونة ومكتوب «10 × 1 كغ»، بيحوّل السعر لسعر وحدة المخزون (الكيلو أو الكيس).')}</li>
+          <li>{tr('الصنف اللي')} <b>{tr('عنده سعر')}</b> {tr('في المخزون: ما يتغيّر.')}</li>
+          <li>{tr('الصنف اللي')} <b>{tr('ما له سعر')}</b>: {tr('ياخذ السعر من الفاتورة، مرة واحدة بس، حتى لو الصنف متكرر في كذا فاتورة.')}</li>
+          <li>{tr('الفاتورة')} <b>{tr('المكررة')}</b> ({tr('نفس المورد ونفس الرقم، أو نفس التاريخ والمبلغ): نقول لك وما تنقرا.')}</li>
+          <li>{tr('لو اسم الصنف في الفاتورة')} <b>{tr('مو متأكد منه')}</b>{tr('، ')}{tr('يسألك «هذا هو الصنف؟» قبل ما يحط السعر.')}</li>
+          <li>{tr('لو الفاتورة بالكرتونة ومكتوب «10 × 1 كغ»، يحوّل السعر لسعر وحدة المخزون (الكيلو أو الكيس).')}</li>
         </ul>
       </div>
 
@@ -266,11 +266,11 @@ export default function PriceFill() {
       </label>
 
       {all.length > 0 && <div className="grid stats" style={{ marginBottom: 14 }}>
-        <div className="card stat"><div className="label">{tr('اتسعّر')}</div><div className="value num" style={{ color: 'var(--ok)' }}>{n('set')}</div></div>
-        <div className="card stat"><div className="label">{tr('عنده سعر (ما اتغيرش)')}</div><div className="value num">{n('has') + n('done')}</div></div>
+        <div className="card stat"><div className="label">{tr('تسعّر')}</div><div className="value num" style={{ color: 'var(--ok)' }}>{n('set')}</div></div>
+        <div className="card stat"><div className="label">{tr('عنده سعر (ما تغيّر)')}</div><div className="value num">{n('has') + n('done')}</div></div>
         {n('confirm') > 0 && <div className="card stat" style={{ borderColor: '#F3DDA8' }}><div className="label">{tr('محتاج تأكيد منك')}</div><div className="value num" style={{ color: 'var(--amber)' }}>{n('confirm')}</div></div>}
-        <div className="card stat"><div className="label">{tr('مش موجود في المخزون')}</div><div className="value num" style={{ color: n('none') ? 'var(--amber)' : undefined }}>{n('none')}</div></div>
-        <div className="card stat"><div className="label">{tr('فواتير متدبلة')}</div><div className="value num">{jobs.filter((j) => j.dup).length}</div></div>
+        <div className="card stat"><div className="label">{tr('مو موجود في المخزون')}</div><div className="value num" style={{ color: n('none') ? 'var(--amber)' : undefined }}>{n('none')}</div></div>
+        <div className="card stat"><div className="label">{tr('فواتير مكررة')}</div><div className="value num">{jobs.filter((j) => j.dup).length}</div></div>
       </div>}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -280,7 +280,7 @@ export default function PriceFill() {
               <span className="grow"><div style={{ fontWeight: 600 }}>{j.head ? j.head.supplier : j.name}</div>
                 <div className="sub">{j.head ? [j.head.no && tr('رقم {no}', { no: j.head.no }), j.head.date && fmtDate(j.head.date), j.head.total != null && tr('{total} د.ك', { total: kwd(j.head.total) })].filter(Boolean).join(' · ') : j.name}</div></span>
               {j.state && <span className="sub"><span className="spinner" /> {j.state}</span>}
-              {j.dup && <span className="pill amber">{tr('متدبلة: {dup}، ما اتقرتش', { dup: j.dup })}</span>}
+              {j.dup && <span className="pill amber">{tr('مكررة: {dup}، ما انقرت', { dup: j.dup })}</span>}
               {j.rows && !j.dup && <span className="pill ok">{tr('{n} سعر جديد', { n: j.rows.filter((r) => r.st === 'set').length })}</span>}
             </div>
             {j.error && <div className="error">{tr(j.error)}</div>}
@@ -294,7 +294,7 @@ export default function PriceFill() {
                   <td><span className={'pill ' + ST[r.st][1]}>{tr(ST[r.st][0])}</span>
                     {r.st === 'confirm' && <div className="row" style={{ gap: 6, marginTop: 6 }}>
                       <button className="chip on" style={{ minHeight: 28 }} onClick={() => confirm(j.key, i, true)}>{tr('أيوه، حط السعر')}</button>
-                      <button className="chip" style={{ minHeight: 28 }} onClick={() => confirm(j.key, i, false)}>{tr('مش هو')}</button>
+                      <button className="chip" style={{ minHeight: 28 }} onClick={() => confirm(j.key, i, false)}>{tr('مو هو')}</button>
                       <button className="chip" style={{ minHeight: 28 }} onClick={() => setPicking({ key: j.key, i })}>{tr('اختار غيره')}</button></div>}
                     {r.st === 'set' && <button className="chip" style={{ minHeight: 28, marginInlineStart: 6 }} onClick={() => undo(j.key, i)}>{tr('تراجع')}</button>}
                     {r.st !== 'confirm' && <div style={{ marginTop: 6 }}>

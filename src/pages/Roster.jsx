@@ -102,7 +102,7 @@ export default function Roster() {
     }
     undo.current.push(before); if (undo.current.length > 30) undo.current.shift(); setUndoN(undo.current.length)
     setStatus('محفوظ ✓' + (data?.notified ? ` · وصل إشعار لـ ${data.notified} موظف` : '')
-      + (data?.past_days ? ` · راجعت بصمات ${data.past_days} يوم فات على الجدول الجديد` + (data.fixed ? ` واتعدّل ${data.fixed} (تأخير / برا الفرع / نسيان بصمة)` : ' وكانت كلها سليمة') : ''))
+      + (data?.past_days ? ` · راجعت بصمات ${data.past_days} يوم فات على الجدول الجديد` + (data.fixed ? ` وتعدّل ${data.fixed} (تأخير / برا الفرع / نسيان بصمة)` : ' وكانت كلها سليمة') : ''))
   }, [])
   const queue = useCallback((list) => {
     setRows((cur) => {
@@ -311,7 +311,7 @@ export default function Roster() {
             </div>)}
           <div className="sub" style={{ marginTop: 6 }}>
             {published && <>تعديل يوم فات يخلّي السيستم يراجع بصماته على الجدول الجديد (التأخير، برا الفرع، نسيان البصمة، الإضافي) لوحده. </>}
-            {tool ? 'دوس على الأيام (أو اسحب بالماوس) عشان تحطه. ' : 'دوس على أي يوم عشان تعدله أو تحط مريض وتلقى بديل. دوس على اسم الموظف لنقل الفرع أو تكرار الأسبوع. '}
+            {tool ? 'اضغط على الأيام (أو اسحب بالماوس) عشان تحطه. ' : 'اضغط على أي يوم عشان تعدله أو تحط مريض وتلقى بديل. اضغط على اسم الموظف لنقل الفرع أو تكرار الأسبوع. '}
             <span style={{ fontWeight: 600 }}>{status}</span>
           </div>
         </div>
@@ -466,7 +466,7 @@ function CellSheet({ cell, row, tpls, branches, bmap, emap, leave, onClose, save
           <button className="btn primary block" disabled={busy || (kind === 'work' && (!branch || !start || !end))} onClick={() => doSave([thisChange()])}>حفظ</button>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12 }}>
-            <strong style={{ fontSize: 14 }}>ما بيجي؟</strong>
+            <strong style={{ fontSize: 14 }}>ما راح يجي؟</strong>
             <div className="chips">
               {['sick', 'leave', 'off'].map((k) => <button key={k} type="button" className={'chip' + (absent === k ? ' on' : '')} onClick={() => setAbsent(k)}>{KIND_LABEL[k]}</button>)}
             </div>
@@ -583,7 +583,7 @@ function TemplatesSheet({ tpls, onClose, reload }) {
     const { error } = edit.id ? await supabase.from('roster_templates').update(row).eq('id', edit.id) : await supabase.from('roster_templates').insert(row)
     if (error) setErr(errMsg(error)); else { setEdit(null); reload() }
   }
-  const hide = async (t) => { if (!confirm(`تخفي شفت "${t.name}"؟ الأيام المحطوط فيها تبقى زي ما هي.`)) return; await supabase.from('roster_templates').update({ active: false }).eq('id', t.id); reload() }
+  const hide = async (t) => { if (!confirm(`تخفي شفت "${t.name}"؟ الأيام المحطوط فيها تبقى مثل ما هي.`)) return; await supabase.from('roster_templates').update({ active: false }).eq('id', t.id); reload() }
   return (
     <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="sheet form">
