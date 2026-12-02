@@ -63,6 +63,7 @@ import IdCards from './pages/IdCards.jsx'
 import InstallBar from './components/InstallBar.jsx'
 import Cvs from './pages/Cvs.jsx'
 import VerifyCard from './pages/VerifyCard.jsx'
+import Equipment, { EquipmentReports, EquipmentReport, EquipmentUnit } from './pages/equipment/Equipment.jsx'
 import { registerSW, refreshPushOwner } from './lib/push.js'
 
 // sections that are their own app (سند, GPS) keep their own notifications: only the ones whose link points into them
@@ -107,8 +108,8 @@ function useBadges(enabled, path) {
   return b
 }
 
-const BRANCH_PATHS = ['/inventory/orders', '/inventory/stock', '/inventory/count']
-const ADMIN_PATHS = ['/roster', '/messages', '/id-cards', '/cvs', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
+const BRANCH_PATHS = ['/inventory/orders', '/inventory/stock', '/inventory/count', '/equipment/u/']
+const ADMIN_PATHS = ['/equipment', '/roster', '/messages', '/id-cards', '/cvs', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
 
 // a page this account can't open (or an old link): say so instead of silently jumping to the home page
 function NotAllowed() {
@@ -178,6 +179,7 @@ function Shell() {
   const canDev = can('view_devices') || can('open_doors') || can('manage_devices')
   const canFleet = can('fleet_view') || can('fleet_manage')
   const canSanad = can('monitor_view') || can('monitor_manage')
+  const canEquip = access.is_owner || can('manage_equipment') || can('equipment_alerts')
   const section = location.pathname.startsWith('/inventory') ? 'inv' : location.pathname.startsWith('/devices') ? 'dev' : location.pathname.startsWith('/fleet') ? 'fleet' : location.pathname.startsWith('/monitor') ? 'monitor' : 'hr'
 
   const hrNav = [
@@ -201,6 +203,7 @@ function Shell() {
     { to: '/documents', icon: 'warn', label: tr('مستندات الموظفين'), show: can('manage_documents') },
     { to: '/branch-docs', icon: 'doc', label: tr('تراخيص الفروع'), show: canBranchDocs },
     { to: '/maintenance', icon: 'gear', label: tr('الصيانة'), show: canBranchDocs },
+    { to: '/equipment', icon: 'tablet', label: tr('المعدات والأعطال'), show: canEquip },
     { to: '/transactions', icon: 'list', label: tr('المعاملات الحكومية'), show: canTx },
     { to: '/employees', icon: 'users', label: tr('الموظفين'), show: can('view_employees') || can('manage_employees') },
     { to: '/branches', icon: 'branch', label: tr('الفروع'), show: can('manage_branches') },
@@ -306,6 +309,10 @@ function Shell() {
           {can('manage_documents') && <Route path="/documents" element={<AllDocuments />} />}
           {canBranchDocs && <Route path="/branch-docs" element={<BranchDocs />} />}
           {canBranchDocs && <Route path="/maintenance" element={<Maintenance />} />}
+          {canEquip && <Route path="/equipment" element={<Equipment />} />}
+          {canEquip && <Route path="/equipment/reports" element={<EquipmentReports />} />}
+          <Route path="/equipment/reports/:id" element={<EquipmentReport />} />
+          <Route path="/equipment/u/:code" element={<EquipmentUnit />} />
           {canTx && <Route path="/transactions" element={<Transactions />} />}
           {canSmart && <Route path="/smart-upload" element={<SmartUpload />} />}
           {canLocation && <Route path="/branch-location" element={<BranchLocation />} />}
