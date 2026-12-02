@@ -17,9 +17,9 @@ const KINDS = {
   micro: { ar: 'مايكرويف', en: 'Microwave', icon: '📡' }, other: { ar: 'جهاز ثاني', en: 'Equipment', icon: '🔧' },
 }
 const STATIONS = { grill: 'ستيشن الجريل', cold: 'الستيشن البارد', hot: 'الطبخ الحار', prep: 'التحضير', barista: 'الباريستا', cashier: 'الكاشير', storage: 'المخزن', other: 'ثاني' }
-const STATUS = { ok: ['شغال', 'ok'], issue: ['فيه مشكلة', 'amber'], broken: ['بايظ', 'red'], repair: ['في الصيانة', 'blue'], retired: ['مستبعد', 'gray'] }
-const RSTATUS = { open: ['مفتوح', 'red'], repair: ['في الصيانة', 'blue'], fixed: ['اتصلّح', 'ok'], closed: ['مقفول', 'gray'] }
-const RKIND = { broken: 'بايظ / واقف', issue: 'شغال بس فيه مشكلة', missing: 'ناقصه شي' }
+const STATUS = { ok: ['شغال', 'ok'], issue: ['فيه مشكلة', 'amber'], broken: ['خربان', 'red'], repair: ['في الصيانة', 'blue'], retired: ['مستبعد', 'gray'] }
+const RSTATUS = { open: ['مفتوح', 'red'], repair: ['في الصيانة', 'blue'], fixed: ['تصلّح', 'ok'], closed: ['مقفول', 'gray'] }
+const RKIND = { broken: 'خربان / واقف', issue: 'شغال بس فيه مشكلة', missing: 'ناقصه شي' }
 const money = (n) => (n == null ? '' : Number(n).toFixed(3))
 const kindName = (k) => KINDS[k]?.ar || k
 const temp = (u) => (u.min_temp != null && u.max_temp != null ? `${u.min_temp} – ${u.max_temp}°C` : u.max_temp != null ? `${u.max_temp}°C أو أبرد` : '')
@@ -27,7 +27,7 @@ const temp = (u) => (u.min_temp != null && u.max_temp != null ? `${u.min_temp} �
 // staff-facing words (the QR page) in the employee's language
 const W = {
   'وش المشكلة؟': { en: "What's the problem?", hi: 'क्या समस्या है?', ne: 'के समस्या छ?' },
-  'بايظ / واقف': { en: 'Broken / stopped', hi: 'खराब / बंद', ne: 'बिग्रियो / बन्द' },
+  'خربان / واقف': { en: 'Broken / stopped', hi: 'खराब / बंद', ne: 'बिग्रियो / बन्द' },
   'شغال بس فيه مشكلة': { en: 'Working but has a problem', hi: 'चल रहा है पर समस्या है', ne: 'चलिरहेको छ तर समस्या छ' },
   'ناقصه شي': { en: 'Something is missing', hi: 'कुछ कमी है', ne: 'केही नपुगेको छ' },
   'صوّر المشكلة': { en: 'Take a photo of the problem', hi: 'समस्या की फोटो लें', ne: 'समस्याको फोटो खिच्नुहोस्' },
@@ -258,7 +258,7 @@ export default function Equipment() {
       <Tabs on="units" />
       <div className="grid stats" style={{ marginBottom: 16 }}>
         <div className="card stat"><div className="label">الأجهزة</div><div className="value">{(units || []).filter((u) => !branch || u.branch_id === branch).length}</div></div>
-        <div className="card stat"><div className="label">بايظة</div><div className="value" style={{ color: 'var(--red)' }}>{c('broken')}</div></div>
+        <div className="card stat"><div className="label">خربانة</div><div className="value" style={{ color: 'var(--red)' }}>{c('broken')}</div></div>
         <div className="card stat"><div className="label">فيها مشكلة / في الصيانة</div><div className="value" style={{ color: 'var(--amber)' }}>{c('issue') + c('repair')}</div></div>
         <Link to="/equipment/reports" className="card stat" style={{ textDecoration: 'none', color: 'inherit' }}><div className="label">بلاغات مفتوحة</div><div className="value">{open.length}{open.some((r) => r.urgent) ? ' 🚨' : ''}</div></Link>
       </div>
@@ -418,7 +418,7 @@ export function EquipmentReport() {
       {manage && !done && <div className="card" style={{ marginBottom: 12 }}>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           {r.status === 'open' && <button className="btn" disabled={busy} onClick={() => setStatus('repair')}>🔧 في الصيانة</button>}
-          <button className="btn primary" disabled={busy} onClick={() => setAct(act === 'fixed' ? null : 'fixed')}>✅ اتصلّح</button>
+          <button className="btn primary" disabled={busy} onClick={() => setAct(act === 'fixed' ? null : 'fixed')}>✅ تصلّح</button>
           <button className="btn" disabled={busy} onClick={() => setAct(act === 'closed' ? null : 'closed')}>مو مشكلة / إقفال</button>
         </div>
         {act && <div className="form" style={{ marginTop: 10 }}>
@@ -435,7 +435,7 @@ export function EquipmentReport() {
 
       <div className="card">
         <div style={{ fontWeight: 600, marginBottom: 6 }}>السجل</div>
-        {ev.map((e) => <div key={e.id} className="sub" style={{ padding: '3px 0' }}>• {fmtDate(e.at)} {fmtTime(e.at)} · {({ reported: 'بلاغ', reported_again: 'بلاغ مكرر', repair: 'في الصيانة', fixed: 'اتصلّح', closed: 'انقفل', open: 'انفتح من جديد', food_moved: 'الأكل انتقل' })[e.kind] || e.kind}{e.by?.full_name ? ` · ${e.by.full_name}` : ''}{e.note ? ` · ${e.note}` : ''}</div>)}
+        {ev.map((e) => <div key={e.id} className="sub" style={{ padding: '3px 0' }}>• {fmtDate(e.at)} {fmtTime(e.at)} · {({ reported: 'بلاغ', reported_again: 'بلاغ مكرر', repair: 'في الصيانة', fixed: 'تصلّح', closed: 'انقفل', open: 'انفتح من جديد', food_moved: 'الأكل انتقل' })[e.kind] || e.kind}{e.by?.full_name ? ` · ${e.by.full_name}` : ''}{e.note ? ` · ${e.note}` : ''}</div>)}
       </div>
     </div>
   )
