@@ -6,7 +6,6 @@ import { useLang, LangPicker } from '../lib/i18n.jsx'
 import Icon from '../components/Icon.jsx'
 import PunchCode from '../components/PunchCode.jsx'
 import AiBalanceCard from '../components/AiBalanceCard.jsx'
-import AppSetup from '../components/AppSetup.jsx'
 import CvCard from '../components/CvCard.jsx'
 import Avatar, { squarePhoto } from '../components/Avatar.jsx'
 
@@ -147,7 +146,6 @@ export default function Home() {
       {!photoMsg && !emp.pending_pic_path && emp.pic_note && <div className="warn">{t('photo_rejected_note', { note: emp.pic_note })}</div>}
       <LangPicker />
 
-      <AppSetup />
       {!emp.personal_pic_path && !emp.pending_pic_path && !photoMsg && (
         <label className="card row" style={{ cursor: 'pointer', borderColor: '#D69E2E', background: '#FFFAEB' }}>
           <Icon name="camera" />

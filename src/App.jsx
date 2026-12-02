@@ -60,6 +60,7 @@ import Roster from './pages/Roster.jsx'
 import Messages from './pages/Messages.jsx'
 import MySchedule from './pages/MySchedule.jsx'
 import IdCards from './pages/IdCards.jsx'
+import InstallBar from './components/InstallBar.jsx'
 import Cvs from './pages/Cvs.jsx'
 import VerifyCard from './pages/VerifyCard.jsx'
 import { registerSW, refreshPushOwner } from './lib/push.js'
@@ -344,6 +345,7 @@ function Shell() {
         </Routes>
       </main>
 
+      <InstallBar />
       <nav className="bottomnav no-print">
         {mobileNav.map((x) => (
           <NavLink key={x.to} to={x.to} end={!['/inventory/invoices', '/inventory/orders', '/inventory/suppliers'].includes(x.to)} className={({ isActive }) => (isActive ? 'active' : '')}>
