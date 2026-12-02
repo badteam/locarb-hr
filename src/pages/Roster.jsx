@@ -101,7 +101,8 @@ export default function Roster() {
       setStatus(''); return
     }
     undo.current.push(before); if (undo.current.length > 30) undo.current.shift(); setUndoN(undo.current.length)
-    setStatus('محفوظ ✓' + (data?.notified ? ` · وصل إشعار لـ ${data.notified} موظف` : ''))
+    setStatus('محفوظ ✓' + (data?.notified ? ` · وصل إشعار لـ ${data.notified} موظف` : '')
+      + (data?.past_days ? ` · راجعت بصمات ${data.past_days} يوم فات على الجدول الجديد` + (data.fixed ? ` واتعدّل ${data.fixed} (تأخير / برا الفرع / نسيان بصمة)` : ' وكانت كلها سليمة') : ''))
   }, [])
   const queue = useCallback((list) => {
     setRows((cur) => {
@@ -309,6 +310,7 @@ export default function Roster() {
               </select>
             </div>)}
           <div className="sub" style={{ marginTop: 6 }}>
+            {published && <>تعديل يوم فات يخلّي السيستم يراجع بصماته على الجدول الجديد (التأخير، برا الفرع، نسيان البصمة، الإضافي) لوحده. </>}
             {tool ? 'دوس على الأيام (أو اسحب بالماوس) عشان تحطه. ' : 'دوس على أي يوم عشان تعدله أو تحط مريض وتلقى بديل. دوس على اسم الموظف لنقل الفرع أو تكرار الأسبوع. '}
             <span style={{ fontWeight: 600 }}>{status}</span>
           </div>
@@ -347,7 +349,7 @@ export default function Roster() {
         onClose={() => setEmpSheet(null)} save={async (list) => { queue(list); await flush() }} reload={load} />}
       {tplSheet && <TemplatesSheet tpls={tpls} onClose={() => setTplSheet(false)} reload={load} />}
       {publishSheet && <PublishSheet month={month} audit={audit} days={days} onClose={() => setPublishSheet(false)}
-        onDone={(n) => { setPublishSheet(false); setStatus(`انتشر الجدول ✓ · وصل إشعار لـ ${n} موظف`); load() }} />}
+        onDone={(n, past) => { setPublishSheet(false); setStatus(`انتشر الجدول ✓ · وصل إشعار لـ ${n} موظف` + (past ? ` · وراجعت بصمات الأيام اللي فاتت من الشهر على الجدول` : '')); load() }} />}
     </div>
   )
 }
@@ -560,7 +562,7 @@ function EmpSheet({ emp, rows, days, branches, bmap, stats, access, onClose, sav
             <option value="">اختار الفرع</option>
             {branches.filter((b) => b.id !== emp.branch_id).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
-          <div className="field"><label>من تاريخ (لآخر الشهر)</label><input type="date" className="input" value={fromDay} min={days[0]} max={days[days.length - 1]} onChange={(e) => setFromDay(e.target.value)} /></div>
+          <div className="field"><label>من تاريخ (لآخر الشهر) — تقدر تختار يوم فات، والسيستم يعدّل بصماته من وقتها</label><input type="date" className="input" value={fromDay} min={days[0]} max={days[days.length - 1]} onChange={(e) => setFromDay(e.target.value)} /></div>
           {canProfile && <label className="check"><input type="checkbox" checked={alsoProfile} onChange={(e) => setAlsoProfile(e.target.checked)} /> وخلّه فرعه الأساسي في البروفايل (نقل دائم)</label>}
           <button className="btn primary" disabled={busy || !toBranch} onClick={move}>انقل</button>
         </div>
@@ -622,7 +624,7 @@ function PublishSheet({ month, audit, days, onClose, onDone }) {
     setBusy(true); setErr('')
     const { data, error } = await supabase.rpc('roster_publish', { p_month: month })
     if (error) { setErr(errMsg(error)); setBusy(false); return }
-    onDone(data?.notified || 0)
+    onDone(data?.notified || 0, data?.past_days || 0)
   }
   const clean = !audit.gaps.length && !audit.streak.length && !audit.week.length && !audit.low.length && !audit.clash.length
   return (
