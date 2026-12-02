@@ -425,6 +425,9 @@ export default function InvoiceDetail() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="card form" style={{ gap: 12 }}>
+            {String(inv.read_raw?.suspicious_text || '').trim() && (
+              <div className="error">⚠️ {tr('الفاتورة فيها كلام موجّه للذكاء الاصطناعي. راجع الأسعار والكميات بنفسك قبل الاعتماد')}: <span className="ltr">{String(inv.read_raw.suspicious_text).slice(0, 200)}</span></div>
+            )}
             {!head.supplier_id && inv.supplier_name_read && editable && (
               <div className="warn" style={{ flexWrap: 'wrap' }}><span className="grow">{tr('المورد اللي انقرا')}: <strong>{inv.supplier_name_read}</strong>{tr('، ')}{tr('ومو موجود عندنا.')}</span>
                 {can('manage_suppliers') && <button className="btn" onClick={() => setAddSupplier(true)}>{tr('أضفه كمورد جديد')}</button>}</div>)}

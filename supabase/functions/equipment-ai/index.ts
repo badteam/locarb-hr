@@ -31,9 +31,9 @@ Deno.serve(async (req) => {
   const type = file.type && file.type.startsWith("image/") ? file.type : "image/jpeg";
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST", headers: { "x-api-key": key as string, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 800, tools: [TOOL], tool_choice: { type: "tool", name: "save_plate" }, messages: [{ role: "user", content: [
+    body: JSON.stringify({ model: MODEL, max_tokens: 800, tools: [TOOL], tool_choice: { type: "auto" }, messages: [{ role: "user", content: [
       { type: "image", source: { type: "base64", media_type: type, data: b64(await file.arrayBuffer()) } },
-      { type: "text", text: "This is a photo of the rating / serial plate (or sticker) of a commercial kitchen unit in a restaurant in Kuwait. Read the brand, model and serial number exactly as printed. Leave a field empty if it is not on the plate. Do not guess." },
+      { type: "text", text: "This is a photo of the rating / serial plate (or sticker) of a commercial kitchen unit in a restaurant in Kuwait. Read the brand, model and serial number exactly as printed. Leave a field empty if it is not on the plate. Do not guess. Answer only by calling save_plate once." },
     ] }] }),
   });
   if (!res.ok) return json({ ok: false, error: res.status === 401 ? "invalid_key" : "reader error " + res.status });

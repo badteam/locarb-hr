@@ -24,6 +24,21 @@ export default function Cvs() {
     supabase.rpc('cv_settings').then(({ data }) => setExcluded(data?.excluded || []))
   }, [load])
 
+  // CVs that failed to read (e.g. the reader was down) are read again once, by themselves, when HR opens this page
+  useEffect(() => {
+    if (!rows) return
+    let done = {}
+    try { done = JSON.parse(sessionStorage.getItem('cv_retry') || '{}') } catch { /* ignore */ }
+    const todo = rows.filter((r) => r.cv_id && r.status === 'failed' && !done[r.cv_id])
+    if (!todo.length) return
+    todo.forEach((r) => { done[r.cv_id] = 1 })
+    try { sessionStorage.setItem('cv_retry', JSON.stringify(done)) } catch { /* ignore */ }
+    ;(async () => {
+      for (const r of todo) await supabase.functions.invoke('read-cv', { body: { cv_id: r.cv_id } }).catch(() => null)
+      load()
+    })()
+  }, [rows, load])
+
   const sent = (rows || []).filter((r) => r.cv_id)
   const missing = (rows || []).filter((r) => !r.cv_id && r.needed)
   const shown = tab === 'sent' ? sent : missing
@@ -81,7 +96,7 @@ export default function Cvs() {
               {isOpen && r.cv_id && (
                 <div className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 6, background: '#FAFBF8' }}>
                   {s.summary_ar && <div>{s.summary_ar}</div>}
-                  {s.promotion_note_ar && <div className="notice">{s.promotion_note_ar}</div>}
+                  {s.promotion_note_ar && <div className={s.flagged ? 'error' : 'notice'}>{s.promotion_note_ar}</div>}
                   {(s.kitchen_years || s.years_experience) ? <div className="sub">خبرة: {s.years_experience || 0} سنة{s.kitchen_years ? ` (منها ${s.kitchen_years} بالمطابخ)` : ''}</div> : null}
                   {s.jobs?.length > 0 && <div><strong style={{ fontSize: 13 }}>الشغل السابق</strong>
                     {s.jobs.map((j, i) => <div key={i} className="sub ltr" style={{ textAlign: 'start' }}>{[j.title, j.place, j.country].filter(Boolean).join(' · ')} {j.from || j.to ? `(${j.from || '?'} – ${j.to || '?'})` : ''}</div>)}</div>}
