@@ -29,10 +29,12 @@ const T = {
   a2: { ar: 'اختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"', en: 'Choose "Install app" or "Add to Home screen"', ne: '"Install app" वा "Add to Home screen" छान्नुहोस्', hi: '"Install app" या "Add to Home screen" चुनें' },
   a3: { ar: 'دوس "تثبيت" — الأيقونة تطلع على شاشة جوالك', en: 'Tap "Install" — the icon appears on your home screen', ne: '"Install" थिच्नुहोस् — आइकन होम स्क्रिनमा आउँछ', hi: '"Install" दबाएँ — आइकन होम स्क्रीन पर आ जाएगा' },
   g_ios: { ar: 'على الآيفون (Safari)', en: 'On iPhone (Safari)', ne: 'आइफोनमा (Safari)', hi: 'iPhone पर (Safari)' },
-  i1: { ar: 'دوس زر المشاركة (مربع وسهم لفوق) تحت في نص الشاشة', en: 'Tap the Share button (square with an arrow) at the bottom', ne: 'तल Share बटन (बाकस र माथि तीर) थिच्नुहोस्', hi: 'नीचे Share बटन (डिब्बा और ऊपर तीर) दबाएँ' },
-  i2: { ar: 'انزل لتحت واختار "إضافة إلى الشاشة الرئيسية"', en: 'Scroll down and choose "Add to Home Screen"', ne: 'तल झर्नुहोस् र "Add to Home Screen" छान्नुहोस्', hi: 'नीचे स्क्रॉल करें और "Add to Home Screen" चुनें' },
-  i3: { ar: 'دوس "إضافة" فوق يمين', en: 'Tap "Add" at the top right', ne: 'माथि दायाँ "Add" थिच्नुहोस्', hi: 'ऊपर दाईं ओर "Add" दबाएँ' },
-  i4: { ar: 'سكّر Safari وافتح التطبيق من الأيقونة الجديدة على الشاشة', en: 'Close Safari and open the app from the new icon', ne: 'Safari बन्द गरेर नयाँ आइकनबाट एप खोल्नुहोस्', hi: 'Safari बंद करें और नए आइकन से ऐप खोलें' },
+  i1: { ar: 'دوس على الثلاث نقط ••• تحت جنب شريط العنوان', en: 'Tap the three dots ••• at the bottom, next to the address bar', ne: 'तल ठेगाना पट्टीको छेउमा तीन थोप्ला ••• थिच्नुहोस्', hi: 'नीचे एड्रेस बार के पास तीन बिंदु ••• दबाएँ' },
+  i2: { ar: 'دوس "مشاركة" (Share)', en: 'Tap "Share"', ne: '"Share" थिच्नुहोस्', hi: '"Share" दबाएँ' },
+  i3: { ar: 'دوس "المزيد" (View More) عشان تطلع كل الخيارات', en: 'Tap "View More" to see all options', ne: 'सबै विकल्प हेर्न "View More" थिच्नुहोस्', hi: 'सभी विकल्प देखने के लिए "View More" दबाएँ' },
+  i4: { ar: 'اختار "إضافة إلى الشاشة الرئيسية" وبعدين "إضافة" فوق', en: 'Choose "Add to Home Screen", then "Add" at the top', ne: '"Add to Home Screen" छान्नुहोस्, त्यसपछि माथि "Add"', hi: '"Add to Home Screen" चुनें, फिर ऊपर "Add"' },
+  i5: { ar: 'افتح التطبيق من الأيقونة الجديدة على الشاشة (مش من Safari)', en: 'Open the app from the new icon on your home screen (not from Safari)', ne: 'होम स्क्रिनको नयाँ आइकनबाट एप खोल्नुहोस् (Safari बाट होइन)', hi: 'होम स्क्रीन के नए आइकन से ऐप खोलें (Safari से नहीं)' },
+  i_old: { ar: 'لو جوالك نسخته قديمة: زر المشاركة (مربع وسهم لفوق) موجود تحت على طول، دوسه وكمّل من خطوة 3.', en: 'Older iPhone: the Share button (square with an arrow) is right at the bottom — tap it and continue from step 3.', ne: 'पुरानो आइफोन: Share बटन (बाकस र तीर) तल नै छ — थिचेर चरण 3 बाट जारी राख्नुहोस्।', hi: 'पुराना iPhone: Share बटन (डिब्बा और तीर) नीचे ही है — दबाएँ और चरण 3 से आगे बढ़ें।' },
   ios_safari: { ar: 'لازم تفتح الرابط في Safari (المتصفح الأزرق ذي البوصلة). انسخ الرابط والصقه في Safari.', en: 'Open this link in Safari (the blue compass browser). Copy the link and paste it in Safari.', ne: 'यो लिङ्क Safari मा खोल्नुहोस्। लिङ्क कपी गरेर Safari मा टाँस्नुहोस्।', hi: 'यह लिंक Safari में खोलें। लिंक कॉपी करके Safari में पेस्ट करें।' },
   in_app: { ar: 'أنت فاتح الرابط من داخل تطبيق ثاني. افتحه في Chrome (أندرويد) أو Safari (آيفون).', en: 'You opened this inside another app. Open it in Chrome (Android) or Safari (iPhone).', ne: 'तपाईंले अर्को एप भित्र खोल्नुभयो। Chrome (एन्ड्रोइड) वा Safari (आइफोन) मा खोल्नुहोस्।', hi: 'आपने इसे किसी दूसरे ऐप के अंदर खोला है। Chrome (Android) या Safari (iPhone) में खोलें।' },
   n_title: { ar: 'تشغيل التنبيهات', en: 'Turning on notifications', ne: 'सूचना सक्रिय गर्ने', hi: 'सूचनाएँ चालू करना' },
@@ -93,7 +95,8 @@ export default function InstallBar() {
         </>}
         {step === 'install' && PLATFORM === 'ios' && <>
           <strong style={{ fontSize: 17 }}>{tx('g_ios')}</strong>
-          <Steps items={[[tx('i1'), <Mock key="1" kind="ios-share" />], [tx('i2'), <Mock key="2" kind="ios-item" />], [tx('i3'), null], [tx('i4'), <Mock key="4" kind="home" />]]} />
+          <Steps items={[[tx('i1'), <Mock key="1" kind="ios-dots" />], [tx('i2'), <Mock key="2" kind="ios-share-item" />], [tx('i3'), <Mock key="3" kind="ios-more" />], [tx('i4'), <Mock key="4" kind="ios-item" />], [tx('i5'), <Mock key="5" kind="home" />]]} />
+          <div className="sub">{tx('i_old')}</div>
         </>}
 
         {step === 'notify' && <>
@@ -116,8 +119,10 @@ function Steps({ items }) {
 function Mock({ kind }) {
   if (kind === 'android-menu') return <div className="mock mock-bar ltr"><span className="mock-url">locarb…</span><span className="mock-hl">⋮</span></div>
   if (kind === 'android-item') return <div className="mock mock-menu ltr"><div>New tab</div><div>Bookmarks</div><div className="mock-hl-row">📲 Install app / Add to Home screen</div><div>Settings</div></div>
-  if (kind === 'ios-share') return <div className="mock mock-bar ltr" style={{ justifyContent: 'space-around' }}><span>‹</span><span>›</span><span className="mock-hl">⬆︎</span><span>📖</span><span>⧉</span></div>
-  if (kind === 'ios-item') return <div className="mock mock-menu ltr"><div>Copy</div><div>Add to Reading List</div><div className="mock-hl-row">⊞ Add to Home Screen</div><div>Find on Page</div></div>
+  if (kind === 'ios-dots') return <div className="mock mock-bar ltr"><span>‹</span><span className="mock-url" style={{ textAlign: 'center' }}>locarb…</span><span className="mock-hl">•••</span></div>
+  if (kind === 'ios-share-item') return <div className="mock mock-menu ltr"><div className="mock-hl-row">⬆︎ Share</div><div>Add to Favorites</div><div>New Tab</div></div>
+  if (kind === 'ios-more') return <div className="mock mock-menu ltr"><div style={{ display: 'flex', gap: 14 }}><span>Copy</span><span>Add Bookmark</span><span className="mock-hl">⌄ View More</span></div></div>
+  if (kind === 'ios-item') return <div className="mock mock-menu ltr"><div>Add to Reading List</div><div className="mock-hl-row">⊞ Add to Home Screen</div><div>Find on Page</div></div>
   if (kind === 'allow') return <div className="mock mock-menu ltr" style={{ textAlign: 'center' }}><div>Allow notifications?</div><div className="row" style={{ justifyContent: 'center', gap: 16 }}><span>Block</span><span className="mock-hl">Allow</span></div></div>
   return <div className="mock ltr" style={{ display: 'flex', gap: 10, alignItems: 'center' }}><img src={import.meta.env.BASE_URL + 'icon-192.png'} alt="" style={{ width: 40, height: 40, borderRadius: 10 }} /><span>LoCarb HR</span></div>
 }
