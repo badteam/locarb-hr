@@ -14,13 +14,9 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault()
     setErr(''); setBusy(true)
-    let { error } = await signIn()
-    // first sign-in (password = phone): create the account, then sign in
-    if (error && !phone.includes('@')) {
-      const { data } = await supabase.functions.invoke('activate-account', { body: { phone, password } }).catch(() => ({}))
-      if (data?.ok) ({ error } = await signIn())
-    }
-    if (error) setErr(t('err_login'))
+    const { error } = await signIn()
+    // Self-activation was turned off (security, 2026-12-02): HR creates the login from the employee page.
+    if (error) setErr(t('err_login') + ' — ' + t('first_login_hint'))
     setBusy(false)
   }
 

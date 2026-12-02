@@ -295,9 +295,11 @@ function EmployeeForm({ emp, branches, shifts, roles, onClose, onSaved }) {
 
           <div className="card form" style={{ gap: 8 }}>
             <strong style={{ fontSize: 14 }}>دخول التطبيق</strong>
-            <div className="sub">الموظف يدخل برقم هاتفه، وكلمة السر أول مرة هي نفس الرقم. وأول ما يدخل يطلب منه يغيّرها.</div>
+            <div className="sub">بعد ما تفعّل دخوله، الموظف يدخل برقم هاتفه، وكلمة السر أول مرة هي نفس الرقم. وأول ما يدخل يطلب منه يغيّرها.</div>
             {emp?.user_id && <div className="sub">✓ الموظف فعّل حسابه{emp.must_change_password ? ' (ما غيّر كلمة السر للحين)' : ''}</div>}
             {emp?.user_id && <button type="button" className="btn" onClick={resetPw}>نسى كلمة السر؟ رجّعها لرقم الهاتف</button>}
+            {emp?.id && !emp.user_id && <button type="button" className="btn primary" onClick={resetPw}>فعّل دخول التطبيق لهذا الموظف</button>}
+            {emp?.id && !emp.user_id && <div className="sub">الموظف الجديد ما يقدر يفعّل حسابه بنفسه. اضغط الزر فوق بعد ما تحفظ رقم هاتفه.</div>}
           </div>
         </fieldset>
         {err && <div className="error">{err}</div>}

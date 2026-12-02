@@ -31,7 +31,7 @@ const D = {
   pw_mismatch: { ar: 'كلمتين السر مو متطابقتين', en: 'The passwords do not match', ne: 'पासवर्ड मेल खाएन', hi: 'पासवर्ड मेल नहीं खाते' },
   pw_not_phone: { ar: 'لازم تكون غير رقم هاتفك، و٦ أحرف على الأقل', en: 'It must be different from your phone number and at least 6 characters', ne: 'फोन नम्बरभन्दा फरक र कम्तीमा ६ अक्षरको हुनुपर्छ', hi: 'यह फ़ोन नंबर से अलग और कम से कम 6 अक्षर का होना चाहिए' },
   save_continue: { ar: 'حفظ ومتابعة', en: 'Save & continue', ne: 'सेभ गरेर अगाडि बढ्नुहोस्', hi: 'सहेजें और जारी रखें' },
-  first_login_hint: { ar: 'أول مرة؟ كلمة السر هي رقم هاتفك.', en: 'First time? Your password is your phone number.', ne: 'पहिलो पटक? पासवर्ड तपाईंको फोन नम्बर हो।', hi: 'पहली बार? पासवर्ड आपका फ़ोन नंबर है।' },
+  first_login_hint: { ar: 'أول مرة؟ اطلب من الـHR يفعّل دخولك، بعدها كلمة السر هي رقم هاتفك.', en: 'First time? Ask HR to turn on your login, then your password is your phone number.', ne: 'पहिलो पटक? HR लाई तपाईंको लगइन खोल्न भन्नुहोस्, त्यसपछि पासवर्ड तपाईंको फोन नम्बर हो।', hi: 'पहली बार? HR से अपना लॉगिन चालू करवाएं, फिर पासवर्ड आपका फ़ोन नंबर है।' },
   ot_hours: { ar: '{n} ساعة', en: '{n} h', ne: '{n} घण्टा', hi: '{n} घंटे' },
   ot_month: { ar: 'إضافي هالشهر', en: 'Overtime this month', ne: 'यो महिनाको ओभरटाइम', hi: 'इस महीने ओवरटाइम' },
   ot_approved: { ar: 'معتمد: {n} ساعة', en: 'Approved: {n} h', ne: 'स्वीकृत: {n} घण्टा', hi: 'स्वीकृत: {n} घंटे' },
