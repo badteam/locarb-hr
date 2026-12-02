@@ -36,8 +36,14 @@ let configured = false;
 async function setup() {
   if (configured) return true;
   const get = async (k: string) => (await db.rpc("get_app_secret", { p_key: k })).data as string | null;
-  const [pub, priv] = await Promise.all([get("vapid_public"), get("vapid_private")]);
-  if (!pub || !priv) return false;
+  let [pub, priv] = await Promise.all([get("vapid_public"), get("vapid_private")]);
+  if (!pub || !priv) {
+    // first run: make the key pair here and keep it in the database (it is never shown anywhere)
+    const k = webpush.generateVAPIDKeys();
+    await db.rpc("ensure_vapid", { p_pub: k.publicKey, p_priv: k.privateKey });
+    [pub, priv] = await Promise.all([get("vapid_public"), get("vapid_private")]);
+    if (!pub || !priv) return false;
+  }
   webpush.setVapidDetails("mailto:badteam@gmail.com", pub, priv);
   configured = true;
   return true;
@@ -54,8 +60,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   const tok = (await db.rpc("get_app_secret", { p_key: "push_token" })).data as string | null;
   if (!tok || !same(req.headers.get("x-push-token") ?? "", tok)) return json({ error: "forbidden" }, 403);
-  const { ids, test_endpoint } = await req.json().catch(() => ({}));
+  const { ids, test_endpoint, setup: doSetup } = await req.json().catch(() => ({}));
   if (!(await setup())) return json({ error: "vapid not configured" }, 500);
+  if (doSetup) return json({ ok: true });
 
   // support check: encrypt + send to a given endpoint without touching any subscription
   if (test_endpoint) {

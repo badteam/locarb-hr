@@ -220,3 +220,19 @@ end $$;
 
 select cron.unschedule('shift-reminders') where exists (select 1 from cron.job where jobname = 'shift-reminders');
 select cron.schedule('shift-reminders', '*/5 * * * *', 'select private.shift_reminders()');
+
+-- push secrets are created inside the system, never typed or shown anywhere:
+-- the token here, the VAPID key pair by the push-send function on its first run (stored through ensure_vapid)
+insert into private.app_secrets(key, value)
+select 'push_token', replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')
+where not exists (select 1 from private.app_secrets where key = 'push_token');
+
+create or replace function public.ensure_vapid(p_pub text, p_priv text)
+returns boolean language plpgsql security definer set search_path = private, public as $$
+begin
+  if exists (select 1 from private.app_secrets where key = 'vapid_public') then return false; end if;
+  insert into private.app_secrets(key, value) values ('vapid_public', p_pub), ('vapid_private', p_priv);
+  return true;
+end $$;
+revoke all on function public.ensure_vapid(text, text) from public, anon, authenticated;
+grant execute on function public.ensure_vapid(text, text) to service_role;
