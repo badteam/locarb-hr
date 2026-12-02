@@ -64,11 +64,23 @@ export default function Roster() {
 
   const load = useCallback(async () => {
     setLoading(true); setErr('')
+    // the server returns at most 1000 rows per request: a full month for ~100 staff is ~3000, so read it in pages
+    async function allRosterDays(f, t2) {
+      const out = []
+      for (let i = 0; i < 20; i++) {
+        const { data, error } = await supabase.from('roster_days').select('*').gte('day', f).lte('day', t2)
+          .order('day').order('employee_id').range(i * 1000, i * 1000 + 999)
+        if (error) return { data: out, error }
+        out.push(...(data || []))
+        if (!data || data.length < 1000) break
+      }
+      return { data: out }
+    }
     const [b, p, t, r, m] = await Promise.all([
       supabase.from('branches').select('id,name,name_en,active').eq('active', true).order('name'),
       supabase.rpc('roster_people', { p_from: from, p_to: to }),
       supabase.from('roster_templates').select('*').eq('active', true).order('sort_order'),
-      supabase.from('roster_days').select('*').gte('day', from).lte('day', to).limit(10000),
+      allRosterDays(from, to),
       supabase.from('roster_months').select('*').eq('month', month).maybeSingle(),
     ])
     if (p.error) setErr(errMsg(p.error))
