@@ -13,9 +13,9 @@ const IOS_OTHER = PLATFORM === 'ios' && /CriOS|FxiOS|EdgiOS/i.test(UA)   // Chro
 
 const T = {
   install_q: { ar: 'نزّل تطبيق لوكارب على جوالك', en: 'Get the LoCarb app on your phone', ne: 'फोनमा LoCarb एप राख्नुहोस्', hi: 'अपने फ़ोन पर LoCarb ऐप लगाएँ' },
-  install_sub: { ar: 'يفتح بضغطة من الشاشة وتوصلك التنبيهات', en: 'Opens with one tap and gets notifications', ne: 'एक थिचाइमा खुल्छ र सूचना आउँछ', hi: 'एक टैप में खुलता है और सूचनाएँ आती हैं' },
+  install_sub: { ar: 'يوصلك تذكير البصمة، تغيير دوامك ومهامك، رصيدك، ورسائلنا', en: 'Get punch reminders, schedule and task changes, your balance, and our messages', ne: 'हाजिरी सम्झना, तालिका र कामको परिवर्तन, ब्यालेन्स र हाम्रा सन्देश पाउनुहोस्', hi: 'हाज़िरी याद, शेड्यूल व काम में बदलाव, आपका बैलेंस और हमारे संदेश पाएँ' },
   notif_q: { ar: 'شغّل التنبيهات', en: 'Turn on notifications', ne: 'सूचना सक्रिय गर्नुहोस्', hi: 'सूचनाएँ चालू करें' },
-  notif_sub: { ar: 'تذكير البصمة، تغيير الدوام، ورسائل الإدارة', en: 'Punch reminders, schedule changes, messages', ne: 'हाजिरी सम्झना, तालिका परिवर्तन, सन्देश', hi: 'हाज़िरी याद, शेड्यूल बदलाव, संदेश' },
+  notif_sub: { ar: 'عشان نتواصل معاك وتتواصل معانا على طول', en: 'So we can stay in touch with you all the time', ne: 'ताकि हामी सधैं सम्पर्कमा रहौं', hi: 'ताकि हम हमेशा संपर्क में रहें' },
   how: { ar: 'كيف؟', en: 'How?', ne: 'कसरी?', hi: 'कैसे?' },
   install: { ar: 'ثبّت', en: 'Install', ne: 'इन्स्टल', hi: 'इंस्टॉल' },
   turn_on: { ar: 'شغّل', en: 'Turn on', ne: 'सक्रिय', hi: 'चालू' },
