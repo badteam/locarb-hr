@@ -3,6 +3,7 @@ import { supabase, todayKuwait, errMsg } from '../lib/supabase'
 import { useAccess } from '../lib/access.jsx'
 import Icon from '../components/Icon.jsx'
 import { downloadXlsx } from '../lib/xlsx.js'
+import RosterHelp from '../components/RosterHelp.jsx'
 
 // جدول دوام الموظفين (Roster). Month grid: employees grouped by branch × days. Pick a shift from the palette and tap /
 // drag over days to paint; tap a day (without a shift picked) to edit it, mark sick and find a cover. Day view: who is on
@@ -50,6 +51,7 @@ export default function Roster() {
   const [empSheet, setEmpSheet] = useState(null)
   const [tplSheet, setTplSheet] = useState(false)
   const [publishSheet, setPublishSheet] = useState(false)
+  const [help, setHelp] = useState(false)
   const [loading, setLoading] = useState(true)
   const pending = useRef(new Map())                 // key -> change
   const befores = useRef(new Map())                 // key -> row before (for undo)
@@ -266,6 +268,7 @@ export default function Roster() {
       <div className="page-head" style={{ flexWrap: 'wrap', gap: 8 }}>
         <h1>دوام الموظفين</h1>
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+          <button className="btn" onClick={() => setHelp(true)}>؟ شرح وأسئلة</button>
           <div className="seg" style={{ margin: 0 }}>
             <a href="#m" className={view === 'month' ? 'on' : ''} onClick={(e) => { e.preventDefault(); setView('month') }}>الشهر</a>
             <a href="#d" className={view === 'day' ? 'on' : ''} onClick={(e) => { e.preventDefault(); setView('day'); if (day.slice(0, 7) !== month.slice(0, 7)) setDay(month.slice(0, 7) === today.slice(0, 7) ? today : month) }}>اليوم</a>
@@ -359,6 +362,10 @@ export default function Roster() {
         save={async (list) => { queue(list); await flush() }} />}
       {empSheet && <EmpSheet emp={empSheet} rows={rows} days={days} branches={branches} bmap={bmap} stats={empStats(empSheet)} access={access}
         onClose={() => setEmpSheet(null)} save={async (list) => { queue(list); await flush() }} reload={load} />}
+      {help && <RosterHelp onClose={() => setHelp(false)} actions={{
+        publish: async () => { await flush(); if (!published) setPublishSheet(true); else setStatus('الشهر ده منشور خلاص ✓') },
+        day: () => { setView('day'); if (day.slice(0, 7) !== month.slice(0, 7)) setDay(month.slice(0, 7) === today.slice(0, 7) ? today : month) },
+        templates: () => setTplSheet(true), undo: doUndo, export: exportXlsx }} />}
       {tplSheet && <TemplatesSheet tpls={tpls} onClose={() => setTplSheet(false)} reload={load} />}
       {publishSheet && <PublishSheet month={month} audit={audit} days={days} onClose={() => setPublishSheet(false)}
         onDone={(n, past) => { setPublishSheet(false); setStatus(`انتشر الجدول ✓ · وصل إشعار لـ ${n} موظف` + (past ? ` · وراجعت بصمات الأيام اللي فاتت من الشهر على الجدول` : '')); load() }} />}
