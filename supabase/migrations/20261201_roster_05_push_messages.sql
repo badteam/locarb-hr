@@ -62,7 +62,7 @@ language sql stable security definer set search_path = public, private as $$
     select n.id, e.id, true from n join employees e on e.active
       left join roles r on r.id = e.role_id
     where n.employee_id is null
-      and coalesce(n.link, '') ~ '^/(attendance|employees|corrections|documents|leaves|overtime|inventory|branch|transactions|maintenance|smart-upload|dashboard|payroll|notices|roster)'
+      and coalesce(n.link, '') ~ '^/(attendance|employees|corrections|documents|leaves|overtime|inventory|branch|transactions|maintenance|smart-upload|dashboard|payroll|notices|roster|cvs)'
       and ((n.for_hr and (e.app_role = 'admin' or 'manage_documents' = any(coalesce(r.permissions, '{}'))))
         or (n.audience_perm is not null and (e.app_role = 'admin' or n.audience_perm = any(coalesce(r.permissions, '{}'))))))
   select n.id, s.id, s.endpoint, s.p256dh, s.auth, coalesce(e.language, 'ar'), n.kind, n.params, n.title, n.body, n.link

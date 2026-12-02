@@ -15,6 +15,7 @@ const BODY_KEY: Record<string, string> = {
   leave_approved: "nk_leave_b", leave_rejected: "nk_leave_b", notice_issued: "nk_notice_issued_b", payslip_ready: "nk_payslip_ready_b",
   doc_approved: "nk_doc_review_b", doc_missing: "nk_doc_review_b", doc_rejected: "nk_doc_review_b", photo_approved: "nk_doc_review_b", photo_rejected: "nk_doc_review_b",
   roster_published: "nk_roster_published_b", roster_changed: "nk_roster_changed_b", shift_soon: "nk_shift_soon_b", shift_late: "nk_shift_late_b", shift_out: "nk_shift_out_b",
+  cv_request: "nk_cv_request_b", photo_request: "nk_photo_request_b",
 };
 const fill = (s: string, p: Record<string, unknown>) => s.replace(/\{(\w+)\}/g, (_, k) => String(p?.[k] ?? ""));
 const pick = (k: string, lang: string) => T[k]?.[lang] ?? T[k]?.ar;

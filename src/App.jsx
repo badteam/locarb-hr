@@ -59,6 +59,9 @@ import SanadMonitor from './pages/monitor/Monitor.jsx'
 import Roster from './pages/Roster.jsx'
 import Messages from './pages/Messages.jsx'
 import MySchedule from './pages/MySchedule.jsx'
+import IdCards from './pages/IdCards.jsx'
+import Cvs from './pages/Cvs.jsx'
+import VerifyCard from './pages/VerifyCard.jsx'
 import { registerSW, refreshPushOwner } from './lib/push.js'
 
 // sections that are their own app (سند, GPS) keep their own notifications: only the ones whose link points into them
@@ -104,7 +107,7 @@ function useBadges(enabled, path) {
 }
 
 const BRANCH_PATHS = ['/inventory/orders', '/inventory/stock', '/inventory/count']
-const ADMIN_PATHS = ['/roster', '/messages', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
+const ADMIN_PATHS = ['/roster', '/messages', '/id-cards', '/cvs', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
 
 // a page this account can't open (or an old link): say so instead of silently jumping to the home page
 function NotAllowed() {
@@ -124,6 +127,7 @@ export default function App() {
   const location = useLocation()
   // the branch iPad punch screen works without anyone being logged in
   if (location.pathname.startsWith('/kiosk')) return <Kiosk />
+  if (location.pathname.startsWith('/verify/')) return <VerifyCard />
   return <LangProvider employee={access?.employee}><Shell /></LangProvider>
 }
 
@@ -186,6 +190,8 @@ function Shell() {
     { to: '/dashboard', icon: 'dash', label: tr('لوحة اليوم'), show: isManager, group: 'الإدارة' },
     { to: '/roster', icon: 'calendar', label: tr('دوام الموظفين'), show: can('manage_roster') },
     { to: '/messages', icon: 'chat', label: tr('رسائل للموظفين'), show: can('manage_roster') },
+    { to: '/id-cards', icon: 'user', label: tr('كروت الموظفين'), show: can('manage_employees') },
+    { to: '/cvs', icon: 'doc', label: tr('السير الذاتية (CV)'), show: can('manage_employees') || can('view_employees') },
     { to: '/payroll', icon: 'box', label: tr('الرواتب'), show: can('manage_payroll') },
     { to: '/overtime', icon: 'calendar', label: tr('الإضافي'), show: can('approve_overtime') },
     { to: '/attendance/board', icon: 'users', label: tr('الحضور والغياب'), show: can('view_attendance') },
@@ -286,6 +292,8 @@ function Shell() {
           <Route path="/my-schedule" element={<MySchedule />} />
           {can('manage_roster') && <Route path="/roster" element={<Roster />} />}
           {can('manage_roster') && <Route path="/messages" element={<Messages />} />}
+          {can('manage_employees') && <Route path="/id-cards" element={<IdCards />} />}
+          {(can('manage_employees') || can('view_employees')) && <Route path="/cvs" element={<Cvs />} />}
           <Route path="/corrections" element={<Corrections />} />
           <Route path="/notices" element={<Notices />} />
           <Route path="/payslips" element={<Payslips />} />

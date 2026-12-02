@@ -7,6 +7,7 @@ import Icon from '../components/Icon.jsx'
 import PunchCode from '../components/PunchCode.jsx'
 import AiBalanceCard from '../components/AiBalanceCard.jsx'
 import AppSetup from '../components/AppSetup.jsx'
+import CvCard from '../components/CvCard.jsx'
 import Avatar, { squarePhoto } from '../components/Avatar.jsx'
 
 // the phone's location is required to punch; tells apart "not allowed" from "couldn't get it"
@@ -147,6 +148,13 @@ export default function Home() {
       <LangPicker />
 
       <AppSetup />
+      {!emp.personal_pic_path && !emp.pending_pic_path && !photoMsg && (
+        <label className="card row" style={{ cursor: 'pointer', borderColor: '#D69E2E', background: '#FFFAEB' }}>
+          <Icon name="camera" />
+          <span className="grow"><strong>{t('nk_photo_request')}</strong><div className="sub">{t('nk_photo_request_b')}</div></span>
+          <input type="file" accept="image/*" hidden onChange={(e) => { uploadPhoto(e.target.files?.[0]); e.target.value = '' }} />
+        </label>)}
+      <CvCard employeeId={emp.id} />
 
       {roster ? (
         <Link to="/my-schedule" className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6, textDecoration: 'none', color: 'inherit' }}>
