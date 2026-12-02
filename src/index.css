@@ -270,6 +270,7 @@ td { padding: 12px 8px; border-bottom: 1px solid #EEF1EC; }
 .idc-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 820px) { .idc-layout { grid-template-columns: 1fr; } }
 .idc-designs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (max-width: 520px) { .idc-designs { grid-template-columns: repeat(2, 1fr); } }
 .idc-design { background: none; border: 1.5px solid var(--line); border-radius: 12px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
 .idc-design.on { border-color: var(--green); background: var(--green-soft); font-weight: 600; }
 .idc-mini { height: 92px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -277,8 +278,8 @@ td { padding: 12px 8px; border-bottom: 1px solid #EEF1EC; }
 .idc-sheet { display: flex; flex-wrap: wrap; gap: 4mm; direction: ltr; justify-content: flex-start; }
 .idc-card { direction: ltr; font-family: Arial, 'Segoe UI', sans-serif; background: #fff; color: #1B2A20; overflow: hidden; position: relative; box-sizing: border-box;
   outline: .2mm dashed #bbb; display: flex; flex-direction: column; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
-.idc-sheet.portrait .idc-card, .idc-mini .idc-green, .idc-mini .idc-white { width: 54mm; height: 85.6mm; }
-.idc-sheet.landscape .idc-card, .idc-mini .idc-classic, .idc-mini .idc-dark { width: 85.6mm; height: 54mm; }
+.idc-sheet.portrait .idc-card, .idc-mini .idc-green, .idc-mini .idc-white, .idc-mini .idc-brand, .idc-mini .idc-mint { width: 54mm; height: 85.6mm; }
+.idc-sheet.landscape .idc-card, .idc-mini .idc-classic, .idc-mini .idc-dark, .idc-mini .idc-corner, .idc-mini .idc-noir { width: 85.6mm; height: 54mm; }
 .idc-band { display: flex; align-items: center; justify-content: center; flex: none; }
 .idc-logo { max-height: 9mm; max-width: 34mm; object-fit: contain; }
 .idc-logo-text { font-weight: 800; font-size: 5mm; letter-spacing: .2mm; }
@@ -321,6 +322,50 @@ td { padding: 12px 8px; border-bottom: 1px solid #EEF1EC; }
 .idc-dark .idc-job { color: #9FE0B8; }
 .idc-dark .idc-qr { background: #fff; padding: .8mm; box-sizing: content-box; width: 12mm; height: 12mm; }
 .idc-dark .idc-foot { display: none; }
+/* logo: white pill on coloured bands, big faint watermark behind */
+.idc-logo-pill { background: #fff; border-radius: 2.5mm; padding: .8mm 2.2mm; display: inline-flex; align-items: center; box-shadow: 0 .3mm 1mm rgba(0,0,0,.15); }
+.idc-logo-pill .idc-logo { max-height: 7mm; }
+.idc-card > *:not(.idc-wm) { position: relative; z-index: 1; }
+.idc-wm { position: absolute; z-index: 0; pointer-events: none; width: 85%; right: -18%; bottom: 6%; opacity: .1; transform: rotate(-14deg); }
+.idc-classic .idc-wm { width: 55%; right: -10%; bottom: -18%; }
+.idc-corner .idc-wm { width: 66%; left: -18%; top: -20%; right: auto; bottom: auto; opacity: .22; transform: rotate(-18deg); }
+.idc-mint .idc-wm { width: 120%; left: -10%; right: auto; top: 20%; bottom: auto; opacity: .07; transform: rotate(-10deg); }
+.idc-noir .idc-wm { filter: grayscale(1) brightness(4); opacity: .08; width: 60%; right: -12%; bottom: -20%; }
+.idc-back .idc-wm { width: 70%; left: 15%; right: auto; bottom: auto; top: 22%; transform: none; opacity: .07; }
+/* brand: white with the logo colour */
+.idc-brand { border-top: 3mm solid var(--brand, #1F6B45); }
+.idc-brand .idc-band { height: 13mm; }
+.idc-brand .idc-body { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.2mm; padding: 0 3mm; }
+.idc-brand .idc-photo { width: 24mm; height: 27mm; border-radius: 3mm; border: .8mm solid var(--brand, #1F6B45); }
+.idc-brand .idc-info { align-items: center; }
+.idc-brand .idc-job { color: var(--brand, #1F6B45); }
+.idc-brand .idc-foot { background: var(--brand, #1F6B45); color: #fff; }
+/* mint */
+.idc-mint { background: linear-gradient(180deg, #DDF2E4 0%, #F4FBF6 45%, #fff 100%) !important; }
+.idc-mint .idc-band { height: 14mm; }
+.idc-mint .idc-body { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.2mm; padding: 0 3mm; }
+.idc-mint .idc-photo { width: 24mm; height: 24mm; border-radius: 50%; border: 1mm solid #fff; box-shadow: 0 .6mm 2mm rgba(31,107,69,.25); }
+.idc-mint .idc-info { align-items: center; }
+.idc-mint .idc-qr, .idc-brand .idc-qr, .idc-white .idc-qr { background: #fff; padding: .6mm; box-sizing: content-box; }
+.idc-mint .idc-foot { margin: auto 6mm 2mm; border-radius: 3mm; background: #1F6B45; color: #fff; }
+/* corner logo, landscape */
+.idc-corner { border-right: 3mm solid var(--brand, #1F6B45); }
+.idc-corner .idc-band { height: 10mm; justify-content: flex-end; padding: 0 3mm; }
+.idc-corner .idc-body { flex: 1; display: flex; align-items: center; gap: 3mm; padding: 0 3mm 3mm 4mm; }
+.idc-corner .idc-photo { width: 22mm; height: 27mm; border-radius: 1.5mm; box-shadow: 0 .5mm 1.5mm rgba(0,0,0,.18); }
+.idc-corner .idc-info { flex: 1; }
+.idc-corner .idc-job { color: var(--brand, #1F6B45); }
+.idc-corner .idc-foot { display: none; }
+/* black and gold, landscape */
+.idc-noir { background: #121212 !important; color: #F5F1E6; border-left: 2.2mm solid #C9A24B; }
+.idc-noir .idc-band { height: 11mm; justify-content: flex-start; padding: 0 4mm; border-bottom: .3mm solid rgba(201,162,75,.5); }
+.idc-noir .idc-logo-text { color: #C9A24B !important; }
+.idc-noir .idc-body { flex: 1; display: flex; align-items: center; gap: 3mm; padding: 1mm 3.5mm 2mm; }
+.idc-noir .idc-photo { width: 22mm; height: 27mm; border-radius: 1.5mm; border: .5mm solid #C9A24B; }
+.idc-noir .idc-info { flex: 1; }
+.idc-noir .idc-job { color: #C9A24B; }
+.idc-noir .idc-qr { background: #fff; padding: .8mm; box-sizing: content-box; width: 12mm; height: 12mm; }
+.idc-noir .idc-foot { display: none; }
 /* back */
 .idc-back-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.5mm; padding: 2mm 3mm; font-size: 2.1mm; }
 .idc-back-body p { margin: 0; }

@@ -15,7 +15,40 @@ const DESIGNS = [
   { id: 'white', name: 'أبيض طولي', portrait: true },
   { id: 'classic', name: 'عرضي كلاسيك', portrait: false },
   { id: 'dark', name: 'عرضي غامق', portrait: false },
+  { id: 'brand', name: 'علامة مائية', portrait: true },
+  { id: 'mint', name: 'نعناعي', portrait: true },
+  { id: 'corner', name: 'لوجو بالزاوية', portrait: false },
+  { id: 'noir', name: 'أسود وذهبي', portrait: false },
 ]
+// designs with the logo drawn big and faint behind the card
+// designs whose logo band is coloured (logo shown on a white pill / white text)
+const LIGHT_BAND = ['green', 'classic', 'dark', 'noir']
+const WATERMARK = ['brand', 'mint', 'corner', 'white', 'classic', 'noir']
+
+// logos often come with a white box around them: make near-white pixels transparent and find the logo's main colour
+function cleanLogo(src) {
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0)
+      const d = g.getImageData(0, 0, c.width, c.height); const px = d.data
+      let r = 0, gg = 0, b = 0, n = 0
+      for (let i = 0; i < px.length; i += 4) {
+        const m = Math.min(px[i], px[i + 1], px[i + 2])
+        if (m > 245) px[i + 3] = 0
+        else if (m > 215) px[i + 3] = Math.min(px[i + 3], Math.round((245 - m) / 30 * 255))
+        const mx = Math.max(px[i], px[i + 1], px[i + 2])
+        if (px[i + 3] > 200 && mx - m > 40) { r += px[i]; gg += px[i + 1]; b += px[i + 2]; n++ }
+      }
+      g.putImageData(d, 0, 0)
+      const hex = (x) => Math.round(x).toString(16).padStart(2, '0')
+      resolve({ url: c.toDataURL('image/png'), color: n > 50 ? `#${hex(r / n)}${hex(gg / n)}${hex(b / n)}` : null })
+    }
+    img.onerror = () => resolve({ url: src, color: null })
+    img.src = src
+  })
+}
 const addYear = (s) => `${Number(s.slice(0, 4)) + 1}${s.slice(4)}`
 const fmt = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '')
 const initials = (n) => (n || '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
@@ -26,6 +59,7 @@ export default function IdCards() {
   const [pics, setPics] = useState({})
   const [qrs, setQrs] = useState({})
   const [logo, setLogo] = useState(null)
+  const [clean, setClean] = useState({ url: null, color: null })
   const [sel, setSel] = useState([])
   const [q, setQ] = useState('')
   const [branch, setBranch] = useState('')
@@ -41,6 +75,7 @@ export default function IdCards() {
     supabase.rpc('card_logo').then(({ data }) => setLogo(data || null))
   }, [])
 
+  useEffect(() => { if (logo) cleanLogo(logo).then(setClean); else setClean({ url: null, color: null }) }, [logo])
   const chosen = useMemo(() => emps.filter((e) => sel.includes(e.id)), [emps, sel])
   // signed photo URLs + QR codes for the chosen people
   useEffect(() => {
@@ -108,7 +143,7 @@ export default function IdCards() {
           <div className="idc-designs">
             {DESIGNS.map((x) => (
               <button key={x.id} className={'idc-design' + (design === x.id ? ' on' : '')} onClick={() => setDesign(x.id)}>
-                <div className="idc-mini"><Card e={{ full_name: 'Ahmed Ali', name_ar: 'أحمد علي', job_title: 'شيف', card_token: 'x' }} design={x.id} logo={logo} valid={valid} show={show} branches={branches} /></div>
+                <div className="idc-mini"><Card e={{ full_name: 'Ahmed Ali', name_ar: 'أحمد علي', job_title: 'شيف', card_token: 'x' }} design={x.id} logo={clean.url} brand={clean.color} valid={valid} show={show} branches={branches} /></div>
                 <span>{x.name}</span>
               </button>))}
           </div>
@@ -131,26 +166,28 @@ export default function IdCards() {
 
       {chosen.length > 0 && <div className="sub no-print">معاينة:</div>}
       <div className={'idc-sheet ' + (d.portrait ? 'portrait' : 'landscape')}>
-        {chosen.map((e) => <Card key={e.id} e={e} design={design} logo={logo} pic={pics[e.id]} qr={qrs[e.id]} valid={valid} show={show} branches={branches} />)}
-        {show.back && chosen.map((e) => <Back key={'b' + e.id} e={e} design={design} logo={logo} qr={qrs[e.id]} />)}
+        {chosen.map((e) => <Card key={e.id} e={e} design={design} logo={clean.url} brand={clean.color} pic={pics[e.id]} qr={qrs[e.id]} valid={valid} show={show} branches={branches} />)}
+        {show.back && chosen.map((e) => <Back key={'b' + e.id} e={e} design={design} logo={clean.url} brand={clean.color} qr={qrs[e.id]} />)}
       </div>
     </div>)
 }
 
 function Logo({ logo, light }) {
-  return logo ? <img src={logo} alt="" className="idc-logo" />
+  // on a coloured band the logo sits in a white pill so its own colours stay true
+  return logo ? (light ? <span className="idc-logo-pill"><img src={logo} alt="" className="idc-logo" /></span> : <img src={logo} alt="" className="idc-logo" />)
     : <div className="idc-logo-text" style={{ color: light ? '#fff' : '#1F6B45' }}>Lo<span>Carb</span></div>
 }
 
-function Card({ e, design, logo, pic, qr, valid, show, branches }) {
+function Card({ e, design, logo, brand, pic, qr, valid, show, branches }) {
   const job = e.job_title || ''
   const b = branches?.[e.branch_id]
   const no = e.legacy_id ? 'LC-' + String(e.legacy_id).padStart(4, '0') : e.card_token ? 'LC-' + e.card_token.slice(0, 6).toUpperCase() : 'LC-0001'
   const photo = pic ? <img src={pic} alt="" className="idc-photo" /> : <div className="idc-photo idc-nophoto">{initials(e.name_en || e.full_name)}</div>
   const name = e.name_en || e.full_name
   return (
-    <div className={'idc-card idc-' + design}>
-      <div className="idc-band"><Logo logo={logo} light={design !== 'white'} /></div>
+    <div className={'idc-card idc-' + design} style={brand ? { '--brand': brand } : undefined}>
+      {logo && WATERMARK.includes(design) && <img src={logo} alt="" className="idc-wm" />}
+      <div className="idc-band"><Logo logo={logo} light={LIGHT_BAND.includes(design)} /></div>
       <div className="idc-body">
         {photo}
         <div className="idc-info">
@@ -168,10 +205,11 @@ function Card({ e, design, logo, pic, qr, valid, show, branches }) {
     </div>)
 }
 
-function Back({ e, design, logo, qr }) {
+function Back({ e, design, logo, brand, qr }) {
   return (
-    <div className={'idc-card idc-back idc-' + design}>
-      <div className="idc-band"><Logo logo={logo} light={design !== 'white'} /></div>
+    <div className={'idc-card idc-back idc-' + design} style={brand ? { '--brand': brand } : undefined}>
+      {logo && <img src={logo} alt="" className="idc-wm" />}
+      <div className="idc-band"><Logo logo={logo} light={LIGHT_BAND.includes(design)} /></div>
       <div className="idc-back-body">
         <p>This card is the property of LoCarb Kuwait and must be shown on request. If found, please return it to any LoCarb branch.</p>
         <p dir="rtl">هذه البطاقة ملك لشركة لوكارب ويجب إبرازها عند الطلب. في حال العثور عليها يرجى تسليمها لأقرب فرع.</p>
