@@ -48,11 +48,14 @@ Do not add anything that is not in the message.
 
 Message:
 ${body}`;
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
+  const call = (model: string) => fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 2000, tools: [TOOL], tool_choice: { type: "tool", name: "save_translations" }, messages: [{ role: "user", content: prompt }] }),
+    body: JSON.stringify({ model, max_tokens: 2000, tools: [TOOL], tool_choice: { type: "tool", name: "save_translations" }, messages: [{ role: "user", content: prompt }] }),
   });
+  let res = await call(MODEL);
+  // the cheap model may not be enabled on this key: fall back to the model document reading already uses
+  if (res.status === 404 || res.status === 400) res = await call("claude-sonnet-5-5");
   const out = await res.json().catch(() => null);
   try {
     await admin.from("ai_calls").insert({ fn: "translate-message", ok: res.ok, status: res.status, error: res.ok ? null : JSON.stringify(out?.error ?? out).slice(0, 300),

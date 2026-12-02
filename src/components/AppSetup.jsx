@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../lib/i18n.jsx'
 import Icon from './Icon.jsx'
-import { PLATFORM, isStandalone, pushState, enablePush, canPromptInstall, onInstallable, promptInstall } from '../lib/push.js'
+import { PUSH_READY, PLATFORM, isStandalone, pushState, enablePush, canPromptInstall, onInstallable, promptInstall } from '../lib/push.js'
 
 // Home-page card: save the site as an app on the phone and turn on notifications (punch reminders, roster changes, messages).
 // Disappears once notifications are on. "Later" hides it for 3 days on this phone.
@@ -15,6 +15,7 @@ export default function AppSetup() {
 
   useEffect(() => { pushState().then(setState); return onInstallable(setInstallable) }, [])
 
+  if (!PUSH_READY) return null
   if (!state || state === 'on' || state === 'unsupported' || hidden) return null
 
   const turnOn = async () => {

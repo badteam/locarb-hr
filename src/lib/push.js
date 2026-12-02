@@ -2,6 +2,9 @@ import { supabase } from './supabase'
 
 // Phone notifications for the site saved to the home screen (a PWA). No app store needed:
 // Android (Chrome) works in the browser or saved app; iPhone only once the page is added to the home screen (iOS 16.4+).
+// phone notifications go live once the push database part + push-send function are approved and deployed
+export const PUSH_READY = false
+
 const UA = typeof navigator !== 'undefined' ? navigator.userAgent : ''
 export const PLATFORM = /iPhone|iPad|iPod/i.test(UA) ? 'ios' : /Android/i.test(UA) ? 'android' : 'other'
 export const isStandalone = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true
