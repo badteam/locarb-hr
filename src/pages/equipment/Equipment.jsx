@@ -42,6 +42,37 @@ const W = {
   'الجهاز مو موجود أو ما عندك صلاحية': { en: 'Not found, or you have no access', hi: 'नहीं मिला या अनुमति नहीं', ne: 'भेटिएन वा अनुमति छैन' },
   'بلّغ عن مشكلة': { en: 'Report a problem', hi: 'समस्या बताएँ', ne: 'समस्या रिपोर्ट गर्नुहोस्' },
   'اختار نوع المشكلة': { en: 'Choose the problem', hi: 'समस्या चुनें', ne: 'समस्या छान्नुहोस्' },
+  'حصر المعدات': { en: 'Equipment count', hi: 'उपकरण गिनती', ne: 'उपकरण गणना' },
+  'صوّر كل جهاز في الفرع: ثلاجات، تشيلرات، جريل، أفران، مايكرويف…': { en: 'Photograph every machine in the branch: fridges, chillers, grills, ovens, microwaves…', hi: 'शाखा की हर मशीन की फोटो लें: फ्रिज, चिलर, ग्रिल, ओवन, माइक्रोवेव…', ne: 'शाखाको हरेक मेसिनको फोटो खिच्नुहोस्: फ्रिज, चिलर, ग्रिल, ओभन, माइक्रोवेभ…' },
+  'صوّر جهاز': { en: 'Photograph a machine', hi: 'मशीन की फोटो लें', ne: 'मेसिनको फोटो खिच्नुहोस्' },
+  'يتعرّف على الجهاز…': { en: 'Recognising the machine…', hi: 'मशीन पहचान रहा है…', ne: 'मेसिन चिन्दैछ…' },
+  'النوع': { en: 'Type', hi: 'प्रकार', ne: 'प्रकार' },
+  'اسم الجهاز': { en: 'Machine name', hi: 'मशीन का नाम', ne: 'मेसिनको नाम' },
+  'وين مكانه؟': { en: 'Where is it?', hi: 'यह कहाँ है?', ne: 'यो कहाँ छ?' },
+  'مثل: جنب الجريل يمين': { en: 'e.g. right of the grill', hi: 'जैसे: ग्रिल के दाईं ओर', ne: 'जस्तै: ग्रिलको दायाँ' },
+  'الستيشن': { en: 'Station', hi: 'स्टेशन', ne: 'स्टेसन' },
+  'صوّر لوحة السيريال (لو فيه)': { en: 'Photo of the serial plate (if any)', hi: 'सीरियल प्लेट की फोटो (अगर है)', ne: 'सिरियल प्लेटको फोटो (भए)' },
+  'أضف': { en: 'Add', hi: 'जोड़ें', ne: 'थप्नुहोस्' },
+  'إلغاء': { en: 'Cancel', hi: 'रद्द करें', ne: 'रद्द गर्नुहोस्' },
+  'انضاف ✓ صوّر اللي بعده': { en: 'Added ✓ Photograph the next one', hi: 'जुड़ गया ✓ अगली मशीन की फोटो लें', ne: 'थपियो ✓ अर्को मेसिनको फोटो खिच्नुहोस्' },
+  'اللي انصوّر في الفرع': { en: 'Already photographed in this branch', hi: 'इस शाखा में पहले से फोटो', ne: 'यो शाखामा पहिले नै खिचिएको' },
+  'شوف قبل لا تصوّر — لا تكرر نفس الجهاز': { en: 'Check first — do not repeat the same machine', hi: 'पहले देखें — एक ही मशीन दोबारा नहीं', ne: 'पहिले हेर्नुहोस् — एउटै मेसिन दोहोर्याउनुहोस्' },
+  'صوّرت': { en: 'You added', hi: 'आपने जोड़ा', ne: 'तपाईंले थप्नुभयो' },
+  'الفرع كله': { en: 'Whole branch', hi: 'पूरी शाखा', ne: 'पूरै शाखा' },
+  'الفرع': { en: 'Branch', hi: 'शाखा', ne: 'शाखा' },
+  'ستيشن الجريل': { en: 'Grill station', hi: 'ग्रिल स्टेशन', ne: 'ग्रिल स्टेसन' },
+  'الستيشن البارد': { en: 'Cold station', hi: 'कोल्ड स्टेशन', ne: 'कोल्ड स्टेसन' },
+  'الطبخ الحار': { en: 'Hot cooking', hi: 'गरम खाना', ne: 'तातो खाना' },
+  'التحضير': { en: 'Prep', hi: 'तैयारी', ne: 'तयारी' },
+  'الباريستا': { en: 'Barista', hi: 'बरिस्ता', ne: 'बरिस्ता' },
+  'الكاشير': { en: 'Cashier', hi: 'कैशियर', ne: 'क्यासियर' },
+  'المخزن': { en: 'Store room', hi: 'स्टोर', ne: 'स्टोर' },
+  'ثاني': { en: 'Other', hi: 'अन्य', ne: 'अन्य' },
+  'ثلاجة': { en: 'Fridge', hi: 'फ्रिज', ne: 'फ्रिज' }, 'فريزر': { en: 'Freezer', hi: 'फ्रीज़र', ne: 'फ्रिजर' },
+  'تشيلر أرضي': { en: 'Under-counter chiller', hi: 'अंडर-काउंटर चिलर', ne: 'अन्डर-काउन्टर चिलर' }, 'جريل': { en: 'Grill', hi: 'ग्रिल', ne: 'ग्रिल' },
+  'شوّاية فحم': { en: 'Charcoal grill', hi: 'कोयले की ग्रिल', ne: 'कोइलाको ग्रिल' }, 'فرن حراري بالهواء': { en: 'Convection oven', hi: 'कन्वेक्शन ओवन', ne: 'कन्भेक्सन ओभन' },
+  'مايكرويف': { en: 'Microwave', hi: 'माइक्रोवेव', ne: 'माइक्रोवेभ' }, 'جهاز ثاني': { en: 'Other machine', hi: 'दूसरी मशीन', ne: 'अर्को मेसिन' },
+  'ما قدر يتعرّف، اختار النوع واكتب الاسم': { en: 'Could not recognise it — choose the type and write the name', hi: 'पहचान नहीं हुई — प्रकार चुनें और नाम लिखें', ne: 'चिनिएन — प्रकार छान्नुहोस् र नाम लेख्नुहोस्' },
 }
 function useW() {
   const { lang } = useLang()
@@ -214,6 +245,7 @@ function Tabs({ on }) {
     <div className="chips" style={{ marginBottom: 14 }}>
       <Link to="/equipment" className={'chip' + (on === 'units' ? ' on' : '')} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>الأجهزة</Link>
       <Link to="/equipment/reports" className={'chip' + (on === 'reports' ? ' on' : '')} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>البلاغات</Link>
+      <Link to="/equipment/census-review" className={'chip' + (on === 'census' ? ' on' : '')} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>الحصر من الموظفين</Link>
     </div>
   )
 }
@@ -528,6 +560,223 @@ export function EquipmentUnit() {
           <button className="btn primary block" style={{ minHeight: 52, fontSize: 17 }} disabled={busy} onClick={send}>{busy ? <span className="spinner" /> : null} {w('أرسل البلاغ')}</button>
         </div>
       ) : null}
+    </div>
+  )
+}
+
+// ---------- حصر المعدات: staff photograph every unit in their branch ----------
+export const censusLabel = (lang) => (lang === 'ar' ? 'حصر المعدات' : W['حصر المعدات'][lang] || W['حصر المعدات'].en)
+
+export function EquipmentCensus() {
+  const w = useW()
+  const { dir } = useLang()
+  const { access } = useAccess()
+  const me = access?.employee?.id
+  const [branchId, setBranchId] = useState(undefined)
+  const [branchName, setBranchName] = useState('')
+  const [rows, setRows] = useState([])
+  const [draft, setDraft] = useState(null)   // { photo, plate, kind, name, station, location, brand, model, serial, ai }
+  const [busy, setBusy] = useState('')
+  const [err, setErr] = useState('')
+  const [done, setDone] = useState(false)
+
+  const load = useCallback(async () => {
+    const { data: b } = await supabase.rpc('census_my_branch')
+    setBranchId(b || null)
+    if (!b) return
+    supabase.from('branches').select('name,name_en').eq('id', b).maybeSingle().then(({ data }) => setBranchName(data ? data.name + (data.name_en ? ' · ' + data.name_en : '') : ''))
+    const { data } = await supabase.from('equipment_census').select('id,kind,name,station,location_note,photo_path,status,employee_id,created_at')
+      .eq('branch_id', b).neq('status', 'rejected').order('created_at', { ascending: false }).limit(300)
+    setRows(data || [])
+  }, [])
+  useEffect(() => { load() }, [load])
+  const thumbs = useSigned(rows.map((r) => r.photo_path))
+  const dthumb = useSigned(draft ? [draft.photo, draft.plate] : [])
+
+  const shoot = async (file) => {
+    if (!file || !branchId) return
+    setErr(''); setDone(false); setBusy('photo')
+    try {
+      const photo = await uploadPhoto(branchId, file, 'census')
+      setDraft({ photo, plate: null, kind: '', name: '', station: '', location: '', brand: '', model: '', serial: '', ai: null })
+      setBusy('ai')
+      const { data } = await supabase.functions.invoke('equipment-ai', { body: { action: 'identify', path: photo } })
+      if (data?.ok) {
+        const d = data.data || {}
+        setDraft((x) => x && ({ ...x, kind: KINDS[d.kind] ? d.kind : 'other', name: d.name_ar || '', brand: d.brand || '', model: d.model || '', serial: d.serial_no || '', ai: d }))
+      } else setErr(w('ما قدر يتعرّف، اختار النوع واكتب الاسم'))
+    } catch (e) { setErr(errMsg(e)) }
+    setBusy('')
+  }
+  const shootPlate = async (file) => {
+    if (!file || !draft) return
+    setBusy('plate')
+    try {
+      const plate = await uploadPhoto(branchId, file, 'census')
+      setDraft((x) => ({ ...x, plate }))
+      const { data } = await supabase.functions.invoke('equipment-ai', { body: { action: 'identify', path: draft.photo, plate } })
+      if (data?.ok) { const d = data.data || {}; setDraft((x) => ({ ...x, brand: d.brand || x.brand, model: d.model || x.model, serial: d.serial_no || x.serial, ai: { ...(x.ai || {}), plate: d } })) }
+    } catch (e) { setErr(errMsg(e)) }
+    setBusy('')
+  }
+  const add = async () => {
+    if (!draft.kind) { setErr(w('النوع')); return }
+    setErr(''); setBusy('save')
+    const { error } = await supabase.rpc('census_submit', { p_photo: draft.photo, p_plate: draft.plate, p_kind: draft.kind, p_name: draft.name, p_station: draft.station,
+      p_location: draft.location, p_brand: draft.brand || null, p_model: draft.model || null, p_serial: draft.serial || null, p_ai: draft.ai })
+    setBusy('')
+    if (error) setErr(errMsg(error)); else { setDraft(null); setDone(true); load() }
+  }
+  const mine = rows.filter((r) => r.employee_id === me).length
+
+  if (branchId === undefined) return <div className="center sub">…</div>
+  if (!branchId) return <div className="card empty" dir={dir}>{w('الجهاز مو موجود أو ما عندك صلاحية')}</div>
+  return (
+    <div style={{ maxWidth: 560, margin: '0 auto' }} dir={dir}>
+      <div className="page-head"><div><h1>{w('حصر المعدات')}</h1><div className="sub">{w('صوّر كل جهاز في الفرع: ثلاجات، تشيلرات، جريل، أفران، مايكرويف…')}</div></div></div>
+      <div className="grid stats" style={{ marginBottom: 12 }}>
+        <div className="card stat"><div className="label">{w('الفرع')}</div><div style={{ fontWeight: 600 }}>{branchName}</div></div>
+        <div className="card stat"><div className="label">{w('صوّرت')}</div><div className="value">{mine}</div></div>
+        <div className="card stat"><div className="label">{w('الفرع كله')}</div><div className="value">{rows.length}</div></div>
+      </div>
+
+      {!draft ? (
+        <div className="card" style={{ marginBottom: 12 }}>
+          {done && <div className="notice" style={{ marginBottom: 10 }}>{w('انضاف ✓ صوّر اللي بعده')}</div>}
+          <label className="btn primary block" style={{ minHeight: 64, fontSize: 18, position: 'relative' }}>
+            <input type="file" accept="image/*" capture="environment" style={{ position: 'absolute', inset: 0, opacity: 0 }} onChange={(e) => { shoot(e.target.files[0]); e.target.value = '' }} />
+            {busy ? <span className="spinner" /> : <Icon name="camera" />} {w('صوّر جهاز')}
+          </label>
+          {err && <div className="error" style={{ marginTop: 8 }}>{err}</div>}
+        </div>
+      ) : (
+        <div className="card form" style={{ marginBottom: 12 }}>
+          <div className="row" style={{ gap: 8 }}>
+            {dthumb[draft.photo] && <img src={dthumb[draft.photo]} alt="" style={{ height: 110, borderRadius: 8 }} />}
+            {dthumb[draft.plate] && <img src={dthumb[draft.plate]} alt="" style={{ height: 110, borderRadius: 8 }} />}
+          </div>
+          {busy === 'ai' && <div className="sub"><span className="spinner" /> {w('يتعرّف على الجهاز…')}</div>}
+          <div className="field"><span className="lbl">{w('النوع')}</span>
+            <div className="chips">{Object.entries(KINDS).map(([k, v]) => <button key={k} type="button" className={'chip' + (draft.kind === k ? ' on' : '')} onClick={() => setDraft({ ...draft, kind: k })}>{v.icon} {w(v.ar)}</button>)}</div></div>
+          <div className="field"><label htmlFor="cn">{w('اسم الجهاز')}</label><input id="cn" className="input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></div>
+          <div className="field"><span className="lbl">{w('الستيشن')}</span>
+            <div className="chips">{Object.entries(STATIONS).map(([k, v]) => <button key={k} type="button" className={'chip' + (draft.station === k ? ' on' : '')} onClick={() => setDraft({ ...draft, station: k })}>{w(v)}</button>)}</div></div>
+          <div className="field"><label htmlFor="cl">{w('وين مكانه؟')}</label><input id="cl" className="input" value={draft.location} placeholder={w('مثل: جنب الجريل يمين')} onChange={(e) => setDraft({ ...draft, location: e.target.value })} /></div>
+          <label className="btn" style={{ position: 'relative' }}>
+            <input type="file" accept="image/*" capture="environment" style={{ position: 'absolute', inset: 0, opacity: 0 }} onChange={(e) => { shootPlate(e.target.files[0]); e.target.value = '' }} />
+            {busy === 'plate' ? <span className="spinner" /> : <Icon name="camera" size={16} />} {w('صوّر لوحة السيريال (لو فيه)')}
+          </label>
+          {(draft.brand || draft.serial) && <div className="sub ltr">{[draft.brand, draft.model, draft.serial && 'S/N ' + draft.serial].filter(Boolean).join(' · ')}</div>}
+          {err && <div className="error">{err}</div>}
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn primary" style={{ flex: 1, minHeight: 52, fontSize: 17 }} disabled={!!busy} onClick={add}>{busy === 'save' ? <span className="spinner" /> : null} {w('أضف')}</button>
+            <button className="btn" disabled={!!busy} onClick={() => { setDraft(null); setErr('') }}>{w('إلغاء')}</button>
+          </div>
+        </div>
+      )}
+
+      <div className="card">
+        <div style={{ fontWeight: 600 }}>{w('اللي انصوّر في الفرع')} ({rows.length})</div>
+        <div className="sub" style={{ marginBottom: 8 }}>{w('شوف قبل لا تصوّر — لا تكرر نفس الجهاز')}</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 8 }}>
+          {rows.map((r) => (
+            <div key={r.id} style={{ border: '1px solid var(--line)', borderRadius: 8, overflow: 'hidden' }}>
+              {thumbs[r.photo_path] ? <img src={thumbs[r.photo_path]} alt="" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block' }} /> : <div style={{ height: 96 }} />}
+              <div style={{ padding: 6, fontSize: 12 }}>{KINDS[r.kind]?.icon} {r.name || w(kindName(r.kind))}<div className="sub" style={{ fontSize: 11 }}>{r.location_note || w(STATIONS[r.station] || '') || ''}</div></div>
+            </div>))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ---------- owners: review the census ----------
+export function CensusReview() {
+  const branches = useBranches()
+  const [rows, setRows] = useState(null)
+  const [units, setUnits] = useState([])
+  const [branch, setBranch] = useState('')
+  const [f, setF] = useState('pending')
+  const [edit, setEdit] = useState({})
+  const [busy, setBusy] = useState('')
+  const [err, setErr] = useState('')
+  const [made, setMade] = useState([])
+  const load = useCallback(() => {
+    let q = supabase.from('equipment_census').select('*, who:employees!equipment_census_employee_id_fkey(full_name), unit:equipment(code)').order('created_at', { ascending: false }).limit(500)
+    if (f === 'pending') q = q.eq('status', 'pending')
+    q.then(({ data }) => setRows(data || []))
+    supabase.from('equipment').select('id,code,kind,name,branch_id').eq('active', true).order('code').then(({ data }) => setUnits(data || []))
+  }, [f])
+  useEffect(() => { load() }, [load])
+  const list = (rows || []).filter((r) => !branch || r.branch_id === branch)
+  const thumbs = useSigned(list.flatMap((r) => [r.photo_path, r.plate_path]))
+  const counts = {}; (rows || []).forEach((r) => { if (r.status === 'pending') counts[r.branch_id] = (counts[r.branch_id] || 0) + 1 })
+  const val = (r, k) => (edit[r.id]?.[k] ?? r[k] ?? '')
+  const setE = (id, k, v) => setEdit((x) => ({ ...x, [id]: { ...(x[id] || {}), [k]: v } }))
+
+  const act = async (r, action) => {
+    setErr(''); setBusy(r.id)
+    const { data, error } = await supabase.rpc('census_review', { p_id: r.id, p_action: action, p_equipment: action === 'duplicate' ? (val(r, 'dup') || null) : null,
+      p_note: null, p_kind: val(r, 'kind') || null, p_name: val(r, 'name') || null, p_station: val(r, 'station') || null })
+    setBusy('')
+    if (error) { setErr(errMsg(error)); return }
+    if (action === 'approve' && data) setMade((m) => [...m, data])
+    load()
+  }
+  const approveAll = async () => {
+    if (!window.confirm(`اعتماد ${list.filter((r) => r.status === 'pending').length} جهاز؟ تأكد إن ما فيه تكرار أول.`)) return
+    for (const r of list.filter((x) => x.status === 'pending')) await act(r, 'approve')
+  }
+  const printMade = async () => { const us = (await supabase.from('equipment').select('*').in('id', made)).data || []; await printStickers(us, branches) }
+  const ST = { pending: ['يستنى المراجعة', 'amber'], approved: ['انضاف', 'ok'], duplicate: ['مكرر', 'gray'], rejected: ['مرفوض', 'gray'] }
+
+  return (
+    <div>
+      <div className="page-head"><div><h1>المعدات والأعطال</h1><div className="sub">اللي صوّروه الموظفين: اعتمده (يصير جهاز برقم وستيكر)، أو علّمه مكرر، أو ارفضه</div></div>
+        {made.length > 0 && <button className="btn primary" onClick={printMade}><Icon name="download" size={16} /> اطبع ستيكرات اللي اعتمدتها ({made.length})</button>}</div>
+      <Tabs on="census" />
+      <div className="row" style={{ flexWrap: 'wrap', marginBottom: 12, gap: 8 }}>
+        <div className="chips">{[['pending', 'تستنى المراجعة'], ['all', 'الكل']].map(([k, t]) => <button key={k} className={'chip' + (f === k ? ' on' : '')} onClick={() => setF(k)}>{t}</button>)}</div>
+        <select className="input" style={{ maxWidth: 220, height: 42 }} value={branch} onChange={(e) => setBranch(e.target.value)}>
+          <option value="">كل الفروع</option>{Object.values(branches).map((b) => <option key={b.id} value={b.id}>{b.name}{counts[b.id] ? ` (${counts[b.id]})` : ''}</option>)}</select>
+        {branch && list.some((r) => r.status === 'pending') && <button className="btn" onClick={approveAll}>اعتماد كل اللي في الفرع</button>}
+      </div>
+      {err && <div className="error" style={{ marginBottom: 8 }}>{err}</div>}
+      {rows === null ? <div className="card empty">…</div> : list.length === 0 ? <div className="card empty">ما فيه شي يستنى المراجعة. الموظفين يصوّرون من صفحة "حصر المعدات" في حسابهم.</div> : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 12 }}>
+          {list.map((r) => {
+            const pend = r.status === 'pending'
+            const same = units.filter((u) => u.branch_id === r.branch_id && u.kind === val(r, 'kind'))
+            return (
+              <div key={r.id} className="card" style={{ padding: 10 }}>
+                <div className="row" style={{ gap: 6 }}>
+                  {thumbs[r.photo_path] && <a href={thumbs[r.photo_path]} target="_blank" rel="noreferrer" style={{ flex: 1 }}><img src={thumbs[r.photo_path]} alt="" style={{ width: '100%', height: 150, objectFit: 'cover', borderRadius: 8 }} /></a>}
+                  {thumbs[r.plate_path] && <a href={thumbs[r.plate_path]} target="_blank" rel="noreferrer" style={{ width: 90 }}><img src={thumbs[r.plate_path]} alt="" style={{ width: '100%', height: 150, objectFit: 'cover', borderRadius: 8 }} /></a>}
+                </div>
+                <div className="sub" style={{ margin: '6px 0' }}>{branches[r.branch_id]?.name} · {r.who?.full_name || '—'} · {fmtDate(r.created_at)} <span className={'pill ' + ST[r.status][1]}>{ST[r.status][0]}</span>{r.unit?.code ? <span className="ltr"> {r.unit.code}</span> : null}</div>
+                {(r.brand || r.serial_no) && <div className="sub ltr">{[r.brand, r.model, r.serial_no && 'S/N ' + r.serial_no].filter(Boolean).join(' · ')}</div>}
+                {r.location_note && <div className="sub">📍 {r.location_note}</div>}
+                {pend ? (
+                  <div className="form" style={{ gap: 6, marginTop: 6 }}>
+                    <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                      <select className="input" style={{ height: 40 }} value={val(r, 'kind')} onChange={(e) => setE(r.id, 'kind', e.target.value)} aria-label="النوع">
+                        {Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v.icon} {v.ar}</option>)}</select>
+                      <select className="input" style={{ height: 40 }} value={val(r, 'station')} onChange={(e) => setE(r.id, 'station', e.target.value)} aria-label="الستيشن">
+                        <option value="">ستيشن —</option>{Object.entries(STATIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+                    </div>
+                    <input className="input" style={{ height: 40 }} value={val(r, 'name')} onChange={(e) => setE(r.id, 'name', e.target.value)} aria-label="الاسم" placeholder="الاسم" />
+                    <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                      <button className="btn primary" disabled={busy === r.id} onClick={() => act(r, 'approve')}>✓ اعتماد</button>
+                      <select className="input" style={{ height: 40, flex: 1, minWidth: 120 }} value={val(r, 'dup')} onChange={(e) => setE(r.id, 'dup', e.target.value)} aria-label="مكرر من">
+                        <option value="">مكرر من…</option>{same.map((u) => <option key={u.id} value={u.id}>{u.code}{u.name ? ' · ' + u.name : ''}</option>)}</select>
+                      <button className="btn" disabled={busy === r.id || !val(r, 'dup')} onClick={() => act(r, 'duplicate')}>مكرر</button>
+                      <button className="btn" disabled={busy === r.id} onClick={() => act(r, 'reject')}>رفض</button>
+                    </div>
+                  </div>
+                ) : <div style={{ marginTop: 4 }}>{KINDS[r.kind]?.icon} {r.name || kindName(r.kind)}</div>}
+              </div>)
+          })}
+        </div>)}
     </div>
   )
 }

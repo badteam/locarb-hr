@@ -63,7 +63,7 @@ import IdCards from './pages/IdCards.jsx'
 import InstallBar from './components/InstallBar.jsx'
 import Cvs from './pages/Cvs.jsx'
 import VerifyCard from './pages/VerifyCard.jsx'
-import Equipment, { EquipmentReports, EquipmentReport, EquipmentUnit } from './pages/equipment/Equipment.jsx'
+import Equipment, { EquipmentReports, EquipmentReport, EquipmentUnit, EquipmentCensus, CensusReview, censusLabel } from './pages/equipment/Equipment.jsx'
 import { registerSW, refreshPushOwner } from './lib/push.js'
 
 // sections that are their own app (سند, GPS) keep their own notifications: only the ones whose link points into them
@@ -108,7 +108,7 @@ function useBadges(enabled, path) {
   return b
 }
 
-const BRANCH_PATHS = ['/inventory/orders', '/inventory/stock', '/inventory/count', '/equipment/u/']
+const BRANCH_PATHS = ['/inventory/orders', '/inventory/stock', '/inventory/count', '/equipment/u/', '/equipment/census']
 const ADMIN_PATHS = ['/equipment', '/roster', '/messages', '/id-cards', '/cvs', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
 
 // a page this account can't open (or an old link): say so instead of silently jumping to the home page
@@ -135,7 +135,7 @@ export default function App() {
 
 function Shell() {
   const { session, access, loading, can } = useAccess()
-  const { t, tr, dir } = useLang()
+  const { t, tr, dir, lang } = useLang()
   const location = useLocation()
   const unread = useUnread(!!access, notifPrefix(location.pathname))
   const badges = useBadges(!!access, location.pathname)
@@ -190,6 +190,7 @@ function Shell() {
     { to: '/corrections', icon: 'finger', label: t('nav_corrections'), show: true },
     { to: '/payslips', icon: 'doc', label: t('nav_payslips'), show: true },
     { to: '/notices', icon: 'warn', label: t('nav_notices'), show: true },
+    { to: '/equipment/census', icon: 'camera', label: censusLabel(lang), show: can('equipment_census') },
     { to: '/dashboard', icon: 'dash', label: tr('لوحة اليوم'), show: isManager, group: 'الإدارة' },
     { to: '/roster', icon: 'calendar', label: tr('دوام الموظفين'), show: can('manage_roster') },
     { to: '/messages', icon: 'chat', label: tr('رسائل للموظفين'), show: can('manage_roster') },
@@ -313,6 +314,8 @@ function Shell() {
           {canEquip && <Route path="/equipment/reports" element={<EquipmentReports />} />}
           <Route path="/equipment/reports/:id" element={<EquipmentReport />} />
           <Route path="/equipment/u/:code" element={<EquipmentUnit />} />
+          {(can('equipment_census') || canEquip) && <Route path="/equipment/census" element={<EquipmentCensus />} />}
+          {canEquip && <Route path="/equipment/census-review" element={<CensusReview />} />}
           {canTx && <Route path="/transactions" element={<Transactions />} />}
           {canSmart && <Route path="/smart-upload" element={<SmartUpload />} />}
           {canLocation && <Route path="/branch-location" element={<BranchLocation />} />}
