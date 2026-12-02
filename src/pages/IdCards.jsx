@@ -49,6 +49,7 @@ function cleanLogo(src) {
     img.src = src
   })
 }
+const MENU_URL = 'https://locarbkw.com/links'
 const addYear = (s) => `${Number(s.slice(0, 4)) + 1}${s.slice(4)}`
 const fmt = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '')
 const initials = (n) => (n || '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
@@ -59,6 +60,7 @@ export default function IdCards() {
   const [pics, setPics] = useState({})
   const [qrs, setQrs] = useState({})
   const [logo, setLogo] = useState(null)
+  const [menuQr, setMenuQr] = useState(null)   // front of every card: LoCarb links page (menu, products, order)
   const [clean, setClean] = useState({ url: null, color: null })
   const [sel, setSel] = useState([])
   const [q, setQ] = useState('')
@@ -75,6 +77,7 @@ export default function IdCards() {
     supabase.rpc('card_logo').then(({ data }) => setLogo(data || null))
   }, [])
 
+  useEffect(() => { QRCode.toDataURL(MENU_URL, { margin: 0, width: 240, errorCorrectionLevel: 'M' }).then(setMenuQr) }, [])
   useEffect(() => { if (logo) cleanLogo(logo).then(setClean); else setClean({ url: null, color: null }) }, [logo])
   const chosen = useMemo(() => emps.filter((e) => sel.includes(e.id)), [emps, sel])
   // signed photo URLs + QR codes for the chosen people
@@ -143,7 +146,7 @@ export default function IdCards() {
           <div className="idc-designs">
             {DESIGNS.map((x) => (
               <button key={x.id} className={'idc-design' + (design === x.id ? ' on' : '')} onClick={() => setDesign(x.id)}>
-                <div className="idc-mini"><Card e={{ full_name: 'Ahmed Ali', name_ar: 'أحمد علي', job_title: 'شيف', card_token: 'x' }} design={x.id} logo={clean.url} brand={clean.color} valid={valid} show={show} branches={branches} /></div>
+                <div className="idc-mini"><Card e={{ full_name: 'Ahmed Ali', name_ar: 'أحمد علي', job_title: 'شيف', card_token: 'x' }} design={x.id} logo={clean.url} brand={clean.color} qr={menuQr} valid={valid} show={show} branches={branches} /></div>
                 <span>{x.name}</span>
               </button>))}
           </div>
@@ -166,7 +169,7 @@ export default function IdCards() {
 
       {chosen.length > 0 && <div className="sub no-print">معاينة:</div>}
       <div className={'idc-sheet ' + (d.portrait ? 'portrait' : 'landscape')}>
-        {chosen.map((e) => <Card key={e.id} e={e} design={design} logo={clean.url} brand={clean.color} pic={pics[e.id]} qr={qrs[e.id]} valid={valid} show={show} branches={branches} />)}
+        {chosen.map((e) => <Card key={e.id} e={e} design={design} logo={clean.url} brand={clean.color} pic={pics[e.id]} qr={menuQr} valid={valid} show={show} branches={branches} />)}
         {show.back && chosen.map((e) => <Back key={'b' + e.id} e={e} design={design} logo={clean.url} brand={clean.color} qr={qrs[e.id]} />)}
       </div>
     </div>)
@@ -199,7 +202,7 @@ function Card({ e, design, logo, brand, pic, qr, valid, show, branches }) {
           {show.civil && e.civil_id && <div className="idc-line">Civil ID {e.civil_id}</div>}
           <div className="idc-line">Valid till {fmt(valid)}</div>
         </div>
-        {qr ? <img src={qr} alt="" className="idc-qr" /> : <div className="idc-qr" />}
+        <div className="idc-qr-wrap">{qr ? <img src={qr} alt="" className="idc-qr" /> : <div className="idc-qr" />}<span className="idc-qr-cap">Menu · المنيو</span></div>
       </div>
       <div className="idc-foot">LoCarb Kuwait · Staff</div>
     </div>)
@@ -213,7 +216,7 @@ function Back({ e, design, logo, brand, qr }) {
       <div className="idc-back-body">
         <p>This card is the property of LoCarb Kuwait and must be shown on request. If found, please return it to any LoCarb branch.</p>
         <p dir="rtl">هذه البطاقة ملك لشركة لوكارب ويجب إبرازها عند الطلب. في حال العثور عليها يرجى تسليمها لأقرب فرع.</p>
-        {qr && <img src={qr} alt="" className="idc-qr" />}
+        {qr && <div className="idc-qr-wrap"><img src={qr} alt="" className="idc-qr" /><span className="idc-qr-cap">Staff check · تحقق</span></div>}
         <div className="idc-line">{e.full_name}</div>
       </div>
     </div>)

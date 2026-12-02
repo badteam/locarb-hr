@@ -394,3 +394,5 @@ td { padding: 12px 8px; border-bottom: 1px solid #EEF1EC; }
 .mock-menu > div { padding: 5px 2px; color: var(--muted); }
 .mock-hl, .mock-hl-row { color: var(--green-ink, #14532D) !important; font-weight: 700; outline: 2.5px solid #F6AD55; border-radius: 8px; padding: 2px 8px; animation: mockpulse 1.2s ease-in-out infinite; }
 @keyframes mockpulse { 50% { outline-color: transparent; } }
+.idc-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: .4mm; flex: none; }
+.idc-qr-cap { font-size: 1.7mm; font-weight: 600; white-space: nowrap; opacity: .85; }
