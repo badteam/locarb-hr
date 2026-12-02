@@ -11,7 +11,7 @@ const SITE = "https://badteam.github.io/locarb-hr";
 const MODEL = Deno.env.get("TRANSLATE_MODEL") ?? "claude-haiku-5-5";
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const KIND: Record<string, string> = { fridge: "ثلاجة", freezer: "فريزر", chiller: "تشيلر أرضي", grill: "جريل", charcoal: "شوّاية فحم", oven: "فرن حراري", micro: "مايكرويف", other: "جهاز" };
-const PROBLEM: Record<string, string> = { broken: "بايظ / واقف", issue: "شغال بس فيه مشكلة", missing: "ناقصه شي" };
+const PROBLEM: Record<string, string> = { broken: "خربان / واقف", issue: "شغال بس فيه مشكلة", missing: "ناقصه شي" };
 
 async function secret(admin: any, key: string) {
   const { data } = await admin.rpc("get_app_secret", { p_key: key });
