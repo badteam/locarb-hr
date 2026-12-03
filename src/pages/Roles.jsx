@@ -8,6 +8,15 @@ function RoleForm({ role, catalog, onClose, onSaved }) {
   const [perms, setPerms] = useState(role?.permissions || [])
   const [scope, setScope] = useState(role?.branch_scope || 'all')
   const [err, setErr] = useState('')
+  const [q, setQ] = useState('')
+  // the list is long: group it by system and let people search ("معدات", "تصوير", "روستر"...)
+  const GROUP = { hr: 'الموظفين والحضور (HR)', stock: 'المخزون والمشتريات', photocount: 'الجرد بالصورة', meals: 'الوصفات والأطباق', chef: 'الشيفات', taste: 'الوصفات والأطباق',
+    devices: 'أجهزة البصمة والأبواب', portal: 'البوابة', review: 'الريفيو', qr: 'الريفيو', links: 'الموقع والروابط', web: 'الموقع والروابط', vacuum: 'الفاكيوم', vacuum_sales: 'الفاكيوم', vacuum_support: 'الفاكيوم',
+    fleet: 'GPS السيارات', monitor: 'سند (المراقبة)', screens: 'الشاشات', inbox: 'المحادثات', wallet: 'بيزات لوكارب' }
+  const words = q.trim().split(/\s+/).filter(Boolean)
+  const shown = catalog.filter((c) => !words.length || words.every((w) => (c.label + ' ' + (GROUP[c.app] || '')).includes(w)))
+  const groups = []
+  for (const c of shown) { const g = GROUP[c.app] || 'أخرى'; let x = groups.find((y) => y.g === g); if (!x) groups.push(x = { g, list: [] }); x.list.push(c) }
   const toggle = (k) => setPerms((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))
 
   const save = async (e) => {
@@ -32,8 +41,13 @@ function RoleForm({ role, catalog, onClose, onSaved }) {
           </div>
         </div>
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <strong style={{ fontSize: 14, marginBottom: 4 }}>الصلاحيات</strong>
-          {catalog.map((c) => <label key={c.key} className="check"><input type="checkbox" checked={perms.includes(c.key)} onChange={() => toggle(c.key)} /> {c.label}</label>)}
+          <strong style={{ fontSize: 14, marginBottom: 4 }}>الصلاحيات <span className="sub">({perms.length} مختارة)</span></strong>
+          <input className="input" placeholder="🔍 دوّر على صلاحية: معدات، تصوير، روستر، رواتب..." value={q} onChange={(e) => setQ(e.target.value)} />
+          {groups.map((g) => <div key={g.g} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
+            <div className="sub" style={{ fontWeight: 700 }}>{g.g}</div>
+            {g.list.map((c) => <label key={c.key} className="check"><input type="checkbox" checked={perms.includes(c.key)} onChange={() => toggle(c.key)} /> {c.label}</label>)}
+          </div>)}
+          {!groups.length && <div className="sub">ما لقيت صلاحية بالكلمة دي</div>}
           <div className="sub" style={{ marginTop: 6 }}>كل الموظفين يقدرون يسجلون حضورهم ويشوفون مستنداتهم بدون صلاحيات إضافية.</div>
         </div>
         {err && <div className="error">{err}</div>}
