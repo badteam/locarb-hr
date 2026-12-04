@@ -61,6 +61,7 @@ import Messages from './pages/Messages.jsx'
 import MySchedule from './pages/MySchedule.jsx'
 import IdCards from './pages/IdCards.jsx'
 import InstallBar from './components/InstallBar.jsx'
+import PopupNotice from './components/PopupNotice.jsx'
 import Cvs from './pages/Cvs.jsx'
 import VerifyCard from './pages/VerifyCard.jsx'
 import Equipment, { EquipmentReports, EquipmentReport, EquipmentUnit, EquipmentCensus, CensusReview, censusLabel } from './pages/equipment/Equipment.jsx'
@@ -356,6 +357,7 @@ function Shell() {
       </main>
 
       <InstallBar />
+      <PopupNotice employeeId={access.employee.id} />
       <nav className="bottomnav no-print">
         {mobileNav.map((x) => (
           <NavLink key={x.to} to={x.to} end={!['/inventory/invoices', '/inventory/orders', '/inventory/suppliers'].includes(x.to)} className={({ isActive }) => (isActive ? 'active' : '')}>
