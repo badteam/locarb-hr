@@ -583,6 +583,7 @@ export function EquipmentCensus() {
   const me = access?.employee?.id
   const [branchId, setBranchId] = useState(undefined)
   const [branchName, setBranchName] = useState('')
+  const [branches, setBranches] = useState([])   // filled only for people allowed to census any branch
   const [rows, setRows] = useState([])
   const [draft, setDraft] = useState(null)   // { id?, photo, plate, kind, name, station, location, brand, model, serial, ai }
   const [busy, setBusy] = useState('')
@@ -600,6 +601,18 @@ export function EquipmentCensus() {
     setRows(data || [])
   }, [])
   useEffect(() => { load() }, [load])
+  useEffect(() => {
+    supabase.rpc('census_can_roam').then(({ data }) => {
+      if (data) supabase.rpc('census_branches').then(({ data: list }) => setBranches(list || []))
+    })
+  }, [])
+  const pickBranch = async (id) => {
+    if (!id || id === branchId) return
+    setErr(''); setDone(''); setBusy('branch')
+    const { error } = await supabase.rpc('census_set_branch', { p_branch: id })
+    setBusy('')
+    if (error) setErr(errMsg(error)); else { setRows([]); load() }
+  }
   const thumbs = useSigned(rows.map((r) => r.photo_path))
   const dthumb = useSigned(draft ? [draft.photo, draft.plate] : [])
 
@@ -678,7 +691,13 @@ export function EquipmentCensus() {
     <div style={{ maxWidth: 560, margin: '0 auto' }} dir={dir}>
       <div className="page-head"><div><h1>{w('حصر المعدات')}</h1><div className="sub">{w('صوّر كل جهاز في الفرع: ثلاجات، تشيلرات، جريل، أفران، مايكرويف…')}</div></div></div>
       <div className="grid stats" style={{ marginBottom: 12 }}>
-        <div className="card stat"><div className="label">{w('الفرع')}</div><div style={{ fontWeight: 600 }}>{branchName}</div></div>
+        <div className="card stat"><div className="label">{w('الفرع')}</div>
+          {branches.length > 1 ? (
+            <select value={branchId} disabled={!!draft || !!busy} onChange={(e) => pickBranch(e.target.value)} style={{ fontWeight: 600, width: '100%' }}>
+              {branches.map((b) => <option key={b.id} value={b.id}>{b.name}{b.name_en ? ' · ' + b.name_en : ''}</option>)}
+            </select>
+          ) : <div style={{ fontWeight: 600 }}>{branchName}</div>}
+        </div>
         <div className="card stat"><div className="label">{w('صوّرت')}</div><div className="value">{mine}</div></div>
         <div className="card stat"><div className="label">{w('الفرع كله')}</div><div className="value">{rows.length}</div></div>
       </div>
