@@ -73,6 +73,15 @@ const W = {
   'شوّاية فحم': { en: 'Charcoal grill', hi: 'कोयले की ग्रिल', ne: 'कोइलाको ग्रिल' }, 'فرن حراري بالهواء': { en: 'Convection oven', hi: 'कन्वेक्शन ओवन', ne: 'कन्भेक्सन ओभन' },
   'مايكرويف': { en: 'Microwave', hi: 'माइक्रोवेव', ne: 'माइक्रोवेभ' }, 'جهاز ثاني': { en: 'Other machine', hi: 'दूसरी मशीन', ne: 'अर्को मेसिन' },
   'ما قدر يتعرّف، اختار النوع واكتب الاسم': { en: 'Could not recognise it — choose the type and write the name', hi: 'पहचान नहीं हुई — प्रकार चुनें और नाम लिखें', ne: 'चिनिएन — प्रकार छान्नुहोस् र नाम लेख्नुहोस्' },
+  'تعديل': { en: 'Edit', hi: 'बदलें', ne: 'सम्पादन' },
+  'تعديل الجهاز': { en: 'Edit machine', hi: 'मशीन बदलें', ne: 'मेसिन सम्पादन' },
+  'غيّر الصورة': { en: 'Change photo', hi: 'फोटो बदलें', ne: 'फोटो बदल्नुहोस्' },
+  'احفظ التعديل': { en: 'Save changes', hi: 'बदलाव सेव करें', ne: 'परिवर्तन सेभ गर्नुहोस्' },
+  'احذف': { en: 'Delete', hi: 'हटाएँ', ne: 'मेटाउनुहोस्' },
+  'تحذف هالجهاز من الحصر؟': { en: 'Delete this machine from the count?', hi: 'इस मशीन को गिनती से हटाएँ?', ne: 'यो मेसिन गणनाबाट मेटाउने?' },
+  'انحفظ التعديل ✓': { en: 'Changes saved ✓', hi: 'बदलाव सेव हो गए ✓', ne: 'परिवर्तन सेभ भयो ✓' },
+  'انحذف ✓': { en: 'Deleted ✓', hi: 'हटा दिया ✓', ne: 'मेटाइयो ✓' },
+  'يستنى المراجعة': { en: 'Waiting for review', hi: 'समीक्षा बाकी', ne: 'समीक्षा बाँकी' },
 }
 function useW() {
   const { lang } = useLang()
@@ -570,22 +579,23 @@ export const censusLabel = (lang) => (lang === 'ar' ? 'حصر المعدات' : 
 export function EquipmentCensus() {
   const w = useW()
   const { dir } = useLang()
-  const { access } = useAccess()
+  const { access, can } = useAccess()
   const me = access?.employee?.id
   const [branchId, setBranchId] = useState(undefined)
   const [branchName, setBranchName] = useState('')
   const [rows, setRows] = useState([])
-  const [draft, setDraft] = useState(null)   // { photo, plate, kind, name, station, location, brand, model, serial, ai }
+  const [draft, setDraft] = useState(null)   // { id?, photo, plate, kind, name, station, location, brand, model, serial, ai }
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
-  const [done, setDone] = useState(false)
+  const [done, setDone] = useState('')       // the confirmation line shown after add / edit / delete
+  const canManage = can('manage_equipment')
 
   const load = useCallback(async () => {
     const { data: b } = await supabase.rpc('census_my_branch')
     setBranchId(b || null)
     if (!b) return
     supabase.from('branches').select('name,name_en').eq('id', b).maybeSingle().then(({ data }) => setBranchName(data ? data.name + (data.name_en ? ' · ' + data.name_en : '') : ''))
-    const { data } = await supabase.from('equipment_census').select('id,kind,name,station,location_note,photo_path,status,employee_id,created_at,unit:equipment(code)')
+    const { data } = await supabase.from('equipment_census').select('id,kind,name,station,location_note,brand,model,serial_no,photo_path,plate_path,status,employee_id,created_at,unit:equipment(code)')
       .eq('branch_id', b).neq('status', 'rejected').order('created_at', { ascending: false }).limit(300)
     setRows(data || [])
   }, [])
@@ -593,9 +603,39 @@ export function EquipmentCensus() {
   const thumbs = useSigned(rows.map((r) => r.photo_path))
   const dthumb = useSigned(draft ? [draft.photo, draft.plate] : [])
 
+  const editable = (r) => r.status === 'pending' && (r.employee_id === me || canManage)
+  const startEdit = (r) => {
+    setErr(''); setDone('')
+    setDraft({ id: r.id, photo: r.photo_path, plate: r.plate_path, kind: r.kind || 'other', name: r.name || '', station: r.station || '', location: r.location_note || '',
+      brand: r.brand || '', model: r.model || '', serial: r.serial_no || '', ai: null })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  // editing: a new main photo replaces the old one; the AI only fills fields that are still empty
+  const rephoto = async (file) => {
+    if (!file || !draft) return
+    setErr(''); setBusy('photo')
+    try {
+      const photo = await uploadPhoto(branchId, file, 'census')
+      setDraft((x) => ({ ...x, photo }))
+      setBusy('ai')
+      const { data } = await supabase.functions.invoke('equipment-ai', { body: { action: 'identify', path: photo } })
+      if (data?.ok) {
+        const d = data.data || {}
+        setDraft((x) => x && ({ ...x, kind: x.kind || (KINDS[d.kind] ? d.kind : 'other'), name: x.name || d.name_ar || '', brand: x.brand || d.brand || '', model: x.model || d.model || '', serial: x.serial || d.serial_no || '' }))
+      }
+    } catch (e) { setErr(errMsg(e)) }
+    setBusy('')
+  }
+  const remove = async () => {
+    if (!draft?.id || !window.confirm(w('تحذف هالجهاز من الحصر؟'))) return
+    setErr(''); setBusy('del')
+    const { error } = await supabase.rpc('census_delete', { p_id: draft.id })
+    setBusy('')
+    if (error) setErr(errMsg(error)); else { setDraft(null); setDone(w('انحذف ✓')); load() }
+  }
   const shoot = async (file) => {
     if (!file || !branchId) return
-    setErr(''); setDone(false); setBusy('photo')
+    setErr(''); setDone(''); setBusy('photo')
     try {
       const photo = await uploadPhoto(branchId, file, 'census')
       setDraft({ photo, plate: null, kind: '', name: '', station: '', location: '', brand: '', model: '', serial: '', ai: null })
@@ -622,10 +662,13 @@ export function EquipmentCensus() {
   const add = async () => {
     if (!draft.kind) { setErr(w('النوع')); return }
     setErr(''); setBusy('save')
-    const { error } = await supabase.rpc('census_submit', { p_photo: draft.photo, p_plate: draft.plate, p_kind: draft.kind, p_name: draft.name, p_station: draft.station,
-      p_location: draft.location, p_brand: draft.brand || null, p_model: draft.model || null, p_serial: draft.serial || null, p_ai: draft.ai })
+    const common = { p_photo: draft.photo, p_plate: draft.plate, p_kind: draft.kind, p_name: draft.name, p_station: draft.station,
+      p_location: draft.location, p_brand: draft.brand || null, p_model: draft.model || null, p_serial: draft.serial || null }
+    const { error } = draft.id
+      ? await supabase.rpc('census_update', { p_id: draft.id, ...common })
+      : await supabase.rpc('census_submit', { ...common, p_ai: draft.ai })
     setBusy('')
-    if (error) setErr(errMsg(error)); else { setDraft(null); setDone(true); load() }
+    if (error) setErr(errMsg(error)); else { setDone(w(draft.id ? 'انحفظ التعديل ✓' : 'انضاف ✓ صوّر اللي بعده')); setDraft(null); load() }
   }
   const mine = rows.filter((r) => r.employee_id === me).length
 
@@ -642,7 +685,7 @@ export function EquipmentCensus() {
 
       {!draft ? (
         <div className="card" style={{ marginBottom: 12 }}>
-          {done && <div className="notice" style={{ marginBottom: 10 }}>{w('انضاف ✓ صوّر اللي بعده')}</div>}
+          {done && <div className="notice" style={{ marginBottom: 10 }}>{done}</div>}
           <label className="btn primary block" style={{ minHeight: 64, fontSize: 18, position: 'relative' }}>
             <input type="file" accept="image/*" capture="environment" style={{ position: 'absolute', inset: 0, opacity: 0 }} onChange={(e) => { shoot(e.target.files[0]); e.target.value = '' }} />
             {busy ? <span className="spinner" /> : <Icon name="camera" />} {w('صوّر جهاز')}
@@ -651,9 +694,14 @@ export function EquipmentCensus() {
         </div>
       ) : (
         <div className="card form" style={{ marginBottom: 12 }}>
-          <div className="row" style={{ gap: 8 }}>
+          {draft.id && <div style={{ fontWeight: 700 }}>✏️ {w('تعديل الجهاز')}</div>}
+          <div className="row" style={{ gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
             {dthumb[draft.photo] && <img src={dthumb[draft.photo]} alt="" style={{ height: 110, borderRadius: 8 }} />}
             {dthumb[draft.plate] && <img src={dthumb[draft.plate]} alt="" style={{ height: 110, borderRadius: 8 }} />}
+            {draft.id && <label className="btn" style={{ position: 'relative' }}>
+              <input type="file" accept="image/*" capture="environment" style={{ position: 'absolute', inset: 0, opacity: 0 }} onChange={(e) => { rephoto(e.target.files[0]); e.target.value = '' }} />
+              {busy === 'photo' ? <span className="spinner" /> : <Icon name="camera" size={16} />} {w('غيّر الصورة')}
+            </label>}
           </div>
           {busy === 'ai' && <div className="sub"><span className="spinner" /> {w('يتعرّف على الجهاز…')}</div>}
           <div className="field"><span className="lbl">{w('النوع')}</span>
@@ -669,8 +717,9 @@ export function EquipmentCensus() {
           {(draft.brand || draft.serial) && <div className="sub ltr">{[draft.brand, draft.model, draft.serial && 'S/N ' + draft.serial].filter(Boolean).join(' · ')}</div>}
           {err && <div className="error">{err}</div>}
           <div className="row" style={{ gap: 8 }}>
-            <button className="btn primary" style={{ flex: 1, minHeight: 52, fontSize: 17 }} disabled={!!busy} onClick={add}>{busy === 'save' ? <span className="spinner" /> : null} {w('أضف')}</button>
+            <button className="btn primary" style={{ flex: 1, minHeight: 52, fontSize: 17 }} disabled={!!busy} onClick={add}>{busy === 'save' ? <span className="spinner" /> : null} {w(draft.id ? 'احفظ التعديل' : 'أضف')}</button>
             <button className="btn" disabled={!!busy} onClick={() => { setDraft(null); setErr('') }}>{w('إلغاء')}</button>
+            {draft.id && <button className="btn" style={{ color: 'var(--red, #b3261e)' }} disabled={!!busy} onClick={remove}>{busy === 'del' ? <span className="spinner" /> : null} {w('احذف')}</button>}
           </div>
         </div>
       )}
@@ -684,7 +733,8 @@ export function EquipmentCensus() {
               {r.unit?.code && <Link to={'/equipment/u/' + r.unit.code} aria-label={w('بلّغ عن مشكلة')} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />}
               {thumbs[r.photo_path] ? <img src={thumbs[r.photo_path]} alt="" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block' }} /> : <div style={{ height: 96 }} />}
               <div style={{ padding: 6, fontSize: 12 }}>{KINDS[r.kind]?.icon} {r.name || w(kindName(r.kind))}<div className="sub" style={{ fontSize: 11 }}>{r.location_note || w(STATIONS[r.station] || '') || ''}</div>
-                {r.unit?.code && <div style={{ fontSize: 11, fontWeight: 700, marginTop: 2 }}><span className="ltr">{r.unit.code}</span> · {w('بلّغ عن مشكلة')} ›</div>}</div>
+                {r.unit?.code && <div style={{ fontSize: 11, fontWeight: 700, marginTop: 2 }}><span className="ltr">{r.unit.code}</span> · {w('بلّغ عن مشكلة')} ›</div>}
+                {editable(r) && <button type="button" className="btn" style={{ marginTop: 6, width: '100%', minHeight: 34, fontSize: 13 }} disabled={!!busy || draft?.id === r.id} onClick={() => startEdit(r)}>✏️ {w('تعديل')}</button>}</div>
             </div>))}
         </div>
       </div>
