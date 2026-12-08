@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase, errMsg } from '../lib/supabase'
 import Icon from '../components/Icon.jsx'
+import Applicants from '../components/Applicants.jsx'
 
 // السير الذاتية: who was asked for a CV, who sent it, and what AI read from it (experience, skills, best-fit role, promotion note).
 export default function Cvs() {
@@ -75,7 +76,9 @@ export default function Cvs() {
       <div className="seg">
         <a href="#s" className={tab === 'sent' ? 'on' : ''} onClick={(e) => { e.preventDefault(); setTab('sent') }}>اللي رفعوا ({sent.length})</a>
         <a href="#m" className={tab === 'missing' ? 'on' : ''} onClick={(e) => { e.preventDefault(); setTab('missing') }}>اللي ما رفعوا ({missing.length})</a>
+        <a href="#o" className={tab === 'out' ? 'on' : ''} onClick={(e) => { e.preventDefault(); setTab('out') }}>المتقدمين من برّا</a>
       </div>
+      {tab === 'out' ? <Applicants /> : <>
       {tab === 'missing' && missing.length > 0 && <button className="btn primary" disabled={busy === 'remind'} onClick={remind}><Icon name="bell" size={16} /> ذكّرهم كلهم</button>}
       {msg && <div className={msg.ok ? 'notice' : 'error'}>{msg.t}</div>}
       {rows === null && <div className="sub">جاري التحميل…</div>}
@@ -125,5 +128,6 @@ export default function Cvs() {
         </div>
         <div className="sub">لازم الاسم يكون نفس المسمى الوظيفي في بروفايل الموظف. السواقين مستثنين دائماً.</div>
       </div>
+      </>}
     </div>)
 }
