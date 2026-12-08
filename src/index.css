@@ -396,3 +396,45 @@ td { padding: 12px 8px; border-bottom: 1px solid #EEF1EC; }
 @keyframes mockpulse { 50% { outline-color: transparent; } }
 .idc-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: .4mm; flex: none; }
 .idc-qr-cap { font-size: 1.7mm; font-weight: 600; white-space: nowrap; opacity: .85; }
+
+/* pilot test page (/app-test) */
+.at { display: flex; flex-direction: column; gap: 14px; max-width: 760px; margin: 0 auto; }
+.at .card { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.at-hero h2 { margin: 0; font-size: 22px; color: var(--green-dark); }
+.at-hero p { margin: 0; line-height: 1.8; }
+.at-h { margin: 0; font-size: 16px; }
+.at-list { display: flex; flex-direction: column; gap: 8px; }
+.at-ul { margin: 0; padding-inline-start: 20px; line-height: 1.9; }
+.at-name, .at-run, .at-issue { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--card); cursor: pointer; text-align: start; min-height: 56px; }
+.at-name:disabled { cursor: default; opacity: 1; }
+.at-name.mine { border-color: var(--green); border-width: 2px; background: var(--green-soft); }
+.at-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); display: grid; place-items: center; font-weight: 700; color: #fff; flex: none; }
+.at-name.ready .at-dot { background: var(--green); border-color: var(--green); }
+.at-issue { flex-direction: column; align-items: flex-start; gap: 4px; }
+.at .pill { flex: none; white-space: nowrap; }
+.at-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.at-rail { position: sticky; top: 56px; z-index: 5; display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; padding: 6px; background: var(--bg); border-radius: 12px; }
+.at-rail button { min-height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--card); cursor: pointer; padding: 0; }
+.at-rail .ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.at-rail .bad { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+.at-rail .part { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
+.at-exp { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.at-exp div { display: flex; flex-direction: column; gap: 2px; padding: 10px; background: var(--green-soft); border-radius: 12px; }
+.at-st { scroll-margin-top: 112px; }
+.at-st.ok { border-color: var(--ok); }
+.at-st.bad { border-color: var(--red); }
+.at-num { width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
+.at-tag { font-size: 13px; font-weight: 700; color: var(--green-dark); margin-bottom: 4px; display: block; }
+.at-info { padding: 10px 12px; background: var(--amber-bg); color: #5b2a06; border-radius: 12px; overflow-wrap: anywhere; }
+.at-info .at-tag { color: var(--amber); }
+.at-chk { padding: 10px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 8px; }
+.at-chk.ok { background: var(--ok-bg); border-color: var(--ok); }
+.at-chk.bad { background: var(--red-bg); border-color: var(--red); }
+.at-chk button { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--card); font-size: 20px; cursor: pointer; flex: none; }
+.at-chk button.y[aria-pressed="true"] { background: var(--ok); color: #fff; border-color: var(--ok); }
+.at-chk button.n[aria-pressed="true"] { background: var(--red); color: #fff; border-color: var(--red); }
+.at-stop { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--red-bg); color: var(--red); border: 1px solid var(--red); margin-inline-start: 6px; }
+.at .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.at textarea.input { width: 100%; resize: vertical; }
+.at textarea.input { height: auto; min-height: 72px; padding: 10px 14px; line-height: 1.7; }
+.at .pill { background: #EEF1EC; color: var(--muted); }

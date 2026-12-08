@@ -64,6 +64,7 @@ import InstallBar from './components/InstallBar.jsx'
 import PopupNotice from './components/PopupNotice.jsx'
 import Cvs from './pages/Cvs.jsx'
 import VerifyCard from './pages/VerifyCard.jsx'
+import AppTest from './pages/AppTest.jsx'
 import Equipment, { EquipmentReports, EquipmentReport, EquipmentUnit, EquipmentCensus, CensusReview, censusLabel } from './pages/equipment/Equipment.jsx'
 import { registerSW, refreshPushOwner } from './lib/push.js'
 
@@ -110,7 +111,7 @@ function useBadges(enabled, path) {
 }
 
 const BRANCH_PATHS = ['/inventory/orders', '/inventory/stock', '/inventory/count', '/equipment/u/', '/equipment/census']
-const ADMIN_PATHS = ['/equipment', '/roster', '/messages', '/id-cards', '/cvs', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
+const ADMIN_PATHS = ['/app-test', '/equipment', '/roster', '/messages', '/id-cards', '/cvs', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
 
 // a page this account can't open (or an old link): say so instead of silently jumping to the home page
 function NotAllowed() {
@@ -192,6 +193,7 @@ function Shell() {
     { to: '/payslips', icon: 'doc', label: t('nav_payslips'), show: true },
     { to: '/notices', icon: 'warn', label: t('nav_notices'), show: true },
     { to: '/equipment/census', icon: 'camera', label: censusLabel(lang), show: can('equipment_census') },
+    { to: '/app-test', icon: 'check', label: tr('تجربة النظام الجديد'), show: access.is_owner || access.role_name === 'كول سنتر' },
     { to: '/dashboard', icon: 'dash', label: tr('لوحة اليوم'), show: isManager, group: 'الإدارة' },
     { to: '/roster', icon: 'calendar', label: tr('دوام الموظفين'), show: can('manage_roster') },
     { to: '/messages', icon: 'chat', label: tr('رسائل للموظفين'), show: can('manage_roster') },
@@ -296,6 +298,7 @@ function Shell() {
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/leaves" element={<Leaves />} />
           <Route path="/my-schedule" element={<MySchedule />} />
+          <Route path="/app-test" element={<AppTest />} />
           {can('manage_roster') && <Route path="/roster" element={<Roster />} />}
           {can('manage_roster') && <Route path="/messages" element={<Messages />} />}
           {can('manage_employees') && <Route path="/id-cards" element={<IdCards />} />}
