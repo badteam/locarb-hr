@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase, fmtTime } from '../lib/supabase'
 import { DUR, ST } from '../lib/appTestData.js'
 
-// Pilot test of the new subscription system. The four call-centre testers each get a list of subscriptions to run
+// Pilot test of the new subscription system. The call-centre testers each get a list of subscriptions to run
 // through the 12 stations; owners watch everything live. All reads and writes go through app_test_* RPCs.
 
 const CUSTOMER_APP = 'https://locarb-admin.pages.dev/customer.html'
@@ -64,8 +64,9 @@ function Welcome({ children }) {
     <div className="card at-hero">
       {children}
       <p>شباب يعطيكم العافية 🌿</p>
+      <p><strong>بدر معتمد عليكم انتوا الثلاثة. اختاركم لأنكم الأفضل.</strong></p>
       <p>معليش، نبيكم تجربون معانا النظام الجديد. هذا النظام راح يحل لكم انتم كل المشاكل إن شاء الله، فمحتاجين منكم مساعدة.</p>
-      <p>راح نوزع عليكم المهام، وكل واحد مهامه مكتوبة تحت اسمه. والأربعة لازم تقعدون مع بعض بوقت معيّن بالليل عشان نجرب الدورة كاملة: اشتراك، دفع، مطبخ، باكجينج، توصيل.</p>
+      <p>راح نوزع عليكم المهام، وكل واحد مهامه مكتوبة تحت اسمه. وكلكم لازم تقعدون مع بعض بوقت معيّن بالليل عشان نجرب الدورة كاملة: اشتراك، دفع، مطبخ، باكجينج، توصيل.</p>
       <p className="sub" style={{ margin: 0 }}>أي شي يوقف معاك أو مو واضح: تواصل مع أحمد أو تواصل مع بدر.</p>
     </div>)
 }
