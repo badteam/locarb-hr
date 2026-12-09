@@ -1,3 +1,4 @@
+import { compressImage } from '../../lib/compressImage'
 import { pdfToPages } from '../../lib/pdfPages'
 import { useEffect, useState, useCallback } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -8,18 +9,8 @@ import Icon from '../../components/Icon.jsx'
 import { useLang } from '../../lib/i18n.jsx'
 
 // shrink phone photos before upload (keeps text sharp, avoids 10MB uploads)
-export async function compress(file) {
-  if (!file.type.startsWith('image/') || file.size < 1.5e6) return file
-  try {
-    const bmp = await createImageBitmap(file)
-    const scale = Math.min(1, 2200 / Math.max(bmp.width, bmp.height))
-    const c = document.createElement('canvas')
-    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale)
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
-    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88))
-    return blob ? new File([blob], 'invoice.jpg', { type: 'image/jpeg' }) : file
-  } catch { return file }
-}
+// invoices / receipts / labels keep the readable document settings; goods photos pass 'photo'
+export const compress = (file, kind = 'doc') => compressImage(file, kind)
 
 export async function startRead(id) {
   const { data, error } = await supabase.functions.invoke('read-invoice', { body: { invoice_id: id } })
@@ -64,7 +55,7 @@ function NewInvoice({ onClose }) {
     }
     const gpaths = []
     for (let i = 0; i < goods.length; i++) {
-      const f = await compress(goods[i])
+      const f = await compress(goods[i], 'photo')
       const path = `${inv.id}/goods-${i + 1}-${Date.now()}.jpg`
       const up = await supabase.storage.from('invoices').upload(path, f, { contentType: f.type || 'image/jpeg' })
       if (!up.error) gpaths.push(path)

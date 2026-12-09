@@ -357,7 +357,7 @@ export default function InvoiceDetail() {
   const addGoods = (files) => run('goods', async () => {
     const paths = [...(inv.goods_photo_paths || [])]
     for (const file of files) {
-      const f = await compress(file)
+      const f = await compress(file, 'photo')
       const path = `${id}/goods-${paths.length + 1}-${Date.now()}.jpg`
       const up = await supabase.storage.from('invoices').upload(path, f, { contentType: f.type || 'image/jpeg' })
       if (up.error) throw up.error

@@ -88,8 +88,8 @@ function useW() {
   return useCallback((s) => (lang === 'ar' ? s : W[s]?.[lang] || W[s]?.en || s), [lang])
 }
 
-async function uploadPhoto(branchId, file, folder) {
-  const f = await compressImage(file)
+async function uploadPhoto(branchId, file, folder, kind = 'photo') {
+  const f = await compressImage(file, kind) // serial plates use 'doc' so the AI can still read them
   const path = `${branchId}/${folder}/${crypto.randomUUID()}.${ext(f)}`
   const { error } = await supabase.storage.from('equipment').upload(path, f, { contentType: f.type || 'image/jpeg' })
   if (error) throw error
@@ -161,7 +161,7 @@ function UnitSheet({ unit, branches, onClose, onSaved }) {
     if (!f.branch_id) { setErr('اختار الفرع أول'); return }
     setErr(''); setInfo(''); setBusy(which)
     try {
-      const path = await uploadPhoto(f.branch_id, file, 'units')
+      const path = await uploadPhoto(f.branch_id, file, 'units', which === 'plate_path' ? 'doc' : 'photo')
       const next = { ...f, [which]: path }
       setF(next)
       if (which === 'plate_path') {
@@ -678,7 +678,7 @@ export function EquipmentCensus() {
     if (!file || !draft) return
     setBusy('plate')
     try {
-      const plate = await uploadPhoto(branchId, file, 'census')
+      const plate = await uploadPhoto(branchId, file, 'census', 'doc')
       setDraft((x) => ({ ...x, plate }))
       const { data } = await supabase.functions.invoke('equipment-ai', { body: { action: 'identify', path: draft.photo, plate } })
       if (data?.ok) { const d = data.data || {}; setDraft((x) => ({ ...x, brand: d.brand || x.brand, model: d.model || x.model, serial: d.serial_no || x.serial, ai: { ...(x.ai || {}), plate: d } })) }

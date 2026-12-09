@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { compressImage } from '../lib/compressImage'
 import { supabase } from '../lib/supabase'
 import { useLang } from '../lib/i18n.jsx'
 import Icon from './Icon.jsx'
@@ -16,10 +17,11 @@ export default function CvCard({ employeeId }) {
   if (!st?.needed && !st?.cv) return null
   const cv = st.cv
 
-  const upload = async (file) => {
-    if (!file) return
+  const upload = async (raw) => {
+    if (!raw) return
     setBusy(true); setErr('')
     try {
+      const file = await compressImage(raw, 'doc')
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg'
       const path = `${employeeId}/cv/${Date.now()}.${ext}`
       const { error } = await supabase.storage.from('employee-docs').upload(path, file, { contentType: file.type || undefined })
