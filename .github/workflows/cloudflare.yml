@@ -1,0 +1,48 @@
+name: cloudflare
+
+# نسخة موازية من صفحات HR على Cloudflare Pages (locarb-hr.pages.dev)، بنفس طريقة locarb-system (بدون أسرار في GitHub).
+# GitHub Pages يبقى شغال كما هو. بعد ما نتأكد إن نسخة Cloudflare سليمة وننقل الروابط (بموافقة المالك)،
+# نقدر نخلي هذا المستودع خاص (Private) بدون ما يوقف شي.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cloudflare
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          BASE_PATH: /
+      - name: Headers
+        run: |
+          printf '/*\n  X-Robots-Tag: noindex\n  X-Frame-Options: SAMEORIGIN\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n' > dist/_headers
+      - name: Cloudflare key (GitHub OIDC → ci-asc-key)
+        run: |
+          T=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=locarb-ci" | jq -r .value)
+          F=https://dxeaytcooedgyedobvhr.supabase.co/functions/v1/ci-asc-key
+          CF=$(curl -sS -H "Authorization: Bearer $T" "$F?k=cf_pages_token")
+          AC=$(curl -sS -H "Authorization: Bearer $T" "$F?k=cf_account_id")
+          echo "::add-mask::$CF"
+          test ${#CF} -gt 20 || { echo "::warning::ci-asc-key did not give this repo a Cloudflare key — it must allow badteam/locarb-hr first"; exit 1; }
+          echo "CLOUDFLARE_API_TOKEN=$CF" >> $GITHUB_ENV
+          echo "CLOUDFLARE_ACCOUNT_ID=$AC" >> $GITHUB_ENV
+      - name: Deploy
+        run: |
+          npx -y wrangler@4 pages project create locarb-hr --production-branch main >/dev/null 2>&1 || true
+          npx -y wrangler@4 pages deploy dist --project-name locarb-hr --branch main --commit-dirty=true
