@@ -108,6 +108,16 @@ function useSigned(paths) {
   return urls
 }
 
+// small photo of the device; falls back to the kind icon when there is no photo
+function Thumb({ url, kind, size = 52, urgent }) {
+  return (
+    <div style={{ position: 'relative', width: size, height: size, flex: '0 0 auto', borderRadius: 10, overflow: 'hidden', background: 'var(--surface-2, #f1f1ef)', display: 'grid', placeItems: 'center', fontSize: Math.round(size / 2) }}>
+      {url ? <img src={url} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <span>{KINDS[kind]?.icon || '🔧'}</span>}
+      {urgent && <span style={{ position: 'absolute', top: -2, insetInlineEnd: -2, fontSize: 16 }}>🚨</span>}
+    </div>
+  )
+}
+
 // ---------- stickers: 10 × 7.5 cm, same printer as the subscription box stickers ----------
 async function printStickers(units, branches) {
   const base = window.location.origin + import.meta.env.BASE_URL + 'equipment/u/'
@@ -282,6 +292,7 @@ export default function Equipment() {
 
   const list = useMemo(() => (units || []).filter((u) => (!branch || u.branch_id === branch) && (!kind || u.kind === kind) && (!st || u.status === st)
     && (!q || [u.code, u.name, u.brand, u.model, u.serial_no, u.location_note, u.tech_name].join(' ').toLowerCase().includes(q.toLowerCase()))), [units, branch, kind, st, q])
+  const uthumbs = useSigned(list.map((u) => u.photo_path))
   const c = (s) => (units || []).filter((u) => (!branch || u.branch_id === branch) && u.status === s).length
   const chosen = (units || []).filter((u) => sel.includes(u.id))
   const toggle = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
@@ -328,7 +339,7 @@ export default function Equipment() {
                   <tr key={u.id}>
                     <td><input type="checkbox" checked={sel.includes(u.id)} onChange={() => toggle(u.id)} aria-label="تحديد" /></td>
                     <td className="ltr" style={{ fontWeight: 700 }}><Link to={'/equipment/u/' + u.code}>{u.code}</Link></td>
-                    <td>{KINDS[u.kind]?.icon} {kindName(u.kind)}{u.name ? <div className="cell-sub">{u.name}</div> : null}{u.brand || u.model ? <div className="cell-sub">{[u.brand, u.model].filter(Boolean).join(' ')}</div> : null}</td>
+                    <td><div className="row" style={{ gap: 10, alignItems: 'center', flexWrap: 'nowrap' }}><Link to={'/equipment/u/' + u.code}><Thumb url={uthumbs[u.photo_path]} kind={u.kind} size={56} /></Link><div style={{ minWidth: 0 }}>{u.name || kindName(u.kind)}<div className="cell-sub">{KINDS[u.kind]?.icon} {kindName(u.kind)}</div>{u.brand || u.model ? <div className="cell-sub">{[u.brand, u.model].filter(Boolean).join(' ')}</div> : null}</div></div></td>
                     <td>{branches[u.branch_id]?.name || '—'}</td>
                     <td>{STATIONS[u.station] || '—'}{u.location_note ? <div className="cell-sub">{u.location_note}</div> : null}</td>
                     <td><span className={'pill ' + s[1]}>{s[0]}</span>{n ? <div className="cell-sub">{n} بلاغ مفتوح</div> : null}</td>
@@ -354,12 +365,13 @@ export function EquipmentReports() {
   const [f, setF] = useState('active')
   const [branch, setBranch] = useState('')
   useEffect(() => {
-    let qy = supabase.from('equipment_reports').select('*, equipment(code,kind,name), reporter:employees!equipment_reports_reported_by_fkey(full_name)').order('reported_at', { ascending: false }).limit(300)
+    let qy = supabase.from('equipment_reports').select('*, equipment(code,kind,name,photo_path), reporter:employees!equipment_reports_reported_by_fkey(full_name)').order('reported_at', { ascending: false }).limit(300)
     if (f === 'active') qy = qy.in('status', ['open', 'repair'])
     qy.then(({ data }) => setRows(data || []))
   }, [f])
   const list = (rows || []).filter((r) => !branch || r.branch_id === branch)
   const cost = list.reduce((s, r) => s + Number(r.fix_cost || 0), 0)
+  const rthumbs = useSigned(list.map((r) => r.equipment?.photo_path))
   return (
     <div>
       <div className="page-head"><div><h1>المعدات والأعطال</h1><div className="sub">البلاغات توصلكم أول ما الموظف يبلّغ</div></div></div>
@@ -375,9 +387,9 @@ export function EquipmentReports() {
           const s = RSTATUS[r.status]
           return (
             <Link key={r.id} to={'/equipment/reports/' + r.id} className="list-item" style={{ textDecoration: 'none', color: 'inherit', borderBottom: '1px solid var(--line)' }}>
-              <div style={{ fontSize: 26 }}>{r.urgent ? '🚨' : KINDS[r.equipment?.kind]?.icon}</div>
+              <Thumb url={rthumbs[r.equipment?.photo_path]} kind={r.equipment?.kind} size={56} urgent={r.urgent} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 600 }}>{kindName(r.equipment?.kind)} <span className="ltr">{r.equipment?.code}</span> · {RKIND[r.kind]}</div>
+                <div style={{ fontWeight: 600 }}>{r.equipment?.name || kindName(r.equipment?.kind)} <span className="ltr">{r.equipment?.code}</span> · {RKIND[r.kind]}</div>
                 <div className="sub">{branches[r.branch_id]?.name} · {fmtDate(r.reported_at)} {fmtTime(r.reported_at)} · {r.reporter?.full_name || ''}</div>
                 {(r.description_ar || r.description) && <div className="sub" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.description_ar || r.description}</div>}
               </div>
@@ -508,6 +520,7 @@ export function EquipmentUnit() {
   }, [code])
   useEffect(() => { load() }, [load])
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files])
+  const uphoto = useSigned(u?.photo_path ? [u.photo_path] : [])
   if (u === undefined) return <div className="center sub">…</div>
   if (!u) return <div className="card empty" dir={dir}>{w('الجهاز مو موجود أو ما عندك صلاحية')}</div>
   const canReport = access?.is_owner || can('equipment_report') || can('manage_equipment') || can('equipment_alerts') || (access?.employee?.is_branch_manager && access.employee.branch_id === u.branch_id)
@@ -532,7 +545,7 @@ export function EquipmentUnit() {
   return (
     <div style={{ maxWidth: 520, margin: '0 auto' }} dir={dir}>
       <div className="card" style={{ textAlign: 'center', marginBottom: 12 }}>
-        <div style={{ fontSize: 48 }}>{KINDS[u.kind]?.icon}</div>
+        <div style={{ display: 'grid', placeItems: 'center', marginBottom: 6 }}>{uphoto[u.photo_path] ? <img src={uphoto[u.photo_path]} alt="" style={{ width: 150, height: 150, objectFit: 'cover', borderRadius: 14 }} /> : <div style={{ fontSize: 48 }}>{KINDS[u.kind]?.icon}</div>}</div>
         <div style={{ fontSize: 26, fontWeight: 800 }} className="ltr">{u.code}</div>
         <div>{kindName(u.kind)} · {KINDS[u.kind]?.en}{u.name ? ` · ${u.name}` : ''}</div>
         <div className="sub">{branch?.name}{branch?.name_en ? ` · ${branch.name_en}` : ''}{u.location_note ? ` · ${u.location_note}` : ''}</div>
