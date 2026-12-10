@@ -438,3 +438,10 @@ td { padding: 12px 8px; border-bottom: 1px solid #EEF1EC; }
 .at textarea.input { width: 100%; resize: vertical; }
 .at textarea.input { height: auto; min-height: 72px; padding: 10px 14px; line-height: 1.7; }
 .at .pill { background: #EEF1EC; color: var(--muted); }
+
+/* popup: featured person + one star burst (params.image_path / params.stars) */
+.pn-pic { display: block; width: 116px; height: 116px; border-radius: 50%; object-fit: cover; margin: 4px auto 0; border: 4px solid #F6B73C; box-shadow: 0 0 0 6px rgba(246,183,60,.25), 0 10px 26px rgba(0,0,0,.25); }
+.pn-stars { position: relative; height: 0; }
+.pn-stars span { position: absolute; left: 50%; top: 62px; color: #F6B73C; font-size: 22px; opacity: 0; transform: translate(-50%, -50%); animation: pnburst 1.4s ease-out var(--d) 1 forwards; }
+@keyframes pnburst { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-120px) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .pn-stars span { animation: none; } }
