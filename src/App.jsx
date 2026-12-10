@@ -193,7 +193,7 @@ function Shell() {
     { to: '/payslips', icon: 'doc', label: t('nav_payslips'), show: true },
     { to: '/notices', icon: 'warn', label: t('nav_notices'), show: true },
     { to: '/equipment/census', icon: 'camera', label: censusLabel(lang), show: can('equipment_census') },
-    { to: '/app-test', icon: 'check', label: tr('تجربة النظام الجديد'), show: access.is_owner || access.role_name === 'كول سنتر' },
+    { to: '/app-test', icon: 'check', label: tr('تجربة النظام الجديد'), show: access.is_owner || can('app_test') },
     { to: '/dashboard', icon: 'dash', label: tr('لوحة اليوم'), show: isManager, group: 'الإدارة' },
     { to: '/roster', icon: 'calendar', label: tr('دوام الموظفين'), show: can('manage_roster') },
     { to: '/messages', icon: 'chat', label: tr('رسائل للموظفين'), show: can('manage_roster') },
