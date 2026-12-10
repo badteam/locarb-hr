@@ -9,6 +9,7 @@ export default function PopupNotice({ employeeId }) {
   const { t, lang, dir } = useLang()
   const navigate = useNavigate()
   const [n, setN] = useState(null)
+  const [pic, setPic] = useState('')
   useEffect(() => {
     if (!employeeId) return
     let alive = true
@@ -22,6 +23,12 @@ export default function PopupNotice({ employeeId }) {
     window.addEventListener('notifications-changed', load)
     return () => { alive = false; document.removeEventListener('visibilitychange', onVis); window.removeEventListener('notifications-changed', load) }
   }, [employeeId])
+  useEffect(() => {
+    setPic('')
+    const path = n?.params?.image_path
+    if (!path) return
+    supabase.storage.from('profile-pics').createSignedUrl(path, 3600).then(({ data }) => setPic(data?.signedUrl || ''))
+  }, [n?.id])
   if (!n) return null
   const isMsg = n.kind === 'message'
   const title = isMsg ? (n.params?.title || (t('nk_message') + (n.params?.from ? ' · ' + n.params.from : ''))) : n.title
@@ -35,7 +42,8 @@ export default function PopupNotice({ employeeId }) {
   return (
     <div className="overlay" style={{ zIndex: 1000 }}>
       <div className="sheet" dir={dir} style={{ maxWidth: 440 }}>
-        <div style={{ fontSize: 34, textAlign: 'center' }}>📣</div>
+        {n.params?.stars ? <div className="pn-stars" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <span key={i} style={{ '--a': (i * 360 / 14) + 'deg', '--d': (i % 3) * 0.08 + 's' }}>★</span>)}</div> : null}
+        {pic ? <img src={pic} alt="" className="pn-pic" /> : <div style={{ fontSize: 34, textAlign: 'center' }}>{n.params?.stars ? '🏆' : '📣'}</div>}
         <h2 style={{ fontSize: 20, textAlign: 'center', margin: '6px 0 12px' }}>{title}</h2>
         <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.8, fontSize: 16 }}>{body}</div>
         <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
