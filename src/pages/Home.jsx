@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
+import KudosCard from '../components/KudosCard.jsx'
 import { Link } from 'react-router-dom'
 import { supabase, todayKuwait, errMsg } from '../lib/supabase'
 import { useAccess } from '../lib/access.jsx'
@@ -208,6 +209,8 @@ export default function Home() {
         <div className="card stat" style={{ textAlign: 'center', padding: 12 }}><div className="label">{t('out_time')}</div><div style={{ fontSize: 17, fontWeight: 600 }}>{fmtTime(today?.check_out_at)}</div></div>
         <div className="card stat" style={{ textAlign: 'center', padding: 12 }}><div className="label">{t('hours')}</div><div style={{ fontSize: 17, fontWeight: 600 }} className="ltr">{Math.floor(hours)}:{String(Math.round((hours % 1) * 60)).padStart(2, '0')}</div></div>
       </div>
+
+      <KudosCard />
 
       {(ot.a > 0 || ot.p > 0) && (
         <div className="card row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>

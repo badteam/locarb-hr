@@ -24,8 +24,8 @@ export default function PopupNotice({ employeeId }) {
   }, [employeeId])
   if (!n) return null
   const isMsg = n.kind === 'message'
-  const title = isMsg ? (n.params?.title || (t('nk_message') + (n.params?.from ? ' · ' + n.params.from : ''))) : n.title
-  const body = isMsg ? (n.params?.tr?.[lang] || n.params?.text || n.body) : n.body
+  const title = n.params?.title_tr?.[lang] || (isMsg ? (n.params?.title || (t('nk_message') + (n.params?.from ? ' · ' + n.params.from : ''))) : n.title)
+  const body = n.params?.tr?.[lang] || (isMsg ? (n.params?.text || n.body) : n.body)
   const close = async (go) => {
     await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', n.id)
     setN(null)

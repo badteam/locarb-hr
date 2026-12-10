@@ -24,7 +24,7 @@ export default function Notifications({ linkPrefix }) {
 
   // employee notifications carry a kind + params so they show in the employee's language
   const text = (n) => {
-    if (!n.kind) return [n.title, n.body]
+    if (!n.kind) return [n.params?.title_tr?.[lang] || n.title, n.params?.tr?.[lang] || n.body]
     if (n.kind === 'message') return [t('nk_message') + (n.params?.from ? ' · ' + n.params.from : ''), n.params?.tr?.[lang] || n.params?.text || n.body]
     const p = { ...n.params, doc: tn(n.params?.doc), type: tn(n.params?.type), branch: lang === 'ar' ? n.params?.branch : (n.params?.branch_en || tn(n.params?.branch)) }
     const title = t('nk_' + n.kind)
