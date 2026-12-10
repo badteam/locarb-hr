@@ -1,0 +1,8 @@
+-- 10 Dec 2026 (applied live). Friend-code WhatsApp to vacuum customers holding Bezat (Badr approved the text).
+-- private.bezat_fc_queue(): one row per customer in bezat_wa_outbox (kind 'friend_code', order_no 'FC-<customer_id>'),
+--   vars = first name, balance, KD value, referral code (private.bezat_ref_code creates one if missing). Skips bezat_hold.
+-- private.bezat_fc_send(n): posts n queued rows to locarb-app rpc bezat_wa_campaign (token app_secrets.bezat_wa_token).
+-- Crons: 'bezat-fc-queue-once' 30 17 11 12 * (unschedules itself) · 'bezat-fc-send' * 17-19 11 12 * (40/min).
+-- ROLLBACK: select cron.unschedule('bezat-fc-queue-once'); select cron.unschedule('bezat-fc-send');
+--           update bezat_wa_outbox set status='cancelled' where kind='friend_code' and status='queued';
+--           functions can stay (they do nothing without the crons).
