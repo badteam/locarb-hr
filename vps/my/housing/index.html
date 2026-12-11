@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>السكن والإيجارات · لوكارب</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  :root { --ink:#16190F; --paper:#F4F6EE; --surface:#fff; --sunk:#E9EDE1; --orange:#FF7700; --leaf:#3E8E41; --leaf-soft:#DDEBD3;
+    --muted:#5C6352; --line:rgba(22,25,15,.12); --danger:#B3261E; --warn:#B26A00;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5; padding:0 max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left)); }
+  button, input, select, textarea { font:inherit; }
+  .wrap { max-width:900px; margin:0 auto; padding-top:16px; display:grid; gap:14px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .brand { display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; }
+  .mark { width:42px; height:42px; border-radius:13px; background:#fff; display:grid; place-items:center; box-shadow:0 0 0 2px var(--orange); overflow:hidden; }
+  .mark img { width:80%; }
+  h1 { margin:0; font-family:var(--display); font-weight:400; font-size:1.6rem; line-height:1.05; }
+  h2 { margin:0 0 8px; font-family:var(--display); font-weight:400; font-size:1.2rem; }
+  header p { margin:2px 0 0; color:var(--muted); font-size:.82rem; }
+  .pill { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 13px; font-weight:600; font-size:.82rem; text-decoration:none; color:inherit; cursor:pointer; }
+  .box { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:14px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .stat { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px; }
+  .stat b { display:block; font-size:1.35rem; } .stat span { color:var(--muted); font-size:.8rem; }
+  .num { font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; }
+  .u { border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:8px; display:grid; gap:4px; }
+  .u .top { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .kv { display:flex; justify-content:space-between; gap:8px; font-size:.85rem; } .kv span:first-child { color:var(--muted); }
+  .tag { font-size:.72rem; border-radius:999px; padding:2px 9px; font-weight:700; background:var(--sunk); color:var(--muted); }
+  .t-women { background:#F6E0EC; color:#8A2A5C; } .t-men { background:#E3E8F7; color:#2A3F86; }
+  .t-vacant { background:#F9DEDC; color:var(--danger); } .t-ending { background:#FFE6CF; color:#8A3F00; } .t-closed { background:var(--sunk); color:var(--muted); }
+  .bar { height:8px; background:var(--sunk); border-radius:99px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--leaf); }
+  .note { font-size:.8rem; color:#6b4a00; background:#FFF3DF; border-radius:10px; padding:6px 10px; }
+  .btn { border:0; border-radius:12px; padding:9px 14px; font-weight:700; cursor:pointer; background:var(--orange); color:#fff; }
+  .btn.ghost { background:var(--sunk); color:var(--ink); } .btn.sm { padding:5px 10px; font-size:.8rem; }
+  .btn:disabled { opacity:.5; cursor:wait; }
+  .quiet { color:var(--muted); font-size:.85rem; } .err { color:var(--danger); font-size:.85rem; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .f label { display:block; font-size:.78rem; color:var(--muted); margin-bottom:2px; }
+  .f input, .f select, .f textarea { width:100%; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#fff; }
+  .ed { border:2px solid var(--orange); }
+  .gate { min-height:60vh; display:grid; place-items:center; text-align:center; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span>
+      <span><h1>السكن والإيجارات</h1><p>شقق الموظفين وإيجارات الفروع والمطبخ</p></span></a>
+    <a class="pill" href="/my/">البوابة</a>
+  </header>
+  <main id="view"><p class="quiet">ثانية بنحمّل...</p></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', KEY, { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var V = document.getElementById('view');
+  var S = { rows: [], can: false, edit: null, busy: false, err: '' };
+  var KIND = { apartment: 'شقة سكن', branch: 'فرع', kitchen: 'مطبخ', other: 'أخرى' };
+  var GEN = { men: 'رجال', women: 'نساء', mixed: 'مختلط' };
+  var ST = { active: 'شغالة', ending: 'قرب تنتهي', vacant: 'فاضية', closed: 'مسكّرة' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function kd(x) { return Number(x || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 }); }
+  function live(r) { return r.status !== 'closed'; }
+  function sum(a, f) { return a.reduce(function (s, x) { return s + (Number(f(x)) || 0); }, 0); }
+
+  function unit(r) {
+    if (S.edit === r.id) return form(r);
+    var cap = Number(r.capacity) || 0, occ = Number(r.occupants) || 0;
+    var pct = cap ? Math.min(100, Math.round(occ / cap * 100)) : 0;
+    return '<div class="u">' +
+      '<div class="top"><b>' + esc(r.name) + '</b><span>' +
+        (r.gender ? '<span class="tag t-' + r.gender + '">' + GEN[r.gender] + '</span> ' : '') +
+        (r.status !== 'active' ? '<span class="tag t-' + r.status + '">' + ST[r.status] + '</span>' : '') + '</span></div>' +
+      '<div class="kv"><span>الإيجار الشهري</span><b class="num">' + kd(r.monthly_rent) + ' د.ك</b></div>' +
+      (r.kind === 'apartment' ? '<div class="kv"><span>الساكنين</span><span class="num">' + occ + ' / ' + (cap || '—') + '</span></div>' +
+        (cap ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') +
+        (occ ? '<div class="kv"><span>تكلفة الفرد</span><span class="num">' + kd(Math.round(r.monthly_rent / occ * 1000) / 1000) + ' د.ك</span></div>' : '') +
+        '<div class="kv"><span>الرقم الآلي · الدور</span><span class="num">' + esc(r.paci_no || 'غير معلوم') + ' · ' + esc(r.floor || '—') + '</span></div>' : '') +
+      (r.contract_end ? '<div class="kv"><span>نهاية العقد</span><span class="num">' + esc(r.contract_end) + '</span></div>' : '') +
+      (r.notes ? '<div class="note">' + esc(r.notes) + '</div>' : '') +
+      (S.can ? '<div><button class="btn ghost sm" data-edit="' + r.id + '">تعديل</button></div>' : '') +
+      '</div>';
+  }
+  function form(r) {
+    r = r || { kind: 'apartment', status: 'active', capacity: 12 };
+    function inp(id, lab, val, type) { return '<div class="f"><label for="' + id + '">' + lab + '</label><input id="' + id + '" ' + (type ? 'type="' + type + '" ' : '') + 'value="' + esc(val == null ? '' : val) + '"></div>'; }
+    function sel(id, lab, opts, val) { return '<div class="f"><label for="' + id + '">' + lab + '</label><select id="' + id + '">' + Object.keys(opts).map(function (k) { return '<option value="' + k + '"' + (k === val ? ' selected' : '') + '>' + opts[k] + '</option>'; }).join('') + '</select></div>'; }
+    return '<div class="u ed" id="frm">' +
+      '<div class="grid">' + inp('f-name', 'الاسم', r.name) + sel('f-kind', 'النوع', KIND, r.kind) +
+      inp('f-rent', 'الإيجار الشهري (د.ك)', r.monthly_rent, 'number') + sel('f-status', 'الحالة', ST, r.status) +
+      sel('f-gender', 'رجال / نساء', { '': '—', men: 'رجال', women: 'نساء', mixed: 'مختلط' }, r.gender || '') + inp('f-paci', 'الرقم الآلي', r.paci_no) +
+      inp('f-occ', 'عدد الساكنين', r.occupants, 'number') + inp('f-cap', 'السعة (أقصى عدد)', r.capacity, 'number') +
+      inp('f-floor', 'الدور', r.floor) + inp('f-end', 'نهاية العقد', r.contract_end, 'date') + '</div>' +
+      '<div class="f" style="margin-top:6px"><label for="f-notes">ملاحظات</label><textarea id="f-notes" rows="2">' + esc(r.notes || '') + '</textarea></div>' +
+      (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '') +
+      '<div class="row" style="margin-top:6px"><span><button class="btn" data-save="' + (r.id || '') + '">حفظ</button> <button class="btn ghost" data-cancel="1">إلغاء</button></span>' +
+      (r.id ? '<button class="btn ghost sm" data-close="' + r.id + '">مسكّرة / مسلّمة</button>' : '') + '</div></div>';
+  }
+  function render() {
+    var R = S.rows, L = R.filter(live);
+    var apts = L.filter(function (r) { return r.kind === 'apartment'; });
+    var places = L.filter(function (r) { return r.kind !== 'apartment'; });
+    var aRent = sum(apts, function (r) { return r.monthly_rent; }), pRent = sum(places, function (r) { return r.monthly_rent; });
+    var occ = sum(apts, function (r) { return r.occupants; }), cap = sum(apts, function (r) { return r.capacity; });
+    var missing = places.filter(function (r) { return !(Number(r.monthly_rent) > 0); });
+    var closed = R.filter(function (r) { return !live(r); });
+    V.innerHTML =
+      '<div class="stats">' +
+        '<div class="stat"><span>الإيجارات كلها بالشهر</span><b class="num">' + kd(aRent + pRent) + '</b><span>د.ك · بالسنة ' + kd((aRent + pRent) * 12) + '</span></div>' +
+        '<div class="stat"><span>سكن الموظفين بالشهر</span><b class="num">' + kd(aRent) + '</b><span>' + apts.length + ' شقق</span></div>' +
+        '<div class="stat"><span>الفروع والمطبخ بالشهر</span><b class="num">' + kd(pRent) + '</b><span>' + places.length + ' أماكن</span></div>' +
+        '<div class="stat"><span>الساكنين</span><b class="num">' + occ + ' / ' + cap + '</b><span>' + (cap - occ) + ' مكان فاضي · ' + (occ ? kd(Math.round(aRent / occ * 1000) / 1000) : '—') + ' د.ك للفرد</span></div>' +
+      '</div>' +
+      (missing.length ? '<p class="note">إيجار ناقص: ' + missing.map(function (r) { return esc(r.name); }).join('، ') + ' — الإجمالي فوق من غيرهم.</p>' : '') +
+      '<section class="box"><div class="row"><h2>شقق السكن</h2>' + (S.can ? '<button class="btn sm" data-new="1">+ إضافة</button>' : '') + '</div>' +
+        (S.edit === 'new' ? form(null) : '') + apts.map(unit).join('') + '</section>' +
+      '<section class="box"><h2>الفروع والمطبخ</h2>' + places.map(unit).join('') + '</section>' +
+      (closed.length ? '<section class="box"><h2>مسكّرة / مسلّمة</h2>' + closed.map(unit).join('') + '</section>' : '') +
+      '<p class="quiet">السعة 12 لكل شقة تقديرية من ملف 8 ديسمبر، عدّلها لو مختلفة.</p>';
+  }
+  async function load() {
+    var a = await sb.rpc('my_access');
+    var perms = (a.data && a.data.permissions) || [];
+    S.can = perms.indexOf('housing_manage') >= 0;
+    var r = await sb.from('housing_units').select('*').order('sort_order').order('name');
+    if (r.error) { V.innerHTML = '<div class="gate"><div class="box"><h2>' + esc(r.error.message) + '</h2></div></div>'; return; }
+    if (!r.data.length && perms.indexOf('housing_view') < 0 && !S.can) { V.innerHTML = '<div class="gate"><div class="box"><h2>ما عندك صلاحية السكن والإيجارات</h2><a class="pill" href="/my/">البوابة</a></div></div>'; return; }
+    S.rows = r.data; render();
+  }
+  function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+  function numOrNull(x) { return x === '' ? null : Number(x); }
+  V.addEventListener('click', async function (e) {
+    var t = e.target.closest('[data-edit],[data-new],[data-cancel],[data-save],[data-close]'); if (!t || S.busy) return;
+    S.err = '';
+    if (t.dataset.edit) { S.edit = t.dataset.edit; render(); return; }
+    if (t.dataset.new) { S.edit = 'new'; render(); return; }
+    if (t.dataset.cancel) { S.edit = null; render(); return; }
+    S.busy = true; t.disabled = true;
+    try {
+      if (t.hasAttribute('data-close')) {
+        if (!confirm('تأكيد: هالمكان انسكّر أو انسلّم؟ يطلع من الإجمالي ويبقى بالسجل.')) return;
+        var c = await sb.from('housing_units').update({ status: 'closed' }).eq('id', t.dataset.close);
+        if (c.error) { S.err = c.error.message; } else { S.edit = null; await load(); }
+        return;
+      }
+      var row = { name: val('f-name'), kind: val('f-kind'), monthly_rent: Number(val('f-rent') || 0), status: val('f-status'), gender: val('f-gender') || null,
+        paci_no: val('f-paci') || null, occupants: numOrNull(val('f-occ')), capacity: numOrNull(val('f-cap')), floor: val('f-floor') || null,
+        contract_end: val('f-end') || null, notes: val('f-notes') || null };
+      if (row.name.length < 2) { S.err = 'اكتب الاسم'; return; }
+      if (!(row.monthly_rent >= 0) || row.monthly_rent > 100000) { S.err = 'الإيجار غلط'; return; }
+      var q = t.dataset.save ? sb.from('housing_units').update(row).eq('id', t.dataset.save) : sb.from('housing_units').insert(row);
+      var res = await q;
+      if (res.error) { S.err = res.error.message; } else { S.edit = null; await load(); }
+    } finally { S.busy = false; t.disabled = false; if (S.err) render(); }
+  });
+  (async function boot() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="box"><h2>سجّل دخول أول</h2><a class="pill" href="/my/">فتح البوابة</a></div></div>'; return; }
+    load();
+  })();
+})();
+</script>
+</body>
+</html>

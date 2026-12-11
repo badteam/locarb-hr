@@ -1,0 +1,14 @@
+{
+  "name": "محادثات لوكارب",
+  "short_name": "المحادثات",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#16190F",
+  "theme_color": "#16190F",
+  "icons": [
+    { "src": "https://locarbkw.com/images/lor.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

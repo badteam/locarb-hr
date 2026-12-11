@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>تكلفة الوجبات</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #16190F; --ink-2: #20251A; --ink-3: #2C3224;
+    --orange: #FF7700; --orange-deep: #E86A00; --leaf: #3E8E41;
+    --fg: #F4F6EE; --fg-soft: rgba(244,246,238,.68); --fg-faint: rgba(244,246,238,.42);
+    --line: rgba(244,246,238,.12); --glass: rgba(32,37,26,.82);
+    --ok: #57C46B; --warn: #FFB547; --bad: #FF6B5B;
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; overflow-x: hidden; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 10px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 60px; }
+  .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .top .mark { width: 40px; height: 40px; border-radius: 12px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--orange); overflow: hidden; flex: none; }
+  .top .mark img { width: 80%; }
+  .top h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.6rem; line-height: 1.1; }
+  .top .sp { flex: 1; }
+  .chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); font-size: .84rem; font-weight: 600; background: var(--glass); text-decoration: none; white-space: nowrap; }
+  .chip:hover { border-color: var(--orange); }
+  .bell { position: relative; }
+  .bell .dot { position: absolute; top: -4px; inset-inline-start: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: .7rem; display: grid; place-items: center; }
+  nav.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; scrollbar-width: none; }
+  nav.tabs a { padding: 9px 14px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: .9rem; color: var(--fg-soft); white-space: nowrap; border: 1px solid transparent; }
+  nav.tabs a.on { color: var(--fg); background: var(--ink-3); border-color: var(--line); }
+  .card { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .grid { display: grid; gap: 14px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .input, select.input, textarea.input { width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--ink); border: 1px solid var(--line); min-width: 0; }
+  .input:focus { border-color: var(--orange); outline: none; }
+  .input.sm { padding: 7px 9px; border-radius: 10px; }
+  .ltr { direction: ltr; text-align: left; }
+  .field { display: grid; gap: 5px; min-width: 0; }
+  .field label { font-size: .8rem; color: var(--fg-soft); font-weight: 600; }
+  .f2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .btn { padding: 10px 18px; border-radius: 12px; background: var(--orange); color: #fff; font-weight: 700; text-decoration: none; display: inline-block; text-align: center; }
+  .btn:hover { background: var(--orange-deep); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .ghost { padding: 9px 14px; border-radius: 12px; border: 1px solid var(--line); font-weight: 600; text-decoration: none; display: inline-block; }
+  .ghost:hover { border-color: var(--orange); }
+  .danger { color: var(--bad); }
+  .muted { color: var(--fg-soft); }
+  .faint { color: var(--fg-faint); font-size: .82rem; }
+  .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 1.45rem; margin: 0; }
+  h3 { margin: 0; font-size: 1.02rem; }
+  .tbl-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: 9px 10px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: .76rem; color: var(--fg-soft); font-weight: 600; background: rgba(244,246,238,.04); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr.click { cursor: pointer; }
+  tbody tr.click:hover { background: rgba(244,246,238,.04); }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .72rem; font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
+  .tag.ok { color: var(--ok); border-color: rgba(87,196,107,.4); }
+  .tag.warn { color: var(--warn); border-color: rgba(255,181,71,.4); }
+  .tag.bad { color: var(--bad); border-color: rgba(255,107,91,.45); }
+  .tag.or { color: var(--orange); border-color: rgba(255,119,0,.45); }
+  .bad-t { color: var(--bad); font-weight: 700; }
+  .ok-t { color: var(--ok); font-weight: 700; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  .stat small { display: block; color: var(--fg-soft); font-size: .76rem; }
+  .stat b { font-size: 1.25rem; }
+  .flags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .picker { position: relative; }
+  .picker .list { position: absolute; inset-inline: 0; top: 100%; z-index: 20; background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; margin-top: 4px; max-height: 260px; overflow: auto; box-shadow: 0 16px 30px -12px rgba(0,0,0,.7); }
+  .picker .list button { display: block; width: 100%; text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: .88rem; }
+  .picker .list button:hover { background: var(--ink-3); }
+  .empty { padding: 26px; text-align: center; color: var(--fg-soft); border: 1px dashed var(--line); border-radius: 16px; }
+  .toast { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); inset-inline: 16px; margin: 0 auto; max-width: 380px; z-index: 50; padding: 12px 16px; border-radius: 14px; background: var(--fg); color: var(--ink); font-weight: 600; text-align: center; }
+  .toast.bad { background: var(--bad); color: #fff; }
+  .gate { min-height: 70vh; display: grid; place-items: center; text-align: center; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 40; display: grid; place-items: center; padding: 16px; }
+  .modal { width: 100%; max-width: 560px; max-height: 90vh; overflow: auto; }
+  .notes-panel { position: fixed; top: 64px; inset-inline-start: 16px; width: min(380px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; z-index: 45; }
+  .note-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .note-item:last-child { border-bottom: 0; }
+  .note-item b { display: block; font-size: .92rem; }
+  .note-item p { margin: 2px 0 0; white-space: pre-line; font-size: .84rem; color: var(--fg-soft); }
+  .note-item.unread b::before { content: "● "; color: var(--orange); }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .checks label { display: flex; gap: 6px; align-items: center; font-size: .88rem; }
+  .checks input { accent-color: var(--orange); width: 16px; height: 16px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .seg button { padding: 7px 12px; font-size: .84rem; font-weight: 600; color: var(--fg-soft); }
+  .seg button.on { background: var(--ink-3); color: var(--fg); }
+  /* printable label */
+  .label { background: #fff; color: #111; width: 80mm; padding: 4mm; border-radius: 6px; font-size: 9pt; line-height: 1.35; direction: rtl; }
+  .label h4 { margin: 0 0 1mm; font-size: 12pt; }
+  .label .en { direction: ltr; text-align: left; font-size: 9pt; color: #333; }
+  .label .nut { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #111; margin: 2mm 0; text-align: center; }
+  .label .nut div { padding: 1mm; border-inline-end: 1px solid #111; }
+  .label .nut div:last-child { border-inline-end: 0; }
+  .label .nut b { display: block; font-size: 11pt; }
+  .label .ing { font-size: 8pt; }
+  .label .alg { font-weight: 700; font-size: 8.5pt; margin-top: 1mm; }
+  /* label page */
+  .lb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
+  .lb-prev { display: grid; place-items: center; padding: 18px; background: repeating-conic-gradient(#20251A 0 25%, #1B2015 0 50%) 0 0 / 18px 18px; border-radius: 18px; border: 1px solid var(--line); overflow-x: auto; }
+  .lb-prev > div { box-shadow: 0 18px 40px -18px rgba(0,0,0,.8); }
+  .seg.wrapz { flex-wrap: wrap; display: flex; }
+  .ing-list { display: grid; gap: 2px; max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+  .ing-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; }
+  .ing-row:hover { background: rgba(244,246,238,.04); }
+  .ing-row input { accent-color: var(--orange); width: 18px; height: 18px; flex: none; }
+  .ing-row .nm { flex: 1; min-width: 0; }
+  .ing-row.off .nm { color: var(--fg-faint); text-decoration: line-through; }
+  .ing-row .q { color: var(--fg-faint); font-size: .78rem; }
+  .ing-row .ren { color: var(--fg-soft); font-size: .8rem; padding: 2px 6px; border-radius: 7px; border: 1px solid var(--line); }
+  @media (max-width: 820px) { .lb-grid { grid-template-columns: 1fr; } }
+
+  /* label themes — all print on white, sized in mm */
+  .lbl { background: #fff; color: #111; font-family: 'IBM Plex Sans Arabic', Arial, sans-serif; line-height: 1.3; font-size: 8.5pt; }
+  .lbl .ltrx { direction: ltr; unicode-bidi: isolate; }
+  .lbl .sub { font-size: 7pt; color: #444; }
+  /* 2. Nutrition Facts */
+  .nf { padding: 2.5mm; border: 2px solid #000; font-family: 'Helvetica Neue', Helvetica, Arial, 'IBM Plex Sans Arabic', sans-serif; }
+  .nf .dn { font-weight: 700; font-size: 9pt; border-bottom: 1px solid #000; padding-bottom: 1mm; margin-bottom: 1mm; }
+  .nf h5 { margin: 0; font-size: 21pt; font-weight: 900; line-height: 1; letter-spacing: -.3px; }
+  .nf .sv { display: flex; justify-content: space-between; gap: 2mm; font-weight: 700; font-size: 9pt; padding: .5mm 0; }
+  .nf .b10 { height: 2.4mm; background: #000; margin: 1mm 0; }
+  .nf .b5 { height: 1.2mm; background: #000; margin: .8mm 0; }
+  .nf .cal { display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm; }
+  .nf .cal b { font-size: 15pt; font-weight: 900; }
+  .nf .cal .v { font-size: 26pt; font-weight: 900; line-height: .95; }
+  .nf .dvh { text-align: end; font-weight: 700; font-size: 7.5pt; border-bottom: 1px solid #000; padding-bottom: .5mm; }
+  .nf .r { display: flex; justify-content: space-between; gap: 2mm; border-bottom: 1px solid #000; padding: .7mm 0; font-size: 9pt; }
+  .nf .r b { font-weight: 800; }
+  .nf .r .pc { font-weight: 800; }
+  .nf .foot { font-size: 6.5pt; margin-top: 1mm; }
+  .nf .ingx { font-size: 7.5pt; margin-top: 1.5mm; }
+  .nf .ingx b, .nf .algx b { font-weight: 800; }
+  .nf .algx { font-size: 7.5pt; font-weight: 700; margin-top: .8mm; }
+  /* 3. rings */
+  .rg { padding: 3.5mm; border-radius: 3mm; border: 1px solid #ddd; }
+  .rg h4 { margin: 0; font-size: 12pt; line-height: 1.15; }
+  .rg .hd { display: flex; justify-content: space-between; gap: 2mm; align-items: baseline; border-bottom: 1px solid #ddd; padding-bottom: 1.5mm; }
+  .rg .body { display: flex; gap: 3mm; align-items: center; margin: 2.5mm 0; }
+  .rg svg { flex: none; }
+  .rg .legend { display: grid; gap: 1.5mm; flex: 1; }
+  .rg .lg { display: flex; align-items: center; gap: 2mm; }
+  .rg .dotc { width: 9mm; height: 9mm; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 8pt; color: #fff; flex: none; line-height: 1; text-align: center; }
+  .rg .lg small { display: block; font-size: 6.5pt; color: #555; }
+  .rg .lg b { font-size: 9pt; }
+  .rg .ingx { font-size: 7.5pt; border-top: 1px solid #ddd; padding-top: 1.5mm; }
+  .rg .algx { font-size: 7.5pt; font-weight: 700; margin-top: 1mm; }
+  /* 4. LoCarb brand */
+  .br { border-radius: 3mm; overflow: hidden; border: 1px solid #e3e3e3; }
+  .br .band { background: #FF7700; color: #fff; padding: 2.5mm 3mm; display: flex; align-items: center; gap: 2.5mm; }
+  .br .band .lg { width: 10mm; height: 10mm; border-radius: 2.5mm; background: #fff; display: grid; place-items: center; flex: none; }
+  .br .band .lg img { width: 80%; }
+  .br .band h4 { margin: 0; font-family: 'Lalezar', 'IBM Plex Sans Arabic', sans-serif; font-weight: 400; font-size: 14pt; line-height: 1.05; }
+  .br .band .sub { color: rgba(255,255,255,.9); }
+  .br .mid { padding: 2.5mm 3mm; }
+  .br .kc { display: flex; align-items: baseline; gap: 1.5mm; }
+  .br .kc b { font-family: 'Lalezar', 'IBM Plex Sans Arabic', sans-serif; font-weight: 400; font-size: 24pt; line-height: 1; color: #16190F; }
+  .br .kc span { font-weight: 700; color: #FF7700; }
+  .br .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5mm; margin: 2mm 0; }
+  .br .pill { border-radius: 2mm; background: #F2F5EC; padding: 1.2mm 1mm; text-align: center; border-top: 1mm solid #3E8E41; }
+  .br .pill b { display: block; font-size: 11pt; }
+  .br .pill small { font-size: 6.5pt; color: #444; }
+  .br .ingx { font-size: 7.5pt; }
+  .br .algx { font-size: 7.5pt; font-weight: 700; margin-top: 1mm; color: #B23A00; }
+  .br .ft { background: #16190F; color: #fff; font-size: 6.5pt; padding: 1.2mm 3mm; display: flex; justify-content: space-between; }
+  /* 5. round sticker */
+  .rd { border-radius: 50%; border: 1px dashed #bbb; display: grid; place-items: center; text-align: center; overflow: hidden; }
+  .rd .in { width: 78%; display: grid; gap: .8mm; justify-items: center; }
+  .rd h4 { margin: 0; font-size: 9.5pt; line-height: 1.15; }
+  .rd .kc { font-weight: 900; font-size: 20pt; line-height: 1; }
+  .rd .kc small { font-size: 7pt; font-weight: 700; display: block; }
+  .rd .mac { display: flex; gap: 2.5mm; font-size: 7pt; }
+  .rd .mac b { display: block; font-size: 9pt; }
+  .rd .ingx { font-size: 5.6pt; line-height: 1.25; color: #333; }
+  .rd .algx { font-size: 6pt; font-weight: 800; }
+  @page { margin: 0; }
+  @media print {
+    body { background: #fff; }
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; }
+    #print-area { position: absolute; top: 0; left: 0; }
+    #print-area .lbl, #print-area .label { box-shadow: none !important; }
+    #print-area .rd { border-color: transparent; }
+    .label { border-radius: 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media (max-width: 560px) {
+    .top h1 { font-size: 1.3rem; }
+    th, td { padding: 8px 7px; }
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/my/" title="البوابة"><img src="https://locarbkw.com/images/lor.png" alt=""></a>
+    <h1>تكلفة الوجبات والسعرات</h1>
+    <span class="sp"></span>
+    <button class="chip bell" id="bell" type="button" hidden>التنبيهات <span class="dot" id="bell-dot" hidden></span></button>
+    <a class="chip" href="/my/">البوابة</a>
+  </header>
+  <nav class="tabs" id="tabs" hidden></nav>
+  <main id="view"><div class="gate"><p class="muted">جاري التحميل…</p></div></main>
+</div>
+<div class="card notes-panel" id="notes" hidden></div>
+<div id="modal-root"></div>
+<div id="print-area"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var V = $('view');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3000); }
+  function n3(x) { return x == null ? '—' : Number(x).toFixed(3); }
+  function n0(x) { return x == null ? '—' : Math.round(Number(x)).toLocaleString('en'); }
+  function n1(x) { return x == null ? '—' : (Math.round(Number(x) * 10) / 10).toString(); }
+  function num(v) { if (v === '' || v == null) return null; var x = Number(String(v).replace(',', '.')); return isNaN(x) ? null : x; }
+  async function rpc(fn, args) { var r = await sb.rpc(fn, args || {}); if (r.error) throw r.error; return r.data; }
+  function errMsg(e) { var m = (e && e.message) || String(e); return /not allowed|row-level/.test(m) ? 'ما عندك صلاحية للخطوة دي.' : m; }
+
+  var ALG = [['gluten','جلوتين'],['dairy','ألبان'],['egg','بيض'],['tree_nuts','مكسرات'],['peanut','فول سوداني'],['sesame','سمسم'],['soy','صويا'],['fish','سمك'],['shellfish','قشريات'],['mustard','خردل'],['celery','كرفس']];
+  var ALGN = {}; ALG.forEach(function (a) { ALGN[a[0]] = a[1]; });
+  function algText(a) { return (a || []).map(function (k) { return ALGN[k] || k; }).join('، '); }
+
+  var O = null, ITEMS = null, BRANCHES = null;
+  async function loadOverview() { O = await rpc('meals_overview'); return O; }
+  async function loadItems(force) { if (!ITEMS || force) ITEMS = await rpc('meals_items'); return ITEMS; }
+  function rec(id) { return (O.recipes || []).filter(function (r) { return r.id === id; })[0]; }
+  function cat(id) { return (O.categories || []).filter(function (c) { return c.id === id; })[0]; }
+  function rname(r) { return (r.name_ar || r.name_en) + (r.size_label ? ' — ' + r.size_label : ''); }
+  function menu(r, m) { return (r.menus || []).filter(function (x) { return x.menu === m && x.active; })[0]; }
+  function margin(price, cost) { return price > 0 && cost != null ? (price - cost) / price * 100 : null; }
+  function menusList() { return (O.menus_list || []).filter(function (m) { return m.active; }); }
+  function menuName(k) { var m = (O.menus_list || []).filter(function (x) { return x.key === k; })[0]; return m ? m.name_ar : k; }
+  function menuShort(k) { return menuName(k).replace(/^منيو\s+/, ''); }
+
+  function flagsHtml(r) {
+    var f = [];
+    if (O.can_costs && r.cost != null && !r.cost_complete) f.push('<span class="tag bad">تكلفة ناقصة</span>');
+    if (O.can_costs && r.cost_from_sheet) f.push('<span class="tag warn">سعر من شيت الشيف</span>');
+    if (!r.nutri_complete) f.push('<span class="tag warn">سعرات ناقصة</span>');
+    if (r.approx) f.push('<span class="tag">وزن بعد الطبخ ناقص</span>');
+    if (r.unmatched) f.push('<span class="tag bad">' + r.unmatched + ' مكون مش مربوط</span>');
+    if (r.is_test) f.push('<span class="tag or">تجربة</span>');
+    if (r.is_batch) f.push('<span class="tag">طبخة كبيرة' + (r.portions != null ? ' · ' + n1(r.portions) + ' حصة' : '') + '</span>');
+    if (Number(r.waste_pct)) f.push('<span class="tag">هدر ' + Number(r.waste_pct) + '%</span>');
+    if (Number(r.kcal_adj_pct)) f.push('<span class="tag">سعرات ' + (r.kcal_adj_pct > 0 ? '+' : '') + Number(r.kcal_adj_pct) + '%</span>');
+    return f.join(' ');
+  }
+
+  /* ---------------- routing ---------------- */
+  var TABS = [
+    ['#/', 'الأطباق', 0], ['#/subs', 'الوصفات الفرعية', 0], ['#/items', 'القيم الغذائية', 0],
+    ['#/kitchen', 'احتياج المطبخ', 0], ['#/packages', 'حساب باقة', 'costs'], ['#/prices', 'تغيّر الأسعار', 'costs'], ['#/settings', 'الإعدادات', 0]
+  ];
+  function renderTabs(cur) {
+    $('tabs').hidden = false;
+    $('tabs').innerHTML = TABS.filter(function (t) { return t[2] !== 'costs' || O.can_costs; }).map(function (t) {
+      return '<a href="' + t[0] + '" class="' + (t[0] === cur ? 'on' : '') + '">' + t[1] + '</a>';
+    }).join('');
+  }
+  async function route() {
+    var h = location.hash || '#/';
+    var p = h.replace(/^#\//, '').split('/');
+    $('notes').hidden = true;
+    try {
+      if (!O) await loadOverview();
+      if (p[0] === 'recipe' && p[1]) { renderTabs(''); return viewRecipe(p[1]); }
+      if (p[0] === 'new') { renderTabs(''); return viewNew(p[1] === 'sub' ? 'sub' : 'dish'); }
+      if (p[0] === 'label' && p[1]) { renderTabs(''); return viewLabel(p[1]); }
+      if (p[0] === 'package' && p[1]) { renderTabs('#/packages'); return viewPackage(p[1]); }
+      var key = '#/' + p[0];
+      renderTabs(key === '#/' ? '#/' : key);
+      if (p[0] === 'subs') return viewList('sub');
+      if (p[0] === 'items') return viewItems();
+      if (p[0] === 'kitchen') return viewKitchen();
+      if (p[0] === 'packages') return viewPackages();
+      if (p[0] === 'prices') return viewPrices();
+      if (p[0] === 'settings') return viewSettings();
+      return viewList('dish');
+    } catch (e) {
+      V.innerHTML = '<div class="empty">حصل خطأ: ' + esc(errMsg(e)) + '</div>';
+    }
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------------- list ---------------- */
+  var LF = { q: '', menu: 'all', cat: '' };
+  function viewList(kind) {
+    var isDish = kind === 'dish';
+    var cats = O.categories || [];
+    V.innerHTML =
+      '<div class="grid">' +
+      '<div class="row">' +
+        '<input class="input" id="q" placeholder="بحث بالاسم…" style="flex:1 1 200px" value="' + esc(LF.q) + '">' +
+        (isDish ? '<select class="input" id="fm" style="flex:0 1 170px"><option value="all">كل المنيوهات</option>' + menusList().map(function (m) { return '<option value="' + esc(m.key) + '">' + esc(m.name_ar) + '</option>'; }).join('') + '<option value="none">مش في أي منيو</option></select>' +
+          '<select class="input" id="fc" style="flex:0 1 180px"><option value="">كل التصنيفات</option>' + cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '<option value="none">بدون تصنيف</option></select>' : '') +
+        (O.can_edit ? '<a class="btn" href="#/new/' + kind + '">+ ' + (isDish ? 'طبق جديد' : 'وصفة فرعية') + '</a>' : '') +
+      '</div>' +
+      '<div id="list"></div></div>';
+    if (isDish) { $('fm').value = LF.menu; $('fc').value = LF.cat; }
+    function draw() {
+      var q = LF.q.trim().toLowerCase();
+      var rows = O.recipes.filter(function (r) {
+        if (r.kind !== kind) return false;
+        if (q && ((r.name_ar || '') + ' ' + (r.name_en || '')).toLowerCase().indexOf(q) < 0) return false;
+        if (isDish) {
+          if (LF.menu === 'none' && (r.menus || []).some(function (m) { return m.active; })) return false;
+          if (LF.menu !== 'all' && LF.menu !== 'none' && !menu(r, LF.menu)) return false;
+          if (LF.cat === 'none' && r.category_id) return false;
+          if (LF.cat && LF.cat !== 'none' && r.category_id !== LF.cat) return false;
+        }
+        return true;
+      });
+      if (!rows.length) { $('list').innerHTML = '<div class="empty">' + (O.recipes.length ? 'مفيش نتايج.' : 'لسه مفيش وصفات. أول ما الوصفات تتسحب من ملفات الشيف هتظهر هنا.') + '</div>'; return; }
+      var minM = O.settings.min_margin_pct;
+      $('list').innerHTML = '<div class="tbl-wrap"><table><thead><tr><th>' + (isDish ? 'الطبق' : 'الوصفة') + '</th>' +
+        (isDish ? '<th class="hide-sm">التصنيف</th>' : '<th class="hide-sm">وزن الدفعة</th>') +
+        '<th>سعرات</th><th class="hide-sm">بروتين / كارب / دهون</th>' +
+        (O.can_costs ? '<th>التكلفة</th>' + (isDish ? '<th>سعر ' + esc(menuShort(LF.menu !== 'all' && LF.menu !== 'none' ? LF.menu : 'restaurant')) + '</th><th>الهامش</th>' : '') : '') +
+        '<th class="hide-sm">ملاحظات</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var c = cat(r.category_id), rm = menu(r, LF.menu !== 'all' && LF.menu !== 'none' ? LF.menu : 'restaurant');
+          var mg = rm ? margin(rm.price, r.cost_complete ? r.cost : null) : null;
+          var per = isDish ? '' : (r.yield_g ? n0(r.yield_g) + ' جم' : (r.yield_pcs ? n0(r.yield_pcs) + ' حبة' : '<span class="tag warn">ناقص</span>'));
+          return '<tr class="click" data-id="' + r.id + '"><td><b>' + esc(r.name_ar || r.name_en) + '</b>' + (r.size_label ? ' <span class="tag">' + esc(r.size_label) + '</span>' : '') +
+            (isDish ? '<div class="faint">' + (r.menus || []).filter(function (m) { return m.active; }).map(function (m) { return esc(menuShort(m.menu)); }).concat(c && c.is_premium ? ['مميز'] : []).join(' · ') + '</div>' : '') + '</td>' +
+            (isDish ? '<td class="hide-sm">' + esc(c ? c.name : '—') + '</td>' : '<td class="hide-sm num">' + per + '</td>') +
+            '<td class="num">' + (isDish ? n0(r.kcal) : (r.kcal != null && (r.batch_g || r.yield_g || r.grams) ? n0(r.kcal / (r.batch_g || r.yield_g || r.grams) * 100) + '<span class="faint">/100جم</span>' : '—')) + '</td>' +
+            '<td class="hide-sm num">' + (isDish ? n1(r.protein) + ' / ' + n1(r.carbs) + ' / ' + n1(r.fat) : '—') + '</td>' +
+            (O.can_costs ? '<td class="num">' + (r.cost == null ? '—' : n3(r.cost)) + '</td>' +
+              (isDish ? '<td class="num">' + (rm && rm.price != null ? n3(rm.price) : '—') + '</td><td class="num">' + (mg == null ? '—' : '<span class="' + (mg < minM ? 'bad-t' : 'ok-t') + '">' + Math.round(mg) + '%</span>') + '</td>' : '') : '') +
+            '<td class="hide-sm"><div class="flags">' + flagsHtml(r) + '</div></td></tr>';
+        }).join('') + '</tbody></table></div><p class="faint">' + rows.length + ' ' + (isDish ? 'طبق' : 'وصفة') + (O.can_costs && isDish ? ' · حد الهامش ' + minM + '%' : '') + '</p>';
+      $('list').querySelectorAll('tr.click').forEach(function (tr) { tr.addEventListener('click', function () { location.hash = '#/recipe/' + tr.dataset.id; }); });
+    }
+    $('q').addEventListener('input', function () { LF.q = this.value; draw(); });
+    if (isDish) {
+      $('fm').addEventListener('change', function () { LF.menu = this.value; draw(); });
+      $('fc').addEventListener('change', function () { LF.cat = this.value; draw(); });
+    }
+    draw();
+  }
+
+  /* ---------------- item / sub picker ---------------- */
+  function picker(host, opts, onPick) {
+    host.classList.add('picker');
+    host.innerHTML = '<input class="input sm" placeholder="' + esc(opts.placeholder || 'ابحث عن مكون أو وصفة فرعية…') + '"><div class="list" hidden></div>';
+    var inp = host.querySelector('input'), list = host.querySelector('.list');
+    function search() {
+      var q = inp.value.trim().toLowerCase();
+      if (!q) { list.hidden = true; return; }
+      var out = [];
+      if (opts.subs !== false) O.recipes.forEach(function (r) {
+        if (r.kind === 'sub' && r.id !== opts.exclude && ((r.name_ar || '') + ' ' + r.name_en).toLowerCase().indexOf(q) > -1) out.push({ t: 'sub', id: r.id, label: '🍲 ' + rname(r), sub: 'وصفة فرعية' });
+      });
+      if (opts.dishes) O.recipes.forEach(function (r) {
+        if (r.kind === 'dish' && ((r.name_ar || '') + ' ' + r.name_en).toLowerCase().indexOf(q) > -1) out.push({ t: 'dish', id: r.id, label: rname(r), sub: '' });
+      });
+      if (opts.items !== false) (ITEMS || []).forEach(function (i) {
+        if (opts.nonfoodOnly && !i.nonfood) return;
+        if (((i.name_ar || '') + ' ' + (i.name_en || '')).toLowerCase().indexOf(q) > -1) out.push({ t: 'item', id: i.id, label: i.name_ar || i.name_en, sub: (i.category || '') + ' · ' + (i.unit || '') });
+      });
+      out = out.slice(0, 30);
+      list.innerHTML = out.length ? out.map(function (o, k) { return '<button type="button" data-k="' + k + '">' + esc(o.label) + (o.sub ? '<div class="faint">' + esc(o.sub) + '</div>' : '') + '</button>'; }).join('') : '<div class="faint" style="padding:10px">مفيش نتايج</div>';
+      list.hidden = false;
+      list.querySelectorAll('button').forEach(function (b) { b.addEventListener('mousedown', function (e) { e.preventDefault(); var o = out[b.dataset.k]; inp.value = ''; list.hidden = true; onPick(o); }); });
+    }
+    inp.addEventListener('input', search);
+    inp.addEventListener('blur', function () { setTimeout(function () { list.hidden = true; }, 150); });
+  }
+
+  /* ---------------- recipe page ---------------- */
+  var R = null; // current recipe editor state
+  var CCP = [['', 'مفيش تقدير (أو الوزن موزون)'], [-15, 'قلي: الوزن بيقل حوالي 15%'], [-20, 'صوص أو تسبيك: بيقل حوالي 20%'], [-25, 'شوي لحم أو دجاج: بيقل حوالي 25%'], [-35, 'خضار سوتيه: بيقل حوالي 35%'], [100, 'مكرونة مسلوقة: بيزيد حوالي 100%'], [170, 'رز مسلوق: بيزيد حوالي 170%']];
+  var XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  function loadXlsx() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = XLSX_URL; s.onload = function () { ok(window.XLSX); }; s.onerror = function () { bad(new Error('ما قدرتش أفتح ملف الإكسل')); }; document.head.appendChild(s); });
+  }
+  function aiBind(r) {
+    var AI = null;
+    $('ai-file').addEventListener('change', async function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      try {
+        var X = await loadXlsx();
+        var wb = X.read(await f.arrayBuffer(), { type: 'array' });
+        var txt = wb.SheetNames.map(function (n) { return (wb.SheetNames.length > 1 ? '### ' + n + '\n' : '') + X.utils.sheet_to_csv(wb.Sheets[n], { blankrows: false }); }).join('\n\n');
+        $('ai-text').value = txt.slice(0, 30000);
+        toast('الملف اتقرا — دوس حلّل واربط');
+      } catch (e) { toast(errMsg(e), true); }
+      this.value = '';
+    });
+    $('ai-run').addEventListener('click', async function () {
+      var text = $('ai-text').value.trim();
+      if (!text) return toast('اكتب المكونات الأول', true);
+      var b = this; b.disabled = true; b.textContent = 'بيحلّل… (ثواني)';
+      $('ai-out').innerHTML = '';
+      try {
+        var res = await sb.functions.invoke('parse-recipe', { body: { text: text } });
+        var data = res.data;
+        if (res.error) { try { data = await res.error.context.json(); } catch (e) { data = { error: res.error.message }; } }
+        if (!data || !data.ok) {
+          var er = data && data.error;
+          throw new Error(er === 'not_configured' || er === 'invalid_key' ? 'مفتاح الذكاء الاصطناعي مش متسجل أو غلط (من إعدادات الجرد بالصورة)' : er === 'no_credit' ? 'رصيد الذكاء الاصطناعي خلص' : er === 'unreadable' ? 'ما قدرش يطلع مكونات من النص ده' : (er || 'حصل خطأ'));
+        }
+        AI = data.lines; drawAi();
+      } catch (e) { toast(errMsg(e), true); }
+      b.disabled = false; b.textContent = 'حلّل واربط';
+    });
+    function drawAi() {
+      if (!AI || !AI.length) { $('ai-out').innerHTML = ''; return; }
+      $('ai-out').innerHTML = '<div class="tbl-wrap"><table><thead><tr><th></th><th>المكتوب</th><th>الكمية</th><th>بعد</th><th>اتربط بـ</th></tr></thead><tbody>' +
+        AI.map(function (l, k) {
+          var opts = (l.options || []).slice();
+          if (l.match && !opts.some(function (o) { return o.id === l.match.id; })) opts.unshift({ t: l.match.t, id: l.match.id, label: l.match.label });
+          var cur = l.match ? l.match.t + ':' + l.match.id : '';
+          return '<tr data-ai="' + k + '"><td><input type="checkbox" class="ai-on" checked style="accent-color:var(--orange);width:18px;height:18px"></td>' +
+            '<td>' + esc(l.name) + (l.name_en && l.name_en !== l.name ? '<div class="faint ltr">' + esc(l.name_en) + '</div>' : '') + '</td>' +
+            '<td style="white-space:nowrap"><input class="input sm ltr num ai-q" style="width:90px" value="' + l.qty + '"> ' + (l.unit === 'pc' ? 'حبة' : 'جم') + '</td>' +
+            '<td><input class="input sm ltr num ai-n" style="width:80px" placeholder="نفسه" value="' + (l.qty_net == null ? '' : l.qty_net) + '"></td>' +
+            '<td style="min-width:210px"><select class="input sm ai-m"><option value="">— مش مربوط (اربطه بعدين) —</option>' +
+              opts.map(function (o) { var v = o.t + ':' + o.id; return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + (o.t === 'sub' ? '🍲 ' : '') + esc(o.label) + (o.sub ? ' · ' + esc(o.sub) : '') + '</option>'; }).join('') + '</select>' +
+              (!l.match ? '<div><span class="tag bad">ملقاش حاجة شبهه</span></div>' : !l.match.sure ? '<div><span class="tag warn">تخمين — راجعه</span></div>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<div class="row"><button class="btn" type="button" id="ai-add">أضف المكونات المختارة للوصفة</button><span class="faint">بعد الإضافة راجع واضغط حفظ.</span></div>';
+      $('ai-add').addEventListener('click', function () {
+        syncInputs();
+        var added = 0;
+        $('ai-out').querySelectorAll('tr[data-ai]').forEach(function (tr) {
+          if (!tr.querySelector('.ai-on').checked) return;
+          var l = AI[tr.dataset.ai], q = num(tr.querySelector('.ai-q').value), nn = num(tr.querySelector('.ai-n').value);
+          if (q == null || q <= 0) return;
+          var sel = tr.querySelector('.ai-m'), v = sel.value, lab = v ? sel.options[sel.selectedIndex].text.replace('🍲 ', '').split(' · ')[0] : null;
+          var t = v ? v.split(':')[0] : null, id = v ? v.split(':')[1] : null;
+          R.lines.push({ item_id: t === 'item' ? id : null, sub_recipe_id: t === 'sub' ? id : null, item_name: t === 'item' ? lab : null, sub_name: t === 'sub' ? lab : null,
+            unit: l.unit, qty_gross: q, qty_net: nn, sheet_name: l.name, role: $('ai-side').checked ? 'side' : (l.kind === 'protein' ? 'protein' : null) });
+          added++;
+        });
+        if (!added) return toast('مفيش مكونات مختارة', true);
+        AI = null; drawRecipe(); toast('اتضاف ' + added + ' مكون — راجع واضغط حفظ');
+      });
+    }
+  }
+  function ccpOptions(v) {
+    var cur = v == null ? '' : String(Number(v)), list = CCP.slice();
+    if (cur !== '' && !list.some(function (c) { return String(c[0]) === cur; })) list.push([Number(cur), (Number(cur) > 0 ? '+' : '') + cur + '%']);
+    return list.map(function (c) { return '<option value="' + c[0] + '"' + (String(c[0]) === cur ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('');
+  }
+  async function viewRecipe(id, keepEdit) {
+    V.innerHTML = '<p class="muted">جاري التحميل…</p>';
+    var d = await rpc('recipe_detail', { p_id: id });
+    if (!d.recipe) { V.innerHTML = '<div class="empty">الوصفة دي مش موجودة. <a href="#/">رجوع</a></div>'; return; }
+    if (O.can_edit) await loadItems();
+    R = { d: d, edit: !!keepEdit, lines: d.lines.map(function (l) { return Object.assign({}, l); }), removed: [] };
+    drawRecipe();
+  }
+
+  function drawRecipe() {
+    var d = R.d, r = d.recipe, t = d.totals || {}, isDish = r.kind === 'dish';
+    var ov = rec(r.id) || {};
+    var rm = d.menus.filter(function (m) { return m.menu === 'restaurant'; })[0];
+    var sm = d.menus.filter(function (m) { return m.menu === 'subscription'; })[0];
+    var mg = rm && rm.active ? margin(rm.price, t.cost_complete ? t.cost : null) : null;
+    var minM = O.settings.min_margin_pct;
+    var per100 = !isDish && t.kcal != null && (t.batch_g || r.yield_g || t.grams) ? t.kcal / (t.batch_g || r.yield_g || t.grams) * 100 : null;
+    var cats = O.categories || [];
+
+    var html = '<div class="grid">' +
+      '<div class="row"><a class="ghost" href="' + (isDish ? '#/' : '#/subs') + '">→ رجوع</a><span style="flex:1"></span>' +
+        (isDish ? '<a class="ghost" href="#/label/' + r.id + '">طباعة الملصق</a>' : '') +
+        (O.can_edit && !R.edit ? '<button class="ghost" id="dup">نسخ كحجم جديد</button><button class="btn" id="edit">تعديل</button>' : '') +
+      '</div>';
+
+    if (!R.edit) {
+      html += '<div class="card grid"><div><h2>' + esc(r.name_ar || r.name_en) + (r.size_label ? ' <span class="tag">' + esc(r.size_label) + '</span>' : '') + '</h2>' +
+        '<div class="faint ltr">' + esc(r.name_en) + '</div>' +
+        '<div class="faint">' + (isDish ? 'طبق' : 'وصفة فرعية') + (cat(r.category_id) ? ' · ' + esc(cat(r.category_id).name) : '') + (r.source_ref ? ' · المصدر: ' + esc(r.source_ref) : '') + '</div></div>' +
+        '<div class="stats">' +
+          (O.can_costs ? '<div class="stat"><small>التكلفة' + (isDish ? (t.is_batch ? ' (للحصة)' : '') : ' (الدفعة كلها)') + '</small><b class="num">' + n3(t.cost) + '</b> <span class="faint">د.ك</span></div>' : '') +
+          (O.can_costs && isDish ? '<div class="stat"><small>سعر المطعم</small><b class="num">' + (rm && rm.active && rm.price != null ? n3(rm.price) : '—') + '</b></div><div class="stat"><small>الهامش</small><b class="num ' + (mg == null ? '' : mg < minM ? 'bad-t' : 'ok-t') + '">' + (mg == null ? '—' : Math.round(mg) + '%') + '</b></div>' : '') +
+          '<div class="stat"><small>' + (isDish ? 'السعرات' : 'سعرات / 100 جم') + '</small><b class="num">' + n0(isDish ? t.kcal : per100) + '</b>' + (Number(t.kcal_adj_pct) ? '<div class="faint">بعد تعديل ' + (t.kcal_adj_pct > 0 ? '+' : '') + Number(t.kcal_adj_pct) + '%' + (isDish && t.kcal_base != null ? ' · قبل: ' + n0(t.kcal_base) : '') + '</div>' : '') + '</div>' +
+          (isDish ? '<div class="stat"><small>بروتين</small><b class="num">' + n1(t.protein) + '</b> <span class="faint">جم</span></div><div class="stat"><small>كارب</small><b class="num">' + n1(t.carbs) + '</b> <span class="faint">جم</span></div><div class="stat"><small>دهون</small><b class="num">' + n1(t.fat) + '</b> <span class="faint">جم</span></div>' : '') +
+          (t.is_batch ? '<div class="stat"><small>وزن الحصة</small><b class="num">' + n0(t.serve_g) + '</b> <span class="faint">جم</span>' + (r.portion_basis === 'protein' ? '<div class="faint">منها ' + n0(t.portion_g) + ' جم بروتين' + (r.protein_cooked_g ? '' : ' (تقديري)') + '</div>' : '') + '</div>' +
+            '<div class="stat"><small>الطبخة بتطلع</small><b class="num">' + n1(t.portions) + '</b> <span class="faint">حصة</span><div class="faint">وزن الطبخة ' + n0(t.batch_g) + ' جم' + (t.batch_est ? ' (تقديري)' : '') + (Number(t.waste_pct) ? ' · هدر ' + Number(t.waste_pct) + '%' : '') + '</div></div>'
+          : '<div class="stat"><small>' + (isDish ? 'الوزن (المكونات)' : 'وزن الدفعة بعد الطبخ') + '</small><b class="num">' + n0(isDish ? t.grams : (r.yield_g || t.batch_g)) + '</b> <span class="faint">جم</span>' + (!isDish && !r.yield_g ? '<div class="faint">' + (r.cook_change_pct != null ? 'تقديري · ' : '') + 'نيء: ' + n0(t.grams) + ' جم</div>' : '') + (r.yield_pcs ? '<div class="faint">' + n0(r.yield_pcs) + ' حبة</div>' : '') + (Number(t.waste_pct) ? '<div class="faint">هدر ' + Number(t.waste_pct) + '%</div>' : '') + '</div>') +
+        '</div>' +
+        '<div class="flags">' + flagsHtml(Object.assign({}, ov, { cost: t.cost, cost_complete: t.cost_complete, cost_from_sheet: t.cost_from_sheet, nutri_complete: t.nutri_complete, approx: t.approx, unmatched: t.unmatched, is_test: r.is_test })) + '</div>' +
+        ((t.allergens || []).length ? '<div><b>مسببات الحساسية:</b> ' + esc(algText(t.allergens)) + '</div>' : '') +
+        (r.prep_method ? '<div><b>طريقة التحضير:</b> <span class="muted">' + esc(r.prep_method) + '</span></div>' : '') +
+        (d.used_in.length ? '<div class="faint">بتدخل في: ' + d.used_in.map(function (u) { return '<a href="#/recipe/' + u.id + '">' + esc(u.name + (u.size ? ' ' + u.size : '')) + '</a>'; }).join('، ') + '</div>' : '') +
+      '</div>';
+      if (isDish && O.can_costs) {
+        html += '<div class="card grid"><h3>المنيوهات</h3><p class="faint" style="margin:0">علّم كل المنيوهات اللي الطبق ده يظهر فيها. السعر لكل منيو اختياري.</p>' +
+          '<div class="tbl-wrap"><table><tbody>' + menusList().map(function (m) {
+            var mi = d.menus.filter(function (x) { return x.menu === m.key; })[0];
+            return '<tr><td><label class="checks"><label><input type="checkbox" data-mk="' + esc(m.key) + '"' + (mi && mi.active ? ' checked' : '') + '> ' + esc(m.name_ar) + '</label></label></td>' +
+              '<td style="width:140px"><input class="input sm ltr num" data-mp="' + esc(m.key) + '" inputmode="decimal" placeholder="السعر د.ك" value="' + (mi && mi.price != null ? mi.price : '') + '"></td></tr>';
+          }).join('') + '</tbody></table></div>' +
+          '<div><button class="btn" id="m-save">حفظ المنيوهات</button></div></div>';
+      }
+    } else {
+      html += '<div class="card grid"><h3>بيانات ' + (isDish ? 'الطبق' : 'الوصفة') + '</h3><div class="f2">' +
+        '<div class="field"><label>الاسم بالعربي</label><input class="input" id="e-ar" value="' + esc(r.name_ar) + '"></div>' +
+        '<div class="field"><label>الاسم بالإنجليزي</label><input class="input ltr" id="e-en" value="' + esc(r.name_en) + '"></div>' +
+        '<div class="field"><label>الحجم</label><input class="input" id="e-size" placeholder="مثلاً 150 جم" value="' + esc(r.size_label) + '"></div>' +
+        (isDish ? '<div class="field"><label>التصنيف</label><select class="input" id="e-cat"><option value="">—</option>' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === r.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>' : '') +
+        '<div class="field"><label>' + (isDish ? 'الوزن بعد الطبخ (جم) — للطبخة الكبيرة: وزن الطبخة كلها' : 'وزن الدفعة بعد الطبخ (جم)') + '</label><input class="input ltr num" id="e-yg" inputmode="decimal" value="' + (r.yield_g == null ? '' : r.yield_g) + '"></div>' +
+        (isDish ? '' : '<div class="field"><label>الدفعة بتطلع كام حبة (للمافن والبار)</label><input class="input ltr num" id="e-yp" inputmode="decimal" value="' + (r.yield_pcs == null ? '' : r.yield_pcs) + '"></div>') +
+        (isDish ? '<div class="field"><label>نوع الطبق</label><select class="input" id="e-batch"><option value="0"' + (r.is_batch ? '' : ' selected') + '>طبق واحد</option><option value="1"' + (r.is_batch ? ' selected' : '') + '>طبخة كبيرة (بتتقسم حصص)</option></select></div>' +
+          '<div class="field" id="f-pb"' + (r.is_batch ? '' : ' hidden') + '><label>الحصة محسوبة على</label><select class="input" id="e-pb"><option value="total"' + (r.portion_basis === 'protein' ? '' : ' selected') + '>وزن الحصة كلها من الطبخة</option><option value="protein"' + (r.portion_basis === 'protein' ? ' selected' : '') + '>وزن البروتين (والصوص والتتبيلة بالنسبة)</option></select></div>' +
+          '<div class="field" id="f-pg"' + (r.is_batch ? '' : ' hidden') + '><label id="l-pg">' + (r.portion_basis === 'protein' ? 'وزن البروتين في الحصة بعد الطبخ (جم)' : 'وزن الحصة (جم)') + '</label><input class="input ltr num" id="e-pg" inputmode="decimal" placeholder="مثلاً 100" value="' + (r.portion_g == null ? '' : r.portion_g) + '"></div>' +
+          '<div class="field" id="f-pc"' + (r.is_batch && r.portion_basis === 'protein' ? '' : ' hidden') + '><label>وزن البروتين كله بعد الطبخ (جم، لو اتوزن)</label><input class="input ltr num" id="e-pcg" inputmode="decimal" placeholder="مثلاً 30000" value="' + (r.protein_cooked_g == null ? '' : r.protein_cooked_g) + '"></div>' +
+          '<div class="field" id="f-pc2"' + (r.is_batch && r.portion_basis === 'protein' ? '' : ' hidden') + '><label>لو ما اتوزنش: البروتين بيقل في الطبخ قد إيه؟</label><select class="input" id="e-pcp">' + [-15, -20, -25, -30, -35, -40].map(function (v) { return '<option value="' + v + '"' + (Number(r.protein_change_pct == null ? -25 : r.protein_change_pct) === v ? ' selected' : '') + '>' + v + '%</option>'; }).join('') + '</select></div>' : '') +
+        '<div class="field"><label>لو الوزن بعد الطبخ مش موزون، الطبخ بيغيّر الوزن قد إيه؟</label><select class="input" id="e-ccp">' + ccpOptions(r.cook_change_pct) + '</select></div>' +
+        '<div class="field"><label>نسبة الهدر % (بتزوّد التكلفة، السعرات زي ما هي)</label><input class="input ltr num" id="e-waste" inputmode="decimal" placeholder="0" value="' + (Number(r.waste_pct) ? r.waste_pct : '') + '"></div>' +
+        '<div class="field"><label>تعديل السعرات % (مثلاً -10)</label><input class="input ltr num" id="e-kadj" inputmode="decimal" placeholder="0" value="' + (Number(r.kcal_adj_pct) ? r.kcal_adj_pct : '') + '"></div>' +
+        '</div><div class="field"><label>طريقة التحضير (الطبخ وكمية الزيت)</label><textarea class="input" id="e-prep" rows="2">' + esc(r.prep_method) + '</textarea></div>' +
+        '<label class="checks"><label><input type="checkbox" id="e-active"' + (r.active ? ' checked' : '') + '> شغالة</label><label><input type="checkbox" id="e-test"' + (r.is_test ? ' checked' : '') + '> بيانات تجربة</label></label>' +
+      '</div>';
+    }
+
+    // lines
+    html += '<div class="card grid"><div class="row"><h3 style="flex:1">المكونات</h3>' + (R.edit ? '<span class="faint">الكمية قبل = اللي بيتشترى (للتكلفة) · بعد = الصافي بعد التنظيف (للسعرات)</span>' : '') + '</div>' +
+      (t.is_batch ? '<p class="faint" style="margin:0">الكميات دي للطبخة كلها (ما عدا "سايد للحصة" فهي للحصة الواحدة)، والتكلفة والسعرات فوق للحصة الواحدة.</p>' : '') +
+      '<div class="tbl-wrap"><table><thead><tr><th>المكون</th><th>قبل</th><th>بعد</th><th>الوحدة</th>' + (R.edit && isDish ? '<th>نوع</th>' : '') +
+      (R.edit ? '<th></th>' : (O.can_costs ? '<th>التكلفة</th>' : '') + '<th>سعرات</th><th class="hide-sm">ب / ك / د</th>') +
+      '</tr></thead><tbody>';
+    R.lines.forEach(function (l, k) {
+      var name = l.sub_recipe_id ? '🍲 ' + esc(l.sub_name || '') + (l.sub_size ? ' ' + esc(l.sub_size) : '') : l.item_id ? esc(l.item_name || '') : '<span class="bad-t">' + esc(l.sheet_name || '') + '</span>';
+      var sheetNote = (l.item_id || l.sub_recipe_id) && l.sheet_name && l.sheet_name !== l.item_name_en ? '<div class="faint ltr">' + esc(l.sheet_name) + '</div>' : '';
+      if (R.edit) {
+        html += '<tr data-k="' + k + '"><td style="min-width:200px">' + name + sheetNote + (!l.item_id && !l.sub_recipe_id ? '<div class="pk" data-k="' + k + '" style="margin-top:4px"></div>' : '') + '</td>' +
+          '<td><input class="input sm ltr num" style="width:80px" data-f="qty_gross" value="' + (l.qty_gross == null ? '' : l.qty_gross) + '"></td>' +
+          '<td><input class="input sm ltr num" style="width:80px" data-f="qty_net" placeholder="نفسه" value="' + (l.qty_net == null ? '' : l.qty_net) + '"></td>' +
+          '<td><select class="input sm" data-f="unit" style="width:80px"><option value="g"' + (l.unit === 'g' ? ' selected' : '') + '>جم</option><option value="pc"' + (l.unit === 'pc' ? ' selected' : '') + '>حبة</option></select></td>' +
+          (isDish ? '<td><select class="input sm" data-f="role" style="width:130px"><option value=""' + (!l.role ? ' selected' : '') + '>من الطبخة</option><option value="protein"' + (l.role === 'protein' ? ' selected' : '') + '>بروتين</option><option value="side"' + (l.role === 'side' ? ' selected' : '') + '>سايد للحصة</option></select></td>' : '') +
+          '<td><button class="danger" data-del="' + k + '" title="حذف">✕</button></td></tr>';
+      } else {
+        var cs = l.cost == null ? '<span class="bad-t">—</span>' : n3(l.cost) + (l.cost_src === 'sheet' ? ' <span class="tag warn">شيت</span>' : '');
+        html += '<tr' + (l.sub_recipe_id ? ' class="click" data-sub="' + l.sub_recipe_id + '"' : '') + '><td>' + name + (l.role === 'side' ? ' <span class="tag or">سايد للحصة</span>' : l.role === 'protein' ? ' <span class="tag">بروتين</span>' : '') + sheetNote + '</td>' +
+          '<td class="num">' + n1(l.qty_gross) + '</td><td class="num">' + (l.qty_net == null ? '<span class="faint">نفسه</span>' : n1(l.qty_net)) + '</td><td>' + (l.unit === 'pc' ? 'حبة' : 'جم') + '</td>' +
+          (O.can_costs ? '<td class="num">' + cs + '</td>' : '') +
+          '<td class="num">' + (l.nonfood ? '<span class="faint">تغليف</span>' : l.nutri_ok ? n0(l.kcal) : '<span class="tag warn">ناقص</span>') + '</td>' +
+          '<td class="hide-sm num">' + (l.nutri_ok && !l.nonfood ? n1(l.protein) + ' / ' + n1(l.carbs) + ' / ' + n1(l.fat) : '') + '</td></tr>';
+      }
+    });
+    if (!R.lines.length) html += '<tr><td colspan="7" class="faint">مفيش مكونات لسه.</td></tr>';
+    html += '</tbody></table></div>';
+    if (R.edit) html += '<div class="field"><label>إضافة مكون</label><div id="add-line"></div></div>' +
+      '<div class="card grid" style="background:var(--ink-2)"><b>✨ إدخال سريع بالذكاء الاصطناعي</b>' +
+        '<p class="faint" style="margin:0">اكتب المكونات ورا بعض أو الصقها من إكسل (مثلاً: 20 كيلو صدور دجاج، 10 كيلو رز بسمتي، 2 لتر زيت)، أو ارفع ملف الإكسل. هيربط كل مكون بأقرب صنف في المخزون وتراجعه قبل ما يتضاف.</p>' +
+        '<textarea class="input" id="ai-text" rows="4" placeholder="20 كيلو صدور دجاج&#10;10 كيلو رز بسمتي&#10;500 جرام بصل"></textarea>' +
+        '<label class="checks"><label><input type="checkbox" id="ai-side"> دي إضافات للحصة الواحدة (سايد: رز، بطاطس، خبزة…) مش جزء من الطبخة</label></label>' +
+        '<div class="row"><label class="ghost" style="cursor:pointer">رفع ملف إكسل<input type="file" id="ai-file" accept=".xlsx,.xls,.csv" hidden></label><button class="btn" type="button" id="ai-run">حلّل واربط</button></div>' +
+        '<div id="ai-out" class="grid"></div></div>' +
+      '<div class="row"><button class="btn" id="save">حفظ</button><button class="ghost" id="cancel">إلغاء</button><span style="flex:1"></span><button class="ghost danger" id="del-recipe">حذف الوصفة</button></div>';
+    html += '</div></div>';
+    V.innerHTML = html;
+
+    if (!R.edit) {
+      if ($('edit')) $('edit').addEventListener('click', function () { R.edit = true; drawRecipe(); });
+      if ($('dup')) $('dup').addEventListener('click', duplicateRecipe);
+      V.querySelectorAll('tr[data-sub]').forEach(function (tr) { tr.addEventListener('click', function () { location.hash = '#/recipe/' + tr.dataset.sub; }); });
+      if ($('m-save')) $('m-save').addEventListener('click', saveMenus);
+      return;
+    }
+    V.querySelectorAll('tr[data-k] [data-f]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var l = R.lines[inp.closest('tr').dataset.k], f = inp.dataset.f;
+        l[f] = f === 'unit' ? inp.value : f === 'role' ? (inp.value || null) : num(inp.value);
+      });
+    });
+    V.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { syncInputs(); var l = R.lines.splice(Number(b.dataset.del), 1)[0]; if (l.id) R.removed.push(l.id); drawRecipe(); }); });
+    V.querySelectorAll('.pk').forEach(function (h) {
+      picker(h, { exclude: r.id, placeholder: 'اربطه بصنف من المخزون…' }, function (o) {
+        syncInputs(); var l = R.lines[h.dataset.k];
+        if (o.t === 'sub') { l.sub_recipe_id = o.id; l.sub_name = o.label.replace('🍲 ', ''); } else { l.item_id = o.id; l.item_name = o.label; }
+        drawRecipe();
+      });
+    });
+    picker($('add-line'), { exclude: r.id }, function (o) {
+      syncInputs();
+      R.lines.push({ item_id: o.t === 'item' ? o.id : null, sub_recipe_id: o.t === 'sub' ? o.id : null, item_name: o.t === 'item' ? o.label : null, sub_name: o.t === 'sub' ? o.label.replace('🍲 ', '') : null, unit: 'g', qty_gross: null, qty_net: null });
+      drawRecipe();
+      var rows = V.querySelectorAll('tr[data-k] [data-f="qty_gross"]'); if (rows.length) rows[rows.length - 1].focus();
+    });
+    function syncBatchUi() {
+      var on = $('e-batch') && $('e-batch').value === '1', pr = on && $('e-pb').value === 'protein';
+      ['f-pb', 'f-pg'].forEach(function (k) { $(k).hidden = !on; });
+      ['f-pc', 'f-pc2'].forEach(function (k) { $(k).hidden = !pr; });
+      $('l-pg').textContent = pr ? 'وزن البروتين في الحصة بعد الطبخ (جم)' : 'وزن الحصة (جم)';
+    }
+    if ($('e-batch')) { $('e-batch').addEventListener('change', syncBatchUi); $('e-pb').addEventListener('change', syncBatchUi); }
+    if ($('ai-run')) aiBind(r);
+    $('cancel').addEventListener('click', function () { viewRecipe(r.id); });
+    $('save').addEventListener('click', saveRecipe);
+    $('del-recipe').addEventListener('click', deleteRecipe);
+  }
+  function syncInputs() {
+    V.querySelectorAll('tr[data-k] [data-f]').forEach(function (inp) {
+      var l = R.lines[inp.closest('tr').dataset.k], f = inp.dataset.f;
+      l[f] = f === 'unit' ? inp.value : f === 'role' ? (inp.value || null) : num(inp.value);
+    });
+  }
+
+  async function saveRecipe() {
+    syncInputs();
+    var r = R.d.recipe, isDish = r.kind === 'dish';
+    var row = {
+      name_ar: $('e-ar').value.trim() || null, name_en: $('e-en').value.trim() || $('e-ar').value.trim(),
+      size_label: $('e-size').value.trim() || null, yield_g: num($('e-yg').value), prep_method: $('e-prep').value.trim() || null,
+      active: $('e-active').checked, is_test: $('e-test').checked
+    };
+    if (isDish) row.category_id = $('e-cat').value || null; else row.yield_pcs = num($('e-yp').value);
+    row.cook_change_pct = $('e-ccp').value === '' ? null : Number($('e-ccp').value);
+    row.waste_pct = num($('e-waste').value) || 0; row.kcal_adj_pct = num($('e-kadj').value) || 0;
+    if (row.waste_pct < 0 || row.waste_pct > 90) return toast('نسبة الهدر لازم تكون بين 0 و 90', true);
+    if (row.kcal_adj_pct < -90 || row.kcal_adj_pct > 200) return toast('تعديل السعرات لازم يكون بين -90 و 200', true);
+    if (isDish) {
+      row.is_batch = $('e-batch').value === '1';
+      row.portion_g = row.is_batch ? num($('e-pg').value) : null;
+      row.portion_basis = row.is_batch ? $('e-pb').value : 'total';
+      row.protein_cooked_g = num($('e-pcg').value);
+      row.protein_change_pct = Number($('e-pcp').value);
+      if (row.is_batch && row.portion_basis === 'protein' && !R.lines.some(function (l) { return l.role === 'protein'; })) return toast('حدد مكون البروتين من عمود "نوع" في المكونات', true);
+      if (row.is_batch && !(row.portion_g > 0)) return toast('اكتب وزن الحصة بالجرام', true);
+    }
+    if (!row.name_en) return toast('اكتب اسم الوصفة', true);
+    var bad = R.lines.filter(function (l) { return l.qty_gross == null || l.qty_gross < 0; });
+    if (bad.length) return toast('فيه مكون من غير كمية', true);
+    $('save').disabled = true;
+    try {
+      var u = await sb.from('recipes').update(row).eq('id', r.id); if (u.error) throw u.error;
+      if (R.removed.length) { var dl = await sb.from('recipe_lines').delete().in('id', R.removed); if (dl.error) throw dl.error; }
+      for (var k = 0; k < R.lines.length; k++) {
+        var l = R.lines[k];
+        var lr = { recipe_id: r.id, line_no: k + 1, item_id: l.item_id || null, sub_recipe_id: l.sub_recipe_id || null, unit: l.unit || 'g',
+          qty_gross: l.qty_gross, qty_net: l.qty_net, sheet_name: l.sheet_name || null, role: l.role || null };
+        var res = l.id ? await sb.from('recipe_lines').update(lr).eq('id', l.id) : await sb.from('recipe_lines').insert(lr);
+        if (res.error) throw res.error;
+      }
+      try { await rpc('recheck_margins'); } catch (e) {}
+      toast('اتحفظ');
+      await loadOverview();
+      viewRecipe(r.id);
+    } catch (e) { toast('ما اتحفظش: ' + errMsg(e), true); $('save').disabled = false; }
+  }
+
+  async function saveMenus() {
+    var r = R.d.recipe;
+    try {
+      var rows = Array.prototype.map.call(V.querySelectorAll('[data-mk]'), function (cb) {
+        var k = cb.dataset.mk, pi = V.querySelector('[data-mp="' + k + '"]');
+        return { recipe_id: r.id, menu: k, price: pi ? num(pi.value) : null, active: cb.checked };
+      });
+      var res = await sb.from('menu_items').upsert(rows, { onConflict: 'recipe_id,menu' });
+      if (res.error) throw res.error;
+      try { await rpc('recheck_margins'); } catch (e) {}
+      toast('اتحفظ'); await loadOverview(); viewRecipe(r.id);
+    } catch (e) { toast('ما اتحفظش: ' + errMsg(e), true); }
+  }
+
+  async function duplicateRecipe() {
+    var r = R.d.recipe;
+    var size = prompt('حجم النسخة الجديدة (مثلاً 200 جم):', '');
+    if (size == null) return;
+    try {
+      var c = Object.assign({}, r); delete c.id; delete c.created_at; delete c.updated_at; delete c.updated_by;
+      c.size_label = size.trim() || null; c.source_ref = (r.source_ref ? r.source_ref + ' · ' : '') + 'نسخة';
+      var ins = await sb.from('recipes').insert(c).select('id').single(); if (ins.error) throw ins.error;
+      var lines = R.d.lines.map(function (l, k) { return { recipe_id: ins.data.id, line_no: k + 1, item_id: l.item_id, sub_recipe_id: l.sub_recipe_id, unit: l.unit, qty_gross: l.qty_gross, qty_net: l.qty_net, sheet_name: l.sheet_name, sheet_unit_cost: l.sheet_unit_cost, role: l.role || null }; });
+      if (!O.can_costs) lines.forEach(function (l) { delete l.sheet_unit_cost; });
+      if (lines.length) { var li = await sb.from('recipe_lines').insert(lines); if (li.error) throw li.error; }
+      await loadOverview();
+      toast('اتعملت نسخة — عدّل الكميات');
+      location.hash = '#/recipe/' + ins.data.id;
+      setTimeout(function () { if (R && R.d.recipe.id === ins.data.id) { R.edit = true; drawRecipe(); } }, 700);
+    } catch (e) { toast('ما اتعملتش: ' + errMsg(e), true); }
+  }
+
+  async function deleteRecipe() {
+    var r = R.d.recipe;
+    if (R.d.used_in.length) return toast('الوصفة دي داخلة في وصفات تانية، شيلها منهم الأول أو اقفلها بدل الحذف', true);
+    if (!confirm('تحذف "' + (r.name_ar || r.name_en) + '" نهائياً؟')) return;
+    var res = await sb.from('recipes').delete().eq('id', r.id);
+    if (res.error) return toast(errMsg(res.error), true);
+    await loadOverview(); location.hash = r.kind === 'dish' ? '#/' : '#/subs';
+  }
+
+  async function viewNew(kind) {
+    if (!O.can_edit) { V.innerHTML = '<div class="empty">ما عندك صلاحية تعديل الوصفات.</div>'; return; }
+    V.innerHTML = '<div class="card grid" style="max-width:520px"><h2>' + (kind === 'dish' ? 'طبق جديد' : 'وصفة فرعية جديدة') + '</h2>' +
+      '<div class="field"><label>الاسم بالعربي</label><input class="input" id="n-ar"></div>' +
+      '<div class="field"><label>الاسم بالإنجليزي</label><input class="input ltr" id="n-en"></div>' +
+      '<div class="field"><label>الحجم</label><input class="input" id="n-size" placeholder="مثلاً 150 جم"></div>' +
+      (kind === 'dish' ? '<div class="field"><label>نوع الطبق</label><select class="input" id="n-batch"><option value="0">طبق واحد</option><option value="1">طبخة كبيرة (بالكيلوات وبتتقسم حصص)</option></select></div>' +
+        '<div class="field" id="n-pgf" hidden><label>وزن الحصة (جم)</label><input class="input ltr num" id="n-pg" inputmode="decimal" placeholder="مثلاً 150"></div>' : '') +
+      '<div class="row"><button class="btn" id="n-save">إنشاء وإضافة المكونات</button><a class="ghost" href="' + (kind === 'dish' ? '#/' : '#/subs') + '">إلغاء</a></div></div>';
+    if ($('n-batch')) $('n-batch').addEventListener('change', function () { $('n-pgf').hidden = this.value !== '1'; });
+    $('n-save').addEventListener('click', async function () {
+      var ar = $('n-ar').value.trim(), en = $('n-en').value.trim() || ar;
+      if (!en) return toast('اكتب الاسم', true);
+      var nr = { kind: kind, name_ar: ar || null, name_en: en, size_label: $('n-size').value.trim() || null };
+      if ($('n-batch') && $('n-batch').value === '1') { nr.is_batch = true; nr.portion_g = num($('n-pg').value); if (!(nr.portion_g > 0)) return toast('اكتب وزن الحصة بالجرام', true); }
+      var res = await sb.from('recipes').insert(nr).select('id').single();
+      if (res.error) return toast(errMsg(res.error), true);
+      await loadOverview(); location.hash = '#/recipe/' + res.data.id;
+      setTimeout(function () { if (R && R.d.recipe.id === res.data.id) { R.edit = true; drawRecipe(); } }, 700);
+    });
+  }
+
+  /* ---------------- label ---------------- */
+  var THEMES = [['simple', 'البسيط'], ['facts', 'Nutrition Facts'], ['rings', 'دوائر'], ['brand', 'لو كارب'], ['round', 'ملصق دائري']];
+  var LANGS = [['ar', 'عربي'], ['en', 'English'], ['both', 'الاتنين']];
+  var ALG_EN = { gluten: 'Gluten', dairy: 'Milk', egg: 'Egg', tree_nuts: 'Tree nuts', peanut: 'Peanut', sesame: 'Sesame', soy: 'Soy', fish: 'Fish', shellfish: 'Shellfish', mustard: 'Mustard', celery: 'Celery' };
+  var LB = null;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  async function viewLabel(id) {
+    V.innerHTML = '<p class="muted">جاري التحميل…</p>';
+    var d = await rpc('recipe_detail', { p_id: id });
+    if (!d.recipe) { V.innerHTML = '<div class="empty">الطبق ده مش موجود.</div>'; return; }
+    var ing = await rpc('label_ingredients', { p_id: id });
+    var cfg = Object.assign({}, d.recipe.label_cfg || {});
+    cfg.theme = cfg.theme || lsGet('lbl-theme') || 'simple';
+    cfg.lang = cfg.lang || lsGet('lbl-lang') || 'ar';
+    cfg.hidden = cfg.hidden || [];
+    cfg.names = cfg.names || {};
+    if (!cfg.size) cfg.size = cfg.theme === 'round' ? 60 : 80;
+    LB = { d: d, ing: ing, cfg: cfg, timer: null };
+    drawLabelPage();
+  }
+
+  function lbIngName(x, lang) {
+    var o = LB.cfg.names[x.key] || {};
+    var ar = o.ar || x.name_ar, en = o.en || x.name_en;
+    return lang === 'en' ? en : ar;
+  }
+  function lbData() {
+    var d = LB.d, r = d.recipe, t = d.totals || {}, cfg = LB.cfg;
+    var shown = LB.ing.filter(function (x) { return cfg.hidden.indexOf(x.key) < 0; });
+    return {
+      r: r, t: t, lang: cfg.lang, size: cfg.size, theme: cfg.theme,
+      w: t.serve_g || r.yield_g || t.grams,
+      ingAr: shown.map(function (x) { return lbIngName(x, 'ar'); }),
+      ingEn: shown.map(function (x) { return lbIngName(x, 'en'); }),
+      algAr: algText(t.allergens),
+      algEn: (t.allergens || []).map(function (k) { return ALG_EN[k] || k; }).join(', ')
+    };
+  }
+  // text in the chosen language; "both" puts Arabic then English
+  function L(D, ar, en, sep) {
+    if (D.lang === 'en') return '<span class="ltrx">' + en + '</span>';
+    if (D.lang === 'ar') return ar;
+    return ar + (sep == null ? ' / ' : sep) + '<span class="ltrx">' + en + '</span>';
+  }
+  function ingBlock(D, cls) {
+    var out = '';
+    if (D.lang !== 'en' && D.ingAr.length) out += '<div class="' + cls + '"><b>المكونات:</b> ' + esc(D.ingAr.join('، ')) + '</div>';
+    if (D.lang !== 'ar' && D.ingEn.length) out += '<div class="' + cls + ' ltrx" style="text-align:left;direction:ltr"><b>Ingredients:</b> ' + esc(D.ingEn.join(', ')) + '</div>';
+    return out;
+  }
+  function algBlock(D, cls) {
+    if (!D.algAr) return '';
+    var out = '';
+    if (D.lang !== 'en') out += '<div class="' + cls + '">يحتوي على: ' + esc(D.algAr) + '</div>';
+    if (D.lang !== 'ar') out += '<div class="' + cls + '" style="text-align:left;direction:ltr">Contains: ' + esc(D.algEn) + '</div>';
+    return out;
+  }
+  function titleOf(D) {
+    var ar = D.r.name_ar || D.r.name_en, en = D.r.name_en || D.r.name_ar;
+    return { main: D.lang === 'en' ? en : ar, second: D.lang === 'both' && en !== ar ? en : '' };
+  }
+
+  function renderLabel(D) {
+    var t = D.t, T = titleOf(D), sz = D.r.size_label ? esc(D.r.size_label) : '';
+    var wmm = D.size + 'mm';
+    var dirAttr = D.lang === 'en' ? ' dir="ltr" style="direction:ltr;text-align:left;' : ' dir="rtl" style="';
+
+    if (D.theme === 'facts') {
+      var pct = function (v, dv) { return v == null ? '—' : Math.round(Number(v) / dv * 100) + '%'; };
+      var rowsF = [
+        [L(D, '<b>إجمالي الدهون</b>', '<b>Total Fat</b>', ' '), n1(t.fat) + 'g', pct(t.fat, 78)],
+        [L(D, '<b>إجمالي الكربوهيدرات</b>', '<b>Total Carbohydrate</b>', ' '), n1(t.carbs) + 'g', pct(t.carbs, 275)],
+        [L(D, '<b>البروتين</b>', '<b>Protein</b>', ' '), n1(t.protein) + 'g', pct(t.protein, 50)]
+      ];
+      return '<div class="lbl nf"' + dirAttr + 'width:' + wmm + '">' +
+        '<div class="dn">' + esc(T.main) + (T.second ? ' <span class="ltrx">' + esc(T.second) + '</span>' : '') + (sz ? ' · ' + sz : '') + '</div>' +
+        '<h5>' + L(D, 'القيم الغذائية', 'Nutrition Facts', '<br>') + '</h5>' +
+        '<div class="b5"></div>' +
+        '<div class="sv"><span>' + L(D, 'حجم الحصة', 'Serving size', ' ') + '</span><span>' + (D.lang === 'en' ? '<span class="ltrx">1 box' + (D.w ? ' (' + n0(D.w) + 'g)' : '') + '</span>' : 'علبة واحدة' + (D.w ? ' (' + n0(D.w) + ' جم)' : '')) + '</span></div>' +
+        '<div class="b10"></div>' +
+        '<div class="sub">' + L(D, 'الكمية لكل حصة', 'Amount per serving', ' ') + '</div>' +
+        '<div class="cal"><b>' + L(D, 'السعرات', 'Calories', ' ') + '</b><span class="v ltrx">' + n0(t.kcal) + '</span></div>' +
+        '<div class="b5"></div>' +
+        '<div class="dvh">' + L(D, '% من الاحتياج اليومي*', '% Daily Value*', ' ') + '</div>' +
+        rowsF.map(function (x) { return '<div class="r"><span>' + x[0] + ' <span class="ltrx">' + x[1] + '</span></span><span class="pc ltrx">' + x[2] + '</span></div>'; }).join('') +
+        '<div class="b10" style="height:1.6mm"></div>' +
+        '<div class="foot">' + L(D, '* النسب محسوبة على أساس 2,000 سعرة في اليوم.', '* Percent Daily Values are based on a 2,000 calorie diet.', '<br>') + '</div>' +
+        ingBlock(D, 'ingx') + algBlock(D, 'algx') + '</div>';
+    }
+
+    if (D.theme === 'rings') {
+      var pk = (Number(t.protein) || 0) * 4, ck = (Number(t.carbs) || 0) * 4, fk = (Number(t.fat) || 0) * 9, sum = pk + ck + fk;
+      var C = 2 * Math.PI * 40, off = 0;
+      var segs = [[pk, '#3E8E41'], [ck, '#FF7700'], [fk, '#4A4A4A']].map(function (s) {
+        if (!sum || !s[0]) return '';
+        var len = s[0] / sum * C, g = sum > 0 ? Math.min(1.2, len / 3) : 0;
+        var el = '<circle cx="50" cy="50" r="40" fill="none" stroke="' + s[1] + '" stroke-width="13" stroke-dasharray="' + Math.max(0, len - g).toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 50 50)"/>';
+        off += len; return el;
+      }).join('');
+      var ringPx = Math.round(D.size * 0.36);
+      var pc = function (k) { return sum ? Math.round(k / sum * 100) + '%' : ''; };
+      var lg = function (col, ar, en, g, share) { return '<div class="lg"><span class="dotc" style="background:' + col + '">' + (share || '') + '</span><div><b class="ltrx">' + n1(g) + 'g</b><small>' + L(D, ar, en, ' · ') + '</small></div></div>'; };
+      return '<div class="lbl rg"' + dirAttr + 'width:' + wmm + '">' +
+        '<div class="hd"><div><h4>' + esc(T.main) + '</h4>' + (T.second ? '<div class="sub ltrx">' + esc(T.second) + '</div>' : '') + '</div><div class="sub" style="white-space:nowrap">' + (sz || '') + (D.w ? (sz ? ' · ' : '') + '<span class="ltrx">' + n0(D.w) + 'g</span>' : '') + '</div></div>' +
+        '<div class="body"><svg width="' + ringPx + 'mm" height="' + ringPx + 'mm" viewBox="0 0 100 100" style="width:' + ringPx + 'mm;height:' + ringPx + 'mm">' +
+          '<circle cx="50" cy="50" r="40" fill="none" stroke="#EEE" stroke-width="13"/>' + segs +
+          '<text x="50" y="50" text-anchor="middle" font-size="22" font-weight="800" fill="#111" font-family="Arial">' + n0(t.kcal) + '</text>' +
+          '<text x="50" y="64" text-anchor="middle" font-size="9.5" fill="#555" font-family="Arial">' + (D.lang === 'ar' ? 'سعرة' : 'kcal') + '</text></svg>' +
+          '<div class="legend">' + lg('#3E8E41', 'بروتين', 'Protein', t.protein, pc(pk)) + lg('#FF7700', 'كارب', 'Carbs', t.carbs, pc(ck)) + lg('#4A4A4A', 'دهون', 'Fat', t.fat, pc(fk)) + '</div></div>' +
+        ingBlock(D, 'ingx') + algBlock(D, 'algx') + '</div>';
+    }
+
+    if (D.theme === 'brand') {
+      var pill = function (v, ar, en) { return '<div class="pill"><b class="ltrx">' + n1(v) + 'g</b><small>' + L(D, ar, en, ' · ') + '</small></div>'; };
+      return '<div class="lbl br"' + dirAttr + 'width:' + wmm + '">' +
+        '<div class="band"><span class="lg"><img src="https://locarbkw.com/images/lor.png" alt=""></span><div><h4>' + esc(T.main) + '</h4>' + (T.second || sz ? '<div class="sub">' + (T.second ? '<span class="ltrx">' + esc(T.second) + '</span>' : '') + (T.second && sz ? ' · ' : '') + sz + '</div>' : '') + '</div></div>' +
+        '<div class="mid"><div class="kc"><b class="ltrx">' + n0(t.kcal) + '</b><span>' + L(D, 'سعرة', 'kcal', ' · ') + '</span>' + (D.w ? '<span class="sub" style="margin-inline-start:auto;color:#555">' + L(D, 'الوزن', 'Net wt', ' ') + ' <span class="ltrx">' + n0(D.w) + 'g</span></span>' : '') + '</div>' +
+          '<div class="pills">' + pill(t.protein, 'بروتين', 'Protein') + pill(t.carbs, 'كارب', 'Carbs') + pill(t.fat, 'دهون', 'Fat') + '</div>' +
+          ingBlock(D, 'ingx') + algBlock(D, 'algx') + '</div>' +
+        '<div class="ft"><span>LoCarb</span><span class="ltrx">locarbkw.com</span></div></div>';
+    }
+
+    if (D.theme === 'round') {
+      var dmm = D.size + 'mm';
+      var mac = function (v, ar, en) { return '<div><b class="ltrx">' + n1(v) + 'g</b>' + (D.lang === 'en' ? en : ar) + '</div>'; };
+      var ingR = D.lang === 'en' ? D.ingEn.join(', ') : D.ingAr.join('، ');
+      var algR = D.lang === 'en' ? (D.algEn ? 'Contains: ' + D.algEn : '') : (D.algAr ? 'يحتوي على: ' + D.algAr : '');
+      return '<div class="lbl rd"' + (D.lang === 'en' ? ' dir="ltr"' : ' dir="rtl"') + ' style="width:' + dmm + ';height:' + dmm + '"><div class="in">' +
+        '<h4>' + esc(T.main) + '</h4>' + (T.second ? '<div class="sub ltrx" style="margin-top:-.6mm">' + esc(T.second) + '</div>' : '') +
+        '<div class="kc ltrx">' + n0(t.kcal) + '<small>' + (D.lang === 'en' ? 'kcal' : 'سعرة') + '</small></div>' +
+        '<div class="mac">' + mac(t.protein, 'بروتين', 'Protein') + mac(t.carbs, 'كارب', 'Carbs') + mac(t.fat, 'دهون', 'Fat') + '</div>' +
+        (ingR ? '<div class="ingx">' + esc(ingR) + '</div>' : '') + (algR ? '<div class="algx">' + esc(algR) + '</div>' : '') +
+        '</div></div>';
+    }
+
+    // simple (the original white label)
+    var labNut = function (v, ar, en) { return '<div><b>' + v + '</b>' + L(D, ar, en, '<br>') + '</div>'; };
+    return '<div class="label"' + (D.lang === 'en' ? ' dir="ltr" style="direction:ltr;text-align:left;width:' + wmm + '"' : ' style="width:' + wmm + '"') + '><h4>' + esc(T.main) + '</h4>' +
+      (T.second ? '<div class="en">' + esc(T.second) + (sz ? ' · ' + sz : '') + '</div>' : (sz ? '<div class="en"' + (D.lang === 'en' ? '' : ' style="direction:rtl;text-align:right"') + '>' + sz + '</div>' : '')) +
+      '<div class="nut">' + labNut(n0(t.kcal), 'سعرة', 'kcal') + labNut(n1(t.protein), 'بروتين', 'Protein') + labNut(n1(t.carbs), 'كارب', 'Carbs') + labNut(n1(t.fat), 'دهون', 'Fat') + '</div>' +
+      (D.w ? '<div>' + (D.lang === 'en' ? 'Weight: ' + n0(D.w) + ' g' : D.lang === 'ar' ? 'الوزن: ' + n0(D.w) + ' جم' : 'الوزن: ' + n0(D.w) + ' جم · <span class="ltrx">Weight: ' + n0(D.w) + ' g</span>') + '</div>' : '') +
+      ingBlock(D, 'ing') + algBlock(D, 'alg') + '</div>';
+  }
+
+  function drawLabelPage() {
+    var d = LB.d, r = d.recipe, t = d.totals || {}, cfg = LB.cfg;
+    var sizes = cfg.theme === 'round' ? [[45, '45 مم'], [60, '60 مم'], [75, '75 مم']] : [[58, '58 مم'], [80, '80 مم'], [100, '100 مم']];
+    if (!sizes.some(function (s) { return s[0] === cfg.size; })) cfg.size = sizes[1][0];
+    var seg = function (id, list, cur) { return '<div class="seg wrapz" id="' + id + '">' + list.map(function (x) { return '<button type="button" data-v="' + x[0] + '" class="' + (String(x[0]) === String(cur) ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
+    var hiddenN = LB.ing.filter(function (x) { return cfg.hidden.indexOf(x.key) > -1; }).length;
+    var nameLang = cfg.lang === 'en' ? 'en' : 'ar';
+    V.innerHTML = '<div class="grid">' +
+      '<div class="row"><a class="ghost" href="#/recipe/' + r.id + '">→ رجوع</a><h2 style="flex:1">ستيكر: ' + esc(r.name_ar || r.name_en) + '</h2><a class="ghost" href="/my/vacuum-labels/?recipe=' + r.id + '" target="_blank" rel="noopener" style="border-color:var(--orange);color:var(--orange);font-weight:700">🏷 ليبل كبير بالصورة</a><button class="btn" id="pr">طباعة الستيكر</button></div>' +
+      (!t.nutri_complete || t.approx || t.unmatched ? '<div class="card"><span class="tag warn">تنبيه</span> القيم الغذائية للطبق ده لسه ناقصة أو تقريبية، راجعها قبل ما تطبع.</div>' : '') +
+      '<div class="lb-grid">' +
+        '<div class="card grid">' +
+          '<div class="field"><label>شكل الملصق</label>' + seg('lb-theme', THEMES, cfg.theme) + '</div>' +
+          '<div class="f2"><div class="field"><label>اللغة</label>' + seg('lb-lang', LANGS, cfg.lang) + '</div>' +
+          '<div class="field"><label>' + (cfg.theme === 'round' ? 'قطر الملصق' : 'عرض الملصق') + '</label>' + seg('lb-size', sizes, cfg.size) + '</div></div>' +
+          '<div class="field"><div class="row" style="gap:6px"><label style="flex:1">المكونات اللي تظهر على الملصق' + (hiddenN ? ' <span class="tag warn">' + hiddenN + ' مخفي</span>' : '') + '</label>' +
+            '<button class="ghost" type="button" id="lb-all" style="padding:4px 10px;font-size:.8rem">إظهار الكل</button></div>' +
+            '<div class="ing-list">' + (LB.ing.length ? LB.ing.map(function (x) {
+              var on = cfg.hidden.indexOf(x.key) < 0;
+              return '<label class="ing-row' + (on ? '' : ' off') + '"><input type="checkbox" data-key="' + esc(x.key) + '"' + (on ? ' checked' : '') + '>' +
+                '<span class="nm">' + esc(lbIngName(x, nameLang)) + (cfg.lang === 'both' ? ' <span class="faint ltrx">' + esc(lbIngName(x, 'en')) + '</span>' : '') + '</span>' +
+                '<span class="q">' + n1(x.qty) + (x.unit === 'g' ? ' جم' : ' حبة') + '</span>' +
+                (O.can_edit ? '<button type="button" class="ren" data-ren="' + esc(x.key) + '" title="غيّر الاسم اللي بيظهر على الملصق">✎</button>' : '') + '</label>';
+            }).join('') : '<div class="faint" style="padding:8px">مفيش مكونات.</div>') + '</div>' +
+            '<p class="faint" style="margin:4px 0 0">شيل العلامة من قدام أي مكون مش عايزه يظهر. مسببات الحساسية بتفضل مكتوبة حتى لو المكون اتشال، لأنها لازم تبان للزبون.' + (O.can_edit ? ' اختياراتك بتتحفظ للطبق ده لوحدها.' : '') + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lb-prev" id="lb-prev"></div>' +
+      '</div></div>';
+
+    function paint() { $('lb-prev').innerHTML = renderLabel(lbData()); }
+    paint();
+    function bindSeg(id, key, cast) {
+      $(id).querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = cast ? cast(b.dataset.v) : b.dataset.v;
+          if (key === 'theme' && (v === 'round') !== (cfg.theme === 'round')) cfg.size = v === 'round' ? 60 : 80;
+          cfg[key] = v;
+          if (key === 'theme') lsSet('lbl-theme', v);
+          if (key === 'lang') lsSet('lbl-lang', v);
+          saveLabelCfg(); drawLabelPage();
+        });
+      });
+    }
+    bindSeg('lb-theme', 'theme'); bindSeg('lb-lang', 'lang'); bindSeg('lb-size', 'size', Number);
+    V.querySelectorAll('.ing-list input[data-key]').forEach(function (c) {
+      c.addEventListener('change', function () {
+        var k = c.dataset.key, i = cfg.hidden.indexOf(k);
+        if (c.checked && i > -1) cfg.hidden.splice(i, 1);
+        if (!c.checked && i < 0) cfg.hidden.push(k);
+        c.closest('.ing-row').classList.toggle('off', !c.checked);
+        saveLabelCfg(); paint();
+      });
+    });
+    $('lb-all').addEventListener('click', function () { cfg.hidden = []; saveLabelCfg(); drawLabelPage(); });
+    V.querySelectorAll('[data-ren]').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); renameIngredient(b.dataset.ren); });
+    });
+    $('pr').addEventListener('click', function () {
+      var html = renderLabel(lbData());
+      $('print-area').innerHTML = html;
+      var st = document.getElementById('page-size'); if (!st) { st = document.createElement('style'); st.id = 'page-size'; document.head.appendChild(st); }
+      st.textContent = '@page { margin: 0; size: ' + (cfg.theme === 'round' ? cfg.size + 'mm ' + cfg.size + 'mm' : cfg.size + 'mm auto') + '; }';
+      var imgs = $('print-area').querySelectorAll('img'), left = imgs.length;
+      if (!left) return window.print();
+      var go = function () { if (--left <= 0) window.print(); };
+      imgs.forEach(function (im) { if (im.complete) go(); else { im.onload = go; im.onerror = go; } });
+    });
+  }
+
+  function saveLabelCfg() {
+    if (!O.can_edit) return;
+    clearTimeout(LB.timer);
+    var id = LB.d.recipe.id, cfg = LB.cfg;
+    LB.timer = setTimeout(async function () {
+      var res = await sb.from('recipes').update({ label_cfg: cfg }).eq('id', id);
+      if (res.error) toast('اختيارات الملصق ما اتحفظتش: ' + errMsg(res.error), true);
+    }, 600);
+  }
+
+  async function renameIngredient(key) {
+    var x = LB.ing.filter(function (i) { return i.key === key; })[0]; if (!x) return;
+    var cur = LB.cfg.names[key] || {};
+    var ar = prompt('الاسم بالعربي على الملصق:', cur.ar || x.name_ar || '');
+    if (ar == null) return;
+    var en = prompt('الاسم بالإنجليزي على الملصق:', cur.en || x.name_en || '');
+    if (en == null) return;
+    ar = ar.trim(); en = en.trim();
+    try {
+      if (x.item_id) {
+        // matched inventory item: the short name applies to every meal that uses it
+        await rpc('set_item_label_name', { p_item: x.item_id, p_ar: ar, p_en: en });
+        delete LB.cfg.names[key];
+        x.name_ar = ar || x.name_ar; x.name_en = en || x.name_en;
+        toast('اتغيّر في كل الوجبات اللي فيها المكون ده');
+      } else {
+        LB.cfg.names[key] = { ar: ar, en: en };
+        toast('اتغيّر للطبق ده');
+      }
+      saveLabelCfg(); drawLabelPage();
+    } catch (e) { toast(errMsg(e), true); }
+  }
+
+  /* ---------------- nutrition / items ---------------- */
+  var IF = { q: '', mode: 'used' };
+  async function viewItems() {
+    V.innerHTML = '<p class="muted">جاري التحميل…</p>';
+    await loadItems(true);
+    V.innerHTML = '<div class="grid"><div class="card faint">القيم هنا لكل 100 جرام من الصنف. "وزن الوحدة" يعني الوحدة اللي الصنف بيتشترى بيها (كرتون، باكيت…) وزنها كام جرام، وفيها كام حبة. ده اللي بيخلي النظام يحسب تكلفة الجرام.</div>' +
+      '<div class="row"><input class="input" id="iq" placeholder="بحث…" style="flex:1 1 200px" value="' + esc(IF.q) + '">' +
+      '<div class="seg" id="imode"><button data-m="used">داخلة في وصفات</button><button data-m="missing">ناقصها بيانات</button><button data-m="all">كل الأصناف</button></div></div><div id="ilist"></div></div>';
+    function missing(i) { return (!i.nonfood && i.kcal_100 == null) || (i.unit !== 'كغ' && i.unit !== 'غرام' && !i.unit_grams && !i.unit_pieces) || (O.can_costs && !i.price); }
+    function draw() {
+      V.querySelectorAll('#imode button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === IF.mode); });
+      var q = IF.q.trim().toLowerCase();
+      var rows = ITEMS.filter(function (i) {
+        if (q && ((i.name_ar || '') + ' ' + (i.name_en || '')).toLowerCase().indexOf(q) < 0) return false;
+        if (IF.mode === 'used') return i.used_in > 0;
+        if (IF.mode === 'missing') return i.used_in > 0 && missing(i);
+        return true;
+      });
+      $('ilist').innerHTML = rows.length ? '<div class="tbl-wrap"><table><thead><tr><th>الصنف</th><th class="hide-sm">الوحدة</th>' + (O.can_costs ? '<th>السعر</th>' : '') + '<th>سعرات/100</th><th class="hide-sm">ب / ك / د</th><th class="hide-sm">حساسية</th><th>وصفات</th></tr></thead><tbody>' +
+        rows.slice(0, 400).map(function (i) {
+          var unitTxt = esc(i.unit || '') + (i.unit_grams ? ' = ' + n0(i.unit_grams) + ' جم' : '') + (i.unit_pieces ? ' / ' + n0(i.unit_pieces) + ' حبة' : '');
+          var needConv = i.unit !== 'كغ' && i.unit !== 'غرام' && !i.unit_grams && !i.unit_pieces;
+          return '<tr class="click" data-id="' + i.id + '"><td><b>' + esc(i.name_ar || i.name_en) + '</b><div class="faint">' + esc(i.category || '') + '</div></td>' +
+            '<td class="hide-sm">' + unitTxt + (needConv ? ' <span class="tag warn">الوزن ناقص</span>' : '') + '</td>' +
+            (O.can_costs ? '<td class="num">' + (i.price ? n3(i.price) : '<span class="tag bad">مفيش</span>') + '</td>' : '') +
+            '<td class="num">' + (i.nonfood ? '<span class="faint">مش أكل</span>' : i.kcal_100 == null ? '<span class="tag warn">ناقص</span>' : n0(i.kcal_100)) + '</td>' +
+            '<td class="hide-sm num">' + (i.kcal_100 == null ? '' : n1(i.protein_100) + ' / ' + n1(i.carbs_100) + ' / ' + n1(i.fat_100)) + '</td>' +
+            '<td class="hide-sm">' + esc(algText(i.allergens)) + '</td><td class="num">' + (i.used_in || '') + '</td></tr>';
+        }).join('') + '</tbody></table></div><p class="faint">' + rows.length + ' صنف</p>' : '<div class="empty">' + (IF.mode === 'missing' ? 'كل الأصناف الداخلة في الوصفات بياناتها كاملة.' : 'مفيش أصناف.') + '</div>';
+      $('ilist').querySelectorAll('tr.click').forEach(function (tr) { tr.addEventListener('click', function () { editItem(tr.dataset.id, draw); }); });
+    }
+    $('iq').addEventListener('input', function () { IF.q = this.value; draw(); });
+    V.querySelectorAll('#imode button').forEach(function (b) { b.addEventListener('click', function () { IF.mode = b.dataset.m; draw(); }); });
+    draw();
+  }
+  function editItem(id, after) {
+    var i = ITEMS.filter(function (x) { return x.id === id; })[0];
+    var canEdit = O.can_edit;
+    var m = document.createElement('div'); m.className = 'modal-bg';
+    m.innerHTML = '<div class="card modal grid"><h3>' + esc(i.name_ar || i.name_en) + '</h3><div class="faint ltr">' + esc(i.name_en || '') + ' · ' + esc(i.unit || '') + '</div>' +
+      '<div class="f2"><div class="field"><label>وزن الوحدة (' + esc(i.unit || '') + ') بالجرام</label><input class="input ltr" id="x-ug" value="' + (i.unit_grams == null ? '' : i.unit_grams) + '"></div>' +
+      '<div class="field"><label>عدد الحبات في الوحدة</label><input class="input ltr" id="x-up" value="' + (i.unit_pieces == null ? '' : i.unit_pieces) + '"></div></div>' +
+      '<h3>لكل 100 جرام</h3><div class="f2">' +
+      [['kcal_100','سعرات'],['protein_100','بروتين (جم)'],['carbs_100','كارب (جم)'],['fat_100','دهون (جم)']].map(function (f) { return '<div class="field"><label>' + f[1] + '</label><input class="input ltr" id="x-' + f[0] + '" value="' + (i[f[0]] == null ? '' : i[f[0]]) + '"></div>'; }).join('') +
+      '</div><div class="field"><label>مسببات الحساسية</label><div class="checks">' + ALG.map(function (a) { return '<label><input type="checkbox" value="' + a[0] + '"' + ((i.allergens || []).indexOf(a[0]) > -1 ? ' checked' : '') + '>' + a[1] + '</label>'; }).join('') + '</div></div>' +
+      '<div class="field"><label>مصدر القيم</label><input class="input" id="x-src" placeholder="ملصق المنتج / مرجع غذائي" value="' + esc(i.nutrition_source) + '"></div>' +
+      '<div class="row">' + (canEdit ? '<button class="btn" id="x-save">حفظ</button>' : '') + '<button class="ghost" id="x-close">إغلاق</button></div></div>';
+    $('modal-root').appendChild(m);
+    if (!canEdit) m.querySelectorAll('input').forEach(function (x) { x.disabled = true; });
+    m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
+    m.querySelector('#x-close').addEventListener('click', function () { m.remove(); });
+    if (canEdit) m.querySelector('#x-save').addEventListener('click', async function () {
+      var p = { unit_grams: m.querySelector('#x-ug').value, unit_pieces: m.querySelector('#x-up').value, nutrition_source: m.querySelector('#x-src').value,
+        allergens: Array.prototype.map.call(m.querySelectorAll('.checks input:checked'), function (c) { return c.value; }) };
+      ['kcal_100','protein_100','carbs_100','fat_100'].forEach(function (f) { p[f] = m.querySelector('#x-' + f).value; });
+      Object.keys(p).forEach(function (k) { if (typeof p[k] === 'string' && k !== 'nutrition_source') { var v = num(p[k]); p[k] = v == null ? '' : String(v); } });
+      try { await rpc('set_item_nutrition', { p_item: id, p: p }); m.remove(); toast('اتحفظ'); await loadItems(true); await loadOverview(); after && after(); }
+      catch (e) { toast(errMsg(e), true); }
+    });
+  }
+
+  /* ---------------- kitchen needs ---------------- */
+  var KN = { branch: '', counts: {} };
+  async function viewKitchen() {
+    if (!BRANCHES) { var b = await sb.from('branches').select('id,name,is_central_kitchen').eq('active', true); BRANCHES = b.data || []; }
+    if (!KN.branch) { var ck = BRANCHES.filter(function (x) { return x.is_central_kitchen; })[0]; KN.branch = ck ? ck.id : ''; }
+    var dishes = O.recipes.filter(function (r) { return r.kind === 'dish' && r.active; });
+    V.innerHTML = '<div class="grid"><div class="card grid"><div class="f2"><div class="field"><label>المكان</label><select class="input" id="k-br">' +
+      BRANCHES.map(function (b) { return '<option value="' + b.id + '">' + esc(b.name) + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="field"><label>أضف طبق</label><div id="k-pick"></div></div><div id="k-rows"></div>' +
+      '<div class="row"><button class="btn" id="k-run">احسب الكميات</button><button class="ghost" id="k-clear">مسح</button></div></div><div id="k-out"></div></div>';
+    $('k-br').value = KN.branch;
+    $('k-br').addEventListener('change', function () { KN.branch = this.value; });
+    function rows() {
+      var ids = Object.keys(KN.counts);
+      $('k-rows').innerHTML = ids.length ? '<div class="tbl-wrap"><table><tbody>' + ids.map(function (id) { var r = rec(id); return '<tr><td>' + esc(r ? rname(r) : id) + '</td><td style="width:110px"><input class="input sm ltr" data-id="' + id + '" value="' + KN.counts[id] + '" inputmode="numeric"></td><td style="width:30px"><button class="danger" data-x="' + id + '">✕</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="faint">اختار الأطباق وعدد كل واحد.</p>';
+      $('k-rows').querySelectorAll('input').forEach(function (i) { i.addEventListener('change', function () { KN.counts[i.dataset.id] = num(i.value) || 0; }); });
+      $('k-rows').querySelectorAll('[data-x]').forEach(function (b) { b.addEventListener('click', function () { delete KN.counts[b.dataset.x]; rows(); }); });
+    }
+    picker($('k-pick'), { items: false, subs: false, dishes: true, placeholder: 'ابحث عن طبق…' }, function (o) { KN.counts[o.id] = KN.counts[o.id] || 1; rows(); });
+    rows();
+    $('k-clear').addEventListener('click', function () { KN.counts = {}; rows(); $('k-out').innerHTML = ''; });
+    $('k-run').addEventListener('click', async function () {
+      var list = Object.keys(KN.counts).map(function (id) { return { recipe_id: id, count: KN.counts[id] }; }).filter(function (x) { return x.count > 0; });
+      if (!list.length) return toast('اختار طبق واحد على الأقل', true);
+      try {
+        var out = await rpc('kitchen_needs', { p_counts: list, p_branch: KN.branch || null });
+        var total = 0, anyCost = false;
+        $('k-out').innerHTML = '<div class="tbl-wrap"><table><thead><tr><th>المكون</th><th>الكمية</th><th>بوحدة الشراء</th><th>الرصيد</th>' + (O.can_costs ? '<th>التكلفة</th>' : '') + '</tr></thead><tbody>' +
+          out.map(function (x) {
+            if (x.cost != null) { total += Number(x.cost); anyCost = true; }
+            var short = x.stock != null && x.purchase_qty != null && Number(x.stock) < Number(x.purchase_qty);
+            var q = x.unit === 'g' ? (x.qty >= 1000 ? n1(x.qty / 1000) + ' كجم' : n0(x.qty) + ' جم') : n1(x.qty) + ' حبة';
+            return '<tr><td>' + (x.matched ? esc(x.name) : '<span class="bad-t">' + esc(x.name) + '</span>') + '<div class="faint">' + esc(x.category || (x.matched ? '' : 'مش مربوط بالمخزون')) + '</div></td>' +
+              '<td class="num">' + q + '</td><td class="num">' + (x.purchase_qty != null ? n1(x.purchase_qty) + ' ' + esc(x.purchase_unit || '') : '—') + '</td>' +
+              '<td class="num">' + (x.stock == null ? '—' : '<span class="' + (short ? 'bad-t' : '') + '">' + n1(x.stock) + '</span>') + '</td>' +
+              (O.can_costs ? '<td class="num">' + n3(x.cost) + '</td>' : '') + '</tr>';
+          }).join('') + '</tbody></table></div>' + (O.can_costs && anyCost ? '<p>إجمالي تكلفة الخامات (المسعّرة): <b class="num">' + n3(total) + '</b> د.ك</p>' : '');
+      } catch (e) { toast(errMsg(e), true); }
+    });
+  }
+
+  /* ---------------- packages ---------------- */
+  async function viewPackages() {
+    if (!O.can_costs) { V.innerHTML = '<div class="empty">ما عندك صلاحية.</div>'; return; }
+    var r = await sb.from('meal_packages').select('id,name,days,updated_at').order('updated_at', { ascending: false });
+    var list = r.data || [];
+    V.innerHTML = '<div class="grid"><div class="row"><p class="muted" style="flex:1;margin:0">ابني باقة: اختار نوع كل وجبة وحجمها، والسناكات والتغليف والتوصيل، وهيطلعلك تكلفة اليوم والشهر.</p><button class="btn" id="p-new">+ باقة جديدة</button></div>' +
+      (list.length ? '<div class="tbl-wrap"><table><tbody>' + list.map(function (p) { return '<tr class="click" data-id="' + p.id + '"><td><b>' + esc(p.name) + '</b></td><td class="faint">' + p.days + ' يوم</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">مفيش باقات محفوظة لسه.</div>') + '</div>';
+    V.querySelectorAll('tr.click').forEach(function (tr) { tr.addEventListener('click', function () { location.hash = '#/package/' + tr.dataset.id; }); });
+    $('p-new').addEventListener('click', async function () {
+      var name = prompt('اسم الباقة (مثلاً 5 وجبات + 2 سناك):', ''); if (!name) return;
+      var ins = await sb.from('meal_packages').insert({ name: name, days: O.settings.default_days }).select('id').single();
+      if (ins.error) return toast(errMsg(ins.error), true);
+      // starter template: 1 premium + 2 regular meals
+      var cats = O.categories || [];
+      var prem = cats.filter(function (c) { return c.is_premium; })[0], reg = cats.filter(function (c) { return !c.is_premium; })[0];
+      var lines = [];
+      if (prem) lines.push({ package_id: ins.data.id, line_no: 1, kind: 'category', category_id: prem.id, qty: 1, label: 'وجبة مميزة' });
+      if (reg) lines.push({ package_id: ins.data.id, line_no: 2, kind: 'category', category_id: reg.id, qty: 2, label: 'وجبات عادية' });
+      if (lines.length) await sb.from('meal_package_lines').insert(lines);
+      location.hash = '#/package/' + ins.data.id;
+    });
+  }
+
+  function catStats(catId, size) {
+    var pool = O.recipes.filter(function (r) { return r.kind === 'dish' && r.active && r.category_id === catId && (!size || r.size_label === size); });
+    var subs = pool.filter(function (r) { return menu(r, 'subscription'); });
+    if (subs.length) pool = subs;
+    var costed = pool.filter(function (r) { return r.cost != null && r.cost_complete; });
+    if (!costed.length) return { n: pool.length, costed: 0 };
+    var cs = costed.map(function (r) { return Number(r.cost); });
+    var kc = costed.filter(function (r) { return r.kcal != null; }).map(function (r) { return Number(r.kcal); });
+    var minR = costed.reduce(function (a, b) { return Number(b.cost) < Number(a.cost) ? b : a; });
+    var maxR = costed.reduce(function (a, b) { return Number(b.cost) > Number(a.cost) ? b : a; });
+    return { n: pool.length, costed: costed.length, avg: cs.reduce(function (a, b) { return a + b; }, 0) / cs.length, min: Number(minR.cost), max: Number(maxR.cost), minName: rname(minR), maxName: rname(maxR),
+      kcal: kc.length ? kc.reduce(function (a, b) { return a + b; }, 0) / kc.length : null, fromSubs: subs.length > 0 };
+  }
+  function itemUnitCost(i, unit) {
+    if (!i || !i.price) return null;
+    var g = i.unit_grams || (i.unit === 'كغ' ? 1000 : i.unit === 'غرام' ? 1 : null);
+    var p = i.unit_pieces || (i.unit === 'حبة' ? 1 : null);
+    return unit === 'g' ? (g ? i.price / g : null) : (p ? i.price / p : null);
+  }
+
+  var PK = null;
+  async function viewPackage(id) {
+    if (!O.can_costs) { V.innerHTML = '<div class="empty">ما عندك صلاحية.</div>'; return; }
+    V.innerHTML = '<p class="muted">جاري التحميل…</p>';
+    await loadItems();
+    var p = await sb.from('meal_packages').select('*').eq('id', id).single();
+    if (p.error) { V.innerHTML = '<div class="empty">الباقة دي مش موجودة.</div>'; return; }
+    var l = await sb.from('meal_package_lines').select('*').eq('package_id', id).order('line_no');
+    PK = { p: p.data, lines: l.data || [], removed: [] };
+    drawPackage();
+  }
+  function drawPackage() {
+    var p = PK.p, cats = O.categories || [];
+    var tot = { avg: 0, min: 0, max: 0, kcal: 0 }, missing = 0;
+    var rowsHtml = PK.lines.map(function (l, k) {
+      var cells = '', cAvg = null, cMin = null, cMax = null, info = '';
+      if (l.kind === 'category') {
+        var sizes = []; O.recipes.forEach(function (r) { if (r.kind === 'dish' && r.category_id === l.category_id && r.size_label && sizes.indexOf(r.size_label) < 0) sizes.push(r.size_label); });
+        var st = l.category_id ? catStats(l.category_id, l.size_label) : { n: 0, costed: 0 };
+        if (st.costed) { cAvg = st.avg; cMin = st.min; cMax = st.max; tot.kcal += (st.kcal || 0) * l.qty; info = st.costed + ' طبق' + (st.fromSubs ? ' من منيو الاشتراكات' : '') + ' · الأرخص: ' + st.minName + ' · الأغلى: ' + st.maxName; }
+        else info = st.n ? 'الأطباق دي تكلفتها لسه ناقصة' : 'مفيش أطباق في التصنيف ده';
+        cells = '<select class="input sm" data-f="category_id"><option value="">اختار النوع…</option>' + cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === l.category_id ? ' selected' : '') + '>' + esc(c.name) + (c.is_premium ? ' ★' : '') + '</option>'; }).join('') + '</select>' +
+          '<select class="input sm" data-f="size_label" style="margin-top:4px"><option value="">كل الأحجام</option>' + sizes.map(function (s) { return '<option' + (s === l.size_label ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>';
+      } else if (l.kind === 'recipe') {
+        var r = rec(l.recipe_id);
+        if (r && r.cost != null && r.cost_complete) { cAvg = cMin = cMax = Number(r.cost); tot.kcal += (r.kcal || 0) * l.qty; }
+        cells = '<b>' + esc(r ? rname(r) : '—') + '</b>';
+      } else if (l.kind === 'item') {
+        var it = (ITEMS || []).filter(function (i) { return i.id === l.item_id; })[0];
+        var uc = itemUnitCost(it, l.item_unit);
+        if (uc != null) cAvg = cMin = cMax = uc;
+        cells = '<b>' + esc(it ? (it.name_ar || it.name_en) : '—') + '</b>' + (uc == null ? ' <span class="tag warn">سعره أو وزنه ناقص</span>' : '') +
+          '<select class="input sm" data-f="item_unit" style="margin-top:4px;width:90px"><option value="pc"' + (l.item_unit === 'pc' ? ' selected' : '') + '>حبة</option><option value="g"' + (l.item_unit === 'g' ? ' selected' : '') + '>جم</option></select>';
+      } else {
+        cAvg = cMin = cMax = l.amount != null ? Number(l.amount) : null;
+        cells = '<input class="input sm" data-f="label" placeholder="مثلاً التوصيل" value="' + esc(l.label) + '"><input class="input sm ltr" data-f="amount" placeholder="د.ك لليوم" style="margin-top:4px" value="' + (l.amount == null ? '' : l.amount) + '">';
+      }
+      var q = Number(l.qty || 0);
+      if (cAvg == null) missing++; else { tot.avg += cAvg * q; tot.min += cMin * q; tot.max += cMax * q; }
+      var kindName = { category: 'وجبات', recipe: 'طبق/سناك', item: 'تغليف/صنف', fixed: 'تكلفة ثابتة' }[l.kind];
+      return '<tr data-k="' + k + '"><td><span class="tag">' + kindName + '</span>' + (l.kind === 'category' ? '<input class="input sm" data-f="label" style="margin-top:4px" placeholder="اسم السطر" value="' + esc(l.label) + '">' : '') + '</td><td style="min-width:200px">' + cells + (info ? '<div class="faint">' + esc(info) + '</div>' : '') + '</td>' +
+        '<td><input class="input sm ltr" style="width:70px" data-f="qty" value="' + (l.qty == null ? '' : l.qty) + '"></td>' +
+        '<td class="num">' + (cAvg == null ? '—' : n3(cAvg * q) + (cMin !== cMax ? '<div class="faint">' + n3(cMin * q) + ' – ' + n3(cMax * q) + '</div>' : '')) + '</td>' +
+        '<td><button class="danger" data-del="' + k + '">✕</button></td></tr>';
+    }).join('');
+    var days = Number(p.days) || 0;
+    V.innerHTML = '<div class="grid"><div class="row"><a class="ghost" href="#/packages">→ الباقات</a><span style="flex:1"></span><button class="ghost danger" id="pk-del">حذف الباقة</button></div>' +
+      '<div class="card grid"><div class="f2"><div class="field"><label>اسم الباقة</label><input class="input" id="pk-name" value="' + esc(p.name) + '"></div><div class="field"><label>عدد الأيام</label><input class="input ltr" id="pk-days" value="' + p.days + '"></div></div>' +
+      '<div class="stats"><div class="stat"><small>تكلفة اليوم (متوسط)</small><b class="num">' + n3(tot.avg) + '</b> <span class="faint">د.ك</span><div class="faint num">' + n3(tot.min) + ' – ' + n3(tot.max) + '</div></div>' +
+      '<div class="stat"><small>تكلفة ' + days + ' يوم (متوسط)</small><b class="num">' + n3(tot.avg * days) + '</b> <span class="faint">د.ك</span><div class="faint num">' + n3(tot.min * days) + ' – ' + n3(tot.max * days) + '</div></div>' +
+      '<div class="stat"><small>متوسط سعرات اليوم</small><b class="num">' + n0(tot.kcal) + '</b></div></div>' +
+      (missing ? '<p class="faint"><span class="tag warn">' + missing + ' سطر من غير تكلفة</span> الإجمالي مش شامله.</p>' : '') +
+      '<p class="faint">الرقم الصغير تحت كل تكلفة = لو الزبون اختار أرخص أطباق النوع ده وأغلاها.</p></div>' +
+      '<div class="card grid"><div class="tbl-wrap"><table><thead><tr><th>النوع</th><th>التفاصيل</th><th>العدد في اليوم</th><th>التكلفة لليوم</th><th></th></tr></thead><tbody>' + (rowsHtml || '<tr><td colspan="5" class="faint">ضيف سطور.</td></tr>') + '</tbody></table></div>' +
+      '<div class="row"><button class="ghost" data-add="category">+ وجبات (نوع وحجم)</button><button class="ghost" data-add="recipe">+ طبق أو سناك معيّن</button><button class="ghost" data-add="item">+ تغليف / بوكس</button><button class="ghost" data-add="fixed">+ تكلفة ثابتة (توصيل…)</button></div>' +
+      '<div id="pk-pick"></div><div class="row"><button class="btn" id="pk-save">حفظ الباقة</button></div></div></div>';
+
+    function sync() {
+      V.querySelectorAll('tr[data-k] [data-f]').forEach(function (inp) {
+        var l = PK.lines[inp.closest('tr').dataset.k], f = inp.dataset.f;
+        l[f] = (f === 'qty' || f === 'amount') ? num(inp.value) : (inp.value || null);
+        if (f === 'qty' && l[f] == null) l[f] = 0;
+      });
+      PK.p.name = $('pk-name').value; PK.p.days = num($('pk-days').value) || 1;
+    }
+    V.querySelectorAll('tr[data-k] [data-f]').forEach(function (inp) { inp.addEventListener('change', function () { sync(); if (inp.dataset.f === 'category_id') PK.lines[inp.closest('tr').dataset.k].size_label = null; drawPackage(); }); });
+    $('pk-days').addEventListener('change', function () { sync(); drawPackage(); });
+    V.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { sync(); var l = PK.lines.splice(Number(b.dataset.del), 1)[0]; if (l.id) PK.removed.push(l.id); drawPackage(); }); });
+    V.querySelectorAll('[data-add]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        sync(); var kind = b.dataset.add;
+        if (kind === 'category') { PK.lines.push({ kind: 'category', qty: 1 }); return drawPackage(); }
+        if (kind === 'fixed') { PK.lines.push({ kind: 'fixed', qty: 1, label: 'التوصيل' }); return drawPackage(); }
+        $('pk-pick').innerHTML = '<div class="field"><label>' + (kind === 'item' ? 'ابحث في أصناف التغليف' : 'ابحث عن طبق') + '</label><div id="pk-pk"></div></div>';
+        picker($('pk-pk'), kind === 'item' ? { subs: false, nonfoodOnly: true, placeholder: 'بوكس، علبة، كيس…' } : { items: false, subs: false, dishes: true, placeholder: 'ابحث عن طبق…' }, function (o) {
+          PK.lines.push(kind === 'item' ? { kind: 'item', item_id: o.id, item_unit: 'pc', qty: 1 } : { kind: 'recipe', recipe_id: o.id, qty: 1 });
+          drawPackage();
+        });
+        $('pk-pk').querySelector('input').focus();
+      });
+    });
+    $('pk-save').addEventListener('click', async function () {
+      sync();
+      try {
+        var u = await sb.from('meal_packages').update({ name: PK.p.name, days: Math.max(1, Math.round(PK.p.days)) }).eq('id', PK.p.id); if (u.error) throw u.error;
+        if (PK.removed.length) { var d = await sb.from('meal_package_lines').delete().in('id', PK.removed); if (d.error) throw d.error; }
+        for (var k = 0; k < PK.lines.length; k++) {
+          var l = PK.lines[k], row = { package_id: PK.p.id, line_no: k + 1, kind: l.kind, label: l.label || null, category_id: l.category_id || null, size_label: l.size_label || null,
+            recipe_id: l.recipe_id || null, item_id: l.item_id || null, item_unit: l.item_unit || 'pc', qty: l.qty || 0, amount: l.amount == null ? null : l.amount };
+          var res = l.id ? await sb.from('meal_package_lines').update(row).eq('id', l.id) : await sb.from('meal_package_lines').insert(row).select('id').single();
+          if (res.error) throw res.error; if (!l.id && res.data) l.id = res.data.id;
+        }
+        PK.removed = []; toast('اتحفظت');
+      } catch (e) { toast('ما اتحفظتش: ' + errMsg(e), true); }
+    });
+    $('pk-del').addEventListener('click', async function () {
+      if (!confirm('تحذف الباقة؟')) return;
+      var d = await sb.from('meal_packages').delete().eq('id', PK.p.id);
+      if (d.error) return toast(errMsg(d.error), true);
+      location.hash = '#/packages';
+    });
+  }
+
+  /* ---------------- price changes ---------------- */
+  async function viewPrices() {
+    if (!O.can_costs) { V.innerHTML = '<div class="empty">ما عندك صلاحية.</div>'; return; }
+    var ev = await rpc('price_changes', { p_days: 90 });
+    V.innerHTML = '<div class="grid"><div class="card faint">بيظهر هنا أي صنف سعره اتغير ' + O.settings.price_alert_pct + '% أو أكتر (آخر 90 يوم). المقارنة مع آخر سعر نبّهنا عليه، فالزيادات الصغيرة المتكررة بتتجمع لحد ما توصل للحد. وكل يوم الساعة 8 الصبح بيوصل للمُلّاك ملخص بالتغييرات الجديدة.</div>' +
+      (ev.length ? '<div class="tbl-wrap"><table><thead><tr><th>الصنف</th><th>من</th><th>إلى</th><th>التغيّر</th><th class="hide-sm">مين</th><th class="hide-sm">التاريخ</th></tr></thead><tbody>' +
+        ev.map(function (e) { return '<tr><td><b>' + esc(e.name) + '</b>' + (e.recipes ? '<div class="faint">يدخل في ' + e.recipes + ' وصفة</div>' : '') + (e.suspicious ? ' <span class="tag bad">تأكد من السعر</span>' : '') + '</td><td class="num">' + n3(e.base) + '</td><td class="num">' + n3(e['new']) + '</td><td class="num"><span class="' + (e.pct > 0 ? 'bad-t' : 'ok-t') + '">' + (e.pct > 0 ? '+' : '') + e.pct + '%</span></td><td class="hide-sm">' + esc(e.by || '') + '</td><td class="hide-sm num">' + new Date(e.at).toLocaleDateString('en-GB') + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' : '<div class="empty">مفيش تغيير كبير في الأسعار.</div>') + '</div>';
+  }
+
+  /* ---------------- settings ---------------- */
+  function viewSettings() {
+    var s = O.settings, own = O.is_owner, cats = O.categories || [];
+    V.innerHTML = '<div class="grid">' +
+      (O.can_costs ? '<div class="card grid"><h3>حدود التنبيه</h3><div class="f2">' +
+        '<div class="field"><label>أقل هامش مقبول لأطباق المطاعم (%)</label><input class="input ltr" id="s-mm" value="' + s.min_margin_pct + '"' + (own ? '' : ' disabled') + '></div>' +
+        '<div class="field"><label>تنبيه لو السعر اتغير بنسبة (%)</label><input class="input ltr" id="s-pa" value="' + s.price_alert_pct + '"' + (own ? '' : ' disabled') + '></div>' +
+        '<div class="field"><label>"تأكد من السعر" لو التغيّر أكتر من (%)</label><input class="input ltr" id="s-sp" value="' + s.suspicious_pct + '"' + (own ? '' : ' disabled') + '></div>' +
+        '<div class="field"><label>عدد أيام الاشتراك الافتراضي</label><input class="input ltr" id="s-dd" value="' + s.default_days + '"' + (own ? '' : ' disabled') + '></div>' +
+        '</div>' + (own ? '<div><button class="btn" id="s-save">حفظ</button></div>' : '<p class="faint">الإعدادات دي بيعدلها المالك بس.</p>') + '</div>' : '') +
+      (O.can_costs ? '<div class="card grid"><h3>المنيوهات</h3><p class="faint" style="margin:0">ضيف أي منيو جديد (أطفال، رمضان…)، وبعدها علّم الأطباق اللي تظهر فيه من صفحة كل طبق.</p>' +
+        '<div class="tbl-wrap"><table><tbody>' + (O.menus_list || []).map(function (m) { var n = O.recipes.filter(function (r) { return menu(r, m.key); }).length; return '<tr><td>' + esc(m.name_ar) + (m.name_en ? ' <span class="faint">' + esc(m.name_en) + '</span>' : '') + (m.active ? '' : ' <span class="tag">مقفول</span>') + '</td><td class="faint">' + n + ' طبق</td><td style="width:120px"><button class="ghost" data-mren="' + esc(m.key) + '">تغيير الاسم</button></td><td style="width:100px"><button class="ghost" data-mact="' + esc(m.key) + '">' + (m.active ? 'اقفله' : 'شغّله') + '</button></td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<div class="row"><input class="input" id="mn-ar" placeholder="الاسم بالعربي، مثلاً منيو الأطفال" style="flex:1 1 180px"><input class="input ltr" id="mn-en" placeholder="English name" style="flex:1 1 150px"><button class="btn" id="mn-add">إضافة منيو</button></div></div>' : '') +
+      '<div class="card grid"><h3>تصنيفات الأطباق</h3><p class="faint" style="margin:0">التصنيف بيستخدم في حساب الباقة (متوسط تكلفة النوع). علّم الأنواع الغالية زي اللحم والسلمون كـ"مميز".</p>' +
+        '<div class="tbl-wrap"><table><tbody>' + (cats.length ? cats.map(function (c) { var n = O.recipes.filter(function (r) { return r.category_id === c.id; }).length; return '<tr><td>' + esc(c.name) + (c.is_premium ? ' <span class="tag or">مميز</span>' : '') + '</td><td class="faint">' + n + ' طبق</td>' + (O.can_edit ? '<td style="width:150px"><button class="ghost" data-prem="' + c.id + '">' + (c.is_premium ? 'شيل مميز' : 'خليه مميز') + '</button></td><td style="width:40px"><button class="danger" data-cdel="' + c.id + '">✕</button></td>' : '') + '</tr>'; }).join('') : '<tr><td class="faint">مفيش تصنيفات لسه.</td></tr>') + '</tbody></table></div>' +
+        (O.can_edit ? '<div class="row"><input class="input" id="c-name" placeholder="مثلاً: دجاج مع رز" style="flex:1 1 200px"><label class="checks"><label><input type="checkbox" id="c-prem"> مميز</label></label><button class="btn" id="c-add">إضافة</button></div>' : '') +
+      '</div></div>';
+    if ($('s-save')) $('s-save').addEventListener('click', async function () {
+      var row = { min_margin_pct: num($('s-mm').value), price_alert_pct: num($('s-pa').value), suspicious_pct: num($('s-sp').value), default_days: Math.round(num($('s-dd').value) || 26) };
+      if (row.min_margin_pct == null || row.price_alert_pct == null || row.suspicious_pct == null) return toast('اكتب أرقام صحيحة', true);
+      var r = await sb.from('meal_settings').update(row).eq('id', 1);
+      if (r.error) return toast(errMsg(r.error), true);
+      try { await sb.from('menu_items').update({ low_margin_alerted: false }).eq('menu', 'restaurant'); await rpc('recheck_margins'); } catch (e) {}
+      await loadOverview(); toast('اتحفظ');
+    });
+    if ($('mn-add')) $('mn-add').addEventListener('click', async function () {
+      var ar = $('mn-ar').value.trim(), en = $('mn-en').value.trim();
+      if (!ar) return toast('اكتب اسم المنيو', true);
+      var r = await sb.from('menus').insert({ key: 'm' + Date.now().toString(36), name_ar: ar, name_en: en || null, sort_order: ((O.menus_list || []).length + 1) * 10 });
+      if (r.error) return toast(errMsg(r.error), true);
+      await loadOverview(); viewSettings(); toast('اتضاف المنيو');
+    });
+    V.querySelectorAll('[data-mren]').forEach(function (b) { b.addEventListener('click', async function () {
+      var m = (O.menus_list || []).filter(function (x) { return x.key === b.dataset.mren; })[0];
+      var ar = prompt('اسم المنيو بالعربي:', m.name_ar); if (!ar || !ar.trim()) return;
+      var en = prompt('الاسم بالإنجليزي:', m.name_en || ''); if (en == null) en = m.name_en || '';
+      var r = await sb.from('menus').update({ name_ar: ar.trim(), name_en: en.trim() || null }).eq('key', m.key);
+      if (r.error) return toast(errMsg(r.error), true);
+      await loadOverview(); viewSettings();
+    }); });
+    V.querySelectorAll('[data-mact]').forEach(function (b) { b.addEventListener('click', async function () {
+      var m = (O.menus_list || []).filter(function (x) { return x.key === b.dataset.mact; })[0];
+      var r = await sb.from('menus').update({ active: !m.active }).eq('key', m.key);
+      if (r.error) return toast(errMsg(r.error), true);
+      await loadOverview(); viewSettings();
+    }); });
+    if ($('c-add')) $('c-add').addEventListener('click', async function () {
+      var name = $('c-name').value.trim(); if (!name) return;
+      var r = await sb.from('meal_categories').insert({ name: name, is_premium: $('c-prem').checked, sort_order: cats.length + 1 });
+      if (r.error) return toast(errMsg(r.error), true);
+      await loadOverview(); viewSettings();
+    });
+    V.querySelectorAll('[data-prem]').forEach(function (b) { b.addEventListener('click', async function () { var c = cat(b.dataset.prem); var r = await sb.from('meal_categories').update({ is_premium: !c.is_premium }).eq('id', c.id); if (r.error) return toast(errMsg(r.error), true); await loadOverview(); viewSettings(); }); });
+    V.querySelectorAll('[data-cdel]').forEach(function (b) { b.addEventListener('click', async function () { if (!confirm('تحذف التصنيف؟ الأطباق هتفضل موجودة من غير تصنيف.')) return; var r = await sb.from('meal_categories').delete().eq('id', b.dataset.cdel); if (r.error) return toast(errMsg(r.error), true); await loadOverview(); viewSettings(); }); });
+  }
+
+  /* ---------------- notifications ---------------- */
+  var NOTES = [];
+  async function loadNotes() {
+    try { NOTES = await rpc('my_notifications', { p_limit: 30 }); } catch (e) { NOTES = []; }
+    var unread = NOTES.filter(function (n) { return !n.read_at; }).length;
+    $('bell').hidden = false; $('bell-dot').hidden = !unread; $('bell-dot').textContent = unread;
+  }
+  $('bell').addEventListener('click', async function () {
+    var p = $('notes');
+    if (!p.hidden) { p.hidden = true; return; }
+    p.innerHTML = NOTES.length ? NOTES.map(function (n) {
+      var tgt = n.params && n.params.target;
+      return '<div class="note-item' + (n.read_at ? '' : ' unread') + '"><b>' + esc(n.title) + '</b><p>' + esc(n.body) + '</p><div class="faint">' + new Date(n.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) + (tgt ? ' · <a href="' + esc(tgt) + '">افتح</a>' : '') + '</div></div>';
+    }).join('') : '<p class="faint">مفيش تنبيهات.</p>';
+    p.hidden = false;
+    var ids = NOTES.filter(function (n) { return !n.read_at; }).map(function (n) { return n.id; });
+    if (ids.length) { await sb.from('notifications').update({ read_at: new Date().toISOString() }).in('id', ids); NOTES.forEach(function (n) { n.read_at = n.read_at || 'x'; }); $('bell-dot').hidden = true; }
+  });
+
+  /* ---------------- boot ---------------- */
+  async function boot() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="card grid" style="max-width:360px"><h2>سجّل دخول الأول</h2><p class="muted" style="margin:0">ادخل البوابة وافتح الخدمة من هناك.</p><a class="btn" href="/my/">فتح البوابة</a></div></div>'; return; }
+    try { await loadOverview(); }
+    catch (e) { V.innerHTML = '<div class="gate"><div class="card grid" style="max-width:380px"><h2>ما عندك صلاحية</h2><p class="muted" style="margin:0">الخدمة دي محتاجة صلاحية من شاشة الصلاحيات في البوابة.</p><a class="btn" href="/my/">رجوع للبوابة</a></div></div>'; return; }
+    if (O.can_costs || O.is_owner) loadNotes();
+    if (O.can_edit) loadItems().catch(function () {});
+    route();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

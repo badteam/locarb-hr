@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>My LoCarb</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: login gate, then a "desktop" of app icons for the systems this person may open; owner also gets the permissions editor. Single dark brand look by choice. */
+  :root {
+    --ink: #16190F; --ink-2: #20251A; --ink-3: #2C3224;
+    --orange: #FF7700; --orange-deep: #E86A00; --leaf: #3E8E41;
+    --fg: #F4F6EE; --fg-soft: rgba(244,246,238,.68); --fg-faint: rgba(244,246,238,.42);
+    --line: rgba(244,246,238,.12); --glass: rgba(32,37,26,.78);
+    --ok: #57C46B; --warn: #FFB547; --bad: #FF6B5B;
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    --ease: cubic-bezier(.2,.8,.2,1);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body { margin: 0; background: var(--ink); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; overflow-x: hidden; }
+  button, input, select { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 12px; }
+  svg { display: block; flex: none; }
+
+  .wall { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .wall::before, .wall::after { content: ""; position: absolute; border-radius: 50%; }
+  .wall::before { width: 620px; height: 620px; top: -260px; inset-inline-end: -220px; background: radial-gradient(circle, rgba(255,119,0,.30), transparent 65%); }
+  .wall::after { width: 560px; height: 560px; bottom: -260px; inset-inline-start: -200px; background: radial-gradient(circle, rgba(62,142,65,.32), transparent 65%); }
+  .grain { position: absolute; inset: 0; opacity: .05; background-image: radial-gradient(var(--fg) 1px, transparent 1px); background-size: 22px 22px; }
+  .screen { position: relative; z-index: 1; min-height: 100vh; padding-inline: 16px; padding-block: max(20px, env(safe-area-inset-top)) 32px; }
+
+  .gate { display: grid; place-items: center; min-height: calc(100vh - 52px); }
+  .card { width: 100%; max-width: 380px; background: var(--glass); border: 1px solid var(--line); border-radius: 28px; padding: 28px 24px; display: grid; gap: 18px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 52px; height: 52px; border-radius: 16px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 3px var(--orange); flex: none; overflow: hidden; }
+  .mark img { width: 80%; height: 80%; object-fit: contain; }
+  .brand b { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1; display: block; }
+  .brand small { color: var(--fg-soft); font-size: .82rem; direction: ltr; display: block; text-align: right; }
+  .card h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+  .card p { margin: 0; color: var(--fg-soft); font-size: .9rem; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: .82rem; color: var(--fg-soft); font-weight: 600; }
+  .input { width: 100%; padding: 13px 14px; border-radius: 14px; background: var(--ink); border: 1px solid var(--line); }
+  .input.ltr { direction: ltr; text-align: left; }
+  .input:focus { border-color: var(--orange); outline: none; }
+  .btn { padding: 14px; border-radius: 16px; background: var(--orange); color: #fff; font-weight: 700; font-size: 1rem; transition: background .2s, transform .2s var(--ease); text-align: center; text-decoration: none; }
+  .btn:hover { background: var(--orange-deep); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .ghost { padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); font-weight: 600; text-align: center; text-decoration: none; }
+  .ghost:hover { border-color: var(--orange); }
+  .err { color: var(--bad); font-size: .88rem; margin: 0; }
+  .hint { font-size: .8rem; color: var(--fg-faint); text-align: center; margin: 0; }
+
+  .desk { max-width: 980px; margin: 0 auto; display: grid; gap: 24px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .hello { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .hello .mark { width: 44px; height: 44px; border-radius: 14px; }
+  .hello b { font-family: var(--display); font-weight: 400; font-size: 1.55rem; line-height: 1.15; display: block; }
+  .hello small { color: var(--fg-soft); font-size: .82rem; display: block; }
+  .bar-r { display: flex; align-items: center; gap: 8px; }
+  .clock { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--fg-soft); font-size: .9rem; direction: ltr; }
+  .chip { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: .82rem; font-weight: 600; background: var(--glass); }
+  .chip:hover { border-color: var(--orange); }
+  .bell { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+  .bell svg { width: 16px; height: 16px; }
+  .bell .dot { position: absolute; top: -5px; inset-inline-start: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: .7rem; display: grid; place-items: center; }
+  .notes { position: fixed; top: 76px; inset-inline-start: 16px; width: min(380px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; z-index: 20; background: var(--ink-2); border: 1px solid var(--line); border-radius: 20px; padding: 6px 16px; box-shadow: 0 20px 40px -16px rgba(0,0,0,.8); }
+  .note-i { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .note-i:last-child { border-bottom: 0; }
+  .note-i b { display: block; font-size: .92rem; }
+  .note-i.unread b::before { content: "● "; color: var(--orange); }
+  .note-i p { margin: 3px 0 0; white-space: pre-line; font-size: .84rem; color: var(--fg-soft); }
+  .note-i small { color: var(--fg-faint); font-size: .76rem; }
+  .note-i a { color: var(--orange); }
+
+  .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 18px 14px; }
+  .app { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 6px 10px; border-radius: 22px; text-align: center; text-decoration: none; color: inherit; transition: background .2s, transform .25s var(--ease); }
+  .app:hover { background: rgba(244,246,238,.05); }
+  .app:active { transform: scale(.96); }
+  .tile { width: 76px; height: 76px; border-radius: 24px; display: grid; place-items: center; box-shadow: 0 16px 28px -16px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.18); }
+  .tile svg { width: 34px; height: 34px; }
+  .app b { font-size: .95rem; font-weight: 600; line-height: 1.3; }
+  .app small { color: var(--fg-faint); font-size: .74rem; direction: ltr; display: block; margin-top: -4px; }
+  .t-hr { background: linear-gradient(150deg, #FF8A24, #E86A00); color: #fff; }
+  .t-stock { background: linear-gradient(150deg, #4FA352, #2F6F32); color: #fff; }
+  .t-meals { background: linear-gradient(150deg, #FF6B5B, #C9412F); color: #fff; }
+  .t-camera { background: linear-gradient(150deg, #5BB8E8, #2C7FB0); color: #fff; }
+  .t-qr { background: linear-gradient(150deg, #F4F6EE, #CFD6C2); color: var(--ink); }
+  .t-review { background: linear-gradient(150deg, #FFD36B, #F2A81C); color: var(--ink); }
+  .t-web { background: linear-gradient(150deg, #3B4232, #20251A); color: var(--fg); border: 1px solid var(--line); }
+  .t-link { background: linear-gradient(150deg, #DDEBD3, #B9D3A8); color: #23552A; }
+  .t-perm { background: linear-gradient(150deg, #2C3224, #16190F); color: var(--orange); border: 1px solid rgba(255,119,0,.45); }
+  .empty { padding: 22px; border-radius: 20px; border: 1px dashed var(--line); color: var(--fg-soft); text-align: center; }
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--fg-faint); font-size: .78rem; border-top: 1px solid var(--line); padding-top: 14px; }
+
+  /* permissions */
+  .perm { max-width: 980px; margin: 0 auto; display: grid; gap: 18px; }
+  .perm-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+  .perm-h h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.7rem; }
+  .perm-grid { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 720px) { .perm-grid { grid-template-columns: 1fr; } }
+  .roles { display: grid; gap: 8px; }
+  .role { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); text-align: start; }
+  .role[aria-pressed="true"] { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+  .role b { display: block; font-size: .95rem; }
+  .role small { color: var(--fg-faint); font-size: .78rem; }
+  .count { font-size: .78rem; color: var(--fg-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .editor { background: var(--glass); border: 1px solid var(--line); border-radius: 22px; padding: 18px; display: grid; gap: 16px; min-width: 0; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+  .group { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .group-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(244,246,238,.04); font-weight: 700; }
+  .group-h .tile { width: 30px; height: 30px; border-radius: 10px; box-shadow: none; }
+  .group-h .tile svg { width: 16px; height: 16px; }
+  .group-h span.n { margin-inline-start: auto; font-size: .78rem; color: var(--fg-faint); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 12px; padding: 8px 12px 12px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: .9rem; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--orange); margin-top: 3px; flex: none; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .note { font-size: .82rem; color: var(--fg-soft); margin: 0; }
+  .emp-box { border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; gap: 10px; }
+  .emp-box h3 { margin: 0; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; }
+  .emp-box h3 small { color: var(--fg-faint); font-weight: 600; font-size: .78rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .echip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; border-radius: 999px; background: rgba(244,246,238,.07); border: 1px solid var(--line); font-size: .85rem; }
+  .echip small { color: var(--fg-faint); font-size: .74rem; }
+  .echip button { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--fg-soft); font-size: 1rem; line-height: 1; }
+  .echip button:hover { background: var(--bad); color: #fff; }
+  .results { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+  .res { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--ink); border: 1px solid var(--line); text-align: start; }
+  .res:hover { border-color: var(--orange); }
+  .res small { color: var(--fg-faint); font-size: .76rem; }
+  .res .add { color: var(--orange); font-weight: 700; font-size: .82rem; white-space: nowrap; }
+  .toast { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); inset-inline: 16px; margin: 0 auto; max-width: 360px; z-index: 30; padding: 12px 16px; border-radius: 14px; background: var(--fg); color: var(--ink); font-weight: 600; text-align: center; box-shadow: 0 12px 30px -10px rgba(0,0,0,.6); }
+  .toast.bad { background: var(--bad); color: #fff; }
+
+  @media (max-width: 420px) {
+    .apps { grid-template-columns: repeat(3, 1fr); gap: 14px 6px; }
+    .tile { width: 64px; height: 64px; border-radius: 20px; }
+    .tile svg { width: 28px; height: 28px; }
+    .app b { font-size: .84rem; }
+    .app small { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .tile.pic { background: none !important; border: 0 !important; box-shadow: none !important; }
+  .tile .tico { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
+</style>
+<link rel="stylesheet" href="/my/magic.css?v=1">
+</head>
+<body>
+<div class="wall"><div class="grain"></div></div>
+<main class="screen">
+
+  <section class="gate" id="s-load"><p class="hint">جاري التحميل…</p></section>
+
+  <section class="gate" id="s-login" hidden>
+    <form class="card" id="f-login" novalidate>
+      <div class="brand"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span><span><b>LoCarb</b><small>locarbkw.com/my</small></span></div>
+      <div>
+        <h1>بوابة الإدارة</h1>
+        <p>ادخل بنفس رقم تليفونك وكلمة السر بتوع نظام الموظفين.</p>
+      </div>
+      <div class="field"><label for="phone">رقم التليفون</label><input id="phone" class="input ltr" inputmode="tel" autocomplete="username" required></div>
+      <div class="field"><label for="pw">كلمة السر</label><input id="pw" class="input ltr" type="password" autocomplete="current-password" required></div>
+      <p class="err" id="login-err" hidden></p>
+      <button class="btn" id="login-btn" type="submit">دخول</button>
+    </form>
+  </section>
+
+  <section class="gate" id="s-denied" hidden>
+    <div class="card">
+      <div class="brand"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span><span><b>LoCarb</b><small>locarbkw.com/my</small></span></div>
+      <h1 id="denied-title">ما عندك صلاحية لهذي البوابة</h1>
+      <p id="denied-text">البوابة دي للإدارة بس. لو محتاج دخول، كلّم المسؤول عشان يضيفلك الصلاحية.</p>
+      <a class="ghost" id="denied-hr" href="https://hr.locarbkw.com" hidden>افتح نظام الموظفين</a>
+      <button class="btn" id="denied-out" type="button">خروج</button>
+    </div>
+  </section>
+
+  <section class="desk" id="s-desk" hidden>
+    <div class="bar">
+      <div class="hello"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span><span><b id="hi"></b><small id="role-line"></small></span></div>
+      <div class="bar-r"><span class="clock" id="clock"></span><button class="chip bell" id="bell" type="button" hidden aria-label="التنبيهات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>التنبيهات<span class="dot" id="bell-dot" hidden></span></button><button class="chip" id="out" type="button">خروج</button></div>
+    </div>
+    <div class="apps" id="apps"></div>
+    <div class="foot"><span>كل نظام بيفتح في صفحة جديدة</span><span dir="ltr">locarbkw.com/my</span></div>
+  </section>
+
+  <section class="perm" id="s-perm" hidden>
+    <div class="perm-h">
+      <h2>الصلاحيات</h2>
+      <button class="chip" id="perm-back" type="button">رجوع للديسكتوب</button>
+    </div>
+    <p class="note">ده المكان الوحيد للصلاحيات. أي تعديل هنا بيطبق على كل الأنظمة: الموارد البشرية والمخزون والبوابة.</p>
+    <div class="perm-grid">
+      <div class="roles" id="roles"></div>
+      <form class="editor" id="editor" novalidate>
+        <div class="row2">
+          <div class="field"><label for="r-name">اسم الدور</label><input id="r-name" class="input" required></div>
+          <div class="field"><label for="r-scope">الفروع</label>
+            <select id="r-scope" class="input"><option value="all">كل الفروع</option><option value="own">فرعه بس</option></select>
+          </div>
+        </div>
+        <div class="field"><label for="r-desc">وصف (اختياري)</label><input id="r-desc" class="input"></div>
+        <div class="emp-box" id="emp-box">
+          <h3><span>الموظفين على الدور ده</span><small id="emp-count"></small></h3>
+          <div class="chips" id="emp-list"></div>
+          <input id="emp-search" class="input" placeholder="اكتب اسم الموظف أو رقمه عشان تضيفه للدور ده" autocomplete="off">
+          <div class="results" id="emp-results"></div>
+        </div>
+        <div id="groups" style="display:grid;gap:12px"></div>
+        <p class="err" id="r-err" hidden></p>
+        <div class="actions">
+          <button class="btn" id="r-save" type="submit" style="padding:12px 22px">حفظ</button>
+          <span class="note" id="r-meta"></span>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+<div class="notes" id="notes" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var SB_URL = 'https://kuvccaqlyyskuvwoykbs.supabase.co';
+  var SB_KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  window.__lcSb = sb; // one login client per page: two can lock each other up (seen on iPad)
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = ['s-load', 's-login', 's-denied', 's-desk', 's-perm'];
+  function show(id) { screens.forEach(function (s) { $(s).hidden = s !== id; }); $('notes').hidden = true; window.scrollTo(0, 0); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(msg, bad) { var t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2800); }
+  // same mapping the HR app uses: phone -> internal email
+  function loginEmail(p) { return String(p).replace(/\D/g, '') + '@staff.locarb.local'; }
+
+  var I = {
+    hr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2a5 5 0 0 1 4.5 5"/></svg>',
+    stock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/></svg>',
+    meals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-1.5 1-2 1-3.5M12 8c0-1.5 1-2 1-3.5M16 8c0-1.5 1-2 1-3.5"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3.5l2-3h7l2 3H21v11H3z"/><circle cx="12" cy="13" r="3.8"/></svg>',
+    qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>',
+    review: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
+    web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+    portal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+    perm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>'
+  };
+  var PIC = {'ads': '/my/icons/ads.svg?v=1', 'board': '/my/icons/board.svg?v=1', 'bots': '/my/icons/bots.svg?v=1', 'chef': '/my/icons/chef.svg?v=1', 'devices': '/my/icons/devices.svg?v=1', 'fleet': '/my/icons/fleet.svg?v=1', 'hr': '/my/icons/hr.svg?v=1', 'links': '/my/icons/links.svg?v=1', 'meals': '/my/icons/meals.svg?v=1', 'monitor': '/my/icons/monitor.svg?v=1', 'perm': '/my/icons/perm.svg?v=1', 'photocount': '/my/icons/photocount.svg?v=1', 'qr': '/my/icons/qr.svg?v=1', 'review': '/my/icons/review.svg?v=1', 'screens': '/my/icons/screens.svg?v=1', 'stock': '/my/icons/stock.svg?v=1', 'taste': '/my/icons/taste.svg?v=1', 'vacuum': '/my/icons/vacuum.svg?v=1', 'vacuum_sales': '/my/icons/vacuum_sales.svg?v=1', 'vacuum_support': '/my/icons/vacuum_support.svg?v=1', 'web': '/my/icons/web.svg?v=1', 'keys': '/my/icons/keys.svg?v=1', 'wallet': '/my/icons/wallet.svg?v=1'};
+  var tileCls = function (icon) { return 't-' + (I[icon] ? icon : 'web'); };
+  var me = null;
+
+  function tick() { var d = new Date(); $('clock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function greet() { return new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير'; }
+  function first(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
+
+  async function boot() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) return show('s-login');
+    var r = await sb.rpc('my_portal');
+    me = r.data;
+    if (r.error || !me) { await dropInboxPush(); await sb.auth.signOut(); return show('s-login'); }
+    if (!me.allowed) {
+      $('denied-title').textContent = 'ما عندك صلاحية لهذي البوابة';
+      $('denied-text').textContent = 'البوابة دي للإدارة بس. لو محتاج دخول، كلّم المسؤول عشان يضيفلك الصلاحية.';
+      $('denied-hr').hidden = true;
+      return show('s-denied');
+    }
+    if (me.must_change_password) {
+      $('denied-title').textContent = 'غيّر كلمة السر الأول';
+      $('denied-text').textContent = 'دي أول مرة تدخل. افتح نظام الموظفين وغيّر كلمة السر، وبعدها ارجع ادخل هنا بكلمة السر الجديدة.';
+      $('denied-hr').hidden = false;
+      return show('s-denied');
+    }
+    renderDesk();
+    show('s-desk');
+    loadNotes();
+  }
+
+  function renderDesk() {
+    $('hi').textContent = greet() + ' يا ' + first(me.full_name);
+    $('role-line').textContent = me.role_name + (me.branch_name && !me.is_owner ? ' · ' + me.branch_name : '');
+    var html = (me.apps || []).map(function (a) {
+      var sso = SSO_APPS.indexOf(a.key) > -1;
+      var same = SAME_TAB.indexOf(a.key) > -1;
+      return '<a class="app" href="' + esc(a.url) + '"' + (same ? '' : ' target="_blank" rel="noopener"') + (sso ? ' data-sso="' + esc(a.key) + '"' : '') + '><span class="tile ' + tileCls(a.icon) + (PIC[a.key] ? ' pic' : '') + '">' + (PIC[a.key] ? '<img class="tico" src="' + PIC[a.key] + '" alt="" decoding="async">' : (I[a.icon] || I.web)) + '</span><b>' + esc(a.name) + '</b><small>' + esc(shownUrl(a)) + '</small></a>';
+    }).join('');
+    if (me.is_owner) html += '<button class="app" type="button" id="open-perm"><span class="tile t-perm pic"><img class="tico" src="' + PIC.perm + '" alt=""></span><b>الصلاحيات</b><small>roles</small></button>';
+    $('apps').innerHTML = html || '<div class="empty">مفيش أنظمة مفتوحة ليك لسه. كلّم المسؤول.</div>';
+    if (me.is_owner) $('open-perm').addEventListener('click', openPerm);
+    $('apps').querySelectorAll('a[data-sso]').forEach(function (a) { a.addEventListener('click', openSso); });
+  }
+
+  /* ---------- owner alerts (bell) ---------- */
+  var NOTES = [];
+  async function loadNotes() {
+    var r = await sb.rpc('my_notifications', { p_limit: 30 });
+    if (r.error) { $('bell').hidden = true; return; }
+    NOTES = r.data || [];
+    var unread = NOTES.filter(function (n) { return !n.read_at; }).length;
+    $('bell').hidden = !NOTES.length && !me.is_owner;
+    $('bell-dot').hidden = !unread; $('bell-dot').textContent = unread;
+  }
+  $('bell').addEventListener('click', async function (e) {
+    e.stopPropagation();
+    var p = $('notes');
+    if (!p.hidden) { p.hidden = true; return; }
+    p.innerHTML = NOTES.length ? NOTES.map(function (n) {
+      var tgt = n.params && n.params.target, src = n.params && n.params.source;
+      var link = tgt && src === 'meals' ? '/my/meals/' + tgt : '';
+      return '<div class="note-i' + (n.read_at ? '' : ' unread') + '"><b>' + esc(n.title) + '</b><p>' + esc(n.body) + '</p><small>' +
+        new Date(n.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) + (link ? ' · <a href="' + esc(link) + '">افتح</a>' : '') + '</small></div>';
+    }).join('') : '<p class="hint" style="padding:14px 0">مفيش تنبيهات.</p>';
+    p.hidden = false;
+    var ids = NOTES.filter(function (n) { return !n.read_at; }).map(function (n) { return n.id; });
+    if (ids.length) {
+      await sb.from('notifications').update({ read_at: new Date().toISOString() }).in('id', ids);
+      NOTES.forEach(function (n) { n.read_at = n.read_at || 'read'; });
+      $('bell-dot').hidden = true;
+    }
+  });
+  document.addEventListener('click', function (e) { var p = $('notes'); if (!p.hidden && !p.contains(e.target)) p.hidden = true; });
+
+  /* ---------- single sign-on: HR and inventory open already signed in ---------- */
+  var SSO_APPS = ['hr', 'stock'];
+  var SAME_TAB = ['meals', 'photocount', 'board', 'bots']; // lives under /my and shares this login
+  function shownUrl(a) {
+    if (a.key === 'hr') return 'hr.locarbkw.com';
+    if (a.key === 'stock') return 'hr.locarbkw.com · المخزون';
+    return a.url.replace(/^https?:\/\//, '').replace(/\/(login\.php)?$/, '');
+  }
+  async function openSso(e) {
+    e.preventDefault();
+    var link = e.currentTarget, base = link.getAttribute('href'), key = link.dataset.sso;
+    var w = window.open('about:blank', '_blank');
+    try {
+      var r = await sb.functions.invoke('portal-handoff', { body: { app: key } });
+      var s = r.data;
+      if (r.error || !s || !s.access_token) throw new Error('handoff');
+      var hash = 'access_token=' + encodeURIComponent(s.access_token) + '&refresh_token=' + encodeURIComponent(s.refresh_token) +
+        '&expires_in=' + s.expires_in + '&expires_at=' + s.expires_at + '&token_type=bearer&type=magiclink';
+      var dest = base.split('#')[0] + '#' + hash;
+      if (w) { w.opener = null; w.location.replace(dest); } else { location.href = dest; }
+    } catch (err) {
+      if (w) w.location.replace(base); else window.open(base, '_blank');
+      toast('ما قدرتش أدخلك تلقائي، سجّل دخول عادي', true);
+    }
+  }
+
+  $('f-login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var phone = $('phone').value.trim(), pw = $('pw').value;
+    $('login-err').hidden = true;
+    if (!phone || !pw) { $('login-err').textContent = 'اكتب رقم التليفون وكلمة السر.'; $('login-err').hidden = false; return; }
+    $('login-btn').disabled = true; $('login-btn').textContent = 'لحظة…';
+    var email = phone.indexOf('@') > -1 ? phone : loginEmail(phone);
+    var r = await sb.auth.signInWithPassword({ email: email, password: pw });
+    $('login-btn').disabled = false; $('login-btn').textContent = 'دخول';
+    if (r.error) {
+      $('login-err').textContent = 'رقم التليفون أو كلمة السر غلط. لو أول مرة، ادخل نظام الموظفين الأول وغيّر كلمة السر.';
+      $('login-err').hidden = false; return;
+    }
+    $('pw').value = '';
+    boot();
+  });
+  // Badr 17/11 (push sign-out fix): take this device off the inbox push list: server row first (no login needed), then the browser's own subscription
+  async function dropInboxPush() {
+    var go = async function () {
+      if (!('serviceWorker' in navigator)) return;
+      var reg = await navigator.serviceWorker.getRegistration('/my/inbox/'); if (!reg || !reg.pushManager) return;
+      var sub = await reg.pushManager.getSubscription(); if (!sub) return;
+      try { await fetch('https://ismnxzvywbhboxgiiuqh.supabase.co/functions/v1/inbox?unsub=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }), keepalive: true }); } catch (e) {}
+      try { await sub.unsubscribe(); } catch (e) {}
+    };
+    try { await Promise.race([go(), new Promise(function (r) { setTimeout(r, 4000); })]); } catch (e) {}
+  }
+  async function logout() { await dropInboxPush(); await sb.auth.signOut(); me = null; show('s-login'); }
+  $('out').addEventListener('click', logout);
+  $('denied-out').addEventListener('click', logout);
+
+  /* ---------- permissions (owner only; the database enforces it too) ---------- */
+  var P = { roles: [], catalog: [], apps: [], counts: {}, cur: null, emps: [], branches: {} };
+  function countRoles() {
+    P.counts = {};
+    P.emps.forEach(function (e) { P.counts[e.role_id] = (P.counts[e.role_id] || 0) + 1; });
+  }
+  function roleName(id) { var r = P.roles.filter(function (x) { return x.id === id; })[0]; return r ? r.name : 'بدون دور'; }
+  function baseRole() { return P.roles.filter(function (r) { return r.name === 'موظف'; })[0]; }
+
+  /* employees on the selected role: list, add (moves them from their old role), remove (back to the base "موظف" role) */
+  function renderEmps() {
+    var box = $('emp-box');
+    if (!P.cur) { box.hidden = true; return; }
+    box.hidden = false;
+    var on = P.emps.filter(function (e) { return e.role_id === P.cur; });
+    var base = baseRole(), isBase = base && base.id === P.cur;
+    $('emp-count').textContent = on.length + ' موظف';
+    $('emp-list').innerHTML = on.length ? on.map(function (e) {
+      return '<span class="echip"><span>' + esc(e.full_name) + (P.branches[e.branch_id] ? ' <small>· ' + esc(P.branches[e.branch_id]) + '</small>' : '') + '</span>' +
+        (isBase ? '' : '<button type="button" data-rm="' + e.id + '" aria-label="شيل ' + esc(e.full_name) + ' من الدور">×</button>') + '</span>';
+    }).join('') : '<span class="note">مفيش حد على الدور ده لسه.</span>';
+    $('emp-list').querySelectorAll('[data-rm]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!base) { toast('مش لاقي دور "موظف" عشان أرجّعه عليه', true); return; }
+        setRole(b.dataset.rm, base.id);
+      });
+    });
+    searchEmps();
+  }
+  function searchEmps() {
+    var q = $('emp-search').value.trim().toLowerCase();
+    if (!q) { $('emp-results').innerHTML = ''; return; }
+    var hits = P.emps.filter(function (e) {
+      return e.role_id !== P.cur && ((e.full_name || '').toLowerCase().indexOf(q) > -1 || String(e.phone || '').indexOf(q) > -1);
+    }).slice(0, 12);
+    $('emp-results').innerHTML = hits.length ? hits.map(function (e) {
+      return '<button type="button" class="res" data-add="' + e.id + '"><span>' + esc(e.full_name) + '<br><small>' + esc(P.branches[e.branch_id] || '') + ' · حالياً: ' + esc(roleName(e.role_id)) + '</small></span><span class="add">+ أضفه هنا</span></button>';
+    }).join('') : '<span class="note">مفيش نتيجة.</span>';
+    $('emp-results').querySelectorAll('[data-add]').forEach(function (b) {
+      b.addEventListener('click', function () { setRole(b.dataset.add, P.cur); });
+    });
+  }
+  async function setRole(empId, roleId) {
+    var r = await sb.from('employees').update({ role_id: roleId }).eq('id', empId).select('id,role_id').single();
+    if (r.error) { toast(/owner/.test(r.error.message) ? 'التعديل ده للمالك بس' : 'ما اتحفظش: ' + r.error.message, true); return; }
+    P.emps.forEach(function (e) { if (e.id === empId) e.role_id = r.data.role_id; });
+    countRoles();
+    var e = P.emps.filter(function (x) { return x.id === empId; })[0];
+    toast((e ? e.full_name : 'الموظف') + ' بقى على دور: ' + roleName(roleId));
+    $('emp-search').value = '';
+    renderRoles(); renderEmps();
+    $('r-meta').textContent = (P.counts[P.cur] || 0) + ' موظف على الدور ده';
+  }
+  $('emp-search').addEventListener('input', searchEmps);
+  var groupNames = { portal: 'بوابة الإدارة' };
+
+  async function openPerm() {
+    show('s-perm');
+    $('roles').innerHTML = '<p class="hint">جاري التحميل…</p>';
+    var res = await Promise.all([
+      sb.from('roles').select('*').order('created_at'),
+      sb.from('permission_catalog').select('*').order('sort_order'),
+      sb.from('portal_apps').select('key,name,icon,sort_order').order('sort_order'),
+      sb.from('employees').select('id,full_name,phone,role_id,branch_id,app_role').eq('active', true).order('full_name'),
+      sb.from('branches').select('id,name')
+    ]);
+    if (res[0].error || res[1].error) { toast('ما قدرت أحمّل الصلاحيات', true); return; }
+    P.roles = res[0].data; P.catalog = res[1].data; P.apps = res[2].data || [];
+    P.emps = (res[3].data || []).filter(function (e) { return e.app_role !== 'admin'; });
+    P.branches = {};
+    (res[4].data || []).forEach(function (b) { P.branches[b.id] = b.name; });
+    countRoles();
+    renderRoles();
+    pick(P.cur ? P.roles.filter(function (r) { return r.id === P.cur; })[0] || P.roles[0] : P.roles[0]);
+  }
+
+  function renderRoles() {
+    $('roles').innerHTML = P.roles.map(function (r) {
+      return '<button type="button" class="role" data-id="' + r.id + '" aria-pressed="' + (r.id === P.cur) + '"><span><b>' + esc(r.name) + '</b><small>' + (r.branch_scope === 'own' ? 'فرعه بس' : 'كل الفروع') + ' · ' + (r.permissions || []).length + ' صلاحية</small></span><span class="count">' + (P.counts[r.id] || 0) + ' موظف</span></button>';
+    }).join('') + '<button type="button" class="role" id="new-role"><span><b>+ دور جديد</b><small>زي مدير تسويق أو مشرف فروع</small></span></button>';
+    $('roles').querySelectorAll('.role[data-id]').forEach(function (b) {
+      b.addEventListener('click', function () { pick(P.roles.filter(function (r) { return r.id === b.dataset.id; })[0]); });
+    });
+    $('new-role').addEventListener('click', function () { pick(null); });
+  }
+
+  function pick(role) {
+    P.cur = role ? role.id : null;
+    $('roles').querySelectorAll('.role[data-id]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.id === P.cur)); });
+    $('r-name').value = role ? role.name : '';
+    $('r-desc').value = role ? (role.description || '') : '';
+    $('r-scope').value = role ? (role.branch_scope || 'all') : 'own';
+    $('r-err').hidden = true;
+    $('r-meta').textContent = role ? ((P.counts[role.id] || 0) + ' موظف على الدور ده') : 'دور جديد: احفظه الأول وبعدين ضيف الموظفين';
+    $('emp-search').value = '';
+    renderEmps();
+    var have = role ? (role.permissions || []) : [];
+    var order = P.apps.map(function (a) { return a.key; });
+    var keys = [];
+    P.catalog.forEach(function (c) { if (keys.indexOf(c.app) < 0) keys.push(c.app); });
+    keys.sort(function (a, b) {
+      var ia = a === 'portal' ? -1 : order.indexOf(a), ib = b === 'portal' ? -1 : order.indexOf(b);
+      return (ia < -1 ? 99 : ia) - (ib < -1 ? 99 : ib);
+    });
+    $('groups').innerHTML = keys.map(function (k) {
+      var app = P.apps.filter(function (a) { return a.key === k; })[0];
+      var icon = app ? app.icon : (k === 'portal' ? 'portal' : 'web');
+      var items = P.catalog.filter(function (c) { return c.app === k; });
+      var on = items.filter(function (c) { return have.indexOf(c.key) > -1; }).length;
+      return '<div class="group"><div class="group-h"><span class="tile ' + (k === 'portal' ? 't-perm' : tileCls(icon)) + '">' + (I[icon] || I.web) + '</span>' + esc(groupNames[k] || (app ? app.name : k)) + '<span class="n">' + on + ' / ' + items.length + '</span></div><div class="checks">' +
+        items.map(function (c) { return '<label class="check"><input type="checkbox" value="' + esc(c.key) + '"' + (have.indexOf(c.key) > -1 ? ' checked' : '') + '><span>' + esc(c.label) + '</span></label>'; }).join('') +
+        '</div></div>';
+    }).join('');
+    $('groups').querySelectorAll('.group').forEach(function (g) {
+      g.addEventListener('change', function () {
+        var all = g.querySelectorAll('input'), n = 0;
+        all.forEach(function (i) { if (i.checked) n++; });
+        g.querySelector('.n').textContent = n + ' / ' + all.length;
+      });
+    });
+  }
+
+  $('editor').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var name = $('r-name').value.trim();
+    if (!name) { $('r-err').textContent = 'اكتب اسم الدور.'; $('r-err').hidden = false; return; }
+    var perms = [];
+    $('groups').querySelectorAll('input:checked').forEach(function (i) { perms.push(i.value); });
+    var row = { name: name, description: $('r-desc').value.trim() || null, branch_scope: $('r-scope').value, permissions: perms };
+    $('r-save').disabled = true;
+    var r = P.cur ? await sb.from('roles').update(row).eq('id', P.cur).select().single()
+                  : await sb.from('roles').insert(row).select().single();
+    $('r-save').disabled = false;
+    if (r.error) {
+      $('r-err').textContent = /row-level security/.test(r.error.message) ? 'التعديل ده للمالك بس.' : 'ما اتحفظش: ' + r.error.message;
+      $('r-err').hidden = false; return;
+    }
+    P.cur = r.data.id;
+    toast('اتحفظ');
+    openPerm();
+  });
+  $('perm-back').addEventListener('click', function () { show('s-desk'); boot(); });
+
+  sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') show('s-login'); });
+  // the portal never hangs on "loading": after 12 s without an answer it says so and offers a retry / fresh login
+  function bootSafe() {
+    var done = false, t = setTimeout(function () { if (!done) stuck(); }, 12000);
+    Promise.resolve().then(boot).then(function () { done = true; clearTimeout(t); }, function () { done = true; clearTimeout(t); stuck(); });
+  }
+  function stuck() {
+    show('s-load');
+    $('s-load').innerHTML = '<div style="max-width:360px;text-align:center;display:grid;gap:12px;color:#F4F6EE">' +
+      '<p style="margin:0">البوابة ما فتحت. تأكد من النت وجرّب مرة ثانية.</p>' +
+      '<button type="button" id="bootRetry" style="background:#FF7700;color:#fff;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer">حاول مرة ثانية</button>' +
+      '<button type="button" id="bootReset" style="background:none;border:1px solid rgba(244,246,238,.4);color:inherit;border-radius:12px;padding:9px 16px;font:inherit;cursor:pointer">سجّل خروج وادخل من جديد</button></div>';
+    $('bootRetry').onclick = function () { location.reload(); };
+    $('bootReset').onclick = function () { try { localStorage.removeItem('locarb-portal-auth'); } catch (e) {} location.reload(); };
+  }
+  tick(); setInterval(tick, 30000);
+  bootSafe();
+})();
+</script>
+<!-- badges:start -->
+<style>
+  .app .tile { position: relative; }
+  .app .bdg { position: absolute; top: -7px; inset-inline-end: -7px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: #FF4D3D; color: #fff; font: 700 12.5px/24px 'IBM Plex Sans Arabic', system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 3px #16190F; direction: ltr; }
+  .app .bdg-why { display: block; font-size: .7rem; line-height: 1.35; color: #FFB547; margin-top: -2px; max-width: 150px; }
+</style>
+<script>
+(function () {
+  var URL_ = 'https://kuvccaqlyyskuvwoykbs.supabase.co', KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var cli = null, URLS = null, BAD = null, busy = false, last = 0;
+  function client() {
+    if (!cli) cli = window.__lcSb || (window.supabase && window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } }));
+    return cli;
+  }
+  async function load(force) {
+    if (busy || (!force && Date.now() - last < 4000)) return;
+    busy = true; last = Date.now();
+    try {
+      var c = client(); if (!c) return;
+      var s = (await c.auth.getSession()).data.session; if (!s) return;
+      if (!URLS) {
+        var p = await c.rpc('my_portal'); if (p.error || !p.data) return;
+        URLS = {}; (p.data.apps || []).forEach(function (a) { URLS[a.key] = a.url; });
+      }
+      var r = await c.rpc('my_badges'); if (r.error) return;
+      BAD = r.data || {}; paint();
+    } catch (e) {} finally { busy = false; }
+  }
+  function paint() {
+    var box = document.getElementById('apps'); if (!box || !BAD || !URLS) return;
+    var links = box.querySelectorAll('a.app');
+    Object.keys(URLS).forEach(function (k) {
+      var a = null;
+      for (var i = 0; i < links.length; i++) if (links[i].getAttribute('href') === URLS[k]) { a = links[i]; break; }
+      if (!a) return;
+      var tile = a.querySelector('.tile'); if (!tile) return;
+      var parts = BAD[k] || [], n = 0;
+      parts.forEach(function (p) { n += Number(p[1]) || 0; });
+      var b = tile.querySelector('.bdg'), w = a.querySelector('.bdg-why');
+      if (!n) { if (b) b.remove(); if (w) w.remove(); a.removeAttribute('title'); return; }
+      if (!b) { b = document.createElement('span'); b.className = 'bdg'; tile.appendChild(b); }
+      var txt = n > 99 ? '99+' : String(n);
+      if (b.textContent !== txt) b.textContent = txt;
+      var why = parts.map(function (p) { return p[0] + ' ' + p[1]; }).join(' · ');
+      if (!w) { w = document.createElement('span'); w.className = 'bdg-why'; var nm = a.querySelector('b'); if (nm && nm.nextSibling) a.insertBefore(w, nm.nextSibling); else a.appendChild(w); }
+      if (w.textContent !== why) w.textContent = why;
+      a.title = parts.map(function (p) { return p[0] + ': ' + p[1]; }).join('\n');
+    });
+  }
+  new MutationObserver(function () { if (BAD) paint(); else load(); }).observe(document.body, { childList: true, subtree: true });
+  setInterval(function () { load(true); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(true); });
+  load(true);
+})();
+</script>
+<!-- badges:end -->
+<script src="/my/pw-eye.js" defer></script>
+<script src="/my/magic.js?v=1" defer></script>
+</body>
+</html>

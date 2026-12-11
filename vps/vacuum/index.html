@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لو كارب برودكتس آند فاكيوم</title>
+<meta name="description" content="وجبات لو كارب الصحية بالفاكيوم، وحلويات وسناكات وصوصات صحية، توصل لبيتك في الكويت.">
+<meta name="theme-color" content="#16190F">
+<link rel="manifest" href="/vacuum/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/vacuum/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="لوكارب">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="لو كارب برودكتس آند فاكيوم">
+<meta property="og:description" content="وجبات فاكيوم وحلويات وصوصات صحية، توصل لبيتك">
+<meta property="og:image" content="https://locarbkw.com/images/lor.png">
+<meta property="og:url" content="https://locarbkw.com/vacuum">
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://kuvccaqlyyskuvwoykbs.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+  .mark { background: #fff !important; overflow: hidden; }
+  .mark img { width: 80%; height: auto; }
+
+  /* Layout: brand header strip, menu grid of vacuum pouches (tap a photo to flip it to its nutrition label),
+     a cart that docks to the side on desktop and slides up as a sheet on phones. */
+  :root {
+    --ink: #16190F; --ink-2: #2A2F22; --paper: #F4F6EE; --surface: #FFFFFF; --sunk: #E9EDE1;
+    --orange: #FF7700; --orange-deep: #E86A00; --leaf: #3E8E41; --leaf-soft: #DDEBD3;
+    --muted: #5C6352; --line: rgba(22,25,15,.12); --label-bg: #FFFFFF; --label-ink: #111;
+    --on-accent: #FFFFFF; --danger: #B3261E; --shadow: 0 18px 40px -24px rgba(22,25,15,.45);
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    --label: 'Archivo Narrow', 'IBM Plex Sans Arabic', 'Arial Narrow', Arial, sans-serif;
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --ink: #EEF1E6; --ink-2: #D5DACB; --paper: #12140E; --surface: #1C2017; --sunk: #252A1E;
+    --orange: #FF8A24; --orange-deep: #FF7700; --leaf: #6DBA6F; --leaf-soft: #23361F;
+    --muted: #A3AA97; --line: rgba(238,241,230,.12); --label-bg: #F7F7F2; --label-ink: #111;
+    --on-accent: #16190F; --danger: #FF8A80; --shadow: 0 18px 40px -24px rgba(0,0,0,.8); color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --ink: #EEF1E6; --ink-2: #D5DACB; --paper: #12140E; --surface: #1C2017; --sunk: #252A1E;
+    --orange: #FF8A24; --orange-deep: #FF7700; --leaf: #6DBA6F; --leaf-soft: #23361F;
+    --muted: #A3AA97; --line: rgba(238,241,230,.12); --label-bg: #F7F7F2; --label-ink: #111;
+    --on-accent: #16190F; --danger: #FF8A80; --shadow: 0 18px 40px -24px rgba(0,0,0,.8); color-scheme: dark }
+
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 10px; }
+  html[lang="ar"] [data-l="en"], html[lang="en"] [data-l="ar"] { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding-block: 16px 120px; }
+
+  /* header */
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 50px; height: 50px; border-radius: 16px; background: var(--ink); color: var(--paper); display: grid; place-items: center;
+    font-family: var(--display); font-size: 1.5rem; line-height: 1; box-shadow: 0 0 0 3px var(--orange); }
+  .brand h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+  .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pill { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px; font-size: .85rem; font-weight: 600; }
+  .pill:hover { border-color: var(--orange); }
+  .test { background: var(--leaf-soft); color: var(--leaf); border-color: transparent; }
+
+  .hero { margin-top: 18px; background: var(--ink); color: var(--paper); border-radius: 26px; padding: 22px 24px; display: grid; gap: 14px;
+    grid-template-columns: 1fr auto; align-items: center; position: relative; overflow: hidden; isolation: isolate; }
+  .hero::after { content: ""; position: absolute; z-index: -1; width: 380px; height: 380px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,119,0,.45), transparent 65%); top: -200px; inset-inline-end: -120px; }
+  .hero h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.1; text-wrap: balance; }
+  .hero p { margin: 6px 0 0; opacity: .78; max-width: 52ch; }
+  .steps { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+  .steps li { font-size: .8rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14); }
+  :root[data-theme="dark"] .steps li, :root:not([data-theme="light"]) .steps li { }
+  .hero .price-tag { font-family: var(--display); font-size: 2.6rem; line-height: 1; color: var(--orange); text-align: center; }
+  .hero .price-tag small { display: block; font-family: var(--body); font-size: .8rem; color: var(--paper); opacity: .75; margin-top: 4px; }
+
+  .filters { display: flex; gap: 8px; margin: 22px 0 14px; flex-wrap: wrap; align-items: center; }
+  .chip { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: .9rem; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .hint { color: var(--muted); font-size: .85rem; margin-inline-start: auto; }
+
+  .layout { display: grid; grid-template-columns: 1fr 340px; gap: 22px; align-items: start; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; min-width: 0; }
+
+  /* dish card */
+  .card { background: var(--surface); border-radius: 22px; overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; }
+  .flip { position: relative; aspect-ratio: 1 / 1; max-width: 100%; perspective: 1200px; background: var(--sunk); border: 0; padding: 0; width: 100%; display: block; }
+  .flip .in { position: absolute; inset: 0; transition: transform .6s var(--ease); transform-style: preserve-3d; }
+  .flip[aria-pressed="true"] .in { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .face.back { transform: rotateY(180deg); background: var(--sunk); padding: 36px 10px 10px; display: grid; place-items: center; overflow: hidden; }
+  .flip-tag { position: absolute; top: 10px; inset-inline-start: 10px; background: rgba(22,25,15,.78); color: #fff; font-size: .75rem; font-weight: 600;
+    padding: 5px 10px; border-radius: 999px; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
+  .noimg { width: 100%; height: 100%; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: .9rem;
+    background: repeating-linear-gradient(135deg, var(--sunk) 0 14px, var(--paper) 14px 28px); }
+  .noimg b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.4rem; color: var(--ink); }
+
+  /* nutrition label */
+  .nf { background: var(--label-bg); color: var(--label-ink); width: 100%; max-width: 250px; border: 2px solid #111; padding: 8px 10px 10px;
+    font-family: var(--label); line-height: 1.15; text-align: start; }
+  .nf h4 { margin: 0; font-family: var(--label); font-weight: 700; font-size: 1.2rem; letter-spacing: -.01em; }
+  html[lang="ar"] .nf h4 { font-family: var(--body); font-size: 1.05rem; line-height: 1.2; }
+  .nf .srv { font-size: .78rem; border-bottom: 8px solid #111; padding: 2px 0 4px; display: flex; justify-content: space-between; gap: 8px; }
+  .nf .cal { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 4px solid #111; padding: 2px 0; }
+  .nf .cal span { font-weight: 700; font-size: .95rem; }
+  .nf .cal b { font-size: 1.7rem; font-weight: 700; }
+  .nf .row { display: flex; justify-content: space-between; font-size: .78rem; border-bottom: 1px solid #111; padding: 3px 0; gap: 8px; }
+  .nf .row b { font-weight: 700; }
+  .nf .mbar { display: flex; height: 7px; margin: 6px 0 3px; border: 1px solid #111; }
+  .nf .mbar i { display: block; height: 100%; }
+  .nf .legend { display: flex; gap: 8px; font-size: .68rem; flex-wrap: wrap; }
+  .nf .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 3px; vertical-align: middle; background: var(--c); }
+  .nf .alg { font-size: .7rem; margin-top: 5px; }
+  .algw { font-size: .74rem; line-height: 1.5; color: #8A3A00; background: #FFF4E8; border: 1px solid #FFD9B3; border-radius: 10px; padding: 5px 8px; margin: 6px 0 2px; }
+  .algw small { display: block; color: #8a6a55; font-size: .66rem; font-weight: 400; }
+  .algc { font-size: .68rem; color: #8A3A00; margin-top: 2px; }
+  .nf .approx { font-size: .66rem; margin-top: 4px; color: #555; }
+
+  .body { padding: 14px 14px 16px; display: grid; gap: 10px; flex: 1; align-content: start; }
+  .body h3 { margin: 0; font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
+  .body .en { color: var(--muted); font-size: .8rem; }
+  .co .f:has([required]) > label::after { content: " *"; color: #FF7700; font-weight: 700; }
+  .again { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--surface, #fff); border: 1.5px solid #FF7700; border-radius: 18px; padding: 12px 14px; margin: 0 0 14px; }
+  .again .ag-t { display: grid; gap: 2px; min-width: 0; flex: 1 1 200px; }
+  .again .ag-t span { font-size: .82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .again button { background: #FF7700; color: #fff; font-weight: 700; border: 0; border-radius: 999px; padding: 9px 16px; white-space: nowrap; font: inherit; font-weight: 700; cursor: pointer; }
+  .body .desc { font-size: .8rem; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .macros { display: flex; gap: 6px; flex-wrap: wrap; }
+  .macros span { font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--sunk); }
+  .macros span.k { background: var(--leaf-soft); color: var(--leaf); }
+  .buy { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+  .price { font-weight: 700; font-size: 1.05rem; }
+  .price small { font-weight: 500; color: var(--muted); font-size: .78rem; }
+  .add { background: var(--orange); color: #fff; font-weight: 700; padding: 9px 18px; border-radius: 14px; transition: transform .15s var(--ease), background .2s; }
+  .add:hover { background: var(--orange-deep); } .add:active { transform: scale(.96); }
+  .qty { display: inline-flex; align-items: center; gap: 2px; background: var(--ink); color: var(--paper); border-radius: 14px; padding: 3px; }
+  .qty button { width: 40px; height: 40px; border-radius: 12px; font-size: 1.35rem; font-weight: 700; line-height: 1; }
+  button, .qty, .qty output { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .qty output { user-select: none; -webkit-user-select: none; }
+  .qty button:hover { background: rgba(255,255,255,.12); }
+  .qty output { min-width: 26px; text-align: center; font-weight: 700; }
+
+  /* cart */
+  .cart { position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); background: var(--surface); border: 1px solid var(--line);
+    border-radius: 22px; padding: 18px; display: grid; gap: 14px; box-shadow: var(--shadow); }
+  .cart h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+  .x { width: 34px; height: 34px; border-radius: 10px; font-size: 1.3rem; display: none; }
+  .lines { display: grid; gap: 10px; max-height: 38vh; overflow: auto; }
+  .line { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; }
+  .line img, .line .ph { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: var(--sunk); display: block; }
+  .line .t { font-size: .88rem; font-weight: 600; line-height: 1.3; min-width: 0; }
+  .line .t small { display: block; color: var(--muted); font-weight: 500; }
+  .line .qty button { width: 38px; height: 38px; }
+  .empty { color: var(--muted); font-size: .92rem; text-align: center; padding: 18px 8px; border: 1px dashed var(--line); border-radius: 16px; }
+  .sum { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; font-size: .92rem; }
+  .sum div { display: flex; justify-content: space-between; }
+  .sum .tot { font-weight: 700; font-size: 1.1rem; }
+  .go { background: var(--ink); color: var(--paper); font-weight: 700; padding: 13px; border-radius: 16px; width: 100%; }
+  .go:disabled { opacity: .4; cursor: not-allowed; }
+  .go.or { background: var(--orange); color: #fff; }
+
+  form.co { display: grid; gap: 10px; }
+  .f { display: grid; gap: 4px; }
+  .f label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .f input, .f textarea, .f select { border: 1px solid var(--line); background: var(--paper); border-radius: 12px; padding: 10px 12px; width: 100%; }
+  .f select:disabled { opacity: .55; }
+  .loc { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .loc small { flex-basis: 100%; color: var(--muted); font-size: .78rem; }
+  .loc small:empty { display: none; }
+  .locbtn { width: 100%; border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px; font-weight: 600; font-size: .9rem; background: var(--paper); }
+  .locbtn:hover { border-color: var(--orange); }
+  .pinned { color: var(--leaf); font-weight: 700; font-size: .9rem; }
+  .f input:focus, .f textarea:focus, .f select:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255,119,0,.18); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pay { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pay label { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: .9rem; cursor: pointer; }
+  .pay label:has(input:checked) { border-color: var(--orange); background: rgba(255,119,0,.08); }
+  .paid { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.04); font-weight: 600; font-size: .92rem; display: grid; gap: 8px; }
+  .paid.ok { background: rgba(62,142,65,.12); color: #2e7031; }
+  .paid.bad { background: rgba(255,119,0,.1); }
+  .inapp { font-size: .82rem; background: rgba(255,119,0,.10); border: 1px solid rgba(255,119,0,.35); border-radius: 12px; padding: 8px 10px; line-height: 1.5; }
+  .inapp a { color: var(--orange-deep); font-weight: 700; }
+  .err { color: var(--danger); font-size: .82rem; min-height: 1em; }
+  .done { text-align: center; display: grid; gap: 8px; padding: 10px 0; }
+  .done .big { font-family: var(--display); font-size: 2.2rem; color: var(--leaf); line-height: 1; }
+  .done .no { font-family: var(--label); font-size: 1.5rem; font-weight: 700; letter-spacing: .04em; }
+  .linkbtn { color: var(--orange); font-weight: 700; text-decoration: underline; }
+  /* customer sign-in */
+  .myo { display: grid; gap: 10px; }
+  .myo .note { padding: 12px 14px; border-radius: 14px; background: #FFF6E0; color: #6B4A00; font-weight: 700; line-height: 1.7; }
+  .myo .oc { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; background: var(--paper); display: grid; gap: 6px; }
+  .myo .oh { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .myo .ono { font-weight: 800; font-size: 1.05rem; }
+  .myo .st { font-size: .78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #EEF3E8; color: #3D4A2E; }
+  .myo .st.cancel { background: #FDECEC; color: #9B1C1C; }
+  .myo .paid { font-size: .74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #E3F5E8; color: #17663A; }
+  .myo .meta { color: var(--muted); font-size: .84rem; line-height: 1.6; }
+  .myo ul { margin: 0; padding: 0 18px; font-size: .88rem; line-height: 1.7; }
+  .myo .tot { display: flex; justify-content: space-between; font-weight: 800; border-top: 1px dashed var(--line); padding-top: 6px; }
+  .myo .bar2 { display: flex; gap: 8px; flex-wrap: wrap; }
+  .acctBtn { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .auth { display: grid; gap: 10px; margin-top: 10px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--paper); }
+  .auth h3 { margin: 0; font-size: 1.05rem; }
+  .auth p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.6; }
+  .sso { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; border-radius: 14px; font-weight: 700; border: 1px solid var(--line); background: #fff; color: #1f1f1f; }
+  .sso.apple { background: #000; color: #fff; border-color: #000; }
+  .sso:disabled { opacity: .55; }
+  .auth .small { font-size: .78rem; color: var(--muted); }
+  .auth .small a { color: inherit; }
+  .who { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  .who b { color: var(--ink); }
+
+  /* phone cart bar */
+  .bar { display: none; position: fixed; z-index: 30; inset: auto 0 0 0; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    background: var(--paper); border-top: 1px solid var(--line); }
+  .bar button { width: 100%; display: flex; justify-content: space-between; align-items: center; background: var(--orange); color: #fff; font-weight: 700; padding: 13px 18px; border-radius: 16px; }
+  .bar .n { background: rgba(255,255,255,.22); border-radius: 999px; padding: 1px 10px; }
+  .scrim { display: none; }
+
+  footer { margin-top: 36px; color: var(--muted); font-size: .8rem; text-align: center; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .cart { position: fixed; z-index: 40; inset: auto 0 0 0; top: auto; border-radius: 24px 24px 0 0; max-height: 88vh; overflow: auto;
+      padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+      transform: translateY(105%); transition: transform .35s var(--ease); }
+    body.open .cart { transform: none; }
+    body.open .scrim { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.45); }
+    .x { display: grid; place-items: center; }
+    .bar.on { display: block; }
+    .lines { max-height: none; }
+  }
+  @media (max-width: 560px) {
+    .hero { grid-template-columns: 1fr; padding: 20px; }
+    .hero .price-tag { text-align: start; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .body { padding: 10px 10px 12px; }
+    .body h3 { font-size: .95rem; }
+    .buy { flex-wrap: wrap; }
+    .add { width: 100%; }
+    .face.back { padding: 32px 6px 6px; } .nf { padding: 6px 7px 8px; } .nf h4 { font-size: 1rem; } .nf .cal b { font-size: 1.4rem; } .nf .row { font-size: .7rem; } .nf .srv { font-size: .66rem; border-bottom-width: 6px; }
+    .nf .legend, .nf .approx { display: none; } .nf .alg { font-size: .62rem; line-height: 1.35; margin-top: 3px; }
+    .face.back { overflow-y: auto; -webkit-overflow-scrolling: touch; place-items: start center; padding: 30px 5px 5px; } .nf .mbar { display: none; } .nf h4 { font-size: .88rem; } .nf .cal b { font-size: 1.15rem; } .nf .cal span { font-size: .8rem; } .nf .row { padding: 1px 0; font-size: .62rem; } .nf .cal { padding: 0; border-bottom-width: 3px; } .nf { padding: 4px 6px 5px !important; } .nf .srv { font-size: .6rem !important; padding: 1px 0 2px; border-bottom-width: 4px !important; } .nf .alg { font-size: .56rem !important; line-height: 1.25 !important; margin-top: 2px !important; } .nf .alg small { font-size: .52rem; }
+    .hint { display: none; }
+  }
+  @media (max-width: 360px) { .grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .flip .in { transition: none; }
+    .cart { transition: none !important; }
+  }
+
+  /* size picker */
+  .sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sizes button { border: 1.5px solid var(--line); border-radius: 12px; padding: 6px 4px; display: flex; align-items: baseline; justify-content: center; gap: 3px; background: var(--paper); }
+  .sizes button b { font-size: 1.05rem; }
+  .sizes button small { font-size: .72rem; color: var(--muted); }
+  .sizes button[aria-checked="true"] { border-color: var(--orange); background: rgba(255,119,0,.10); }
+  .sizes button[aria-checked="true"] b { color: var(--orange-deep); }
+  .also { font-size: .75rem; color: var(--muted); }
+  .szb { background: var(--sunk); border-radius: 6px; padding: 0 6px; color: var(--ink); font-weight: 700; }
+  .price-tag .from { display: block; font-family: var(--body); font-size: .8rem; color: var(--paper); opacity: .75; margin: 0 0 4px; }
+
+  .notice { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 14px; border-radius: 14px; background: var(--leaf-soft); color: var(--leaf); font-weight: 600; font-size: .92rem; }
+  .notice svg { flex: none; }
+  .when { display: grid; gap: 8px; }
+  .when .lbl { font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opts label { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 2px; cursor: pointer; font-weight: 700; font-size: .9rem; }
+  .opts label small { font-weight: 500; color: var(--muted); font-size: .76rem; }
+  .opts label:has(input:checked) { border-color: var(--orange); background: rgba(255,119,0,.08); }
+  .otherday { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; font-weight: 600; border: 1px dashed var(--line); border-radius: 10px; padding: 4px 8px; }
+  .otherday input { border: 0; background: transparent; font: inherit; color: inherit; }
+  .opts input { position: absolute; opacity: 0; pointer-events: none; }
+  .days, .slots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .days button, .slots button { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: .84rem; font-weight: 600; background: var(--paper); }
+  .days button[aria-pressed="true"], .slots button[aria-pressed="true"] { border-color: var(--orange); background: rgba(255,119,0,.10); color: var(--orange-deep); }
+.sec-div{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:22px 0 4px;padding:14px 16px;border-radius:18px;background:#16190F;color:#F4F6EE}.sec-div:first-child{margin-top:0}.sec-div .sec-ic{font-size:1.6rem;line-height:1}.sec-div b{display:block;font-size:1.15rem}.sec-div small{display:block;opacity:.75;font-size:.82rem;font-weight:500}
+.best{position:absolute;bottom:8px;inset-inline-start:8px;z-index:2;background:#FF7700;color:#fff;font-size:.72rem;font-weight:800;line-height:1;padding:5px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none;white-space:nowrap}
+.tog{border-top:1px dashed var(--line);padding-top:8px;display:grid;gap:6px;min-width:0}.tog>b{font-size:.78rem}.tog .tg{display:flex;flex-wrap:wrap;gap:6px}
+.tog button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:6px 9px;font:inherit;font-size:.74rem;font-weight:700;line-height:1.3;cursor:pointer;text-align:start;max-width:100%}
+.tog button.on{border-color:#3E8E41;color:#3E8E41}
+.reco{background:var(--surface,#fff);border:1.5px solid #FF7700;border-radius:18px;padding:12px 14px;margin:0 0 14px;display:grid;gap:10px;min-width:0}
+.reco-h b{display:block;font-size:1.02rem}.reco-h small{display:block;color:var(--muted);font-size:.78rem;font-weight:500;margin-top:2px}
+.reco-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.rc{flex:0 0 132px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;background:var(--paper)}
+.rc .ri{position:relative;aspect-ratio:1/1;background:var(--sunk);display:grid;place-items:center;font-size:2rem}.rc .ri img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rc .ri i{position:absolute;top:6px;inset-inline-start:6px;font-style:normal;font-size:.66rem;font-weight:800;background:rgba(22,25,15,.82);color:#fff;border-radius:999px;padding:3px 8px}.rc .ri i.pop{background:#FF7700}
+.rc .rb{padding:7px;display:grid;gap:5px;align-content:space-between}.rc .rn{font-size:.78rem;font-weight:700;line-height:1.25}.rc .rp{font-size:.72rem;color:var(--muted);font-weight:500}
+.rc .add{width:100%;padding:7px 4px;font-size:.82rem}.rc .qty{justify-content:space-between}
+#recoAgain{background:#FF7700;color:#fff;border:0;border-radius:999px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer;width:100%}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9998;background:#16190F;color:#F4F6EE;padding:10px 16px;border-radius:14px;font-weight:700;font-size:.9rem;line-height:1.6;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}.toast.on{opacity:1}
+.myo .lk{border:1.5px solid #FF7700;border-radius:16px;padding:12px 14px;background:var(--surface);display:grid;gap:8px}.myo .lk>b{font-size:1rem;line-height:1.6}.myo .lk .go:disabled{opacity:.6}
+details.heat{border-radius:12px;background:#F4F7EF;color:#3D4A2E;font-size:.82rem;line-height:1.7}details.heat summary{cursor:pointer;padding:10px 12px;font-weight:700;list-style:none;display:flex;justify-content:space-between}details.heat summary::after{content:"+";font-weight:800}details.heat[open] summary::after{content:"−"}details.heat summary::-webkit-details-marker{display:none}details.heat>div{padding:0 12px 10px}
+details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--orange-deep);padding:4px 0;list-style:none}details.refd summary::-webkit-details-marker{display:none}details.refd input{margin-top:6px}
+.hnote{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}.hnote>details.heat{flex:1 1 140px;min-width:0}.hnote>details.heat[open]{flex-basis:100%}details.heat.warn{background:#FFF6EC;color:#6B3A00}
+.refbox{margin:10px 0;padding:12px 14px;border-radius:14px;border:1.5px dashed var(--orange);background:rgba(255,119,0,.06)}.refbox label{font-weight:800}
+.refrow{display:flex;gap:8px;margin-top:6px}.refrow input{flex:1;min-width:0}.refrow button{border:0;border-radius:12px;padding:0 16px;background:var(--orange);color:#fff;font-weight:800;min-height:44px}
+</style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="/vacuum/tracking.js?v=3"></script>
+</head>
+<body>
+<div class="wrap" id="shop">
+  <header class="top">
+    <a class="brand" href="https://locarbkw.com/" style="color:inherit;text-decoration:none">
+      <div class="mark"><img src="https://locarbkw.com/images/lor.png" alt="LoCarb" width="40" height="40"></div>
+      <div>
+        <h1><span data-l="ar">لو كارب برودكتس آند فاكيوم</span><span data-l="en">LoCarb Products &amp; Vacuum</span></h1>
+        <p><span data-l="ar">وجبات فاكيوم وحلويات وصوصات صحية، توصل لبيتك</span><span data-l="en">Vacuum meals, healthy desserts and sauces, delivered home</span></p>
+      </div>
+    </a>
+    <div class="tools">
+      <button class="pill acctBtn" type="button" id="acctBtn" hidden></button>
+      <button class="pill langBtn" type="button">English</button>
+    </div>
+  </header>
+
+  <div class="notice" role="note"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span><span data-l="ar">التوصيل خلال ٢٤ ساعة من وقت الطلب، أو اختار الموعد اللي يناسبك وانت تكمّل الطلب.</span><span data-l="en">Delivery within 24 hours of ordering, or pick a time that suits you at checkout.</span></span></div>
+
+  <div id="recoBox" class="reco" hidden style="margin-top:14px"></div>
+  <section class="hero">
+    <div>
+      <h2><span data-l="ar">اختار حجمك: ١٠٠ أو ١٥٠ أو ٢٠٠ جم بروتين وكارب</span><span data-l="en">Pick your size: 100, 150 or 200 g protein and carbs</span></h2>
+      <p><span data-l="ar">مطبوخة ومشوية في مطبخنا، ومغلفة بالفاكيوم حتى تحافظ على طعمها. سخّنها وكُلها.</span><span data-l="en">Grilled and cooked in our kitchen, then vacuum-sealed to keep the flavour. Heat and eat.</span></p>
+      <ul class="steps" style="margin-top:12px">
+        <li><span data-l="ar">اختار الوجبة والحجم</span><span data-l="en">Pick meal and size</span></li>
+        <li><span data-l="ar">اكتب عنوانك</span><span data-l="en">Add your address</span></li>
+        <li><span data-l="ar">توصلك للبيت</span><span data-l="en">We deliver</span></li>
+      </ul>
+    </div>
+    <div class="price-tag num"><small class="from"><span data-l="ar">تبدأ من</span><span data-l="en">From</span></small><span id="fromPrice">—</span><small><span data-l="ar">د.ك للوجبة</span><span data-l="en">KD per meal</span></small></div>
+  </section>
+
+  <div id="againBox" class="again" hidden></div>
+  <div class="filters" role="group" aria-label="Filter">
+    <button class="chip" type="button" data-f="all" aria-pressed="true"><span data-l="ar">الكل</span><span data-l="en">All</span></button>
+    <button class="chip" type="button" data-f="protein" aria-pressed="false"><span data-l="ar">بروتين</span><span data-l="en">Protein</span></button>
+    <button class="chip" type="button" data-f="carb" aria-pressed="false"><span data-l="ar">كارب</span><span data-l="en">Carbs</span></button>
+    <button class="chip" type="button" data-f="chicken" aria-pressed="false"><span data-l="ar">دجاج</span><span data-l="en">Chicken</span></button>
+    <button class="chip" type="button" data-f="beef" aria-pressed="false"><span data-l="ar">لحم</span><span data-l="en">Beef</span></button>
+    <button class="chip" type="button" data-f="fish" aria-pressed="false"><span data-l="ar">سي فود</span><span data-l="en">Seafood</span></button>
+    <button class="chip" type="button" data-f="sweets" aria-pressed="false"><span data-l="ar">حلويات وسناكات</span><span data-l="en">Desserts &amp; Snacks</span></button>
+    <button class="chip" type="button" data-f="frozen" aria-pressed="false"><span data-l="ar">فروزن</span><span data-l="en">Frozen</span></button>
+    <button class="chip" type="button" data-f="sauces" aria-pressed="false"><span data-l="ar">صوصات</span><span data-l="en">Sauces</span></button>
+    <span class="hint"><span data-l="ar">اضغط على صورة الوجبة حتى تشوف قيمها الغذائية</span><span data-l="en">Tap a photo to see its nutrition facts</span></span>
+  </div>
+
+  <div class="layout">
+    <main class="grid" id="grid" aria-live="polite"><div class="empty" style="grid-column:1/-1"><span data-l="ar">جاري تحميل المنيو…</span><span data-l="en">Loading the menu…</span></div></main>
+    <aside class="cart" id="cart" aria-label="Cart">
+      <h2><span><span data-l="ar">طلبك</span><span data-l="en">Your order</span></span><button class="x" id="close" type="button" aria-label="Close">×</button></h2>
+      <div id="cartBody"></div>
+      <div class="hnote" style="margin:12px 0 0"><details class="heat"><summary><span data-l="ar">طريقة التسخين</span><span data-l="en">How to reheat</span></summary><div><span data-l="ar">قص زاوية الكيس وحطه على صحن. مايكرويف قوة كاملة من الثلاجة: حجم 100 جم ← 2:30 د (800 واط) أو 2 د (1000 واط) · حجم 150 جم زيد دقيقة. خله دقيقة يرتاح وتأكد إنه حار من كل جهة. المجمّد: ذوّبه بالثلاجة ليلة قبل.</span><span data-l="en">Cut a corner of the bag, place on a plate. Microwave full power from chilled: 100 g size 2:30 min (800 W) or 2 min (1000 W); 150 g size add 1 min. Stand 1 min and check it's hot throughout. Frozen: thaw in the fridge overnight first.</span></div></details><details class="heat warn"><summary><span data-l="ar">تنبيه صحي</span><span data-l="en">Health note</span></summary><div><span data-l="ar">لمرضى السكري والحوامل والمرضعات: يُرجى استشارة الطبيب لاختيار الحجم المناسب.</span><span data-l="en">If you have diabetes or are pregnant or breastfeeding, please ask your doctor which size suits you.</span></div></details></div>
+    </aside>
+  </div>
+
+  <div class="hnote" style="margin:8px auto;max-width:900px"><details class="heat"><summary><span data-l="ar">طريقة التسخين</span><span data-l="en">How to reheat</span></summary><div><span data-l="ar">قص زاوية الكيس وحطه على صحن. مايكرويف قوة كاملة من الثلاجة: حجم 100 جم ← 2:30 د (800 واط) أو 2 د (1000 واط) · حجم 150 جم زيد دقيقة. خله دقيقة يرتاح وتأكد إنه حار من كل جهة. المجمّد: ذوّبه بالثلاجة ليلة قبل.</span><span data-l="en">Cut a corner of the bag, place on a plate. Microwave full power from chilled: 100 g size 2:30 min (800 W) or 2 min (1000 W); 150 g size add 1 min. Stand 1 min and check it's hot throughout. Frozen: thaw in the fridge overnight first.</span></div></details><details class="heat warn"><summary><span data-l="ar">تنبيه صحي</span><span data-l="en">Health note</span></summary><div><span data-l="ar">لمرضى السكري والحوامل والمرضعات: يُرجى استشارة الطبيب لاختيار الحجم المناسب.</span><span data-l="en">If you have diabetes or are pregnant or breastfeeding, please ask your doctor which size suits you.</span></div></details></div>
+  <footer><span data-l="ar">لو كارب · الكويت</span><span data-l="en">LoCarb · Kuwait</span> · <a href="https://locarbkw.com/links" style="color:inherit">locarbkw.com</a> · <a href="https://locarbkw.com/privacy/" style="color:inherit"><span data-l="ar">الخصوصية</span><span data-l="en">Privacy</span></a></footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="bar" id="bar"><button type="button" id="openCart"><span><span class="n num" id="barN">0</span> <span data-l="ar">عرض الطلب</span><span data-l="en">View order</span></span><span class="num" id="barT">0.000</span></button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/vacuum/wa-login.js?v=1"></script>
+<script>
+(function () {
+  var SB_URL = 'https://kuvccaqlyyskuvwoykbs.supabase.co';
+  var sb = window.supabase.createClient(SB_URL, 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_', { auth: { persistSession: false } });
+  // customer accounts (Google / Apple). Kept apart from the anonymous client above; the session lives on this phone.
+  var au = window.supabase.createClient(SB_URL, 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'lcv-auth', detectSessionInUrl: true, flowType: 'pkce', autoRefreshToken: true } });
+  var ME = null, SESS = null, LOGIN = { required: false, google: true, apple: false };
+  var ALG = { dairy: ['حليب ومشتقاته', 'Dairy'], gluten: ['جلوتين', 'Gluten'], soy: ['صويا', 'Soy'], peanut: ['فول سوداني', 'Peanuts'], tree_nuts: ['مكسرات', 'Tree nuts'],
+              celery: ['كرفس', 'Celery'], mustard: ['خردل', 'Mustard'], egg: ['بيض', 'Egg'], fish: ['سمك', 'Fish'], shellfish: ['قشريات', 'Shellfish'], sesame: ['سمسم', 'Sesame'] };
+  function algList(v) { return v && v.alg && v.alg.length ? v.alg.map(function (a) { return ALG[a] ? ALG[a][S.lang === 'ar' ? 0 : 1] : a; }).join(T('، ', ', ')) : ''; }
+  function algNote(v, cls) { var a = algList(v); return a ? '<div class="' + (cls || 'algw') + '">⚠️ <b>' + T('يحتوي على: ', 'Contains: ') + '</b>' + esc(a) + (cls ? '' : '<small>' + T('قد يحتوي على آثار من مسببات حساسية أخرى (نفس المطبخ)', 'May contain traces of other allergens (shared kitchen)') + '</small>') + '</div>' : ''; }
+  var MEALS = [], BYID = {}, SIZES = [];
+  // which ways to pay are switched on (from the vacuum settings page); cash/KNET on delivery until it loads
+  var PAY = { cash: true, tap: false, methods: [] };
+  // Instagram / Snapchat / TikTok / Facebook open links in their own small browser; card and Apple Pay pages sometimes break there
+  var INAPP = (/Instagram|FBAN|FBAV|FB_IAB|Snapchat|TikTok|musical_ly|BytedanceWebview/i.exec(navigator.userAgent || '') || [''])[0];
+  var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  function openOutside() {
+    var c = ''; try { c = btoa(unescape(encodeURIComponent(JSON.stringify(S.cart)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) {}
+    var path = 'locarbkw.com/vacuum/' + (c ? '?c=' + c : '');
+    return IOS ? 'x-safari-https://' + path : 'intent://' + path + '#Intent;scheme=https;package=com.android.chrome;end';
+  }
+  var PM = { knet: ['كي نت أونلاين', 'KNET online'], apple_pay: ['Apple Pay', 'Apple Pay'], card: ['بطاقة (فيزا / ماستر)', 'Card (Visa / Master)'] };
+  function payOpts() {
+    var o = [];
+    if (PAY.tap) PAY.methods.forEach(function (m) { if (m === 'apple_pay' && !window.ApplePaySession) return; if (PM[m]) o.push(['tap:' + m, PM[m]]); });
+    if (PAY.cash) { if (isPick()) o.push(['cash', ['كاش عند الاستلام من الفرع', 'Cash at branch pickup']]); o.push(['knet', ['كي نت عند الاستلام', 'KNET on delivery']]); }
+    return o;
+  }
+
+  var S = { lang: 'ar', filter: 'all', cart: {}, size: {}, flipped: {}, step: 'cart', last: null, form: {} };
+  try { var l = localStorage.getItem('lcv-lang'); if (l === 'en' || l === 'ar') S.lang = l; } catch (e) {}
+  try { var c = JSON.parse(localStorage.getItem('lcv-cart-live') || '{}'); if (c && typeof c === 'object') S.cart = c; } catch (e) {}
+  try { var fm = JSON.parse(localStorage.getItem('lcv-form') || '{}'); if (fm && typeof fm === 'object') S.form = fm; } catch (e) {}
+
+  // Kuwait governorates and their areas [Arabic, English]; the customer picks the governorate first, then one of its areas
+  var KW = [
+    ['capital', 'العاصمة', 'Capital', 'مدينة الكويت|Kuwait City;دسمان|Dasman;شرق|Sharq;المرقاب|Mirqab;الصالحية|Salhiya;القبلة|Qibla;بنيد القار|Bneid Al-Qar;الدسمة|Dasma;الدعية|Daiya;الشامية|Shamiya;الشويخ|Shuwaikh;ضاحية عبدالله السالم|Abdullah Al-Salem;النزهة|Nuzha;الفيحاء|Faiha;كيفان|Kaifan;الروضة|Rawda;العديلية|Adailiya;الخالدية|Khaldiya;القادسية|Qadsiya;المنصورية|Mansouriya;السرة|Surra;اليرموك|Yarmouk;قرطبة|Qurtuba;غرناطة|Granada;الصليبيخات|Sulaibikhat;الدوحة|Doha;القيروان|Qairawan;مدينة جابر الأحمد|Jaber Al-Ahmad City;شمال غرب الصليبيخات|North West Sulaibikhat'],
+    ['hawalli', 'حولي', 'Hawalli', 'حولي|Hawalli;السالمية|Salmiya;الرميثية|Rumaithiya;الجابرية|Jabriya;مشرف|Mishref;بيان|Bayan;سلوى|Salwa;الشعب|Shaab;الشهداء|Shuhada;حطين|Hateen;الزهراء|Zahra;الصديق|Siddiq;السلام|Salam;البدع|Bidaa;ميدان حولي|Maidan Hawalli;مبارك العبدالله|Mubarak Al-Abdullah'],
+    ['farwaniya', 'الفروانية', 'Farwaniya', 'الفروانية|Farwaniya;خيطان|Khaitan;جليب الشيوخ|Jleeb Al-Shuyoukh;العارضية|Ardiya;الرابية|Rabiya;الرحاب|Rehab;العمرية|Omariya;الأندلس|Andalous;الرقعي|Riggae;الفردوس|Firdous;الضجيج|Dhajeej;صباح الناصر|Sabah Al-Nasser;عبدالله المبارك|Abdullah Al-Mubarak;غرب عبدالله المبارك|West Abdullah Al-Mubarak;اشبيلية|Ishbiliya;الشدادية|Shadadiya;الري|Rai'],
+    ['ahmadi', 'الأحمدي', 'Ahmadi', 'الأحمدي|Ahmadi;الفحيحيل|Fahaheel;المنقف|Mangaf;أبو حليفة|Abu Halifa;الفنطاس|Fintas;المهبولة|Mahboula;الصباحية|Sabahiya;الرقة|Riqqa;هدية|Hadiya;العقيلة|Egaila;الظهر|Dhaher;جابر العلي|Jaber Al-Ali;فهد الأحمد|Fahad Al-Ahmad;علي صباح السالم|Ali Sabah Al-Salem;مدينة صباح الأحمد|Sabah Al-Ahmad City;الخيران|Khairan;الوفرة|Wafra;الزور|Zour;ميناء عبدالله|Mina Abdullah'],
+    ['jahra', 'الجهراء', 'Jahra', 'الجهراء|Jahra;القصر|Qasr;النعيم|Naeem;الواحة|Waha;تيماء|Taima;العيون|Oyoun;النسيم|Naseem;سعد العبدالله|Saad Al-Abdullah;الصليبية|Sulaibiya;أمغرة|Amghara;كبد|Kabd;الصبية|Subiya;المطلاع|Mutlaa'],
+    ['mubarak', 'مبارك الكبير', 'Mubarak Al-Kabeer', 'مبارك الكبير|Mubarak Al-Kabeer;القرين|Qurain;القصور|Qusour;العدان|Adan;صباح السالم|Sabah Al-Salem;المسيلة|Messila;أبو فطيرة|Abu Fatira;الفنيطيس|Funaitees;أبو الحصانية|Abu Al-Hasaniya;المسايل|Masayel;الوسطى|Wista;صبحان|Sabhan']
+  ].map(function (g) { return { k: g[0], ar: g[1], en: g[2], areas: g[3].split(';').map(function (x) { return x.split('|'); }) }; });
+  function govOf(k) { return KW.filter(function (g) { return g.k === k; })[0]; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var T = function (ar, en) { return S.lang === 'ar' ? ar : en; };
+  var kd = function (n) { return Number(n).toFixed(3); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); };
+  var SZEN = { 'حبة': '1 pc', 'علبة': 'Jar', 'كيس': 'Pack', 'عبوة': 'Bottle' };
+  var sizeName = function (sz) { if (!/^\d+$/.test(String(sz))) return T(String(sz), SZEN[sz] || String(sz)); return T(sz + ' جم', sz + ' g'); };
+  function img(path) { if (path && /^https?:\/\//.test(path)) return path; return path ? SB_URL + '/storage/v1/render/image/public/dish-photos/' + path.split('/').map(encodeURIComponent).join('/') + '?width=400&height=400&resize=cover&quality=72' : null; }
+  // returning customer: their last order, one tap to put it back in the cart (items still on the menu, today's prices)
+  function lastCart() { try { var c = JSON.parse(localStorage.getItem('lcv-last-cart') || '{}'), o = {}, n = 0; for (var k in c) if (BYID[k] && c[k] > 0) { o[k] = c[k]; n += c[k]; } return n ? { cart: o, n: n } : null; } catch (e) { return null; } }
+  function renderAgain() {
+    var box = document.getElementById('againBox'); if (!box) return;
+    var L = lastCart(); if (!L || S.step === 'done' || recoMode() !== 'pop' && recoMode()) { box.hidden = true; return; }
+    var t = 0, names = Object.keys(L.cart).map(function (k) { var x = BYID[k]; t += L.cart[k] * x.price; return L.cart[k] + '× ' + T(x.meal.ar, x.meal.en || x.meal.ar); });
+    var fn = String((S.form && S.form.name) || '').trim().split(/\s+/)[0];
+    box.innerHTML = '<div class="ag-t"><b>' + (fn ? T('هلا ', 'Hi ') + esc(fn) + ' 👋 ' : '') + T('تبي نفس طلبك الأخير؟', 'Same as last time?') + '</b><span>' + esc(names.slice(0, 3).join(T('، ', ', '))) + (names.length > 3 ? ' +' + (names.length - 3) : '') + '</span></div>' +
+      '<button type="button" id="againBtn">' + T('اطلب طلبك الأخير مرة ثانية', 'Order it again') + ' · <span class="num">' + kd(t) + '</span></button>';
+    box.hidden = false;
+    $('againBtn').onclick = function () { S.cart = Object.assign({}, L.cart); saveCart(); S.step = 'cart'; renderGrid(); renderCart(); var oc = $('openCart'); if (oc) oc.click(); };
+  }
+  // change only the numbers when an item stays in the cart (no re-render, so the page doesn't flash or jump)
+  function quickQty(k, before) {
+    var n = S.cart[k] || 0, b = $('cartBody');
+    if (!before || !n || !BYID[k] || S.step === 'done' || S.step === 'orders') return false;
+    if (MINO > 0) { var t = total(), pt = t + (before - n) * BYID[k].price; if ((t < MINO - 0.0005) !== (pt < MINO - 0.0005)) return false; }
+    var outs = document.querySelectorAll('[data-inc="' + k + '"]');
+    if (!outs.length) return false;
+    outs.forEach(function (btn) { var o = btn.parentNode && btn.parentNode.querySelector('output'); if (o) o.textContent = n;
+      var ln = btn.closest('.line'); if (ln) { var pr = ln.querySelector('small > span.num:not(.szb)'); if (pr) pr.textContent = kd(BYID[k].price * n) + ' ' + T('د.ك', 'KD'); } });
+    var c = count(), tt = kd(total());
+    $('barN').textContent = c; $('barT').textContent = tt + ' ' + T('د.ك', 'KD');
+    var sm = b && b.querySelector('.sum'); if (sm) { var a = sm.querySelector('div .num'); if (a) a.textContent = c; var tot = sm.querySelector('.tot .num'); if (tot) tot.textContent = tt + ' ' + T('د.ك', 'KD'); }
+    var sd = $('send'); if (sd) { var sn = sd.querySelector('.num'); if (sn) sn.textContent = tt; }
+    if (S.step === 'form') readForm();
+    return true;
+  }
+  function saveCart() { try { localStorage.setItem('lcv-cart-live', JSON.stringify(S.cart)); } catch (e) {} }
+  function count() { var n = 0; for (var k in S.cart) if (BYID[k]) n += S.cart[k]; return n; }
+  function total() { var t = 0; for (var k in S.cart) if (BYID[k]) t += S.cart[k] * BYID[k].price; return t; }
+  function inCart(m) { var n = 0; Object.keys(m.sizes).forEach(function (sz) { n += S.cart[m.sizes[sz].id] || 0; }); return n; }
+  // sales boosters: best sellers, often ordered together, recommended for you. Real counts from paid orders only (vacuum_popularity)
+  var POP = null, POPU = {}, BEST = {}, TOG = {}, RECO = null, LASTADD = null, POP_P = null;
+  function loadPop() {
+    if (POP_P) return POP_P;
+    POP_P = sb.rpc('vacuum_popularity').then(function (r) { if (r && r.data && !r.error) { POP = r.data; buildPop(); if (MEALS.length) renderGrid(); } }, function () {});
+    return POP_P;
+  }
+  function buildPop() {
+    POPU = {}; BEST = {}; TOG = {};
+    if (!POP || !MEALS.length) return;
+    var have = {}, byCat = {};
+    MEALS.forEach(function (m) { have[m.key] = m; (byCat[m.cat] = byCat[m.cat] || []).push(m); });
+    (POP.sales || []).forEach(function (x) { if (have[x.k]) POPU[x.k] = Number(x.u) || 0; });
+    Object.keys(byCat).forEach(function (c) {
+      byCat[c].filter(function (m) { return (POPU[m.key] || 0) >= 3; })
+        .sort(function (a, b) { return POPU[b.key] - POPU[a.key] || String(a.ar).localeCompare(String(b.ar), 'ar'); })
+        .slice(0, 3).forEach(function (m) { BEST[m.key] = true; });
+    });
+    (POP.together || []).forEach(function (x) { if (have[x.a] && have[x.b] && Number(x.n) >= 3) (TOG[x.a] = TOG[x.a] || []).push({ m: have[x.b], n: Number(x.n) }); });
+    Object.keys(TOG).forEach(function (k) { TOG[k] = TOG[k].sort(function (a, b) { return b.n - a.n; }).slice(0, 3); });
+  }
+  function pickId(m, size) {
+    if (size && m.sizes[size]) return m.sizes[size].id;
+    var cur = S.size[m.key]; if (cur && m.sizes[cur]) return m.sizes[cur].id;
+    return m.sizes[Object.keys(m.sizes).sort(function (a, b) { return Number(a) - Number(b); })[0]].id;
+  }
+  function togHtml(m, v) {
+    var t = TOG[m.key]; if (!t || !t.length || LASTADD !== m.key || !inCart(m)) return '';
+    return '<div class="tog"><b>' + T('يطلبونه مع', 'Often ordered with') + '</b><div class="tg">' + t.map(function (x) {
+      var id = pickId(x.m, v.size), on = inCart(x.m) > 0;
+      return '<button type="button" data-inc="' + id + '" data-tog="1"' + (on ? ' class="on"' : '') + '>' + (on ? '✓ ' : '+ ') + esc(T(x.m.ar, x.m.en || x.m.ar)) + ' · <span class="num">' + kd(BYID[id].price) + '</span></button>';
+    }).join('') + '</div></div>';
+  }
+  function loadReco() {
+    if (!SESS) { RECO = null; renderReco(); return; }
+    au.rpc('vacuum_my_reco').then(function (r) { RECO = r && !r.error && r.data ? r.data : null; renderReco(); renderAgain(); }, function () {});
+  }
+  function recoMeal(x) {
+    var b = BYID[x.id]; if (b) return { m: b.meal, id: x.id };
+    var m = MEALS.filter(function (y) { return y.key === x.k; })[0];
+    return m ? { m: m, id: pickId(m, x.size) } : null;
+  }
+  function recoLast() {
+    var c = {}, n = 0;
+    ((RECO && RECO.last) || []).forEach(function (x) { var r = recoMeal(x), q = Math.floor(Number(x.qty)) || 0; if (r && q > 0) { c[r.id] = Math.min(100, (c[r.id] || 0) + q); n += q; } });
+    return n ? c : null;
+  }
+  function recoOn() { return !!(SESS && RECO && MEALS.length && (RECO.recent || []).some(function (x) { return recoMeal(x); })); }
+  // row source, best first: server history, else this device's last order, else what everyone orders
+  function recoMode() { if (!MEALS.length) return ''; if (recoOn()) return 'srv'; if (lastCart()) return 'dev'; return topPicks().length ? 'pop' : ''; }
+  function recoCart() { var m = recoMode(), L = lastCart(); return m === 'srv' ? (recoLast() || (L && L.cart)) : m === 'dev' ? L.cart : null; }
+  function topPicks() {
+    var byCat = {}, cs = [], out = [];
+    MEALS.filter(function (m) { return (POPU[m.key] || 0) >= 3; }).sort(function (a, b) { return POPU[b.key] - POPU[a.key]; })
+      .forEach(function (m) { if (!byCat[m.cat]) { byCat[m.cat] = []; cs.push(m.cat); } byCat[m.cat].push(m); });
+    for (var i = 0; out.length < 8 && cs.some(function (c) { return byCat[c][i]; }); i++) cs.forEach(function (c) { if (byCat[c][i] && out.length < 8) out.push(byCat[c][i]); });
+    return out;
+  }
+  function renderReco() {
+    var box = document.getElementById('recoBox'); if (!box) return;
+    var mode = recoMode();
+    if (!mode || S.step === 'done') { box.hidden = true; box.innerHTML = ''; return; }
+    var seen = {}, mine = [], cats = {}, src = mode === 'srv' ? (RECO.recent || []) : mode === 'dev' ? Object.keys(lastCart().cart).map(function (id) { return { id: id }; }) : [];
+    src.forEach(function (x) { var r = recoMeal(x); if (!r || seen[r.m.key]) return; seen[r.m.key] = 1; cats[r.m.cat] = 1; mine.push({ m: r.m, id: r.id }); });
+    var extra = MEALS.filter(function (m) { return cats[m.cat] && !seen[m.key] && (POPU[m.key] || 0) >= 3; })
+      .sort(function (a, b) { return (BEST[b.key] ? 1 : 0) - (BEST[a.key] ? 1 : 0) || POPU[b.key] - POPU[a.key]; })
+      .slice(0, 2).map(function (m) { return { m: m, id: pickId(m), pop: true }; });
+    mine = mine.slice(0, 6);
+    var list = mode === 'pop' ? topPicks().map(function (m) { return { m: m, id: pickId(m), pop: true }; }) : mine.slice(0, 2).concat(extra.slice(0, 1), mine.slice(2), extra.slice(1));
+    var last = recoCart(), lt = 0; if (last) Object.keys(last).forEach(function (k) { lt += last[k] * BYID[k].price; });
+    var fn = firstName(ME && ME.name) || firstName(S.form && S.form.name), row = box.querySelector('.reco-row'), sx = row ? row.scrollLeft : 0;
+    box.innerHTML = '<div class="reco-h"><b>✨ ' + T('مقترح لك', 'Recommended for you') + (fn ? T(' يا ', ', ') + esc(fn) : '') + '</b><small>' +
+      (mode === 'pop' ? T('الأكثر طلباً هالفترة من كل الأقسام', 'Most ordered right now, across all sections') : mode === 'dev' ? T('من آخر طلب لك، ووياها اللي الكل يطلبه من نفس الأقسام', 'From your last order, plus what everyone orders from the same sections') : T('من طلباتك اللي قبل، ووياها اللي الكل يطلبه من نفس الأقسام', 'From your past orders, plus what everyone orders from the same sections')) + '</small></div>' +
+      '<div class="reco-row">' + list.map(function (x) {
+        var m = x.m, n = S.cart[x.id] || 0, name = T(m.ar, m.en || m.ar);
+        return '<div class="rc"><div class="ri">' + (m.img ? '<img src="' + m.img + '" alt="" loading="lazy" width="700" height="700">' : '<span aria-hidden="true">🍱</span>') +
+          (x.pop ? '<i class="pop">' + T('الكل يطلبه', 'Popular') + '</i>' : '<i>' + T('طلبته قبل', 'You had it') + '</i>') + '</div>' +
+          '<div class="rb"><div class="rn">' + esc(name) + '<div class="rp num">' + sizeName(BYID[x.id].size) + ' · ' + kd(BYID[x.id].price) + ' ' + T('د.ك', 'KD') + '</div></div>' +
+          (n ? qtyCtl(x.id, n) : '<button class="add" type="button" data-inc="' + x.id + '" data-tog="1">' + T('أضف', 'Add') + '</button>') + '</div></div>';
+      }).join('') + '</div>' +
+      (last ? '<button type="button" id="recoAgain">' + T('اطلب نفس طلبك الأخير', 'Order my last order again') + ' · <span class="num">' + kd(lt) + '</span> ' + T('د.ك', 'KD') + '</button>' : '');
+    box.hidden = false;
+    row = box.querySelector('.reco-row'); if (row && sx) row.scrollLeft = sx;
+    var b = $('recoAgain'); if (b) b.onclick = function () { var c = recoCart(); if (!c) return; S.cart = Object.assign({}, c); saveCart(); if (S.step === 'done' || S.step === 'orders') S.step = 'cart'; renderGrid(); renderCart(); var oc = $('openCart'); if (oc) oc.click(); };
+  }
+
+  // menu comes live from the meal costing page
+  function buildMenu(rows) {
+    var map = {};
+    rows.forEach(function (r) {
+      var m = map[r.name_ar] = map[r.name_ar] || { key: r.name_ar, ar: r.name_ar, en: r.name_en, cat: r.cat, img: null, sizes: {}, desc: r.desc_ar || null, desc_en: r.desc_en || null };
+      m.sizes[r.size_label] = { id: r.id, price: Number(r.price), kcal: r.kcal, p: Number(r.protein), c: Number(r.carbs), f: Number(r.fat), g: r.grams, k100: r.kcal_100, alg: r.allergens || [], approx: !r.nutri_complete, size: r.size_label, nd: !!r.no_deal, per: !!r.per100 };
+      if (r.image_path && !m.img) m.img = img(r.image_path);
+      BYID[r.id] = { price: Number(r.price), meal: m, size: r.size_label, nd: !!r.no_deal };
+      if (SIZES.indexOf(r.size_label) < 0) SIZES.push(r.size_label);
+    });
+    SIZES.sort(function (a, b) { return Number(a) - Number(b); });
+    MEALS = Object.keys(map).map(function (k) { return map[k]; });
+    var min = Infinity; rows.forEach(function (r) { if ({ chicken: 1, beef: 1, fish: 1 }[r.cat] && Number(r.price) < min) min = Number(r.price); });
+    $('fromPrice').textContent = isFinite(min) ? kd(min) : '—';
+    Object.keys(S.cart).forEach(function (k) { if (!BYID[k]) delete S.cart[k]; });
+    buildPop();
+  }
+
+  function label(m, v) {
+    var tot = v.p * 4 + v.c * 4 + v.f * 9 || 1;
+    var pp = Math.round(v.p * 4 / tot * 100), pc = Math.round(v.c * 4 / tot * 100), pf = 100 - pp - pc;
+    var alg = v.alg.length ? v.alg.map(function (a) { return ALG[a] ? ALG[a][S.lang === 'ar' ? 0 : 1] : a; }).join(T('، ', ', ')) : '';
+    return '<div class="nf">' +
+      '<h4>' + T('القيم الغذائية', 'Nutrition Facts') + '</h4>' +
+      (v.per ? '<div class="srv"><span>' + T('لكل 100 جم', 'Per 100 g') + '</span></div>' : '<div class="srv"><span>' + T('وزن العبوة', 'Pack weight') + ' · ' + T('حجم ', 'size ') + sizeName(v.size) + '</span><b class="num">' + (v.g != null ? v.g + ' ' + T('جم', 'g') : '—') + '</b></div>') +
+      '<div class="cal"><span>' + T('السعرات', 'Calories') + '</span><b class="num">' + v.kcal + '</b></div>' +
+      (v.k100 != null ? '<div class="row"><span>' + T('لكل 100 جم', 'Per 100 g') + '</span><span class="num">' + v.k100 + ' ' + T('سعرة', 'kcal') + '</span></div>' : '') +
+      '<div class="row"><span><b>' + T('بروتين', 'Protein') + '</b></span><span class="num">' + v.p.toFixed(1) + ' ' + T('جم', 'g') + '</span></div>' +
+      '<div class="row"><span><b>' + T('كربوهيدرات', 'Carbohydrates') + '</b></span><span class="num">' + v.c.toFixed(1) + ' ' + T('جم', 'g') + '</span></div>' +
+      '<div class="row"><span><b>' + T('دهون', 'Total fat') + '</b></span><span class="num">' + v.f.toFixed(1) + ' ' + T('جم', 'g') + '</span></div>' +
+      '<div class="mbar" aria-hidden="true"><i style="width:' + pp + '%;background:#3E8E41"></i><i style="width:' + pc + '%;background:#FF7700"></i><i style="width:' + pf + '%;background:#16190F"></i></div>' +
+      '<div class="legend"><span style="--c:#3E8E41">' + T('بروتين', 'Protein') + ' ' + pp + '%</span><span style="--c:#FF7700">' + T('كارب', 'Carbs') + ' ' + pc + '%</span><span style="--c:#16190F">' + T('دهون', 'Fat') + ' ' + pf + '%</span></div>' +
+      (alg ? '<div class="alg"><b>' + T('يحتوي على: ', 'Contains: ') + '</b>' + esc(alg) + '<br><small>' + T('قد يحتوي على آثار من مسببات حساسية أخرى (نفس المطبخ)', 'May contain traces of other allergens (shared kitchen)') + '</small></div>' : '') +
+      (v.approx ? '<div class="approx">' + T('* قيم تقريبية', '* Approximate values') + '</div>' : '') +
+      '</div>';
+  }
+  function qtyCtl(k, n) {
+    return '<div class="qty"><button type="button" data-dec="' + k + '" aria-label="' + T('أقل', 'Less') + '">−</button><output class="num">' + n + '</output><button type="button" data-inc="' + k + '" aria-label="' + T('أكثر', 'More') + '">+</button></div>';
+  }
+  function renderGrid() { renderAgain(); renderReco();
+    if (!MEALS.length) return;
+    var list = MEALS.filter(function (m) { return S.filter === 'all' || (S.filter === 'protein' ? m.cat === 'mix' && /— بروتين/.test(m.ar) : S.filter === 'carb' ? m.cat === 'mix' && /— كارب/.test(m.ar) : m.cat === S.filter); });
+    // sections in "All": chicken, beef, seafood, mix your way, desserts & snacks, sauces, frozen; A-Z inside each
+    var CO = { chicken: 1, beef: 2, fish: 3, mix: 4, sweets: 5, sauces: 6, frozen: 7 };
+    var mixRank = function (m) { if (/— كارب/.test(m.ar)) return 9; return /لحم|ستيك|كباب/.test(m.ar) ? 2 : /سمك|صيادية|روبيان|سي فود|هامور|سلمون/.test(m.ar) ? 3 : 1; };
+    var isCarb = function (m) { return /— كارب/.test(m.ar) ? 1 : 0; };
+    list = list.slice().sort(function (a, b) { return (CO[a.cat] || 8) - (CO[b.cat] || 8) || (a.cat === 'mix' ? isCarb(a) - isCarb(b) : 0) || (POPU[b.key] || 0) - (POPU[a.key] || 0) || (a.cat === 'mix' ? mixRank(a) - mixRank(b) : 0) || String(a.ar).localeCompare(String(b.ar), 'ar'); });
+    var SEC = { chicken: ['🍗', 'وجبات دجاج', 'Chicken meals'], beef: ['🥩', 'وجبات لحم', 'Beef meals'], fish: ['🐟', 'سي فود', 'Seafood'],
+      mix: ['🥗', 'مكس بمزاجك', 'Mix your way', 'اختار البروتين لوحده والكارب لوحده، بنفس سعر الوجبة ونفس العرض', 'Pick the protein and the carb separately, same price and same offer'],
+      sweets: ['🍫', 'حلويات وسناكات', 'Desserts & snacks'], sauces: ['🥫', 'صوصات', 'Sauces'], frozen: ['❄️', 'فروزن', 'Frozen'] };
+    var secHead = function (c) { var x = SEC[c]; if (!x) return ''; return '<div class="sec-div' + (c === 'mix' ? ' mix-div' : '') + '" role="heading" aria-level="2"><span class="sec-ic" aria-hidden="true">' + x[0] + '</span><span><b>' + T(x[1], x[2]) + '</b>' + (x[3] ? '<small>' + T(x[3], x[4]) + '</small>' : '') + '</span></div>'; };
+    var lastSec = null;
+    if (!list.length) { $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">' + T('ما في وجبات بهالقسم الحين.', 'No meals in this section right now.') + '</div>'; return; }
+    $('grid').innerHTML = list.map(function (m, idx) {
+      var hd = ''; if (S.filter === 'all' && m.cat !== lastSec) { lastSec = m.cat; hd = secHead(m.cat); }
+      var sizes = Object.keys(m.sizes).sort(function (a, b) { return Number(a) - Number(b); });
+      var sz = S.size[m.key] && m.sizes[S.size[m.key]] ? S.size[m.key] : sizes[0];
+      var v = m.sizes[sz], k = v.id, n = S.cart[k] || 0, name = T(m.ar, m.en), sub = T(m.en, m.ar), other = inCart(m) - n;
+      var front = m.img ? '<img src="' + m.img + '" alt="' + esc(name) + '" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" width="700" height="700">'
+                        : '<div class="noimg"><div><b>' + esc(name) + '</b>' + T('الصورة قريباً', 'Photo coming soon') + '</div></div>';
+      return hd + '<article class="card">' +
+        '<button class="flip" type="button"' + (v.kcal == null ? ' data-nf="1"' : '') + ' data-flip="' + esc(m.key) + '" aria-pressed="' + (S.flipped[m.key] ? 'true' : 'false') + '" aria-label="' + esc(T('القيم الغذائية لـ ', 'Nutrition facts for ') + name) + '">' +
+          '<div class="in"><div class="face front">' + front + (BEST[m.key] ? '<span class="best">' + T('🔥 الأكثر مبيعاً', '🔥 Best seller') + '</span>' : '') + '</div>' + (v.kcal == null ? '' : '<div class="face back">' + label(m, v) + '</div>') + '</div>' +
+          (v.kcal == null ? '' : '<span class="flip-tag">' + (S.flipped[m.key] ? T('رجوع للصورة', 'Back to photo') : T('القيم الغذائية', 'Nutrition')) + '</span>') +
+        '</button>' +
+        '<div class="body">' +
+          '<div><h3>' + esc(name) + '</h3><div class="en">' + esc(sub) + '</div></div>' +
+          (sizes.length > 1 ? '<div class="sizes" role="radiogroup" aria-label="' + T('الحجم', 'Size') + '">' + sizes.map(function (s2) {
+            return '<button type="button" role="radio" data-size="' + esc(m.key) + '|' + s2 + '" aria-checked="' + (s2 === sz ? 'true' : 'false') + '"><b class="num">' + s2 + '</b><small>' + T('جم', 'g') + '</small></button>';
+          }).join('') + '</div>' : '') +
+          (v.kcal == null ? (m.desc ? '<div class="desc">' + esc(T(m.desc, m.desc_en || m.desc)) + '</div>' : '') : (m.desc ? '<div class="desc">' + esc(T(m.desc, m.desc_en || m.desc)) + '</div>' : '') + '<div class="macros num"><span class="k">' + v.kcal + ' ' + T('سعرة', 'kcal') + (v.per ? T(' / 100 جم', ' / 100 g') : '') + '</span><span>' + T('بروتين', 'P') + ' ' + Math.round(v.p) + T('جم', 'g') + '</span><span>' + T('كارب', 'C') + ' ' + Math.round(v.c) + T('جم', 'g') + '</span><span>' + T('دهون', 'F') + ' ' + Math.round(v.f) + T('جم', 'g') + '</span></div>') +
+          (v.nd ? '<div class="nodeal">' + T('خارج عرض الكمية', 'Not in the quantity offer') + '</div>' : '') +
+'<div class="buy"><div class="price num">' + kd(v.price) + ' <small>' + T('د.ك', 'KD') + '</small></div>' +
+            (n ? qtyCtl(k, n) : '<button class="add" type="button" data-inc="' + k + '">' + T('أضف', 'Add') + '</button>') + '</div>' +
+          (other > 0 ? '<div class="also">' + T('في سلتك بعد من الحجم الثاني: ', 'Also in cart, other size: ') + '<b class="num">' + other + '</b></div>' : '') +
+          togHtml(m, v) +
+        '</div></article>';
+    }).join('');
+  }
+
+  function renderCart() {
+    var b = $('cartBody'), n = count();
+    $('barN').textContent = n; $('barT').textContent = kd(total()) + ' ' + T('د.ك', 'KD');
+    $('bar').classList.toggle('on', n > 0 && S.step !== 'done');
+    if (S.step === 'done' && S.last) {
+      var L = S.last, ps = L.ps;
+      // paying online: only a "taking you to the payment page" screen until Tap's page opens
+      if (L.pay === 'tap' && S.paying && ps !== 'paid') {
+        b.innerHTML = '<div class="done"><div class="big">' + T('جاري تحويلك لصفحة الدفع…', 'Taking you to the payment page…') + '</div>' +
+          '<div style="color:var(--muted)">' + T('لا تسكّر الصفحة، ثواني بس. طلبك يتأكد بعد الدفع.', 'Keep this page open, it only takes a few seconds. Your order is confirmed after payment.') + '</div></div>';
+        return;
+      }
+      var payBox = L.pay === 'link' ? '<div class="paid">' + T('بنرسل لك رابط الدفع على الواتساب، أو ادفع الحين:', 'We will send the payment link on WhatsApp, or pay now:') + '<a class="go or" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="/vacuum/pay/?no=' + encodeURIComponent(L.no) + '&t=' + encodeURIComponent(L.token || '') + '">' + T('ادفع الحين', 'Pay now') + ' · <span class="num">' + kd(L.total || 0) + '</span></a></div>' :
+        L.pay !== 'tap' ? '' :
+        ps === 'paid' ? '<div class="paid ok">✓ ' + T('تم الدفع', 'Paid') + '</div>' :
+        ps === 'checking' ? '<div class="paid">' + T('جاري التأكد من الدفع…', 'Checking your payment…') + '</div>' :
+        S.paying ? '<div class="paid">' + T('جاري فتح صفحة الدفع…', 'Opening the payment page…') + '</div>' :
+        '<div class="paid bad">' + (ps === 'failed' ? T('الدفع ما تم. طلبك محفوظ، تقدر تحاول مرة ثانية.', 'Payment did not go through. Your order is saved, you can try again.')
+                                                  : L.payErr ? T('صفحة الدفع ما انفتحت. طلبك محفوظ، حاول مرة ثانية.', 'The payment page did not open. Your order is saved, try again.')
+                                                  : T('طلبك محفوظ وبانتظار الدفع.', 'Your order is saved and waiting for payment.')) +
+          '<button class="go or" type="button" id="payNow">' + T('ادفع الآن', 'Pay now') + ' · <span class="num">' + kd(L.total || 0) + '</span></button></div>';
+      b.innerHTML = '<div class="done"><div class="big">' + (L.pay === 'tap' && ps !== 'paid' ? T('طلبك انسجّل', 'Order saved') : T('وصل طلبك', 'Order received')) + '</div>' + payBox +
+        '<div>' + T('رقم الطلب', 'Order number') + '</div><div class="no num">' + esc(S.last.no) + '</div>' +
+        '<div style="color:var(--muted);font-size:.9rem">' + (S.last.total != null ? T('الإجمالي ', 'Total ') + '<span class="num">' + kd(S.last.total) + '</span> ' + T('د.ك', 'KD') + '. ' : '') +
+          (S.last.pk ? T('استلام من فرع ' + S.last.pk + ': ', 'Pick up at ' + S.last.pk + ': ') : T('التوصيل: ', 'Delivery: ')) + '<b>' + esc(whenText(S.last.wt, S.last.wa)) + '</b>. ' +
+          (S.last.phone ? T('بنتواصل وياك على ', 'We will contact you on ') + '<span class="num" dir="ltr">' + esc(S.last.phone) + '</span>' : '') + '</div>' +
+        (L.pay === 'tap' && ps !== 'paid' ? '' : '<button class="go or" type="button" id="again">' + T('طلب جديد', 'New order') + '</button>') + '</div>';
+      if ($('again')) $('again').onclick = function () { S.step = 'cart'; S.last = null; renderGrid(); renderCart(); };
+      if ($('payNow')) $('payNow').onclick = goPay;
+      return;
+    }
+    if (S.step === 'orders') { b.innerHTML = ordersHtml(); bindOrders(); return; }
+    var keys = Object.keys(S.cart).filter(function (k) { return S.cart[k] > 0 && BYID[k]; });
+    var lines = keys.length ? '<div class="lines">' + keys.map(function (k) {
+      var x = BYID[k], m = x.meal;
+      return '<div class="line">' + (m.img ? '<img src="' + m.img + '" alt="">' : '<span class="ph"></span>') +
+        '<div class="t">' + esc(T(m.ar, m.en)) + '<small><span class="szb num">' + sizeName(x.size) + '</span> <span class="num">' + kd(x.price * S.cart[k]) + ' ' + T('د.ك', 'KD') + '</span></small></div>' + qtyCtl(k, S.cart[k]) + '</div>';
+    }).join('') + '</div>' : '<div class="empty">' + T('سلتك فاضية. اختار وجبة وحجمها من القائمة.', 'Your cart is empty. Pick a meal and size from the menu.') + '</div>';
+    var sum = '<div class="sum"><div><span>' + T('عدد الوجبات', 'Meals') + '</span><span class="num">' + n + '</span></div>' +
+      '<div><span>' + T('التوصيل', 'Delivery') + '</span><span>' + T('مجاني', 'Free') + '</span></div>' +
+      '<div class="tot"><span>' + T('الإجمالي', 'Total') + '</span><span class="num">' + kd(total()) + ' ' + T('د.ك', 'KD') + '</span></div></div>';
+    if (S.step === 'cart' || (!keys.length && S.step !== 'login' && S.step !== 'link')) {
+      S.step = 'cart';
+      var low = keys.length && MINO > 0 && total() < MINO - 0.0005;
+      b.innerHTML = lines + sum + (low ? '<div class="minw" role="status" style="display:block;margin:8px 0;padding:10px 12px;border-radius:12px;background:#FFF1E6;color:#9A3D00;font-weight:700;font-size:.92rem;line-height:1.7">' + T('أقل طلب <span class="num">' + kd(MINO) + '</span> د.ك. زيد <span class="num">' + kd(MINO - total()) + '</span> د.ك وتقدر تكمل.', 'Minimum order is <span class="num">' + kd(MINO) + '</span> KD. Add <span class="num">' + kd(MINO - total()) + '</span> KD to continue.') + '</div>' : '') +
+        '<button class="go" type="button" id="next"' + (keys.length && !low ? '' : ' disabled') + '>' + T('أكمل الطلب', 'Checkout') + '</button>';
+      $('next').onclick = function () { S.step = nextStep(); renderCart(); tsWarm(); var f = $('f-name'); if (f) f.focus(); };
+      return;
+    }
+    if (S.step === 'login' || S.step === 'link') { b.innerHTML = lines + sum + (S.step === 'login' ? loginHtml() : linkHtml()) + '<button class="linkbtn" type="button" id="back">' + T('رجوع للسلة', 'Back to cart') + '</button>'; bindAuth(); $('back').onclick = function () { S.step = 'cart'; renderCart(); }; return; }
+    var v = S.form, gv = govOf(v.gov);
+    b.innerHTML = lines + sum + whoHtml() +
+      '<form class="co" id="co" novalidate>' +
+        '<div class="f"><label for="f-name">' + T('الاسم', 'Name') + '</label><input id="f-name" autocomplete="name" maxlength="80" value="' + esc(v.name) + '" required></div>' +
+        '<div class="f"><label for="f-phone">' + T('رقم الموبايل', 'Mobile number') + '</label><input id="f-phone" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="9xxxxxxx" value="' + esc(v.phone) + '" required></div>' +
+        fulfilHtml() + (isPick() ? branchHtml() : '<div class="two"><div class="f"><label for="f-gov">' + T('المحافظة', 'Governorate') + '</label><select id="f-gov" required><option value="">' + T('اختار المحافظة', 'Choose governorate') + '</option>' +
+          KW.map(function (g) { return '<option value="' + g.k + '"' + (g.k === v.gov ? ' selected' : '') + '>' + esc(T(g.ar, g.en)) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="f"><label for="f-area">' + T('المنطقة', 'Area') + '</label><select id="f-area" required' + (gv ? '' : ' disabled') + '><option value="">' + (gv ? T('اختار المنطقة', 'Choose area') : T('اختار المحافظة أول', 'Pick governorate first')) + '</option>' +
+          (gv ? gv.areas.map(function (a) { return '<option value="' + esc(a[0]) + '"' + (a[0] === v.area ? ' selected' : '') + '>' + esc(T(a[0], a[1])) + '</option>'; }).join('') : '') + '</select></div></div>' +
+        '<div class="two"><div class="f"><label for="f-block">' + T('القطعة', 'Block') + '</label><input id="f-block" maxlength="20" inputmode="numeric" value="' + esc(v.block) + '" required></div>' +
+        '<div class="f"><label for="f-street">' + T('الشارع', 'Street') + '</label><input id="f-street" maxlength="80" value="' + esc(v.street) + '" required></div></div>' +
+        '<div class="f"><label for="f-house">' + T('المنزل / الشقة / الدور', 'House / Flat / Floor') + '</label><input id="f-house" maxlength="40" value="' + esc(v.house) + '" required></div>' +
+        '<div class="loc">' + (v.lat ? '<span class="pinned">✓ ' + T('موقعك متحدد على الخريطة', 'Your location is pinned') + '</span><button type="button" class="linkbtn" id="locClear">' + T('شيله', 'Remove') + '</button>'
+          : '<button type="button" class="locbtn" id="locBtn">📍 ' + T('شارك موقعك على الخريطة (اختياري)', 'Share your map location (optional)') + '</button>') + '<small id="locMsg"></small></div>') +
+        '<div class="f"><label for="f-notes">' + T('ملاحظات (اختياري)', 'Notes (optional)') + '</label><textarea id="f-notes" rows="2" maxlength="400">' + esc(v.notes) + '</textarea></div>' +
+        '<div class="f refbox"><label for="f-ref">' + T('عندك كود؟ اكتبه هني', 'Have a code? Enter it here') + '</label><div class="refrow"><input id="f-ref" maxlength="10" dir="ltr" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.12em" placeholder="ABC123" aria-label="' + T('الكود', 'Code') + '" value="' + esc(v.ref || refPend()) + '"><button type="button" id="refApply">' + T('تطبيق', 'Apply') + '</button></div><div class="small" id="ref-msg"></div></div>' +
+        whenHtml() +
+        (function () { var o = payOpts(), cur = o.some(function (x) { return x[0] === v.pay; }) ? v.pay : (o[0] || [])[0];
+          return '<div class="pay" role="radiogroup" aria-label="' + T('طريقة الدفع', 'Payment') + '">' + o.map(function (x) {
+            return '<label><input type="radio" name="pay" value="' + x[0] + '"' + (x[0] === cur ? ' checked' : '') + '> ' + T(x[1][0], x[1][1]) + '</label>'; }).join('') + '</div>'; })() +
+        (INAPP && PAY.tap ? '<div class="inapp">' + T('فاتح الصفحة من داخل ' + INAPP + '؟ الدفع أونلاين يكون أسرع وأضمن من ' + (IOS ? 'Safari' : 'Chrome') + '.', 'Opened inside ' + INAPP + '? Online payment is faster and safer in ' + (IOS ? 'Safari' : 'Chrome') + '.') +
+          ' <a href="' + openOutside() + '">' + T('افتحها في ' + (IOS ? 'Safari' : 'Chrome'), 'Open in ' + (IOS ? 'Safari' : 'Chrome')) + '</a></div>' : '') +
+        '<div class="err" id="err" role="alert"></div>' +
+        '<button class="go or" type="submit" id="send">' + T('أرسل الطلب', 'Place order') + ' · <span class="num">' + kd(total()) + '</span></button>' +
+        '<button class="linkbtn" type="button" id="back">' + T('رجوع للسلة', 'Back to cart') + '</button>' +
+      '</form>';
+    $('back').onclick = function () { readForm(); S.step = 'cart'; renderCart(); };
+    $('co').addEventListener('input', readForm);
+    $('co').addEventListener('change', function (ev) {
+      if (ev.target.name === 'when' || ev.target.name === 'ful') { readForm(); renderCart(); }
+      if (ev.target.id === 'f-gov') { readForm(); S.form.area = ''; renderCart(); var a = $('f-area'); if (a && !a.disabled) a.focus(); }
+    });
+    if ($('locBtn')) $('locBtn').onclick = shareLocation;
+    if ($('locClear')) $('locClear').onclick = function () { readForm(); S.form.lat = S.form.lng = null; saveForm(); renderCart(); };
+    $('co').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-day],button[data-slot]'); if (!b) return;
+      readForm(); if (b.dataset.day) S.form.when_day = b.dataset.day; else S.form.when_slot = Number(b.dataset.slot); renderCart();
+    });
+    $('co').addEventListener('change', function (ev) { if (ev.target.id !== 'w-date' || !ev.target.value) return; readForm(); S.form.when_day = ev.target.value; S.form.when_slot = null; renderCart(); });
+    $('co').addEventListener('submit', submit);
+    if ($('signOut')) $('signOut').onclick = signOut;
+    if ($('goOrders')) $('goOrders').onclick = function () { readForm(); S.step = 'orders'; renderCart(); loadOrders().then(renderCart); };
+    if ($('goLogin')) $('goLogin').onclick = function () { readForm(); S.step = 'login'; renderCart(); };
+  }
+  var MINO = 0; // minimum order (KD, before discounts), from the vacuum settings
+  var DLV = { asap_on: true, asap_hours: 24, sched_on: true, windows: [[10, 12], [12, 14], [14, 16], [16, 18], [18, 20], [20, 22]], lead_hours: 3, max_days: 14, off_days: [5] };
+  var SLOTS = DLV.windows.map(function (w) { return w[0]; });
+  function winEnd(h) { var w = DLV.windows.filter(function (x) { return x[0] === h; })[0]; return w ? w[1] : h + 2; }
+  function kwNow() { return new Date(Date.now() + 3 * 3600 * 1000); } // Kuwait clock via UTC getters
+  function dayKey(d) { return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+  function slotTime(day, h) { return new Date(day + 'T' + String(h).padStart(2, '0') + ':00:00+03:00'); }
+  function slotOk(day, h) { return slotTime(day, h).getTime() >= Date.now() + DLV.lead_hours * 3600 * 1000; }
+  function dayInfo(i) { var n = kwNow(), d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + i)), k = dayKey(d); return { key: k, i: i, d: d, slots: (DLV.off_days || []).indexOf(d.getUTCDay()) >= 0 ? [] : SLOTS.filter(function (h) { return slotOk(k, h); }) }; }
+  function asapNote() { var n = kwNow(), lim = new Date(n.getTime() + DLV.asap_hours * 3600 * 1000), off = DLV.off_days || []; if (off.indexOf(lim.getUTCDay()) < 0 && off.indexOf(n.getUTCDay()) < 0) return ''; var d = new Date(lim.getTime()); for (var k = 0; k < 7 && off.indexOf(d.getUTCDay()) >= 0; k++) d = new Date(d.getTime() + 864e5); return T('يوصلك ' + WD.ar[d.getUTCDay()] + ' (الجمعة ما في توصيل)', 'Arrives ' + WD.en[d.getUTCDay()] + ' (no delivery on Friday)'); }
+  function dayIndex(k) { var n = kwNow(); return Math.round((Date.parse(k + 'T00:00:00Z') - Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate())) / 864e5); }
+  // the next 3 days that still have a free window, plus any other date the customer picked from the calendar
+  function days() {
+    var out = [];
+    for (var i = 0; i <= DLV.max_days && out.length < 3; i++) { var x = dayInfo(i); if (x.slots.length) out.push(x); }
+    var cd = S.form.when_day, ci = cd ? dayIndex(cd) : -1;
+    if (cd && ci >= 0 && ci <= DLV.max_days && !out.some(function (x) { return x.key === cd; })) { var y = dayInfo(ci); if (y.slots.length) { y.custom = true; out.push(y); } }
+    return out;
+  }
+  var WD = { ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
+  function dayName(x) { return x.i === 0 ? T('اليوم', 'Today') : x.i === 1 ? T('باچر', 'Tomorrow') : WD[S.lang][x.d.getUTCDay()] + ' ' + x.d.getUTCDate() + '/' + (x.d.getUTCMonth() + 1); }
+  function slotName(h) { var f = function (x) { return S.lang === 'ar' ? (x > 12 ? x - 12 : x) + (x >= 12 ? ' م' : ' ص') : (x > 12 ? x - 12 : x) + (x >= 12 ? 'pm' : 'am'); }; return f(h) + ' – ' + f(winEnd(h) % 24 || 24); }
+  function whenHtml() {
+    var v = S.form, ds = days(); if (!DLV.asap_on) v.when_type = 'scheduled'; if (!DLV.sched_on || !ds.length) v.when_type = 'asap'; var sched = v.when_type === 'scheduled';
+    if (sched) {
+      var d = ds.filter(function (x) { return x.key === v.when_day; })[0] || ds[0];
+      v.when_day = d ? d.key : null;
+      if (d && d.slots.indexOf(Number(v.when_slot)) < 0) v.when_slot = d.slots[0];
+    }
+    var cur = ds.filter(function (x) { return x.key === v.when_day; })[0];
+    return '<div class="when"><span class="lbl">' + T('وقت التوصيل', 'Delivery time') + '</span>' +
+      '<small class="when-note">' + T('التوصيل خلال ' + DLV.asap_hours + ' ساعة من وقت الطلب. إذا تبيه بوقت معيّن، اختار «موعد محدد».', 'Delivery within ' + DLV.asap_hours + ' hours of ordering. Need a set time? Choose "Pick a time".') + '</small>' +
+      '<div class="opts" role="radiogroup" aria-label="' + T('وقت التوصيل', 'Delivery time') + '">' +
+        '<label' + (DLV.asap_on ? '' : ' hidden') + '><input type="radio" name="when" id="w-asap" value="asap"' + (!sched ? ' checked' : '') + '>' + T('أقرب وقت', 'As soon as possible') + '<small>' + (asapNote() || T('خلال ' + DLV.asap_hours + ' ساعة', 'Within ' + DLV.asap_hours + ' hours')) + '</small></label>' +
+        '<label' + (DLV.sched_on ? '' : ' hidden') + '><input type="radio" name="when" id="w-sched" value="scheduled"' + (sched ? ' checked' : '') + '>' + T('موعد محدد', 'Pick a time') + '<small>' + T('اختار اليوم والساعة', 'Choose day and time') + '</small></label></div>' +
+      (sched && cur ? '<div class="days">' + ds.map(function (x) { return '<button type="button" data-day="' + x.key + '" aria-pressed="' + (x.key === cur.key) + '">' + dayName(x) + '</button>'; }).join('') +
+        '<label class="otherday">' + T('تاريخ ثاني', 'Other date') + ' <input type="date" id="w-date" min="' + dayInfo(0).key + '" max="' + dayInfo(DLV.max_days).key + '" value="' + (cur.custom ? cur.key : '') + '"></label></div>' +
+        ((DLV.off_days || []).indexOf(5) >= 0 ? '<small style="display:block;margin:4px 0;opacity:.75">' + T('الجمعة ما في توصيل', 'No delivery on Friday') + '</small>' : '') + '<div class="slots">' + cur.slots.map(function (h) { return '<button type="button" class="num" data-slot="' + h + '" aria-pressed="' + (Number(v.when_slot) === h) + '">' + slotName(h) + '</button>'; }).join('') + '</div>' : '') +
+    '</div>';
+  }
+  function whenText(type, iso) {
+    if (type !== 'scheduled') return asapNote() || T('خلال ' + DLV.asap_hours + ' ساعة', 'within ' + DLV.asap_hours + ' hours');
+    var d = new Date(new Date(iso).getTime() + 3 * 3600 * 1000), h = d.getUTCHours();
+    var x = { i: Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(kwNow().getUTCFullYear(), kwNow().getUTCMonth(), kwNow().getUTCDate())) / 864e5), d: d };
+    return dayName(x) + ' ' + slotName(h);
+  }
+
+  // 9/12: friend's referral code at checkout (also kept from a ?ref= link)
+  document.addEventListener('click', function (e) { if (e.target && e.target.id === 'refApply') { var i = document.getElementById('f-ref'); if (i) i.dispatchEvent(new Event('change', { bubbles: true })); } });
+  function refPend() { try { return localStorage.getItem('lcv-ref') || ''; } catch (e) { return ''; } }
+  try { var rq = new URLSearchParams(location.search).get('ref'); if (rq && /^[A-Za-z0-9]{4,10}$/.test(rq)) localStorage.setItem('lcv-ref', rq.toUpperCase()); } catch (e) {}
+  document.addEventListener('change', async function (e) {
+    if (!e.target || e.target.id !== 'f-ref') return;
+    var m = $('ref-msg'), c = String(e.target.value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); e.target.value = c;
+    if (!m) return;
+    if (!c) { m.textContent = ''; return; }
+    if (c.length < 4) { m.textContent = T('الكود قصير.', 'The code is too short.'); m.style.color = '#B3261E'; return; }
+    try {
+      var r = await sb.rpc('bezat_ref_check', { p_code: c }), d = (r && r.data) || {};
+      var n = Number(d.friend_points || 0).toLocaleString('en-US');
+      if (d.ok) { m.textContent = T('الكود صحيح. لو هذا أول طلب لك، توصلك ' + n + ' بيزة هدية بعد ما يوصلك الطلب.', 'Code accepted. If this is your first order, you get ' + n + ' Bezat after delivery.'); m.style.color = '#3E8E41'; }
+      else { m.textContent = T('الكود مو صحيح. تأكد منه.', 'That code is not valid.'); m.style.color = '#B3261E'; }
+    } catch (x) { m.textContent = ''; }
+  });
+  function readForm() {
+    var g = function (id) { var e = $(id); return e ? e.value.trim() : (S.form[{ 'f-gov': 'gov', 'f-area': 'area', 'f-block': 'block', 'f-street': 'street', 'f-house': 'house' }[id]] || ''); };
+    S.form = { name: g('f-name'), phone: g('f-phone'), gov: g('f-gov'), area: g('f-area'), block: g('f-block'), street: g('f-street'), house: g('f-house'), notes: g('f-notes'), ref: $('f-ref') ? $('f-ref').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase() : (S.form.ref || ''),
+      pay: (document.querySelector('input[name=pay]:checked') || {}).value || S.form.pay || 'cash',
+      fulfil: (document.querySelector('input[name=ful]:checked') || {}).value || S.form.fulfil || 'delivery', branch: $('f-branch') ? $('f-branch').value : (S.form.branch || ''),
+      when_type: ($('w-sched') && $('w-sched').checked) ? 'scheduled' : 'asap', when_day: S.form.when_day, when_slot: S.form.when_slot,
+      lat: S.form.lat || null, lng: S.form.lng || null };
+    saveForm();
+  }
+  // the last address stays on this phone, guest or not, so the next order is pre-filled
+  function saveForm() { try { var keep = Object.assign({}, S.form); delete keep.notes; localStorage.setItem('lcv-form', JSON.stringify(keep)); } catch (e) {} }
+  function shareLocation() {
+    var msg = $('locMsg');
+    if (!navigator.geolocation) { msg.textContent = T('هالجهاز ما يدعم تحديد الموقع.', 'This device cannot share its location.'); return; }
+    readForm(); msg.textContent = T('جاري تحديد موقعك…', 'Finding your location…');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var la = pos.coords.latitude, ln = pos.coords.longitude;
+      if (la < 28.4 || la > 30.2 || ln < 46.4 || ln > 48.6) { msg.textContent = T('هالموقع برّا الكويت، اكتب العنوان بس.', 'That location is outside Kuwait. Just fill in the address.'); return; }
+      S.form.lat = Math.round(la * 1e6) / 1e6; S.form.lng = Math.round(ln * 1e6) / 1e6; saveForm(); renderCart();
+    }, function (err) {
+      msg.textContent = err && err.code === 1 ? T('نحتاج إذنك حتى نعرف موقعك. تقدر تكمل بالعنوان بس.', 'Location permission was denied. You can continue with the address only.')
+                                              : T('ما قدرنا نحدد موقعك. تقدر تكمل بالعنوان بس.', 'We could not find your location. You can continue with the address only.');
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+  var ERR = {
+    bad_phone: ['رقم الموبايل لازم يكون ٨ أرقام كويتية.', 'Enter an 8-digit Kuwaiti mobile number.'],
+    bad_name: ['اكتب اسمك.', 'Please enter your name.'],
+    bad_address: ['اكتب العنوان كامل: المحافظة والمنطقة والقطعة والشارع والمنزل.', 'Please fill in the full address: governorate, area, block, street and house.'],
+    too_many: ['وصلنا منك أكثر من طلب خلال آخر ١٠ دقايق. لو تبي تعدّل طلبك كلّمنا.', 'We already received several orders from this number in the last 10 minutes. Contact us to change your order.'],
+    bad_item: ['في وجبة بسلتك مو متوفرة الحين. شيلها وجرّب مرة ثانية.', 'A meal in your cart is no longer available. Remove it and try again.'],
+    bad_qty: ['الكمية كبيرة. للطلبات الكبيرة كلمنا.', 'The quantity is too large. Contact us for big orders.'],
+    bad_items: ['سلتك فاضية.', 'Your cart is empty.'],
+    bad_time: ['هالموعد مو متاح. اختار موعد بعد ٣ ساعات على الأقل.', 'That time is not available. Pick a time at least 3 hours from now.'],
+    tap_off: ['الدفع أونلاين مو متاح الحين. اختار الدفع عند الاستلام.', 'Online payment is not available right now. Choose pay on delivery.'],
+    off_day: ['الجمعة ما في توصيل، اختار يوم ثاني.', 'No delivery on Friday, please pick another day.'],
+    min_order: ['طلبك أقل من الحد الأدنى. زيد طلبك شوي وجرّب مرة ثانية.', 'Your order is below the minimum. Add a little more and try again.'],
+    bad_branch: ['اختار الفرع اللي بتستلم منه.', 'Choose the branch to pick up from.'],
+    pickup_off: ['الاستلام من الفرع مو متاح الحين. اختار التوصيل.', 'Branch pickup is not available right now. Choose delivery.'],
+    bot: ['ما قدرنا نتأكد إنك مو روبوت. حدّث الصفحة وجرّب مرة ثانية.', 'We could not verify you are not a robot. Refresh the page and try again.'],
+    too_many: ['طلبات كثير من نفس الرقم. انتظر شوي وجرّب مرة ثانية، أو كلمنا على الواتساب.', 'Too many orders from this number. Wait a bit and try again, or message us on WhatsApp.'],
+    login: ['سجّل دخولك الأول عشان نكمّل الطلب.', 'Please sign in first to place the order.'],
+    cash_off: ['الكاش متاح بس عند الاستلام من الفرع. اختار طريقة دفع ثانية.', 'Cash is only for branch pickup. Please choose another way to pay.']
+  };
+  // bot protection: Cloudflare Turnstile checks the visitor quietly; it only shows a box when it is unsure
+  var TS_KEY = '0x4AAAAAAFwjg5xSC5Yf2ah1', tsId = null, tsWait = null;
+  function tsInit() {
+    if (tsId !== null || !window.turnstile) return;
+    var d = document.createElement('div'); d.id = 'tsBox';
+    d.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999';
+    document.body.appendChild(d);
+    tsId = turnstile.render(d, { sitekey: TS_KEY, execution: 'execute', appearance: 'interaction-only', language: S.lang === 'en' ? 'en' : 'ar',
+      callback: function (t) { tsBusy = false; tsErr = ''; if (tsWait) { tsWait(t); tsWait = null; } },
+      'expired-callback': function () { tsBusy = false; },
+      'error-callback': function (code) { tsBusy = false; tsErr = 'err_' + (code || ''); if (tsWait) { tsWait(''); tsWait = null; } return true; } });
+  }
+  var tsErr = '', tsBusy = false;
+  function tsFresh() { try { return tsId !== null && turnstile.getResponse(tsId) && !(turnstile.isExpired && turnstile.isExpired(tsId)); } catch (e) { return false; } }
+  // start the bot check quietly while the customer is still filling the form, so "Place order" doesn't wait for it
+  function tsWarm() {
+    if (!window.turnstile || tsBusy || tsFresh()) return;
+    try { tsInit(); if (tsId === null) return; tsBusy = true; turnstile.execute(tsId); } catch (e) { tsBusy = false; }
+  }
+  function tsToken(wait) {
+    return new Promise(function (ok) {
+      if (!window.turnstile) { tsErr = 'no_script'; ok(''); return; }
+      try {
+        tsInit();
+        if (tsFresh()) { ok(turnstile.getResponse(tsId)); return; }
+        tsWait = ok;
+        if (!tsBusy) { tsBusy = true; turnstile.execute(tsId); }
+      } catch (e) { tsErr = 'exec'; ok(''); return; }
+      setTimeout(function () { if (tsWait) { tsErr = tsErr || 'timeout'; tsWait(''); tsWait = null; } }, wait || 20000);
+    });
+  }
+  async function placeOrder(args, retry) {
+    var t = await tsToken();
+    var ut = ''; try { var ss = (await au.auth.getSession()).data.session; ut = ss ? ss.access_token : ''; } catch (e) {}
+    var r = await sb.functions.invoke('vacuum-order', { body: { p: args.p, ts: t, tse: tsErr, ua_inapp: INAPP || '', ut: ut } });
+    try { if (tsId !== null) { turnstile.reset(tsId); tsBusy = false; } } catch (e) {}
+    if (r.error) {
+      var code = 'server'; try { var j = await r.error.context.json(); code = j.error || code; } catch (e) {}
+      if (code === 'bot' && !retry) { tsErr = ''; return placeOrder(args, true); }
+      return { data: null, error: { message: code } };
+    }
+    return { data: r.data, error: null };
+  }
+  // pickup from a branch (owner picks which branches in the vacuum settings)
+  var PICK = { on: false, branches: [] };
+  function isPick() { return S.form.fulfil === 'pickup' && PICK.on && PICK.branches.length > 0; }
+  function fulfilHtml() {
+    if (!PICK.on || !PICK.branches.length) return '';
+    var p = S.form.fulfil === 'pickup';
+    return '<div class="when"><span class="lbl">' + T('طريقة الاستلام', 'How to get it') + '</span><div class="opts" role="radiogroup" aria-label="' + T('طريقة الاستلام', 'How to get it') + '">' +
+      '<label><input type="radio" name="ful" value="delivery"' + (p ? '' : ' checked') + '>' + T('توصيل للبيت', 'Home delivery') + '<small>' + T('نوصله لعنوانك', 'To your address') + '</small></label>' +
+      '<label><input type="radio" name="ful" value="pickup"' + (p ? ' checked' : '') + '>' + T('استلام من الفرع', 'Branch pickup') + '<small>' + T('بيك أب من الفرع اللي تختاره', 'From the branch you choose') + '</small></label></div></div>';
+  }
+  function branchHtml() {
+    return '<div class="f"><label for="f-branch">' + T('الفرع', 'Branch') + '</label><select id="f-branch" required><option value="">' + T('اختار الفرع', 'Choose branch') + '</option>' +
+      PICK.branches.map(function (b) { return '<option value="' + esc(b.id) + '"' + (b.id === S.form.branch ? ' selected' : '') + '>' + esc(T(b.ar, b.en || b.ar)) + '</option>'; }).join('') + '</select></div>';
+  }
+  async function submit(e) {
+    e.preventDefault(); readForm();
+    var v = S.form, err = $('err');
+    var phone = v.phone.replace(/[^\d]/g, '').replace(/^965(?=\d{8}$)/, '');
+    var pick = isPick();
+    if (!v.name || (pick ? !v.branch : (!v.gov || !v.area || !v.block || !v.street || !v.house))) { err.textContent = pick ? T('اختار الفرع اللي بتستلم منه.', 'Choose the branch to pick up from.') : T(ERR.bad_address[0], ERR.bad_address[1]); return; }
+    if (!/^[24569]\d{7}$/.test(phone)) { err.textContent = T(ERR.bad_phone[0], ERR.bad_phone[1]); return; }
+    if (v.when_type === 'scheduled' && (!v.when_day || !slotOk(v.when_day, Number(v.when_slot)))) { err.textContent = T(ERR.bad_time[0], ERR.bad_time[1]); renderCart(); return; }
+    err.textContent = ''; $('send').disabled = true; $('send').textContent = T('جاري الإرسال…', 'Sending…');
+    var items = Object.keys(S.cart).filter(function (k) { return S.cart[k] > 0 && BYID[k]; }).map(function (k) { return { recipe_id: k, qty: S.cart[k] }; });
+    var online = /^tap:/.test(v.pay);
+    if (!payOpts().some(function (x) { return x[0] === v.pay; })) { err.textContent = T('اختار طريقة الدفع.', 'Choose how to pay.'); $('send').disabled = false; $('send').innerHTML = T('أرسل الطلب', 'Place order') + ' · <span class="num">' + kd(total()) + '</span>'; renderCart(); return; }
+    var res = await placeOrder({ p: { name: v.name, phone: phone, governorate: (govOf(v.gov) || {}).ar || null, lat: v.lat || null, lng: v.lng || null, area: v.area, block: v.block, street: v.street, house: v.house, notes: v.notes,
+      fulfil: pick ? 'pickup' : 'delivery', branch_id: pick ? v.branch : null, pay: online ? 'tap' : v.pay, pay_method: online ? v.pay.slice(4) : null, lang: S.lang, items: items, bezat: (window.BZ && window.BZ.use && window.BZ.use()) || null, ref_code: (v.ref || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase() || null,
+      when_type: v.when_type, when_at: v.when_type === 'scheduled' && v.when_day ? slotTime(v.when_day, Number(v.when_slot)).toISOString() : null } });
+    if (res.error) {
+      var code = (res.error.message || '').trim(), m = ERR[code];
+      if (code === 'login') { SESS = null; ME = null; S.step = 'login'; renderCart(); return; }
+      err.textContent = m ? T(m[0], m[1]) : T('الطلب ما انرسل. تأكد من النت وجرّب مرة ثانية.', 'The order was not sent. Check your connection and try again.');
+      $('send').disabled = false; $('send').innerHTML = T('أرسل الطلب', 'Place order') + ' · <span class="num">' + kd(total()) + '</span>';
+      return;
+    }
+    S.last = { no: res.data.no, total: res.data.total, phone: phone, wt: res.data.delivery_type, wa: res.data.deliver_at, pay: res.data.pay, token: res.data.token, pk: res.data.fulfil === 'pickup' ? res.data.pickup_branch : null, ps: online ? 'pending' : null, at: Date.now() };
+    try { localStorage.setItem('lcv-last-cart', JSON.stringify(S.cart)); localStorage.removeItem('lcv-ref'); S.form.ref = ''; saveForm(); } catch (e) {}
+    S.cart = {}; saveCart(); S.step = 'done';
+    try { localStorage.setItem('lcv-last-order', JSON.stringify(S.last)); } catch (e) {}
+    if (online) S.paying = true;
+if (SESS && ME && !ME.linked && !online) autoLink().then(function (ok) { if (ok) { MYO = null; loadOrders(); } });
+    renderGrid(); renderCart();
+    if (online && res.data.tap_url) { location.href = res.data.tap_url; return; }
+    if (online) goPay();
+  }
+  // online payment: open Tap's page for this order; the order itself is already saved
+  async function goPay() {
+    var L = S.last; if (!L || !L.token) return;
+    S.paying = true; renderCart();
+    var r = await sb.functions.invoke('vacuum-tap', { body: { action: 'create', no: L.no, token: L.token, lang: S.lang } });
+    if (r.data && r.data.url) { location.href = r.data.url; return; }
+    S.paying = false; L.payErr = true; renderCart();
+  }
+  // back from Tap: ask our server (which asks Tap) whether it was paid
+  async function checkPaid(no, token) {
+    S.last = S.last && S.last.no === no ? S.last : (function () { try { var x = JSON.parse(localStorage.getItem('lcv-last-order') || 'null'); return x && x.no === no ? x : null; } catch (e) { return null; } })() || { no: no, token: token, pay: 'tap' };
+    S.last.token = token; S.last.ps = 'checking'; S.step = 'done'; document.body.classList.add('open'); renderCart();
+    var r = await sb.functions.invoke('vacuum-tap', { body: { action: 'verify', no: no, token: token } });
+    var st = r.data && r.data.pay_status;
+    if (!st || S.last.total == null) { var q = await sb.rpc('vacuum_order_status', { p_no: no, p_token: token }); if (q.data) { st = st || q.data.pay_status; S.last.total = q.data.total; if (q.data.pay) S.last.pay = q.data.pay; S.last.wt = q.data.delivery_type; S.last.wa = q.data.deliver_at; } }
+    S.last.ps = st || 'pending'; S.last.payErr = false;
+    try { localStorage.setItem('lcv-last-order', JSON.stringify(S.last)); } catch (e) {}
+    renderCart();
+  }
+
+  /* ---------- customer sign-in ---------- */
+  var GOOG = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  var APPL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>';
+  function loginOn() { return !!(LOGIN.google || LOGIN.apple); }
+  // what comes after "Checkout": sign in (when required), link the phone (signed in but new to us), or the form
+  function nextStep() {
+    if (LOGIN.required && !SESS) return 'login';
+    if (SESS && ME && !ME.linked && !S.linkSkip) return 'link';
+    return 'form';
+  }
+  function firstName(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
+// guest orders -> account (2026-11-18): Arabic digits, order number with or without "V", clear errors, same-device auto-link
+function asciiDigits(s) { return String(s || '').replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }).replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x6F0); }); }
+function normPhone(s) { return asciiDigits(s).replace(/[^\d]/g, '').replace(/^965(?=\d{8}$)/, ''); }
+function normNo(s) { var d = asciiDigits(s).replace(/[^\d]/g, ''); return d ? 'V' + d : ''; }
+function linkErr(code, gaveNo) {
+  var m = {
+    need_order_no: gaveNo ? ['رقم الطلب ما يطابق رقم الموبايل. تأكد من الرقمين وجرّب مرة ثانية.', 'That order number does not match this mobile number. Check both and try again.']
+                          : ['اكتب رقم أي طلب سابق عشان نتأكد إن الرقم لك.', 'Enter the number of any past order so we can confirm the mobile is yours.'],
+    taken: ['هالرقم مربوط بحساب ثاني. لو هو رقمك كلمنا على الواتساب ونرتبها لك.', 'This number is linked to another account. If it is yours, message us on WhatsApp and we will sort it out.'],
+    bad_phone: ['رقم الموبايل لازم يكون ٨ أرقام كويتية.', 'Enter an 8-digit Kuwaiti mobile number.'],
+    already_linked: ['حسابك مربوط برقم موبايل ثاني. لو تبي تغيّره كلمنا على الواتساب.', 'Your account is already linked to another mobile number. Message us on WhatsApp to change it.'],
+    too_many: ['محاولات كثيرة. انتظر ساعة وجرّب مرة ثانية، أو كلمنا على الواتساب.', 'Too many attempts. Wait an hour and try again, or message us on WhatsApp.']
+  }[code] || ['صار خطأ، جرّب مرة ثانية.', 'Something went wrong, please try again.'];
+  return T(m[0], m[1]);
+}
+function toast(msg) {
+  var t = $('lcvToast');
+  if (!t) { t = document.createElement('div'); t.id = 'lcvToast'; t.className = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('on'); }, 5000);
+}
+// this phone placed a guest order (number + mobile saved at checkout) and the customer is now signed in: link it, once.
+// Only data this device saved itself is used, never a phone number alone; the server still checks the order belongs to that mobile.
+var AUTOLINK_BUSY = false;
+async function autoLink() {
+  if (AUTOLINK_BUSY || !SESS || !ME || ME.linked) return false;
+  var lo = null; try { lo = JSON.parse(localStorage.getItem('lcv-last-order') || 'null'); } catch (e) {}
+  if (!lo || !lo.no || !lo.phone || !lo.at || Date.now() - lo.at > 30 * 864e5) return false;
+  var key = ((SESS.user && SESS.user.id) || '') + '|' + lo.no;
+  try { if (localStorage.getItem('lcv-autolink') === key) return false; } catch (e) {}
+  AUTOLINK_BUSY = true;
+  try {
+    var r = await au.rpc('vacuum_link_confirm', { p_phone: normPhone(lo.phone), p_name: (ME && ME.name) || null, p_order_no: normNo(lo.no) });
+    if (r && !r.error) { try { localStorage.setItem('lcv-autolink', key); } catch (e) {} }
+    var d = (r && r.data) || {};
+    if (r && !r.error && d.ok && d.me) {
+      ME = d.me; prefill(true); renderAcct();
+      toast(T('ربطنا طلبك ' + lo.no + ' بحسابك ✅', 'We linked your order ' + lo.no + ' to your account ✅'));
+      return true;
+    }
+  } catch (e) {} finally { AUTOLINK_BUSY = false; }
+  return false;
+}
+// "My orders" for a signed-in customer who is not linked yet: ask for mobile + order number right there
+function linkBoxHtml() {
+  if (!SESS || !ME) return '';
+  if (ME.linked) {
+    return (MYO && !MYO.err && !MYO_LOADING && !(MYO.orders || []).length) ? '<div class="note">' + T('طلبت قبل برقم موبايل ثاني؟ كلمنا على الواتساب ونربط طلباتك بحسابك.', 'Ordered before with a different mobile number? Message us on WhatsApp and we will link those orders to your account.') + '</div>' : '';
+  }
+  var L = S.olink || {};
+  return '<div class="lk"><b>' + T('طلبت قبل؟ اكتب رقمك ورقم الطلب عشان طلباتك تطلع هني', 'Ordered before? Enter your mobile and order number so your orders show up here') + '</b>' +
+    '<div class="two"><div class="f"><label for="ol-phone">' + T('رقم الموبايل', 'Mobile number') + '</label><input id="ol-phone" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="9xxxxxxx" value="' + esc(L.phone || S.form.phone || '') + '"></div>' +
+    '<div class="f"><label for="ol-no">' + T('رقم الطلب', 'Order number') + '</label><input id="ol-no" dir="ltr" autocomplete="off" placeholder="V1234" value="' + esc(L.no || '') + '"></div></div>' +
+    '<div class="err" id="olErr" role="alert">' + esc(L.msg || '') + '</div>' +
+    '<button class="go or" type="button" id="olGo">' + T('اربط طلباتي', 'Link my orders') + '</button></div>';
+}
+async function olGo() {
+  var pv = $('ol-phone').value, nv = $('ol-no').value, ph = normPhone(pv), no = normNo(nv);
+  S.olink = { phone: pv.trim(), no: nv.trim(), msg: '' };
+  if (!/^[24569]\d{7}$/.test(ph)) { S.olink.msg = linkErr('bad_phone'); renderCart(); return; }
+  if (!no) { S.olink.msg = linkErr('need_order_no', false); renderCart(); return; }
+  $('olGo').disabled = true; $('olGo').textContent = T('لحظة…', 'One moment…');
+  var r; try { r = await au.rpc('vacuum_link_confirm', { p_phone: ph, p_name: (ME && ME.name) || null, p_order_no: no }); } catch (e) { r = { error: e }; }
+  var d = (r && r.data) || {};
+  if (!r || r.error || !d.ok) { S.olink.msg = linkErr(d.error || 'server', true); renderCart(); return; }
+  ME = d.me; S.olink = null; S.form.phone = ph; prefill(true); renderAcct(); MYO = null; renderCart();
+  await loadOrders(); renderCart(); loadReco();
+  toast(T('تم ✅ ربطنا طلباتك بحسابك', 'Done ✅ your orders are now linked to your account'));
+}
+
+  function renderAcct() {
+    var b = $('acctBtn'); if (!b) return;
+    if (!SESS && !loginOn()) { b.hidden = true; return; }
+    b.hidden = false;
+    b.textContent = SESS ? '👤 ' + (firstName(ME && ME.name) || T('حسابي', 'Account')) : T('تسجيل الدخول', 'Sign in');
+  }
+  function whoHtml() {
+    if (!SESS) return loginOn() && !INAPP ? '<div class="who"><span>' + T('سجّل دخولك ونحفظ عنوانك للمرة الجاية.', 'Sign in and we save your address for next time.') + '</span><button class="linkbtn" type="button" id="goLogin">' + T('تسجيل الدخول', 'Sign in') + '</button></div>' : '';
+    return '<div class="who"><span>' + T('مسجّل باسم ', 'Signed in as ') + '<b>' + esc((ME && (ME.name || ME.email)) || (SESS.user && SESS.user.email) || '') + '</b></span>' +
+      '<button class="linkbtn" type="button" id="goOrders">' + T('طلباتي', 'My orders') + '</button> <button class="linkbtn" type="button" id="signOut">' + T('خروج', 'Sign out') + '</button></div>';
+  }
+  var MYO = null, MYO_LOADING = false;
+  function stWord(o) {
+    var m = { 'new': ['استلمنا طلبك', 'Order received'], prep: ['قاعدين نجهزه', 'Being prepared'], done: ['تم التسليم', 'Delivered'], cancel: ['ملغي', 'Cancelled'] }[o.status] || [o.status, o.status];
+    return T(m[0], m[1]);
+  }
+  function fmtDT(iso) { if (!iso) return ''; var d = new Date(new Date(iso).getTime() + 3 * 3600 * 1000); var two = function (n) { return String(n).padStart(2, '0'); };
+    return d.getUTCDate() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCFullYear() + ' ' + two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()); }
+  async function loadOrders() {
+    if (!SESS) { MYO = null; return; }
+    MYO_LOADING = true;
+    try { var r = await au.rpc('vacuum_my_orders'); MYO = r.error ? { err: true } : (r.data || { orders: [] }); } catch (e) { MYO = { err: true }; }
+    MYO_LOADING = false;
+  }
+  function ordersHtml() {
+    var h = '<div class="myo"><h3 style="margin:0">' + T('طلباتي', 'My orders') + '</h3>';
+    if (!SESS) return h + '<p>' + T('سجّل دخولك عشان تشوف طلباتك.', 'Sign in to see your orders.') + '</p></div>';
+    h += linkBoxHtml();
+if (MYO && MYO.notice) h += '<div class="note">' + esc(T(MYO.notice.ar || MYO.notice.en, MYO.notice.en || MYO.notice.ar)) + '</div>';
+    if (!MYO || MYO_LOADING) h += '<p class="meta">' + T('جاري التحميل…', 'Loading…') + '</p>';
+    else if (MYO.err) h += '<p class="meta">' + T('ما قدرنا نجيب طلباتك، جرّب تحديث.', 'Could not load your orders, try refresh.') + '</p>';
+    else if (!(MYO.orders || []).length) h += '<p class="meta">' + T('ما عندك طلبات للحين.', 'No orders yet.') + '</p>';
+    else h += MYO.orders.map(function (o) {
+      var when = o.fulfil === 'pickup' ? T('استلام من فرع ', 'Pickup at ') + esc(o.pickup_branch || '') : T('التوصيل: ', 'Delivery: ') + esc(fmtDT(o.deliver_at));
+      return '<div class="oc"><div class="oh"><span class="ono num">' + esc(o.no) + '</span><span class="st' + (o.status === 'cancel' ? ' cancel' : '') + '">' + esc(stWord(o)) + '</span>' +
+        (o.pay_status === 'paid' ? '<span class="paid">' + T('مدفوع ✓', 'Paid ✓') + '</span>' : '') + '</div>' +
+        '<div class="meta">' + T('تاريخ الطلب: ', 'Ordered: ') + '<span class="num">' + esc(fmtDT(o.created_at)) + '</span><br>' + when + '</div>' +
+        '<ul>' + (o.items || []).map(function (i) { return '<li>' + esc(T(i.ar || i.en, i.en || i.ar)) + (i.size ? ' <span class="num">(' + esc(i.size) + T(' جم', ' g') + ')</span>' : '') + ' × <span class="num">' + i.qty + '</span>' +
+          (i.gift ? ' 🎁' : ' — <span class="num">' + kd(Number(i.price) * i.qty) + '</span>') + '</li>'; }).join('') + '</ul>' +
+        (Number(o.discount) > 0 ? '<div class="meta">' + T('وفّرت مع الكمية: ', 'Quantity saving: ') + '<span class="num">-' + kd(Number(o.discount)) + '</span></div>' : '') +
+        (Number(o.delivery_fee) > 0 ? '<div class="meta">' + T('التوصيل: ', 'Delivery fee: ') + '<span class="num">' + kd(Number(o.delivery_fee)) + '</span></div>' : '') +
+        '<div class="tot"><span>' + T('الإجمالي', 'Total') + '</span><span class="num">' + kd(Number(o.total)) + ' ' + T('د.ك', 'KD') + '</span></div></div>';
+    }).join('');
+    h += '<div class="bar2"><button class="linkbtn" type="button" id="myoRefresh">↻ ' + T('تحديث', 'Refresh') + '</button>' +
+      (count() ? '<button class="linkbtn" type="button" id="myoBack">' + T('رجوع للسلة', 'Back to cart') + '</button>' : '') +
+      '<button class="linkbtn" type="button" id="signOut">' + T('خروج', 'Sign out') + '</button></div></div>';
+    return h;
+  }
+  function bindOrders() {
+    if ($('olGo')) $('olGo').onclick = olGo;
+if ($('myoRefresh')) $('myoRefresh').onclick = async function () { MYO = null; renderCart(); await loadOrders(); renderCart(); };
+    if ($('myoBack')) $('myoBack').onclick = function () { S.step = 'cart'; renderCart(); };
+    if ($('signOut')) $('signOut').onclick = function () { signOut(); };
+  }
+  function loginHtml() {
+    var why = LOGIN.required ? T('سجّل دخولك عشان نكمّل طلبك، ونحفظ عنوانك وطلباتك للمرة الجاية.', 'Sign in to place your order. We save your address and orders for next time.')
+                             : T('سجّل دخولك عشان نحفظ عنوانك وطلباتك. أو كمّل بدون تسجيل.', 'Sign in so we save your address and orders. Or continue as a guest.');
+    if (INAPP) return '<div class="auth"><h3>' + T('تسجيل الدخول', 'Sign in') + '</h3><p>' + why + '</p>' +
+      '<div id="waBox"></div><div class="wlg-or">' + T('أو', 'or') + '</div>' +
+      '<p>' + T('جوجل ما يسمح بتسجيل الدخول من داخل ' + INAPP + '. افتح الصفحة في ' + (IOS ? 'Safari' : 'Chrome') + ' وسلتك بتكون موجودة.', 'Google does not allow sign-in inside ' + INAPP + '. Open the page in ' + (IOS ? 'Safari' : 'Chrome') + ' and your cart comes with you.') + '</p>' +
+      '<a class="go or" style="display:block;text-align:center;text-decoration:none" href="' + openOutside() + '">' + T('افتح في ' + (IOS ? 'Safari' : 'Chrome'), 'Open in ' + (IOS ? 'Safari' : 'Chrome')) + '</a>' +
+      (LOGIN.required ? '' : '<button class="linkbtn" type="button" id="asGuest">' + T('كمّل بدون تسجيل', 'Continue as guest') + '</button>') + '</div>';
+    return '<div class="auth"><h3>' + T('تسجيل الدخول', 'Sign in') + '</h3><p>' + why + '</p>' +
+      '<div id="waBox"></div><div class="wlg-or">' + T('أو', 'or') + '</div>' +
+      (LOGIN.google ? '<button class="sso" type="button" data-sso="google">' + GOOG + T('الدخول بحساب Google', 'Continue with Google') + '</button>' : '') +
+      (LOGIN.apple ? '<button class="sso apple" type="button" data-sso="apple">' + APPL + T('الدخول بحساب Apple', 'Continue with Apple') + '</button>' : '') +
+      '<div class="err" id="authErr" role="alert"></div>' +
+      (LOGIN.required ? '' : '<button class="linkbtn" type="button" id="asGuest">' + T('كمّل بدون تسجيل', 'Continue as guest') + '</button>') +
+      '<div class="small">' + T('بتسجيلك توافق على ', 'By signing in you agree to our ') + '<a href="/privacy/" target="_blank" rel="noopener">' + T('سياسة الخصوصية', 'privacy policy') + '</a>.</div></div>';
+  }
+  function linkHtml() {
+    var L = S.link || {};
+    var ph = L.phone || S.form.phone || '';
+    return '<div class="auth"><h3>' + T('أهلاً ', 'Welcome ') + esc(firstName(ME && ME.name)) + ' 👋</h3>' +
+      '<p>' + T('اكتب رقم موبايلك. لو طلبت منا قبل كذا بنفس الرقم، نجيب عناوينك وطلباتك القديمة على حسابك.', 'Enter your mobile number. If you ordered from us before with it, we bring your saved addresses and past orders to your account.') + '</p>' +
+      '<div class="f"><label for="l-phone">' + T('رقم الموبايل', 'Mobile number') + '</label><input id="l-phone" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="9xxxxxxx" value="' + esc(ph) + '"></div>' +
+      (L.need ? '<div class="f"><label for="l-no">' + T('رقم أي طلب قديم (عشان نتأكد إن الرقم لك)', 'The number of any past order (to confirm the number is yours)') + '</label><input id="l-no" dir="ltr" autocomplete="off" placeholder="V-1234" value=""></div>' : '') +
+      '<div class="err" id="authErr" role="alert">' + esc(L.msg || '') + '</div>' +
+      '<button class="go or" type="button" id="linkGo">' + T('متابعة', 'Continue') + '</button>' +
+      '<button class="linkbtn" type="button" id="linkSkip">' + (L.need ? T('مو متذكر رقم الطلب، كمّل', 'I don\'t remember it, continue') : T('تخطّي', 'Skip')) + '</button>' +
+      '<button class="linkbtn" type="button" id="signOut" style="font-weight:500">' + T('مو أنت؟ خروج', 'Not you? Sign out') + '</button></div>';
+  }
+  function bindAuth() {
+    if ($('waBox') && window.LCVWA) LCVWA.mount($('waBox'), au, { lang: S.lang, onDone: async function () { await loadMe(); S.step = count() ? nextStep() : 'cart'; renderCart(); if (S.step === 'form') tsWarm(); } });
+    document.querySelectorAll('[data-sso]').forEach(function (x) { x.onclick = function () { signIn(x.dataset.sso, x); }; });
+    if ($('asGuest')) $('asGuest').onclick = function () { S.step = 'form'; renderCart(); tsWarm(); };
+    if ($('signOut')) $('signOut').onclick = signOut;
+    if ($('linkSkip')) $('linkSkip').onclick = function () { var p = $('l-phone'); if (p && p.value.trim()) { S.form.phone = p.value.trim(); saveForm(); } S.linkSkip = true; S.step = 'form'; renderCart(); tsWarm(); };
+    if ($('linkGo')) $('linkGo').onclick = linkGo;
+  }
+  async function signIn(provider, btn) {
+    if (btn) btn.disabled = true;
+    try { localStorage.setItem('lcv-after-login', S.step === 'login' || S.step === 'cart' ? (count() ? 'checkout' : '') : ''); } catch (e) {}
+    var r = await au.auth.signInWithOAuth({ provider: provider, options: { redirectTo: 'https://locarbkw.com/vacuum/', queryParams: provider === 'google' ? { prompt: 'select_account' } : undefined } });
+    if (r.error) { if (btn) btn.disabled = false; var e = $('authErr'); if (e) e.textContent = T('تسجيل الدخول ما اشتغل. جرّب مرة ثانية.', 'Sign-in did not work. Please try again.'); }
+  }
+  async function signOut() {
+    try { await au.auth.signOut({ scope: 'local' }); } catch (e) {}
+    SESS = null; ME = null; MYO = null; S.link = null; S.olink = null; S.linkSkip = false; RECO = null; renderReco(); renderAgain(); renderAcct();
+    if (S.step === 'orders') S.step = 'cart';
+    if (S.step === 'form' || S.step === 'link') S.step = nextStep();
+    renderCart();
+  }
+  async function linkGo() {
+    var ph = normPhone($('l-phone').value), no = $('l-no') ? normNo($('l-no').value) : '';
+    S.link = Object.assign(S.link || {}, { phone: ph, msg: '' });
+    if (!/^[24569]\d{7}$/.test(ph)) { S.link.msg = T(ERR.bad_phone[0], ERR.bad_phone[1]); renderCart(); return; }
+    $('linkGo').disabled = true;
+    var r = await au.rpc('vacuum_link_confirm', { p_phone: ph, p_name: (ME && ME.name) || null, p_order_no: no || null });
+    var d = r.data || {};
+    if (r.error || !d.ok) {
+      var e = d.error || 'server';
+      if (e === 'need_order_no') { S.link.need = true; S.link.msg = no ? linkErr(e, true) : ''; }
+      else if (e === 'taken') S.link.msg = linkErr(e);
+      else if (e === 'already_linked') S.link.msg = linkErr(e);
+      else S.link.msg = linkErr(e);
+      renderCart(); return;
+    }
+    ME = d.me; S.form.phone = ph; S.link = null; prefill(true); renderAcct(); S.step = count() ? 'form' : 'cart'; renderCart(); if (count()) tsWarm();
+  }
+  // fill the checkout form from the account: name, phone, and the last used address (only fields that are still empty)
+  function prefill(force) {
+    if (!ME) return;
+    var f = S.form;
+    if (!f.name && ME.name) f.name = ME.name;
+    if (ME.linked) {
+      if (!f.phone || force) f.phone = ME.phone;
+      var a = (ME.addresses || [])[0], g = a && KW.filter(function (x) { return x.ar === a.governorate; })[0];
+      if (a && !f.block && !f.street && !f.house) {
+        if (g) f.gov = g.k;
+        if (g && g.areas.some(function (x) { return x[0] === a.area; })) f.area = a.area;
+        f.block = a.block || ''; f.street = a.street || ''; f.house = a.house || '';
+        if (a.lat && a.lng) { f.lat = a.lat; f.lng = a.lng; }
+      }
+    }
+    saveForm();
+  }
+  async function loadMe() {
+    var s = null; try { s = (await au.auth.getSession()).data.session; } catch (e) {}
+    SESS = s;
+    if (!s) { ME = null; renderAcct(); return; }
+    var r = await au.rpc('vacuum_me');
+    ME = r.data || { linked: false, email: s.user && s.user.email };
+if (ME && !ME.linked) await autoLink();
+    prefill(false); renderAcct(); loadReco();
+    loadOrders().then(function () {
+      var seen = false; try { seen = sessionStorage.getItem('lcv-notice') === '1'; } catch (e) {}
+      if (MYO && MYO.notice && !seen && S.step !== 'done') { try { sessionStorage.setItem('lcv-notice', '1'); } catch (e) {} S.step = 'orders'; document.body.classList.add('open'); }
+      if (S.step === 'orders') renderCart();
+    });
+  }
+  async function authBoot() {
+    if (authBoot.done) return; authBoot.done = true;
+    var back = /[?&]code=/.test(location.search) || /access_token=|error_description=/.test(location.hash);
+    await loadMe();
+    if (back) {
+      try { var u = new URL(location.href); u.searchParams.delete('code'); history.replaceState(null, '', u.pathname + (u.search || '')); } catch (e) {}
+      var after = ''; try { after = localStorage.getItem('lcv-after-login') || ''; localStorage.removeItem('lcv-after-login'); } catch (e) {}
+      if (!SESS && /error/.test(location.hash + location.search)) { S.step = 'login'; document.body.classList.add('open'); renderCart(); var e = $('authErr'); if (e) e.textContent = T('تسجيل الدخول ما اكتمل. جرّب مرة ثانية.', 'Sign-in was not completed. Please try again.'); return; }
+      if (SESS && after === 'checkout' && count()) { S.step = nextStep(); document.body.classList.add('open'); }
+else if (SESS && ME && !ME.linked && S.step !== 'done') { S.step = 'orders'; document.body.classList.add('open'); loadOrders().then(renderCart); }
+    }
+    renderCart();
+    au.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') { SESS = null; ME = null; RECO = null; renderReco(); renderAgain(); renderAcct(); } });
+  }
+  $('acctBtn').onclick = function () {
+    if (SESS) { location.href = '/vacuum/me/'; return; }
+    else S.step = 'login';
+    document.body.classList.add('open'); renderCart();
+  };
+
+  function setLang(l) {
+    S.lang = l; document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('.langBtn').forEach(function (b) { b.textContent = l === 'ar' ? 'English' : 'عربي'; });
+    document.title = l === 'ar' ? 'لو كارب برودكتس آند فاكيوم' : 'LoCarb Products & Vacuum';
+    try { localStorage.setItem('lcv-lang', l); } catch (e) {}
+    renderGrid(); renderCart(); renderAcct();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.classList.contains('langBtn')) { setLang(S.lang === 'ar' ? 'en' : 'ar'); return; }
+    if (t.dataset.flip) { if (t.dataset.nf) return; var f = t.dataset.flip; S.flipped[f] = !S.flipped[f]; t.setAttribute('aria-pressed', S.flipped[f] ? 'true' : 'false');
+      t.querySelector('.flip-tag').textContent = S.flipped[f] ? T('رجوع للصورة', 'Back to photo') : T('القيم الغذائية', 'Nutrition'); return; }
+    if (t.dataset.size) { var p = t.dataset.size.split('|'); S.size[p[0]] = p[1]; renderGrid(); return; }
+    if (t.dataset.inc) { if (!t.dataset.tog && BYID[t.dataset.inc]) LASTADD = BYID[t.dataset.inc].meal.key; if (S.step === 'done') S.step = 'cart'; var b0 = S.cart[t.dataset.inc] || 0; S.cart[t.dataset.inc] = Math.min(100, b0 + 1); saveCart(); if (!t.dataset.tog && quickQty(t.dataset.inc, b0)) return; renderGrid(); if (S.step === 'form') readForm(); renderCart(); return; }
+    if (t.dataset.dec) { var k = t.dataset.dec, b1 = S.cart[k] || 0; S.cart[k] = Math.max(0, b1 - 1); if (S.cart[k] && quickQty(k, b1)) { saveCart(); return; } if (!S.cart[k]) delete S.cart[k]; saveCart(); renderGrid(); if (S.step === 'form') readForm(); renderCart(); return; }
+    if (t.dataset.f) { S.filter = t.dataset.f; document.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.f === S.filter ? 'true' : 'false'); }); renderGrid(); return; }
+  });
+  $('openCart').onclick = function () { document.body.classList.add('open'); };
+  $('close').onclick = $('scrim').onclick = function () { document.body.classList.remove('open'); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.body.classList.remove('open'); });
+
+  setLang(S.lang);
+  (async function load() {
+    sb.rpc('vacuum_public_config').then(function (c) { if (c.data) { PAY = { cash: c.data.cash !== false, tap: !!c.data.tap, methods: c.data.methods || [] }; if (c.data.pickup) PICK = { on: !!c.data.pickup.on, branches: c.data.pickup.branches || [] }; if (c.data.delivery) { DLV = Object.assign(DLV, c.data.delivery); SLOTS = DLV.windows.map(function (w) { return w[0]; }); } MINO = Number(c.data.min_order) || 0; if (c.data.login) LOGIN = Object.assign(LOGIN, c.data.login); renderAcct(); if (S.step === 'form') readForm(); renderCart(); } });
+    authBoot(); loadPop();
+    var r = await (window.__lcvMenuP || (window.__lcvMenuP = Promise.resolve(sb.rpc('vacuum_menu')))); if (r.error || !Array.isArray(r.data)) window.__lcvMenuP = null;
+    if (r.error || !Array.isArray(r.data)) {
+      $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">' + T('المنيو ما تحمّل. ', 'The menu did not load. ') + '<button class="linkbtn" type="button" id="retry">' + T('حاول مرة ثانية', 'Try again') + '</button></div>';
+      $('retry').onclick = function () { $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">' + T('جاري تحميل المنيو…', 'Loading the menu…') + '</div>'; load(); };
+      return;
+    }
+    var qs = new URLSearchParams(location.search), pn = qs.get('paid'), pt = qs.get('t'), qc = qs.get('c');
+    if (qc) {
+      try {
+        var cc = JSON.parse(decodeURIComponent(escape(atob(qc.replace(/-/g, '+').replace(/_/g, '/')))));
+        if (cc && typeof cc === 'object') { S.cart = {}; Object.keys(cc).forEach(function (k) { var n = Math.floor(Number(cc[k])); if (/^[0-9a-f-]{36}$/i.test(k) && n > 0) S.cart[k] = Math.min(100, n); }); saveCart(); }
+      } catch (e) {}
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
+    await Promise.race([loadPop(), new Promise(function (ok) { setTimeout(ok, 700); })]);
+    buildMenu(r.data); renderGrid(); renderCart(); authBoot();
+    if (pn && pt) { try { history.replaceState(null, '', location.pathname); } catch (e) {} checkPaid(pn, pt); }
+    else {
+      try {
+        var lo = JSON.parse(localStorage.getItem('lcv-last-order') || 'null');
+        if (lo && lo.pay === 'tap' && lo.ps !== 'paid' && lo.token && lo.at && Date.now() - lo.at < 60 * 60 * 1000) {
+          sb.rpc('vacuum_order_status', { p_no: lo.no, p_token: lo.token }).then(function (q) {
+            if (q.data && q.data.status !== 'cancel') checkPaid(lo.no, lo.token);
+            else { try { localStorage.removeItem('lcv-last-order'); } catch (e) {} }
+          });
+        }
+      } catch (e) {}
+    }
+  })();
+})();
+</script>
+<script>window.VB_MAN = "vac-man-pouch-b";</script>
+<script src="/vacuum/slides.js?v=2"></script>
+<script src="/vacuum/deals.js?v=15"></script>
+<script src="/vacuum/bezat.js?v=7"></script>
+<script src="/vacuum/look.js?v=2"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/vacuum/sw.js', { scope: '/vacuum/' }).catch(function () {});</script>
+</body>
+</html>

@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="محادثات لوكارب">
+<title>المحادثات · LoCarb</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="apple-touch-icon" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* LoCarb's own customer-service inbox (owners first). Phone-first, works as a home-screen app on iPhone. Same dark brand look as the portal. */
+  :root { --ink:#16190F; --ink-2:#20251A; --ink-3:#2A3022; --orange:#FF7700; --fg:#F4F6EE; --fg-soft:rgba(244,246,238,.7); --fg-faint:rgba(244,246,238,.45);
+    --line:rgba(244,246,238,.12); --ok:#57C46B; --warn:#FFB547; --bad:#FF6B5B; --ig:#D6457A; --wa:#2FB06B;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; color-scheme:dark; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; } [hidden] { display:none !important; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--ink); color:var(--fg); font-family:var(--body); font-size:15px; line-height:1.5; overscroll-behavior:none; }
+  button, input, textarea { font:inherit; color:inherit; } button { background:none; border:0; cursor:pointer; padding:0; }
+  :focus-visible { outline:3px solid var(--orange); outline-offset:2px; border-radius:10px; }
+  h1, h2 { margin:0; font-family:var(--display); font-weight:400; } p { margin:0; }
+  .soft { color:var(--fg-soft); font-size:.9rem; } .faint { color:var(--fg-faint); font-size:.78rem; }
+  .input { width:100%; padding:12px 14px; border-radius:14px; background:var(--ink); border:1px solid var(--line); font-size:16px; }
+  .ltr { direction:ltr; text-align:left; }
+  .btn { padding:12px 16px; border-radius:14px; background:var(--orange); color:#fff; font-weight:700; text-align:center; }
+  .btn:disabled { opacity:.55; } .ghost { padding:8px 12px; border-radius:12px; border:1px solid var(--line); font-weight:600; font-size:.85rem; }
+  .err { color:var(--bad); font-size:.88rem; }
+  .gate { min-height:100dvh; display:grid; place-items:center; padding:20px; }
+  .card { background:var(--ink-2); border:1px solid var(--line); border-radius:22px; padding:24px; display:grid; gap:12px; width:100%; max-width:380px; }
+
+  /* layout: list + chat side by side on wide screens, one at a time on phones */
+  #s-app { height:100dvh; display:grid; grid-template-columns:minmax(300px, 380px) 1fr; }
+  .pane { display:flex; flex-direction:column; min-height:0; height:100dvh; }
+  #list-pane { border-inline-end:1px solid var(--line); }
+  @media (max-width:760px) { #s-app { grid-template-columns:1fr; } #s-app.open #list-pane { display:none; } #s-app:not(.open) #chat-pane { display:none; } }
+  .bar { padding:max(10px, env(safe-area-inset-top)) 12px 10px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); background:var(--ink); }
+  .bar img { width:34px; height:34px; border-radius:10px; background:#fff; padding:3px; }
+  .bar .t { flex:1; min-width:0; } .bar .t b { display:block; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .icon { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; border:1px solid var(--line); font-size:1.05rem; flex:none; }
+  .tools { padding:10px 12px; display:grid; gap:8px; border-bottom:1px solid var(--line); }
+  .filters { display:flex; gap:6px; overflow-x:auto; }
+  .filters button { padding:6px 12px; border-radius:99px; border:1px solid var(--line); white-space:nowrap; font-weight:600; font-size:.82rem; }
+  .filters button[aria-pressed="true"] { background:var(--fg); color:var(--ink); }
+  .banner { margin:10px 12px 0; padding:10px 12px; border-radius:14px; background:var(--ink-3); border:1px solid var(--line); font-size:.85rem; display:flex; gap:10px; align-items:center; justify-content:space-between; }
+  #list { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .chat { width:100%; display:flex; gap:10px; padding:12px; border-bottom:1px solid var(--line); text-align:start; align-items:flex-start; }
+  .chat[aria-current="true"] { background:var(--ink-3); }
+  .av { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-weight:700; flex:none; position:relative; background:var(--ink-3); }
+  .av .ch { position:absolute; bottom:-2px; inset-inline-end:-2px; width:18px; height:18px; border-radius:50%; font-size:.6rem; display:grid; place-items:center; color:#fff; border:2px solid var(--ink); }
+  .ch.ig { background:var(--ig); } .ch.wa { background:var(--wa); }
+  .chat .mid { flex:1; min-width:0; } .chat .mid b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chat .pv { color:var(--fg-soft); font-size:.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chat .side { display:grid; gap:4px; justify-items:end; flex:none; }
+  .badge { min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:var(--orange); color:#fff; font-size:.72rem; font-weight:700; display:grid; place-items:center; }
+  .tag { font-size:.68rem; padding:1px 7px; border-radius:99px; border:1px solid var(--line); color:var(--fg-soft); white-space:nowrap; }
+  .tag.warn { border-color:var(--warn); color:var(--warn); } .tag.bad { border-color:var(--bad); color:var(--bad); }
+
+  #msgs { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:6px; -webkit-overflow-scrolling:touch; }
+  .m { max-width:85%; padding:8px 12px; border-radius:16px; white-space:pre-wrap; word-wrap:break-word; font-size:.95rem; }
+  .m small { display:block; color:var(--fg-faint); font-size:.68rem; margin-top:3px; }
+  .m.customer { align-self:flex-start; background:var(--ink-3); border-end-start-radius:4px; }
+  .m.team, .m.agent, .m.auto { align-self:flex-end; background:#3B4A26; border-end-end-radius:4px; }
+  .m.bot { align-self:flex-end; background:#22344A; border-end-end-radius:4px; }
+  .m.note { align-self:center; background:#4A3F1A; font-size:.82rem; }
+  .m img { max-width:100%; border-radius:10px; display:block; }
+  .day { align-self:center; font-size:.72rem; color:var(--fg-faint); padding:4px 0; }
+  .composer { border-top:1px solid var(--line); padding:8px 10px max(8px, env(safe-area-inset-bottom)); display:grid; gap:6px; background:var(--ink); }
+  .composer .row { display:flex; gap:8px; align-items:flex-end; }
+  .composer textarea { flex:1; resize:none; min-height:44px; max-height:160px; padding:10px 12px; border-radius:16px; background:var(--ink-2); border:1px solid var(--line); font-size:16px; line-height:1.4; }
+  .send { width:46px; height:46px; border-radius:50%; background:var(--orange); color:#fff; font-size:1.2rem; flex:none; }
+  .send:disabled { opacity:.5; }
+  .hint { font-size:.78rem; color:var(--fg-faint); display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .empty { margin:auto; text-align:center; color:var(--fg-faint); padding:30px; }
+  .toast { position:fixed; bottom:max(80px, calc(env(safe-area-inset-bottom) + 70px)); inset-inline:16px; margin:0 auto; max-width:340px; padding:12px; border-radius:14px; background:var(--fg); color:var(--ink); font-weight:600; text-align:center; z-index:9; }
+  .toast.bad { background:var(--bad); color:#fff; }
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.6); display:grid; place-items:end center; z-index:8; }
+  .sheet .card { max-width:460px; border-radius:22px 22px 0 0; padding-bottom:max(24px, env(safe-area-inset-bottom)); }
+  .icon.muted { background:var(--bad); border-color:var(--bad); color:#fff; }
+  .qr-card { max-height:88dvh; overflow:hidden; display:flex; flex-direction:column; }
+  .qr-list { overflow-y:auto; display:grid; gap:6px; flex:1; min-height:80px; align-content:start; -webkit-overflow-scrolling:touch; }
+  .qr-item { display:flex; gap:6px; align-items:stretch; }
+  .qr-use { flex:1; text-align:start; padding:10px 12px; border-radius:14px; background:var(--ink-3); display:grid; gap:2px; }
+  .qr-use span { color:var(--fg-soft); font-size:.85rem; white-space:pre-wrap; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .qr-use small { color:var(--fg-faint); font-size:.7rem; }
+  .qr-add { display:grid; gap:8px; border-top:1px solid var(--line); padding-top:10px; }
+  .qr-add textarea { resize:vertical; min-height:70px; }
+  .cust { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); background:var(--ink-2); }
+  .tag.ok { border-color:var(--ok); color:var(--ok); }
+  /* Badr 14/11: voice note / image text under the bubble + the ℹ️ customer sheet */
+  .m .ai { display:block; margin-top:6px; padding:6px 9px; border-radius:10px; background:rgba(244,246,238,.08); color:var(--fg-soft); font-size:.86rem; }
+  .info-btn { padding:2px 10px; border-radius:99px; border:1px solid var(--line); font-size:.85rem; margin-inline-start:auto; }
+  .ci-card { max-height:88dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .ci-sec { display:grid; gap:4px; padding:10px 12px; border-radius:14px; background:var(--ink-3); }
+  .ci-sec > b { font-size:.92rem; } .ci-row { display:flex; justify-content:space-between; gap:12px; font-size:.86rem; } .ci-row span:first-child { color:var(--fg-soft); flex:none; } .ci-row span:last-child { text-align:end; }
+  .chips { display:flex; gap:6px; overflow-x:auto; padding:2px 0 4px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chips button { flex:none; padding:7px 13px; border-radius:99px; background:rgba(244,246,238,.07); border:1px solid rgba(244,246,238,.2); color:var(--fg); font-size:.82rem; white-space:nowrap; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+  .chips button:active { background:rgba(255,119,0,.25); border-color:var(--orange); }
+</style>
+<script src="/my/compress-image.js?v=1"></script>
+</head>
+<body>
+<section class="gate" id="s-load"><p class="soft">جاري التحميل…</p></section>
+
+<section class="gate" id="s-login" hidden>
+  <form class="card" id="f-login" novalidate>
+    <h1>المحادثات</h1>
+    <p class="soft">ادخل برقم تليفونك وكلمة السر بتوع البوابة.</p>
+    <input id="phone" class="input ltr" inputmode="tel" autocomplete="username" placeholder="رقم التليفون" aria-label="رقم التليفون">
+    <input id="pw" class="input ltr" type="password" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر">
+    <p class="err" id="login-err" hidden></p>
+    <button class="btn" id="login-btn" type="submit">دخول</button>
+  </form>
+</section>
+
+<section class="gate" id="s-denied" hidden>
+  <div class="card"><h1>مو مسموح</h1><p class="soft">ما عندك صلاحية المحادثات. اطلبها من بدر.</p><button class="btn" id="denied-out" type="button">خروج</button></div>
+</section>
+
+<section class="gate" id="s-push" hidden>
+  <div class="card">
+    <h1>🔔 فعّل الإشعارات</h1>
+    <p class="soft" id="push-text"></p>
+    <button class="btn" id="push-on" type="button">فعّل الإشعارات</button>
+    <p class="err" id="push-err" hidden></p>
+    <button class="ghost" id="push-out" type="button">خروج</button>
+  </div>
+</section>
+
+<div id="s-app" hidden>
+  <div class="pane" id="list-pane">
+    <div class="bar">
+      <img src="https://locarbkw.com/images/lor.png" alt="">
+      <div class="t"><b>المحادثات</b><span class="faint" id="who"></span></div>
+      <button class="icon" id="bell" type="button" aria-label="الإشعارات" title="الإشعارات">🔔</button>
+      <button class="icon" id="out" type="button" aria-label="خروج" title="خروج">⎋</button>
+    </div>
+    <div class="banner" id="install" hidden><span>📲 عشان توصلك الإشعارات على الآيفون: اضغط <b>مشاركة</b> ⬆️ ثم <b>إضافة إلى الشاشة الرئيسية</b>، وافتحها من الأيقونة.</span><button class="ghost" id="install-x" type="button">تمام</button></div>
+    <div class="tools">
+      <input class="input" id="q" type="search" placeholder="دوّر بالاسم أو الرقم…" aria-label="بحث">
+      <div class="filters" id="filters">
+        <button type="button" data-f="all" aria-pressed="true">الكل</button>
+        <button type="button" data-f="wait">مستني رد</button>
+        <button type="button" data-f="ig">إنستجرام</button>
+        <button type="button" data-f="wa">واتساب</button>
+      </div>
+    </div>
+    <div id="list" role="list"><p class="empty">جاري التحميل…</p></div>
+  </div>
+
+  <div class="pane" id="chat-pane">
+    <div class="bar" id="chat-bar" hidden>
+      <button class="icon" id="back" type="button" aria-label="رجوع">→</button>
+      <div class="av" id="c-av"></div>
+      <div class="t"><b id="c-name"></b><span class="faint" id="c-sub"></span></div>
+      <button class="icon" id="c-mute" type="button" aria-label="البوت" title="البوت">🤖</button>
+      <button class="icon" id="c-reload" type="button" aria-label="تحديث">↻</button>
+    </div>
+    <div class="cust" id="c-cust" hidden></div>
+    <div id="msgs"><p class="empty">اختار محادثة من القائمة</p></div>
+    <form class="composer" id="composer" hidden>
+      <div class="hint"><span id="window"></span><span style="display:flex;gap:6px"><button class="ghost" id="qr" type="button">📋 ردود جاهزة</button><button class="ghost" id="suggest" type="button">✨ رد مقترح</button></span></div>
+      <div class="chips" id="chips" hidden></div>
+      <div class="row">
+        <button class="send" id="att" type="button" aria-label="إرسال مرفق" title="صورة · فيديو · ملف · فويس" style="background:var(--ink-3);border:1px solid var(--line)">📎</button>
+<textarea id="text" rows="1" placeholder="اكتب ردك…" aria-label="الرد"></textarea>
+        <button class="send" id="send" type="submit" aria-label="إرسال">➤</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet" id="bell-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="bell-title">
+  <div class="card">
+    <h2 id="bell-title">الإشعارات</h2>
+    <p class="soft" id="bell-text"></p>
+    <button class="btn" id="bell-on" type="button">شغّل الإشعارات على الجهاز ده</button>
+    <button class="ghost" id="bell-test" type="button">ابعت إشعار تجربة</button>
+    <button class="ghost" id="bell-close" type="button">إغلاق</button>
+  </div>
+</div>
+<div class="sheet" id="qr-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="qr-title">
+  <div class="card qr-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="qr-title">📋 الردود الجاهزة</h2><button class="ghost" id="qr-close" type="button">إغلاق</button></div>
+    <input class="input" id="qr-q" type="search" placeholder="دوّر في الردود…" aria-label="بحث في الردود">
+    <div id="qr-list" class="qr-list"></div>
+    <form id="qr-add" class="qr-add" novalidate>
+      <b>➕ رد جاهز جديد (يظهر لكل الفريق)</b>
+      <input class="input" id="qr-t" maxlength="60" placeholder="العنوان، مثلاً: مناطق التوصيل" aria-label="عنوان الرد">
+      <textarea class="input" id="qr-b" rows="3" maxlength="2000" placeholder="نص الرد" aria-label="نص الرد"></textarea>
+      <button class="btn" type="submit" id="qr-save">احفظ الرد</button>
+    </form>
+  </div>
+</div>
+<div class="sheet" id="ci-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="ci-title">
+  <div class="card ci-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="ci-title">ℹ️ بيانات العميل</h2><button class="ghost" id="ci-close" type="button">إغلاق</button></div>
+    <div id="ci-body" style="display:grid;gap:8px"></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var SB_URL = 'https://kuvccaqlyyskuvwoykbs.supabase.co', SB_KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var API = 'https://ismnxzvywbhboxgiiuqh.supabase.co/functions/v1/inbox';
+  var sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = ['s-load', 's-login', 's-denied', 's-push', 's-app'];
+  function show(id) { screens.forEach(function (s) { $(s).hidden = s !== id; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3000); }
+  function ago(iso) { if (!iso) return ''; var m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? 'الحين' : m < 60 ? m + ' د' : m < 1440 ? Math.round(m / 60) + ' س' : Math.round(m / 1440) + ' يوم'; }
+  function hm(iso) { return new Date(iso).toLocaleTimeString('ar-KW', { hour: '2-digit', minute: '2-digit' }); }
+  function dayOf(iso) { return new Date(iso).toLocaleDateString('ar-KW', { weekday: 'long', day: 'numeric', month: 'numeric' }); }
+  function left(min) { if (min == null) return ''; if (min <= 0) return 'انتهت مهلة الـ 24 ساعة'; return min < 60 ? min + ' د' : Math.floor(min / 60) + ' س'; }
+  var WHO = { team: 'الفريق', agent: 'من التطبيق', auto: 'رد آلي', bot: 'البوت 🤖', note: 'ملاحظة داخلية' };
+  var CHATS = [], CUR = null, FILTER = 'all', Q = '', POLL = null, busy = false;
+  var MUTE_API = API + '-mute', MUTED = [], MUTE_OV = {};
+  function d8(x) { return String(x || '').replace(/\D/g, '').slice(-8); }
+  function isMuted(c) { return !!c && (MUTED.indexOf(c.key) > -1 || (c.channel === 'wa' && MUTED.some(function (m) { return !/^(ig|fb)_/.test(m) && d8(m) && d8(m) === d8(c.key); }))); }
+  var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+  async function api(body, url, silent) {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { show('s-login'); return null; }
+    try {
+      var r = await fetch(url || API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify(body) });
+      var j = await r.json().catch(function () { return { error: 'server' }; });
+      if (j.error === 'owners_only') { show('s-denied'); return null; }
+      if (j.error === 'login') { show('s-login'); return null; }
+      if (j.error) { if (!silent) toast(j.error, true); return null; }
+      return j;
+    } catch (e) { if (!silent) toast('مفيش إنترنت؟ جرّب تاني', true); return null; }
+  }
+
+  // Badr 17/11 (push sign-out fix): take this device off the inbox push list: server row first (no login needed), then the browser's own subscription
+  async function dropPush() {
+    var go = async function () {
+      if (!('serviceWorker' in navigator)) return;
+      var reg = await navigator.serviceWorker.getRegistration('./'); if (!reg || !reg.pushManager) return;
+      var sub = await reg.pushManager.getSubscription(); if (!sub) return;
+      try { await fetch('https://ismnxzvywbhboxgiiuqh.supabase.co/functions/v1/inbox?unsub=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }), keepalive: true }); } catch (e) {}
+      try { await sub.unsubscribe(); } catch (e) {}
+    };
+    try { await Promise.race([go(), new Promise(function (r) { setTimeout(r, 4000); })]); } catch (e) {}
+  }
+  async function boot() {
+    show('s-load');
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { dropPush(); return show('s-login'); }   // opened signed-out (e.g. signed out from the portal): no pushes on this device
+    var me = await sb.rpc('my_portal');
+    if (me.error || !me.data) { await dropPush(); await sb.auth.signOut(); return show('s-login'); }
+    var okInbox = me.data.is_owner || (me.data.allowed && (me.data.apps || []).some(function (a) { return a && a.key === 'inbox'; }));
+    if (!okInbox) { dropPush(); return show('s-denied'); }
+    $('who').textContent = me.data.full_name || '';
+    // Badr 14/11: nobody works in the app with notifications off (a customer message must never be missed)
+    if (!(await pushReady())) { showPushGate(); return; }
+    show('s-app');
+    if (isIOS && !standalone && localStorage.getItem('inbox-install-x') !== '1') $('install').hidden = false;
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+    await loadChats();
+    var want = new URLSearchParams(location.search).get('c');
+    if (want) { var c = CHATS.find(function (x) { return x.key === want; }); if (c) openChat(c); }
+    clearInterval(POLL); T_LIST = Date.now(); POLL = setInterval(tick, 4000);
+  }
+  /* ---------- notifications are required ---------- */
+  async function pushReady() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return false;
+    if (Notification.permission !== 'granted') return false;
+    try {
+      var reg = await navigator.serviceWorker.register('sw.js');
+      var sub = await reg.pushManager.getSubscription(); if (!sub) return false;
+      api({ action: 'push_sub', sub: sub.toJSON() });   // keep the server's copy in step with this phone
+      return true;
+    } catch (e) { return false; }
+  }
+  function showPushGate() {
+    var t = $('push-text'), b = $('push-on'); $('push-err').hidden = true; b.hidden = false; b.textContent = 'فعّل الإشعارات';
+    if (isIOS && !standalone) { t.innerHTML = 'التطبيق ما يشتغل إلا والإشعارات شغالة، عشان ما تفوتك رسالة عميل.<br><br>على الآيفون: من Safari اضغط <b>مشاركة ⬆️</b> ثم <b>إضافة إلى الشاشة الرئيسية</b>، وافتح التطبيق من الأيقونة.'; b.hidden = true; }
+    else if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { t.textContent = 'المتصفح ده ما يدعم الإشعارات. افتح التطبيق من Chrome أو Safari (على الآيفون: من أيقونة الشاشة الرئيسية).'; b.hidden = true; }
+    else if (Notification.permission === 'denied') { t.textContent = 'الإشعارات مقفولة للتطبيق ده. افتح إعدادات الجهاز ← الإشعارات ← محادثات لوكارب وشغّلها، وبعدين اضغط الزر تحت.'; b.textContent = 'شغّلتها، كمّل'; }
+    else t.textContent = 'عشان ما تفوتك أي رسالة من عميل، لازم تشغّل الإشعارات قبل ما تدخل. اضغط الزر، ولما الجهاز يسألك اختار «سماح».';
+    show('s-push');
+  }
+  $('push-on').addEventListener('click', async function () {
+    var b = $('push-on'), err = $('push-err'); err.hidden = true;
+    if (Notification.permission === 'denied') { location.reload(); return; }
+    b.disabled = true;
+    try {
+      var perm = await Notification.requestPermission();
+      if (perm !== 'granted') { b.disabled = false; showPushGate(); return; }
+      var reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+      var k = await api({ action: 'push_key' }); if (!k) { b.disabled = false; return; }
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.key) });
+      var j = await api({ action: 'push_sub', sub: sub.toJSON() });
+      b.disabled = false;
+      if (j) { toast('الإشعارات اشتغلت 🔔'); boot(); }
+    } catch (e) { b.disabled = false; err.textContent = 'ما اشتغلت: ' + (e && e.message || e); err.hidden = false; }
+  });
+  $('push-out').addEventListener('click', function () { logout(); });
+
+  // v3 (Badr 14/11, speed): the list every 18 s, the open chat every 8 s (from our DB; Rabt's copy merged every ~30 s), only while the app is on screen, never two at once.
+var T_LIST = 0, T_MSG = 0;
+async function tick(force) {
+if (document.hidden || busy || $('s-app').hidden) return; busy = true;
+try {
+if (force || Date.now() - T_LIST >= 18000) { T_LIST = Date.now(); await loadChats(true); }
+if (CUR && (force || Date.now() - T_MSG >= 8000)) { T_MSG = Date.now(); await loadMsgs(true); }
+} finally { busy = false; }
+}
+
+  /* ---------- list ---------- */
+  async function loadChats(quiet) { var j = await api({ action: 'chats' }); if (!j) return; CHATS = j.chats || []; if (CUR && !document.hidden) CHATS.forEach(function (x) { if (x.id === CUR.id) x.unread = 0; }); if (Array.isArray(j.muted)) MUTED = j.muted; else { var mu = await api({ action: 'list' }, MUTE_API); if (mu) MUTED = mu.muted || []; }
+Object.keys(MUTE_OV).forEach(function (k) { var o = MUTE_OV[k]; if (Date.now() - o.t > 30000) { delete MUTE_OV[k]; return; } MUTED = MUTED.filter(function (m) { return m !== k && !(!/^(ig|fb)_/.test(m) && !/^(ig|fb)_/.test(k) && d8(m) === d8(k)); }); if (o.on) MUTED.push(k); });
+drawList(); if (CUR) { var c = CHATS.find(function (x) { return x.id === CUR.id; }); if (c) { CUR = c; drawHead(); } } }
+  // Badr 17/11: search ALL chats on the server (a number in any format, or a name), not only the loaded list; results open like any chat
+  var SRCH = { q: '', list: [], busy: false }, SRCH_T = null;
+  function qDigits(s) { var d = String(s || '').replace(/[\u0660-\u0669]/g, function (x) { return String(x.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function (x) { return String(x.charCodeAt(0) - 0x06F0); }).replace(/\D/g, '');
+    if (d.indexOf('00') === 0) d = d.slice(2); if (d.indexOf('965') === 0 && d.length >= 7) d = d.slice(3); return d.length >= 4 ? d : ''; }
+  function srchSoon() {
+    clearTimeout(SRCH_T); var q = Q.trim();
+    if (!qDigits(q) && !/[^\s0-9+()\-.]{2,}/.test(q)) { SRCH = { q: '', list: [], busy: false }; return; }
+    SRCH.busy = true;
+    SRCH_T = setTimeout(async function () { var j = await api({ action: 'search', q: q }, null, true); if (Q.trim() !== q) return; SRCH = { q: q, list: (j && j.chats) || [], busy: false }; drawList(); }, 450);
+  }
+  function waiting(c) { return c.preview_from === 'customer'; }
+  function drawList() {
+    var q = Q.trim().toLowerCase();
+    var qd = qDigits(Q);
+    var list = CHATS.filter(function (c) {
+      if (q && String(c.name).toLowerCase().indexOf(q) < 0 && String(c.key).indexOf(q) < 0 && !(qd && String(c.key).indexOf(qd) >= 0)) return false;
+      if (FILTER === 'wait') return waiting(c); if (FILTER === 'ig') return c.channel === 'ig'; if (FILTER === 'wa') return c.channel === 'wa'; return true;
+    });
+    // Badr 17/11: + the server's search results that are not in the loaded list (older chats)
+    if (q && SRCH.q === Q.trim() && SRCH.list.length) { var have = {}, more = 0; list.forEach(function (c) { have[c.key] = 1; });
+      SRCH.list.forEach(function (c) { if (have[c.key]) return; if (FILTER === 'wait' && !waiting(c)) return; if (FILTER === 'ig' && c.channel !== 'ig') return; if (FILTER === 'wa' && c.channel !== 'wa') return;
+        have[c.key] = 1; if (!more++) list.push({ _sep: 1 }); list.push(c); }); }
+    $('list').innerHTML = list.length ? list.map(function (c) {
+      if (c._sep) return '<p class="faint" style="padding:10px 14px 4px;font-size:.8rem">🔎 من كل المحادثات (أقدم)</p>';
+      var tags = '';
+      if (waiting(c)) tags += '<span class="tag warn">مستني رد</span>';
+      if (c.channel === 'ig' && c.ig_left_min != null && c.ig_left_min < 180) tags += '<span class="tag ' + (c.ig_left_min <= 0 ? 'bad' : 'warn') + '">⏳ ' + left(c.ig_left_min) + '</span>';
+      if (c.owner) tags += '<span class="tag">مالك</span>';
+      if (isMuted(c)) tags += '<span class="tag bad">🔇 البوت ساكت</span>';
+      var pv = c.preview ? (c.preview_from === 'bot' ? '🤖 ' : c.preview_from === 'team' ? '✓ ' : '') + c.preview : '';
+      return '<button class="chat" role="listitem" type="button" data-id="' + c.id + '"' + (CUR && CUR.id === c.id ? ' aria-current="true"' : '') + '>' +
+        '<span class="av">' + esc(String(c.name).trim().charAt(0) || '؟') + '<span class="ch ' + c.channel + '">' + (c.channel === 'ig' ? 'IG' : 'W') + '</span></span>' +
+        '<span class="mid"><b>' + esc(c.name) + '</b><span class="pv" style="display:block">' + esc(pv) + '</span><span style="display:flex;gap:4px;margin-top:3px;flex-wrap:wrap">' + tags + '</span></span>' +
+        '<span class="side"><span class="faint">' + ago(c.last_at) + '</span>' + (c.unread ? '<span class="badge">' + c.unread + '</span>' : '') + '</span></button>';
+    }).join('') : '<p class="empty">' + (q && SRCH.busy ? 'بدوّر في كل المحادثات…' : 'مفيش محادثات هنا.') + '</p>';
+    $('list').querySelectorAll('.chat').forEach(function (b) { b.addEventListener('click', function () { var c = CHATS.find(function (x) { return String(x.id) === b.dataset.id; }) || SRCH.list.find(function (x) { return String(x.id) === b.dataset.id; }); if (c) openChat(c); }); });
+  }
+  $('q').addEventListener('input', function () { Q = $('q').value; drawList(); srchSoon(); });
+  $('filters').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () {
+    FILTER = b.dataset.f; $('filters').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); drawList(); }); });
+
+  /* ---------- one chat ---------- */
+  var LAST_SIG = '';
+  function drawHead() {
+    $('c-name').textContent = CUR.name;
+    $('c-av').innerHTML = esc(String(CUR.name).trim().charAt(0) || '؟') + '<span class="ch ' + CUR.channel + '">' + (CUR.channel === 'ig' ? 'IG' : 'W') + '</span>';
+    $('c-sub').textContent = (CUR.channel === 'ig' ? 'إنستجرام' : 'واتساب · +' + CUR.key) + (isMuted(CUR) ? ' · 🔇 البوت ساكت' : ' · 🤖 البوت شغال');
+    var mt = isMuted(CUR); $('c-mute').textContent = mt ? '🔇' : '🤖'; $('c-mute').classList.toggle('muted', mt); $('c-mute').title = mt ? 'البوت ساكت هنا. اضغط عشان يرجع يرد' : 'البوت شغال هنا. اضغط عشان تسكته';
+  }
+  async function openChat(c) {
+    CUR = c; c.unread = 0; LAST_SIG = ''; $('s-app').classList.add('open');   /* Badr 15/11: opening = read (the server marks it in messages_fast) */ $('chat-bar').hidden = false; $('composer').hidden = false;
+    drawHead(); drawList(); $('msgs').innerHTML = '<p class="empty">جاري التحميل…</p>'; $('text').value = DRAFTS[c.id] || ''; grow(); drawChips();
+    var u = new URL(location.href); u.searchParams.set('c', c.key); history.replaceState(null, '', u);
+    if (window.innerWidth > 760) loadCust(c); else custStub(c);
+T_MSG = Date.now(); await loadMsgs(false, true);
+}
+function custStub(c) { var el = $('c-cust'); el.innerHTML = '<button type="button" class="cust-open" id="c-cust-open" aria-expanded="false">👤 بيانات العميل ▾</button>'; el.hidden = false; $('c-cust-open').addEventListener('click', function () { loadCust(c); }); }
+  /* customer card: new customer, or how many subscriptions he had with us (WhatsApp only) */
+  var CUST = {};
+  async function loadCust(c) {
+    var el = $('c-cust'); el.hidden = true; el.innerHTML = '';
+    if (c.channel !== 'wa') { el.innerHTML = '<span class="faint">إنستجرام ما يعطينا رقمه. اسأله عن رقمه عشان نعرف إذا مشترك عندنا.</span>'; el.hidden = false; return; }
+    var d = CUST[c.key];
+    if (!d) { d = await api({ action: 'cust', jid: c.jid }, MUTE_API); if (!d || !CUR || CUR.key !== c.key) return; CUST[c.key] = d; }
+    var h;
+    if (!d.known) h = '<span class="tag warn">🆕 عميل جديد</span><span class="faint">ما عنده حساب عندنا</span>';
+    else {
+      h = '<span class="tag">👤 ' + esc(d.name || '') + '</span>' +
+        (d.subs ? '<span class="tag ok">' + d.subs + (d.subs === 1 ? ' اشتراك' : ' اشتراكات') + ' معانا</span>' : '<span class="tag warn">مسجّل بس ما اشترك</span>') +
+        (d.running ? '<span class="tag ok">✅ مشترك الحين · يخلص ' + esc(d.running_ends || '') + '</span>' : (d.last_end ? '<span class="tag">آخر اشتراك خلص ' + esc(d.last_end) + '</span>' : '')) +
+        (d.unpaid ? '<span class="tag bad">عنده رابط دفع ما اندفع</span>' : '');
+    }
+    if (CUR && CUR.key === c.key) { el.innerHTML = h + '<button class="info-btn" id="c-info" type="button" aria-label="كل بيانات العميل" title="كل بيانات العميل">ℹ️</button>' + (window.innerWidth <= 760 ? '<button type="button" class="cust-open" id="c-cust-close" aria-expanded="true" aria-label="إخفاء بيانات العميل">▴</button>' : ''); $('c-info').addEventListener('click', function () { openInfo(c); }); var cx = $('c-cust-close'); if (cx) cx.addEventListener('click', function () { custStub(c); }); el.hidden = false; drawChips(); }
+  }
+  /* v3 (Badr 14/11, speed): a chat opens from our own DB at once (messages_fast: every message the webhook stored, with voice/photo text);
+   Rabt's copy is fetched in the background (on open, then every ~30 s) and merged: same message id = one bubble. Sent messages show at once (⏳). */
+var STICK = true, FASTM = {}, RABTM = {}, RABT_AT = {}, RABT_BUSY = {}, PEND = {}, NOTES = {}, WIN = {}, SHOWN = [];
+function mergeMsgs(key) {
+var f = FASTM[key] || [], r = RABTM[key], out;
+if (!r) out = f.slice();
+else {
+var ids = {}; r.forEach(function (m) { if (m.id) ids[m.id] = 1; });
+var r0 = r.length ? Date.parse(r[0].at) : 0;
+var side = function (m) { return m.who === 'customer' ? 'c' : 'u'; };
+var extra = f.filter(function (m) {
+if (ids[m.id]) return false; var t = Date.parse(m.at); if (r.length && t < r0) return false;
+return !r.some(function (x) { return side(x) === side(m) && (x.text || '') === (m.text || '') && Math.abs(Date.parse(x.at) - t) < 180000; });
+});
+out = r.concat(extra).sort(function (x, y) { return Date.parse(x.at) - Date.parse(y.at); });
+}
+var p = (PEND[key] || []).filter(function (x) { return x.failed || !out.some(function (m) { return (x.ids && x.ids.indexOf(m.id) > -1) || (m.who !== 'customer' && m.who !== 'note' && String(m.text || '').trim() === x.text && Date.parse(m.at) >= x.t - 60000); }); });
+PEND[key] = p;
+return out.concat(p.map(function (x) { return { id: x.tmp, who: 'agent', text: x.text, at: new Date(x.t).toISOString(), by: x.ids ? '✓ اتبعتت' : '⏳ جاري الإرسال…', pending: true }; }));
+}
+function render(c, quiet) {
+var key = c.key, ms = mergeMsgs(key), w = WIN[key];
+$('window').textContent = c.channel === 'ig' ? (w == null ? 'إنستجرام: العميل ما كتب لسه' : w <= 0 ? '⛔ إنستجرام: انتهت الـ 24 ساعة، لازم العميل يكتب أول' : '⏳ باقي ' + left(w) + ' تقدر ترد فيها') : 'واتساب';
+$('send').disabled = c.channel === 'ig' && (w == null || w <= 0);
+var sig = ms.length + ':' + (ms.length ? ms[ms.length - 1].id + '|' + (ms[ms.length - 1].by || '') : '') + ':' + ms.filter(function (m) { return m.ai_text; }).length + ':' + ms.filter(function (m) { return m.media; }).length + ':' + ms.filter(function (m) { return m.who === 'note'; }).length;
+if (quiet && sig === LAST_SIG) return; LAST_SIG = sig; SHOWN = ms;
+var box = $('msgs'); var atEnd = !quiet || STICK;   // STICK: the reader is at the bottom (kept by the scroll listener)
+var lastDay = '', html = '';
+ms.forEach(function (m) {
+var d = dayOf(m.at); if (d !== lastDay) { html += '<div class="day">' + esc(d) + '</div>'; lastDay = d; }
+var media = '';
+if (m.media && m.media.url) media = window.LCX && LCX.media ? LCX.media(m) : /image/.test(m.media.type || '') ? '<a href="' + esc(m.media.url) + '" target="_blank" rel="noopener"><img src="' + esc(m.media.url) + '" alt="صورة" loading="lazy"></a>' : '<a href="' + esc(m.media.url) + '" target="_blank" rel="noopener">' + (/audio|ogg|ptt/i.test(m.media.type || m.type || '') ? '🎤 رسالة صوتية' : '📎 مرفق') + '</a>';
+html += '<div class="m ' + m.who + (m.pending ? ' sp-pending' : '') + '">' + media + esc(m.text || (media || m.ai_text ? '' : '(' + (m.type || 'مرفق') + ')')) + (m.ai_text ? '<span class="ai">' + esc(m.ai_text) + '</span>' : '') +
+'<small>' + hm(m.at) + (m.who !== 'customer' ? ' · ' + esc(m.by || WHO[m.who] || '') : '') + '</small></div>';
+});
+box.innerHTML = html || '<p class="empty">' + (FASTM[key] || RABTM[key] ? 'مفيش رسايل.' : 'جاري التحميل…') + '</p>';
+if (atEnd) { box.scrollTop = box.scrollHeight; requestAnimationFrame(function () { box.scrollTop = box.scrollHeight; }); }   // again after notes / images are placed
+}
+$('msgs').addEventListener('scroll', function () { var b = $('msgs'); STICK = b.scrollHeight - b.scrollTop - b.clientHeight < 80; }, { passive: true });
+async function rabtMerge(c) {
+var key = c.key; if (RABT_BUSY[key]) return; RABT_BUSY[key] = true;
+try {
+var j = await api({ action: 'messages', chat_id: c.id, jid: c.jid }, null, !!FASTM[key]);
+if (j) { RABTM[key] = j.messages || []; RABT_AT[key] = Date.now(); if (j.ig_left_min !== undefined) WIN[key] = j.ig_left_min; if (CUR && CUR.key === key) render(CUR, true); }
+} finally { RABT_BUSY[key] = false; }
+}
+async function loadMsgs(quiet, first) {
+var c = CUR; if (!c) return; var key = c.key; if (first) STICK = true;
+if (first && (FASTM[key] || RABTM[key])) render(c, false);   // what we already had, at once
+var useRabt = first || !RABT_AT[key] || Date.now() - RABT_AT[key] > 30000;
+if (first) rabtMerge(c);   // in parallel with our DB
+var j = await api({ action: 'messages_fast', chat_id: c.id, jid: c.jid }, null, true);
+if (!CUR || CUR.key !== key) return;
+if (j) {
+FASTM[key] = j.messages || []; NOTES[c.jid] = j.notes || []; if (j.ig_left_min !== undefined) WIN[key] = j.ig_left_min;
+render(CUR, !!quiet && !first);
+try { document.dispatchEvent(new CustomEvent('lcx-notes', { detail: { jid: c.jid, notes: NOTES[c.jid] } })); } catch (e) {}
+}
+if (!first && (useRabt || !j)) await rabtMerge(c);
+}
+  $('back').addEventListener('click', function () { CUR = null; $('c-cust').hidden = true; $('s-app').classList.remove('open'); var u = new URL(location.href); u.searchParams.delete('c'); history.replaceState(null, '', u); drawList(); });
+  $('c-reload').addEventListener('click', function () { LAST_SIG = ''; if (!CUR) return; RABT_AT[CUR.key] = 0; T_MSG = Date.now(); loadMsgs(false); });
+  $('c-mute').addEventListener('click', async function () {
+    if (!CUR) return; var c = CUR, on = !isMuted(c), b = $('c-mute'); b.disabled = true;
+    var j = await api({ action: 'set', jid: c.jid, on: on }, MUTE_API); b.disabled = false;
+    if (!j || !j.ok) return;
+    MUTE_OV[c.key] = { on: on, t: Date.now() };
+if (on) MUTED.push(c.key); else MUTED = MUTED.filter(function (m) { return m !== c.key && !(c.channel === 'wa' && !/^(ig|fb)_/.test(m) && d8(m) === d8(c.key)); });
+    if (CUR === c) drawHead(); drawList();
+    toast(on ? '🔇 البوت سكت في المحادثة دي. إنت اللي ترد.' : '🤖 البوت رجع يرد في المحادثة دي');
+  });
+
+  /* ---------- ℹ️ customer sheet (Badr 14/11): everything about him, read-only, loaded only when tapped ---------- */
+  function kd(n) { return n == null || n === '' ? '-' : (Math.round(Number(n) * 1000) / 1000) + ' د.ك'; }
+  function ciRow(k, v) { return '<div class="ci-row"><span>' + esc(k) + '</span><span>' + esc(v == null || v === '' ? '-' : v) + '</span></div>'; }
+  var CI_ST = { active: 'شغال ✅', not_started: 'ما بدأ لسه', frozen: 'موقوف مؤقت ⏸️', completed: 'خلص', cancelled: 'ملغي', pending_payment: 'ينتظر الدفع' };
+  function ciDisc(s) {
+    if (!s) return '-';
+    if (Number(s.discount) > 0) return 'إي، خصم ' + kd(s.discount);
+    if (s.promo) return 'إي، بكود خصم';
+    if (s.list_price != null && Number(s.paid) < Number(s.list_price)) return 'دفع أقل من السعر الأساسي (' + kd(s.list_price) + ')';
+    return 'لا';
+  }
+  function ciAddr(a) { return [a.area, a.block && 'ق ' + a.block, a.street && 'ش ' + a.street, a.avenue && 'ج ' + a.avenue, a.house && 'م ' + a.house, a.floor && 'د ' + a.floor, a.flat && 'شقة ' + a.flat].filter(Boolean).join(' · '); }
+  function ciSub(title, s, cur) {
+    var h = '<div class="ci-sec"><b>' + title + '</b>' + ciRow('الباقة', s.plan) + ciRow('المدة', s.duration) + ciRow('الحالة', CI_ST[s.status] || s.status) + ciRow('من', s.start_date) + ciRow('إلى', s.end_date);
+    if (cur) h += ciRow('باقي', (s.days_left == null ? '-' : s.days_left + ' يوم')) + ciRow('الإيقافات الباقية', s.pause_days_left == null ? '-' : s.pause_days_left + ' يوم') + ciRow('الجرامات', 'بروتين ' + (s.protein_g || '-') + ' · كارب ' + (s.carb_g || '-'));
+    h += ciRow('المدفوع', kd(s.paid)) + (s.paid_at ? ciRow('تاريخ الدفع', String(s.paid_at).slice(0, 10)) : '') + ciRow('خصم؟', ciDisc(s)) + ciRow('رقم الاشتراك', s.ref);
+    return h + '</div>';
+  }
+  async function openInfo(c) {
+    var body = $('ci-body'); $('ci-sheet').hidden = false;
+    if (c.channel !== 'wa') { body.innerHTML = '<p class="soft">إنستجرام ما يعطينا رقمه. اسأله عن رقمه عشان نعرف إذا مشترك عندنا.</p>'; return; }
+    body.innerHTML = '<p class="soft">جاري التحميل…</p>';
+    var d = await api({ action: 'cust_detail', jid: c.jid }, MUTE_API);
+    if ($('ci-sheet').hidden || !CUR || CUR.key !== c.key) return;   // CUR is swapped for a fresh object on every poll
+    if (!d) { body.innerHTML = '<p class="err">ما قدرت أجيب البيانات، جرّب مرة ثانية</p>'; return; }
+    var h = '';
+    if (!d.known) h += '<div class="ci-sec"><b>🆕 عميل جديد</b><span class="soft">ما عنده حساب عندنا على الرقم +' + esc(c.key) + '</span></div>';
+    else {
+      h += '<div class="ci-sec"><b>👤 ' + esc(d.name || '') + '</b>' + ciRow('الأرقام', (d.phones || []).join(' · ')) + ciRow('عدد الاشتراكات', d.subs || 0) + ciRow('اشتراكات أخذها بخصم', d.discounted_subs || 0) + ciRow('عميل من', d.since ? String(d.since).slice(0, 10) : '-') + '</div>';
+      var ad = d.addresses || [];
+      h += '<div class="ci-sec"><b>📍 العناوين (' + ad.length + ')</b>' + (ad.length ? ad.map(function (a) { return '<span>' + (a.default ? '⭐ ' : '') + esc(ciAddr(a)) + (a.note ? '<br><span class="faint">' + esc(a.note) + '</span>' : '') + '</span>'; }).join('') : '<span class="faint">ما فيه عنوان محفوظ</span>') + '</div>';
+      h += d.current ? ciSub('📦 الاشتراك الحالي', d.current, true) : '<div class="ci-sec"><b>📦 الاشتراك الحالي</b><span class="faint">ما عنده اشتراك شغال الحين</span></div>';
+      if (d.last) h += ciSub('🕘 آخر اشتراك قبله', d.last, false);
+      var up = d.unpaid || [];
+      if (up.length) h += '<div class="ci-sec"><b>💳 روابط دفع ما اندفعت (' + up.length + ')</b>' + up.map(function (u) { return ciRow(u.ref + ' · ' + String(u.created_at || '').slice(0, 10), kd(u.total)); }).join('') + '</div>';
+    }
+    var is = d.issues || [], fd = d.findings || [];
+    h += '<div class="ci-sec"><b>⚠️ شكاوي مفتوحة</b>' + (is.length || fd.length ? is.map(function (i) { return '<span>#' + esc(i.id) + ' · ' + esc(i.day || '') + ' · ' + esc(i.description || i.kind || '') + '</span>'; }).join('') +
+      fd.map(function (f) { return '<span>' + (f.level === 'red' ? '🔴' : '🟠') + ' ' + esc(String(f.at || '').slice(0, 10)) + ' · ' + esc(f.summary || f.category || '') + '</span>'; }).join('') : '<span class="faint">ما فيه شكاوي مفتوحة</span>') + '</div>';
+    body.innerHTML = h;
+  }
+  function closeInfo() { $('ci-sheet').hidden = true; }
+  $('ci-close').addEventListener('click', closeInfo);
+  $('ci-sheet').addEventListener('click', function (e) { if (e.target === $('ci-sheet')) closeInfo(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('ci-sheet').hidden) closeInfo(); });
+
+  /* ---------- greeting chips (Badr 14/11): tap one and it goes into the text box ---------- */
+  function firstName(c) {
+    var n = (CUST[c.key] && CUST[c.key].known && CUST[c.key].name) || c.name || '';
+    n = String(n).trim();
+    if (!n || /^\+?\d+$/.test(n) || n === 'إنستجرام') return '';
+    return n.split(/\s+/)[0];
+  }
+  function drawChips() {
+    var el = $('chips'); if (!el) return;
+    if (!CUR || $('text').value.trim()) { el.hidden = true; return; }
+    var f = firstName(CUR), old = CUST[CUR.key] && CUST[CUR.key].known && CUST[CUR.key].subs > 0;
+    var list = [
+      f ? 'هلا والله أستاذ ' + f + ' 🌿 شلون أقدر أساعدك؟' : 'هلا والله 🌿 شلون أقدر أساعدك أستاذي؟',
+      'تفضل أخوي، شلون أساعدك؟',
+      f && old ? 'هلا ' + f + '، نورتنا مرة ثانية 🌿 شلون نخدمك اليوم؟' : 'حياك الله في لوكارب 🌿 تفضل، شنو تحتاج؟',
+      'لحظات وأرد عليك 🙏',
+      'يعطيك العافية، أي شي ثاني تحتاجه؟'
+    ];
+    el.innerHTML = list.map(function (t) { return '<button type="button">' + esc(t) + '</button>'; }).join('');
+    el.hidden = false;
+  }
+  $('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !CUR) return;
+    var t = $('text'); t.value = b.textContent; DRAFTS[CUR.id] = t.value; grow(); t.focus(); $('chips').hidden = true;
+  });
+
+  /* ---------- composer ---------- */
+  var DRAFTS = {};
+  function grow() { var t = $('text'); t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight) + 'px'; }
+  $('text').addEventListener('input', function () { if (CUR) DRAFTS[CUR.id] = $('text').value; grow(); drawChips(); });
+  $('composer').addEventListener('submit', async function (e) {
+e.preventDefault(); if (!CUR) return;
+var c = CUR, t = $('text').value.trim(); if (!t) return;
+// v3: the bubble shows at once (⏳) and the box is free for the next message; it becomes the real message when the server has it
+var p = { tmp: 'tmp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), text: t, t: Date.now() };
+(PEND[c.key] = PEND[c.key] || []).push(p);
+$('text').value = ''; DRAFTS[c.id] = ''; $('chips').classList.remove('sp-on'); var zb = document.getElementById('lcx-slash-btn'); if (zb) zb.setAttribute('aria-pressed', 'false'); grow(); drawChips(); render(c, false);
+var j = await api({ action: 'send', chat_id: c.id, jid: c.jid, text: t });
+if (j && j.ok) { p.ids = j.ids || []; T_LIST = 0;   /* Badr 15/11: no "sent" toast — the bubble's ⏳ → ✓ is enough */ if (CUR && CUR.key === c.key) { T_MSG = Date.now(); render(CUR, true); loadMsgs(true); } }
+else {
+PEND[c.key] = (PEND[c.key] || []).filter(function (x) { return x !== p; });
+if (CUR && CUR.key === c.key) { if (!$('text').value.trim()) { $('text').value = t; DRAFTS[c.id] = t; grow(); drawChips(); } LAST_SIG = ''; render(CUR, true); }
+}
+});
+  $('suggest').addEventListener('click', async function () {
+    if (!CUR) return; var b = $('suggest'); b.disabled = true; b.textContent = '✨ بيكتب…';
+    var j = await api({ action: 'suggest', chat_id: CUR.id, jid: CUR.jid });
+    b.disabled = false; b.textContent = '✨ رد مقترح';
+    if (j && j.text) { $('text').value = j.text; DRAFTS[CUR.id] = j.text; grow(); $('text').focus(); toast('راجعه وعدّل قبل ما تبعت'); }
+  });
+
+  /* ---------- ready replies (shared by the team) ---------- */
+  var QR = [], QR_LOADED = false;
+  async function qrLoad() { var j = await api({ action: 'qr_list' }, MUTE_API); if (j) { QR = j.replies || []; QR_LOADED = true; } qrDraw(); }
+  function qrDraw() {
+    var q = $('qr-q').value.trim().toLowerCase();
+    var list = QR.filter(function (r) { return !q || (r.title + ' ' + r.body).toLowerCase().indexOf(q) > -1; });
+    $('qr-list').innerHTML = list.length ? list.map(function (r) {
+      return '<div class="qr-item"><button type="button" class="qr-use" data-id="' + r.id + '"><b>' + esc(r.title) + '</b><span>' + esc(r.body) + '</span><small>' + esc(r.created_by) + (r.uses ? ' · استخدموه ' + r.uses + ' مرة' : '') + '</small></button>' +
+        (r.mine ? '<button type="button" class="ghost qr-del" data-id="' + r.id + '" aria-label="مسح الرد">🗑</button>' : '') + '</div>';
+    }).join('') : '<p class="empty">' + (QR_LOADED ? (q ? 'ما لقيت رد بهالكلمة.' : 'ما في ردود جاهزة لسه. ضيف أول واحد تحت 👇') : 'جاري التحميل…') + '</p>';
+  }
+  $('qr').addEventListener('click', function () { $('qr-q').value = ''; QR_LOADED = false; qrDraw(); $('qr-sheet').hidden = false; qrLoad(); });
+  $('qr-close').addEventListener('click', function () { $('qr-sheet').hidden = true; });
+  $('qr-sheet').addEventListener('click', function (e) { if (e.target === $('qr-sheet')) $('qr-sheet').hidden = true; });
+  $('qr-q').addEventListener('input', qrDraw);
+  $('qr-list').addEventListener('click', async function (e) {
+    var d = e.target.closest('.qr-del'), u = e.target.closest('.qr-use');
+    if (d) { if (!confirm('تمسح الرد الجاهز ده؟ هيختفي عند الكل.')) return; var j = await api({ action: 'qr_del', id: Number(d.dataset.id) }, MUTE_API); if (j && j.ok) { toast('اتمسح'); qrLoad(); } return; }
+    if (!u || !CUR) return;
+    var r = QR.find(function (x) { return String(x.id) === u.dataset.id; }); if (!r) return;
+    var t = $('text'); t.value = t.value.trim() ? t.value.replace(/\s*$/, '') + '\n' + r.body : r.body;
+    DRAFTS[CUR.id] = t.value; grow(); drawChips(); $('qr-sheet').hidden = true; t.focus();
+    api({ action: 'qr_use', id: r.id }, MUTE_API); toast('راجعه وعدّل قبل ما تبعت');
+  });
+  $('qr-add').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var ti = $('qr-t').value.trim(), bo = $('qr-b').value.trim();
+    if (!ti || !bo) { toast('اكتب العنوان والرد', true); return; }
+    $('qr-save').disabled = true;
+    var j = await api({ action: 'qr_add', title: ti, body: bo }, MUTE_API);
+    $('qr-save').disabled = false;
+    if (j && j.ok) { $('qr-t').value = ''; $('qr-b').value = ''; toast('اتضاف ✅ وصار عند كل الفريق'); qrLoad(); }
+  });
+
+  /* ---------- notifications ---------- */
+  function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4); var r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); var a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function bellText() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return isIOS && !standalone ? 'على الآيفون الإشعارات تشتغل بس لما تفتح الصفحة من أيقونة الشاشة الرئيسية: مشاركة ⬆️ ← إضافة إلى الشاشة الرئيسية.' : 'المتصفح ده ما يدعمش الإشعارات.';
+    if (Notification.permission === 'denied') return 'الإشعارات مقفولة للصفحة دي من إعدادات الجهاز. افتح الإعدادات ← الإشعارات وشغّلها.';
+    return Notification.permission === 'granted' ? 'الإشعارات شغالة ✅ هيوصلك تنبيه مع كل رسالة جديدة من عميل.' : 'هيوصلك تنبيه مع كل رسالة جديدة من عميل، حتى والتطبيق مقفول.';
+  }
+  $('bell').addEventListener('click', function () { $('bell-text').textContent = bellText(); $('bell-sheet').hidden = false; });
+  $('bell-close').addEventListener('click', function () { $('bell-sheet').hidden = true; });
+  $('bell-sheet').addEventListener('click', function (e) { if (e.target === $('bell-sheet')) $('bell-sheet').hidden = true; });
+  $('bell-on').addEventListener('click', async function () {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) { $('bell-text').textContent = bellText(); return; }
+    try {
+      var perm = await Notification.requestPermission();
+      if (perm !== 'granted') { $('bell-text').textContent = bellText(); return; }
+      var reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+      var k = await api({ action: 'push_key' }); if (!k) return;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.key) });
+      var j = await api({ action: 'push_sub', sub: sub.toJSON() });
+      if (j) { $('bell-text').textContent = bellText(); toast('الإشعارات اشتغلت 🔔'); }
+    } catch (e) { toast('ما قدرت أشغّل الإشعارات: ' + (e && e.message || e), true); }
+  });
+  $('bell-test').addEventListener('click', async function () { var j = await api({ action: 'push_test' }); if (j) toast(j.sent ? 'اتبعت لـ ' + j.sent + ' جهاز' : 'مفيش جهاز مشترك لسه — شغّل الإشعارات الأول', !j.sent); });
+  $('install-x').addEventListener('click', function () { $('install').hidden = true; try { localStorage.setItem('inbox-install-x', '1'); } catch (e) {} });
+
+  /* ---------- login ---------- */
+  $('f-login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var phone = $('phone').value.trim(), pw = $('pw').value; $('login-err').hidden = true;
+    if (!phone || !pw) { $('login-err').textContent = 'اكتب رقم التليفون وكلمة السر.'; $('login-err').hidden = false; return; }
+    $('login-btn').disabled = true;
+    var r = await sb.auth.signInWithPassword({ email: phone.indexOf('@') > -1 ? phone : phone.replace(/\D/g, '') + '@staff.locarb.local', password: pw });
+    $('login-btn').disabled = false;
+    if (r.error) { $('login-err').textContent = 'رقم التليفون أو كلمة السر غلط.'; $('login-err').hidden = false; return; }
+    $('pw').value = ''; boot();
+  });
+  async function logout() { clearInterval(POLL); await dropPush(); await sb.auth.signOut(); show('s-login'); }   // Badr 17/11: unsubscribe BEFORE the login is cleared
+  $('out').addEventListener('click', logout); $('denied-out').addEventListener('click', logout);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('s-app').hidden) { T_LIST = 0; T_MSG = 0; tick(); } });
+  navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.refresh) { T_LIST = 0; if (CUR && CUR.key === e.data.refresh) T_MSG = 0; tick(); } });
+navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.open) { var c = CHATS.find(function (x) { return x.key === e.data.open; }); if (c) openChat(c); } });
+  window.LCX = { cur: function () { return CUR; }, api: api, toast: toast, esc: esc, reload: function () { LAST_SIG = ''; if (CUR) RABT_AT[CUR.key] = 0; T_MSG = Date.now(); T_LIST = Date.now(); return Promise.all([loadMsgs(), loadChats(true)]); },
+times: function () { return SHOWN.map(function (m) { return Date.parse(m.at); }); }, notes: function (jid) { return NOTES[jid] || null; },
+tick: function (f) { if (f) { T_LIST = 0; T_MSG = 0; } return tick(); } };
+  boot();
+})();
+</script>
+<script src="/my/pw-eye.js" defer></script>
+<script src="attach.js?v=3" defer></script>
+<script src="ux.js?v=3" defer></script>
+<script src="speed.js?v=1" defer></script>
+<script src="bubble.js?v=1" defer></script>
+<script src="investigate.js?v=1" defer></script>
+<script src="https://ismnxzvywbhboxgiiuqh.supabase.co/functions/v1/inbox-extras?js=1" defer></script>
+</body>
+</html>

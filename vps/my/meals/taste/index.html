@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>مقارنة التذوق</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #16190F; --ink-2: #20251A; --ink-3: #2C3224;
+    --orange: #FF7700; --orange-deep: #E86A00; --leaf: #3E8E41;
+    --fg: #F4F6EE; --fg-soft: rgba(244,246,238,.68); --fg-faint: rgba(244,246,238,.42);
+    --line: rgba(244,246,238,.12); --glass: rgba(32,37,26,.82);
+    --ok: #57C46B; --warn: #FFB547; --bad: #FF6B5B;
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--ink); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; overflow-x: hidden; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 10px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 14px 70px; }
+  .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .top .mark { width: 40px; height: 40px; border-radius: 12px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--orange); overflow: hidden; flex: none; }
+  .top .mark img { width: 80%; }
+  .top h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.55rem; line-height: 1.1; }
+  .top .sp { flex: 1; }
+  .chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); font-size: .84rem; font-weight: 600; background: var(--glass); text-decoration: none; white-space: nowrap; }
+  .chip.on, .chip:hover { border-color: var(--orange); }
+  .chip.on { background: var(--ink-3); }
+  .card { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .grid { display: grid; gap: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .input, select.input, textarea.input { width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--ink); border: 1px solid var(--line); min-width: 0; font-size: 16px; }
+  .input:focus { border-color: var(--orange); outline: none; }
+  .btn { padding: 10px 18px; border-radius: 12px; background: var(--orange); color: #fff; font-weight: 700; text-decoration: none; display: inline-block; text-align: center; }
+  .btn:hover { background: var(--orange-deep); }
+  .btn:disabled, .ghost:disabled { opacity: .55; cursor: default; }
+  .ghost { padding: 9px 14px; border-radius: 12px; border: 1px solid var(--line); font-weight: 600; text-decoration: none; display: inline-block; }
+  .ghost:hover { border-color: var(--orange); }
+  .muted { color: var(--fg-soft); }
+  .faint { color: var(--fg-faint); font-size: .82rem; }
+  .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .ltr { direction: ltr; text-align: left; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0; }
+  h3 { margin: 0; font-size: 1.02rem; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .74rem; font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
+  .tag.ok { color: var(--ok); border-color: rgba(87,196,107,.4); }
+  .tag.warn { color: var(--warn); border-color: rgba(255,181,71,.4); }
+  .tag.bad { color: var(--bad); border-color: rgba(255,107,91,.45); }
+  .tag.or { color: var(--orange); border-color: rgba(255,119,0,.45); }
+  .empty { padding: 26px; text-align: center; color: var(--fg-soft); border: 1px dashed var(--line); border-radius: 16px; }
+  .toast { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); inset-inline: 16px; margin: 0 auto; max-width: 380px; z-index: 50; padding: 12px 16px; border-radius: 14px; background: var(--fg); color: var(--ink); font-weight: 600; text-align: center; }
+  .toast.bad { background: var(--bad); color: #fff; }
+  .gate { min-height: 60vh; display: grid; place-items: center; text-align: center; }
+  .tbl-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: 8px 10px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .76rem; color: var(--fg-soft); font-weight: 600; background: rgba(244,246,238,.04); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+</style>
+</head>
+<body>
+<style>
+  .dish { display: grid; gap: 10px; }
+  .dish .head { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+  .dish .head h3 { flex: 1 1 200px; font-size: 1.08rem; }
+  tr.changed td { background: rgba(255,119,0,.07); }
+  tr.removed td { background: rgba(255,107,91,.08); }
+  tr.removed .cur { color: var(--bad); font-weight: 700; }
+  tr.added td { background: rgba(87,196,107,.07); }
+  tr.same td { color: var(--fg-soft); }
+  .rec { color: var(--orange); font-weight: 700; }
+  .why { font-size: .78rem; color: var(--fg-faint); display: block; }
+  .verdict { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .verdict button.on.ok { background: rgba(87,196,107,.18); border-color: var(--ok); color: var(--ok); }
+  .verdict button.on.bad { background: rgba(255,107,91,.15); border-color: var(--bad); color: var(--bad); }
+  .note { border-inline-start: 3px solid var(--orange); padding: 6px 10px; background: rgba(255,119,0,.06); border-radius: 8px; font-size: .86rem; }
+  .sticky { position: sticky; top: 0; z-index: 5; background: var(--ink); padding: 8px 0; }
+  @media print {
+    body { background: #fff; color: #111; font-size: 11pt; }
+    .noprint, .sticky, .verdict input, .top .chip { display: none !important; }
+    .card { background: #fff; border: 1px solid #999; break-inside: avoid; }
+    tr.same { display: none; }
+    .rec { color: #c45a00; }
+    th { background: #eee; color: #111; }
+    .faint, .why { color: #555; }
+  }
+</style>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/my/" title="البوابة"><img src="https://locarbkw.com/images/lor.png" alt=""></a>
+    <h1>مقارنة التذوق</h1>
+    <span class="sp"></span>
+    <button class="chip noprint" id="print" type="button">طباعة</button>
+    <a class="chip" href="/my/meals/">الوجبات</a>
+  </header>
+  <main id="view"><div class="gate"><p class="muted">جاري التحميل…</p></div></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var V = $('view');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3000); }
+  function n(x) { if (x == null) return '—'; var v = Math.round(Number(x) * 10) / 10; return String(v); }
+  function errMsg(e) { var m = (e && e.message) || String(e); return /not allowed|row-level|permission/.test(m) ? 'ما عندك صلاحية للخطوة دي.' : m; }
+  var MENU = { restaurant: 'المطعم', subscription: 'الاشتراكات', vacuum: 'الفاكيوم' };
+
+  var D = [], F = { only: 'changed', v: 'all', q: '', kind: 'dish' }, OPEN = {};
+
+  function qty(v, unit, gross) {
+    if (v == null && gross == null) return '—';
+    var u = unit === 'pc' ? ' حبة' : ' جم';
+    if (unit !== 'pc' && gross != null && v != null && Math.abs(Number(gross) - Number(v)) > 0.5)
+      return '<span class="num">' + n(gross) + '</span>' + u + ' <span class="faint">(قبل) ← </span><span class="num">' + n(v) + '</span><span class="faint"> بعد</span>';
+    return '<span class="num">' + n(v != null ? v : gross) + '</span>' + u;
+  }
+  function kitchenSwap(d) {
+    var a = (d.lines || []).filter(function (l) { return l.status === 'added' && /وصفة المطبخ/.test(l.note || ''); }).length;
+    return a >= 3;
+  }
+
+  function draw() {
+    var q = F.q.trim().toLowerCase();
+    var list = D.filter(function (d) {
+      if (d.kind !== F.kind) return false;
+      if (F.only === 'changed' && !(d.changes > 0)) return false;
+      if (F.v === 'todo' && d.verdict) return false;
+      if (F.v === 'ok' && d.verdict !== 'ok') return false;
+      if (F.v === 'diff' && d.verdict !== 'diff') return false;
+      if (q && ((d.name_ar || '') + ' ' + (d.name_en || '')).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return (b.changes || 0) - (a.changes || 0) || String(a.name_ar).localeCompare(String(b.name_ar), 'ar'); });
+    var changed = D.filter(function (d) { return d.kind === F.kind && d.changes > 0; });
+    var done = changed.filter(function (d) { return d.verdict; }).length;
+
+    var html = '<div class="grid">' +
+      '<div class="card faint noprint">الجدول بيقارن وصفة الشيف الأصلية (من ملفات الإكسل) بالكمية اللي وصلنالها. <b class="rec">المقترح</b> هو اللي محتاج تجرّبه. ' +
+        'الوزن الأصلي مكتوب "قبل ← بعد" لما الشيف كاتب الوزن نيّ ومطبوخ. ملفات الشيف كان فيها غلطات، فأي رقم مش واضح متعلّم عليه.</div>' +
+      '<div class="sticky noprint grid" style="gap:8px">' +
+        '<div class="row"><button class="chip' + (F.kind === 'dish' ? ' on' : '') + '" data-k="dish">الأطباق</button><button class="chip' + (F.kind === 'sub' ? ' on' : '') + '" data-k="sub">الوصفات الفرعية</button>' +
+        '<span class="faint" style="margin-inline-start:auto">جرّبت ' + done + ' من ' + changed.length + '</span></div>' +
+        '<div class="row"><input class="input" id="q" placeholder="بحث…" style="flex:1 1 160px" value="' + esc(F.q) + '">' +
+        '<select class="input" id="fo" style="flex:0 1 150px"><option value="changed">اللي اتغيّر بس</option><option value="all">الكل</option></select>' +
+        '<select class="input" id="fv" style="flex:0 1 150px"><option value="all">كل الحالات</option><option value="todo">لسه ما جربتش</option><option value="ok">الطعم تمام</option><option value="diff">فيه فرق</option></select></div>' +
+      '</div>';
+    if (!list.length) html += '<div class="empty">مفيش أطباق بالفلتر ده.</div>';
+    list.forEach(function (d) {
+      var showAll = OPEN[d.id];
+      var lines = (d.lines || []).filter(function (l) { return showAll || l.status !== 'same'; });
+      var swap = kitchenSwap(d);
+      html += '<div class="card dish" data-id="' + d.id + '"><div class="head"><h3>' + esc(d.name_ar || d.name_en) + (d.size ? ' <span class="tag">' + esc(d.size) + '</span>' : '') +
+        '<div class="faint ltr">' + esc(d.name_en) + '</div></h3>' +
+        (d.menus || []).map(function (m) { return '<span class="tag">' + (MENU[m] || m) + '</span>'; }).join(' ') +
+        (d.changes ? ' <span class="tag or">' + d.changes + ' تغيير</span>' : ' <span class="tag ok">زي الأصلي</span>') +
+        (d.verdict === 'ok' ? ' <span class="tag ok">الطعم تمام</span>' : d.verdict === 'diff' ? ' <span class="tag bad">فيه فرق</span>' : '') + '</div>';
+      if (swap) html += '<div class="note">الطبق ده اتبدّل بوصفة المطبخ (نفس طبق الاشتراكات)، فالمكونات الأصلية اتشالت ومكانها مكونات المطبخ. الكميات الجديدة نصيب الحصة الواحدة من طبخة المطبخ.</div>';
+      if (lines.length) {
+        html += '<div class="tbl-wrap"><table><thead><tr><th>المكون</th><th>الأصلي (الشيف)</th><th>المقترح</th></tr></thead><tbody>' +
+          lines.map(function (l) {
+            var origName = l.oname ? esc(l.oname) : '<span class="faint">مش موجود في الأصلي</span>';
+            var cur = l.status === 'removed' ? '<span class="cur">' + (l.note ? 'اتشال' : 'مش موجود في الوصفة الحالية') + '</span>' : l.cname ? qty(l.cqty, l.cunit) : '—';
+            var label = l.cname ? '<b>' + esc(l.cname) + '</b>' + (l.oname && l.status !== 'added' ? '<span class="why ltr">' + origName + '</span>' : '') : '<b class="ltr">' + origName + '</b>';
+            return '<tr class="' + l.status + '"><td>' + label + (l.status === 'added' ? ' <span class="tag ok">جديد</span>' : '') + '</td>' +
+              '<td>' + (l.oname ? qty(l.onet, l.ounit, l.ogross) + (l.conv ? '<span class="why">الشيف كاتبها "حبة" والرقم بالكيلو</span>' : '') : '—') + '</td>' +
+              '<td>' + (l.status === 'same' ? cur : '<span class="rec">' + cur + '</span>') + (l.note && l.status !== 'same' ? '<span class="why">' + esc(l.note) + '</span>' : '') + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      } else html += '<p class="faint" style="margin:0">مفيش فرق في المكونات.</p>';
+      html += '<div class="row noprint"><button class="ghost" data-all="' + d.id + '">' + (showAll ? 'إخفاء المكونات اللي زي ما هي' : 'عرض كل المكونات') + '</button></div>' +
+        '<div class="verdict noprint"><b>بعد التذوق:</b><button class="ghost ok' + (d.verdict === 'ok' ? ' on' : '') + '" data-v="ok" data-id="' + d.id + '">الطعم تمام</button>' +
+        '<button class="ghost bad' + (d.verdict === 'diff' ? ' on' : '') + '" data-v="diff" data-id="' + d.id + '">فيه فرق</button>' +
+        '<input class="input" style="flex:1 1 200px" placeholder="ملاحظتك (اختياري)" data-c="' + d.id + '" value="' + esc(d.comment) + '"></div>' +
+      '</div>';
+    });
+    html += '</div>';
+    V.innerHTML = html;
+    $('fo').value = F.only; $('fv').value = F.v;
+    $('q').addEventListener('input', function () { F.q = this.value; clearTimeout(draw.t); draw.t = setTimeout(function () { var p = $('q').selectionStart; draw(); var i = $('q'); i.focus(); try { i.setSelectionRange(p, p); } catch (e) {} }, 250); });
+    $('fo').addEventListener('change', function () { F.only = this.value; draw(); });
+    $('fv').addEventListener('change', function () { F.v = this.value; draw(); });
+    V.querySelectorAll('[data-k]').forEach(function (b) { b.addEventListener('click', function () { F.kind = b.dataset.k; draw(); }); });
+    V.querySelectorAll('[data-all]').forEach(function (b) { b.addEventListener('click', function () { OPEN[b.dataset.all] = !OPEN[b.dataset.all]; draw(); }); });
+    V.querySelectorAll('[data-v]').forEach(function (b) { b.addEventListener('click', function () { mark(b.dataset.id, b.dataset.v); }); });
+    V.querySelectorAll('[data-c]').forEach(function (i) { i.addEventListener('change', function () { var d = byId(i.dataset.c); mark(d.id, d.verdict || '', i.value); }); });
+  }
+  function byId(id) { return D.filter(function (d) { return d.id === id; })[0]; }
+  async function mark(id, v, comment) {
+    var d = byId(id); if (!d) return;
+    if (comment == null) { var inp = V.querySelector('[data-c="' + id + '"]'); comment = inp ? inp.value : d.comment; }
+    if (v && d.verdict === v && comment === (d.comment || '')) v = '';
+    var r = await sb.rpc('taste_mark', { p_recipe: id, p_verdict: v || '', p_comment: comment || '' });
+    if (r.error) return toast(errMsg(r.error), true);
+    d.verdict = v || null; d.comment = comment || null; toast('اتحفظ'); draw();
+  }
+  $('print').addEventListener('click', function () { window.print(); });
+
+  async function boot() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="card grid" style="max-width:360px"><h2>سجّل دخول الأول</h2><a class="btn" href="/my/">فتح البوابة</a></div></div>'; return; }
+    var r = await sb.rpc('taste_compare');
+    if (r.error) { V.innerHTML = '<div class="gate"><div class="card grid" style="max-width:380px"><h2>ما عندك صلاحية</h2><p class="muted" style="margin:0">الصفحة دي محتاجة صلاحية الوصفات من شاشة الصلاحيات.</p><a class="btn" href="/my/">رجوع للبوابة</a></div></div>'; return; }
+    D = r.data || [];
+    draw();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

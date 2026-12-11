@@ -1,0 +1,83 @@
+/* LoCarb Products & Vacuum: shared look for the staff pages (orders, settings, products, sales).
+   Loaded after each page's own styles; vacuum-ui.js adds the side menu and the settings tabs. */
+body.vx { --vx-ink: #16190F; --vx-paper: #F4F6EE; --vx-card: #FFFFFF; --vx-sunk: #E9EDE1; --vx-orange: #FF7700; --vx-orange-deep: #8A4300;
+  --vx-leaf: #3E8E41; --vx-muted: #5C6352; --vx-line: rgba(22,25,15,.12);
+  display: flex; align-items: stretch; min-height: 100vh; margin: 0; padding: 0 !important; background: var(--vx-paper); }
+body.vx > .wrap { flex: 1 1 auto; min-width: 0; max-width: none; padding: 24px 28px 48px; box-sizing: border-box; }
+
+/* side menu */
+.vx-side { flex: 0 0 236px; background: var(--vx-ink); color: #F4F6EE; padding: 22px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; z-index: 20; }
+.vx-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; color: inherit; text-decoration: none; }
+.vx-brand img { width: 42px; height: 42px; border-radius: 12px; background: #fff; object-fit: contain; padding: 3px; box-sizing: border-box; }
+.vx-brand b { display: block; font-family: Lalezar, 'IBM Plex Sans Arabic', sans-serif; font-weight: 400; font-size: 20px; line-height: 1.1; }
+.vx-brand small { display: block; font-size: 12px; color: #B9BFAE; }
+.vx-nav { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border-radius: 12px; color: #D9DDD0; text-decoration: none; font-size: 15px; font-weight: 500; background: none; border: 0; font-family: inherit; cursor: pointer; text-align: start; width: 100%; box-sizing: border-box; }
+.vx-nav:hover { background: #22261B; color: #fff; }
+.vx-nav[aria-current="page"] { background: #2A2E22; color: #fff; font-weight: 700; }
+.vx-nav svg { flex: none; }
+.vx-nav[aria-current="page"] svg { stroke: var(--vx-orange); }
+.vx-nav .vx-count { margin-inline-start: auto; background: var(--vx-orange); color: var(--vx-ink); border-radius: 999px; padding: 0 9px; font-size: 13px; font-weight: 700; }
+.vx-sep { height: 1px; background: #2A2E22; margin: 8px 6px; }
+.vx-status { margin-top: auto; padding: 12px 14px; border-radius: 14px; background: #22261B; display: grid; gap: 8px; font-size: 13px; color: #D9DDD0; }
+.vx-status span { display: flex; align-items: center; gap: 8px; }
+.vx-dot { width: 8px; height: 8px; border-radius: 50%; background: #6BCB6E; flex: none; }
+.vx-dot.off { background: #E0A100; }
+
+/* page header: the menu now holds the page links */
+body.vx header .tools a.pill { display: none; }
+body.vx header .brand .mark { display: none; }
+body.vx header h1 { font-size: 2rem; }
+body.vx header .tools button { min-height: 44px; }
+
+/* orders board */
+.vx-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 4px; }
+.vx-tile { background: var(--vx-card); border-radius: 18px; padding: 14px 18px; display: grid; gap: 4px; }
+.vx-tile span { font-size: 13px; color: var(--vx-muted); }
+.vx-tile b { font-family: Lalezar, 'IBM Plex Sans Arabic', sans-serif; font-weight: 400; font-size: 32px; line-height: 1; }
+.vx-tile b small { font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 14px; }
+.vx-tile.hl { background: var(--vx-ink); color: #F4F6EE; }
+.vx-tile.hl span { color: #B9BFAE; }
+body.vx .cols { gap: 14px; }
+body.vx .col { background: var(--vx-sunk); border-radius: 20px; padding: 12px; border: 0; box-shadow: none; }
+body.vx .col h3 { display: flex; align-items: center; justify-content: space-between; margin: 2px 6px 10px; font-size: 1rem; }
+body.vx .col h3 .num { background: #fff; border-radius: 999px; padding: 0 10px; font-size: .82rem; }
+body.vx .col-new h3 .num { background: var(--vx-orange); color: var(--vx-ink); }
+body.vx article.ko { background: var(--vx-card); border-radius: 16px; border: 0; box-shadow: 0 1px 0 rgba(22,25,15,.06); padding: 14px; }
+body.vx article.ko.fresh { box-shadow: 0 0 0 2px var(--vx-orange); }
+body.vx article.ko .kh b { font-size: 1.25rem; }
+body.vx .kgo, body.vx .kx, body.vx .kprint, body.vx .kwa { min-height: 44px; border-radius: 12px; }
+body.vx details.hist { border: 0; border-radius: 20px; }
+
+/* settings: one card per section, tabs on top, save bar stuck to the bottom */
+body.vx form.set { background: none; border: 0; padding: 0; max-width: 1100px; gap: 16px; }
+body.vx form.set > h2 { font-size: 2rem; }
+.vx-tabs { display: flex; gap: 6px; flex-wrap: wrap; background: var(--vx-sunk); padding: 6px; border-radius: 14px; align-self: flex-start; justify-self: start; }
+.vx-tabs button { min-height: 42px; padding: 0 16px; border-radius: 10px; border: 0; background: transparent; font: inherit; font-weight: 600; cursor: pointer; color: var(--vx-ink); }
+.vx-tabs button[aria-selected="true"] { background: var(--vx-ink); color: #F4F6EE; }
+body.vx form.set fieldset { background: var(--vx-card); border: 0; border-radius: 20px; padding: 20px; gap: 14px; }
+body.vx form.set fieldset[hidden] { display: none !important; }
+body.vx form.set legend { float: left; width: 100%; padding: 0 0 4px; margin: 0; font-size: 1.1rem; font-weight: 700; }
+body.vx form.set legend + * { clear: both; }
+body.vx form.set label.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; line-height: 1.6; }
+body.vx form.set input[type=text], body.vx form.set input[type=url], body.vx form.set input[type=password], body.vx form.set input[type=number], body.vx form.set select {
+  min-height: 44px; border: 1px solid var(--vx-line); border-radius: 12px; padding: 0 12px; background: var(--vx-paper); font: inherit; box-sizing: border-box; }
+body.vx form.set label.row > input[type=password], body.vx form.set label.row > input[type=url], body.vx form.set label.row > input[type=text] { flex: 1 1 260px; }
+body.vx form.set input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--vx-leaf); }
+body.vx form.set .mrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border: 1px solid var(--vx-line); border-radius: 14px; padding: 10px 12px; }
+body.vx form.set .hint { margin: 0; font-size: .85rem; color: var(--vx-muted); background: none; padding: 0; }
+body.vx form.set .acts { position: sticky; bottom: 12px; z-index: 5; background: var(--vx-ink); color: #F4F6EE; border-radius: 18px; padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+body.vx form.set .acts .btn { min-height: 44px; padding: 0 24px; border-radius: 12px; }
+body.vx form.set .acts .pill { min-height: 44px; background: transparent; color: #F4F6EE; border-color: rgba(244,246,238,.3); }
+
+/* phones and small tablets: the menu becomes a strip on top */
+@media (max-width: 900px) {
+  body.vx { flex-direction: column; }
+  .vx-side { position: static; height: auto; flex: none; flex-direction: row; align-items: center; overflow-x: auto; padding: 10px 12px; gap: 6px; }
+  .vx-brand { padding: 0 4px 0 8px; }
+  .vx-brand span { display: none; }
+  .vx-nav { width: auto; white-space: nowrap; min-height: 42px; }
+  .vx-sep, .vx-status { display: none; }
+  body.vx > .wrap { padding: 16px; }
+  .vx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

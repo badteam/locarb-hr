@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>الجرد بالصورة</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #16190F; --ink-2: #20251A; --ink-3: #2C3224;
+    --orange: #FF7700; --orange-deep: #E86A00;
+    --fg: #F4F6EE; --fg-soft: rgba(244,246,238,.68); --fg-faint: rgba(244,246,238,.42);
+    --line: rgba(244,246,238,.12); --glass: rgba(32,37,26,.82);
+    --ok: #57C46B; --warn: #FFB547; --bad: #FF6B5B;
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', 'Noto Sans Devanagari', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    color-scheme: dark;
+  }
+  html[lang="ne"], html[lang="hi"] { --display: 'Noto Sans Devanagari', system-ui, sans-serif; --body: 'Noto Sans Devanagari', 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+  html[lang="ne"] .top h1, html[lang="hi"] .top h1, html[lang="ne"] h2, html[lang="hi"] h2 { font-weight: 700; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; overflow-x: hidden; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 10px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 90px; }
+  .top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .top .mark { width: 40px; height: 40px; border-radius: 12px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--orange); overflow: hidden; flex: none; }
+  .top .mark img { width: 80%; }
+  .top h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.6rem; line-height: 1.1; flex: 1; min-width: 0; }
+  .chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); font-size: .84rem; font-weight: 600; background: var(--glass); text-decoration: none; white-space: nowrap; }
+  .lang { position: relative; flex: none; }
+  .lang select { appearance: none; -webkit-appearance: none; padding: 7px 30px 7px 12px; border-radius: 999px; border: 1px solid var(--orange); background: var(--glass); font-size: .84rem; font-weight: 600; cursor: pointer; }
+  [dir="rtl"] .lang select { padding: 7px 12px 7px 30px; }
+  .lang svg { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-end: 10px; width: 14px; height: 14px; pointer-events: none; color: var(--orange); }
+  .lang option { background: var(--ink-2); color: var(--fg); }
+  @media (max-width: 420px) { .top h1 { font-size: 1.3rem; } .top .chip { display: none; } }
+  nav.tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; scrollbar-width: none; }
+  nav.tabs button { padding: 9px 14px; border-radius: 12px; font-weight: 600; font-size: .9rem; color: var(--fg-soft); white-space: nowrap; border: 1px solid transparent; }
+  nav.tabs button.on { color: var(--fg); background: var(--ink-3); border-color: var(--line); }
+  nav.tabs .n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--orange); color: #fff; font-size: .72rem; margin-inline-start: 6px; }
+  .card { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .grid { display: grid; gap: 14px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .input, select.input, textarea.input { width: 100%; padding: 11px 12px; border-radius: 12px; background: var(--ink); border: 1px solid var(--line); min-width: 0; }
+  .input:focus { border-color: var(--orange); outline: none; }
+  .ltr { direction: ltr; text-align: left; }
+  .field { display: grid; gap: 5px; min-width: 0; }
+  .field label { font-size: .8rem; color: var(--fg-soft); font-weight: 600; }
+  .f2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .btn { padding: 12px 18px; border-radius: 14px; background: var(--orange); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+  .btn:hover { background: var(--orange-deep); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.big { width: 100%; padding: 16px; font-size: 1.05rem; }
+  .ghost { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); font-weight: 600; }
+  .ghost:hover { border-color: var(--orange); }
+  .danger { color: var(--bad); }
+  .muted { color: var(--fg-soft); }
+  .faint { color: var(--fg-faint); font-size: .82rem; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; margin: 0; }
+  h3 { margin: 0; font-size: 1rem; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .74rem; font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
+  .tag.ok { color: var(--ok); border-color: rgba(87,196,107,.4); }
+  .tag.warn { color: var(--warn); border-color: rgba(255,181,71,.4); }
+  .tag.bad { color: var(--bad); border-color: rgba(255,107,91,.45); }
+  .tag.or { color: var(--orange); border-color: rgba(255,119,0,.45); }
+  .shots { display: flex; gap: 8px; flex-wrap: wrap; }
+  .shot { position: relative; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--ink-2); flex: none; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+  .shot button { position: absolute; top: 3px; inset-inline-end: 3px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: .9rem; line-height: 1; }
+  .addshot { width: 84px; height: 84px; border-radius: 12px; border: 2px dashed rgba(255,119,0,.6); color: var(--orange); display: grid; place-items: center; text-align: center; font-size: .74rem; font-weight: 700; cursor: pointer; padding: 2px; line-height: 1.25; }
+  .addshot svg { width: 26px; height: 26px; margin: 0 auto 2px; display: block; }
+  .addshot input { display: none; }
+  .list { display: grid; gap: 8px; }
+  .li { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; background: var(--ink-2); border: 1px solid var(--line); }
+  .li .thumb { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; flex: none; background: var(--ink-3); }
+  .li .info { flex: 1; min-width: 0; }
+  .li .info b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; flex-wrap: wrap; }
+  .seg button { padding: 8px 12px; font-size: .84rem; font-weight: 600; color: var(--fg-soft); }
+  .seg button.on { background: var(--ink-3); color: var(--fg); }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .checks label { display: flex; gap: 6px; align-items: center; font-size: .88rem; }
+  .checks input { accent-color: var(--orange); width: 16px; height: 16px; }
+  .cand { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; }
+  .cand input { accent-color: var(--orange); margin-top: 4px; }
+  .cand.on { border-color: var(--orange); }
+  .empty { padding: 26px; text-align: center; color: var(--fg-soft); border: 1px dashed var(--line); border-radius: 16px; }
+  .bar-bottom { position: fixed; bottom: 0; inset-inline: 0; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: rgba(22,25,15,.94); border-top: 1px solid var(--line); z-index: 20; }
+  .bar-bottom .in { max-width: 980px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .toast { position: fixed; bottom: 90px; inset-inline: 16px; margin: 0 auto; max-width: 380px; z-index: 50; padding: 12px 16px; border-radius: 14px; background: var(--fg); color: var(--ink); font-weight: 600; text-align: center; }
+  .toast.bad { background: var(--bad); color: #fff; }
+  .gate { min-height: 70vh; display: grid; place-items: center; text-align: center; }
+  .viewer { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 60; display: grid; place-items: center; padding: 12px; }
+  .viewer img { max-width: 100%; max-height: 92vh; border-radius: 10px; }
+  .progress { height: 8px; border-radius: 4px; background: var(--ink-3); overflow: hidden; }
+  .progress i { display: block; height: 100%; background: var(--orange); width: 0; transition: width .3s; }
+  .rev { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+  @media (max-width: 760px) { .rev { grid-template-columns: 1fr; } }
+  .rev .shots .shot { width: 92px; height: 92px; }
+  .note { padding: 10px 12px; border-radius: 12px; background: rgba(255,181,71,.1); border: 1px solid rgba(255,181,71,.35); font-size: .88rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/my/" id="h-mark"><img src="https://locarbkw.com/images/lor.png" alt=""></a>
+    <h1 id="h-title">الجرد بالصورة</h1>
+    <label class="lang"><select id="lang" aria-label="Language">
+      <option value="ar">العربية</option>
+      <option value="en">English</option>
+      <option value="ne">नेपाली</option>
+      <option value="hi">हिन्दी</option>
+    </select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></label>
+    <a class="chip" href="/my/" id="h-portal">البوابة</a>
+  </header>
+  <nav class="tabs" id="tabs" hidden></nav>
+  <main id="view"><div class="gate"><p class="muted" id="boot-msg">…</p></div></main>
+</div>
+<div class="bar-bottom" id="bar" hidden><div class="in" id="bar-in"></div></div>
+<div class="viewer" id="viewer" hidden><img id="viewer-img" alt=""></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  /* ---------------- languages ---------------- */
+  var I = {
+    ar: {
+      title: 'الجرد بالصورة', portal: 'البوابة', loading: 'جاري التحميل…', noPerm: 'ما عندك صلاحية للخطوة دي.',
+      u_carton: 'كرتون', u_pack: 'باكيت', u_piece: 'حبة', u_kg: 'كيلو', u_bag: 'كيس', u_box: 'علبة',
+      us_none: 'مش محدد', us_restaurant: 'المطاعم', us_subscription: 'الاشتراكات', us_both: 'الاتنين',
+      a_gluten: 'جلوتين', a_dairy: 'ألبان', a_egg: 'بيض', a_tree_nuts: 'مكسرات', a_peanut: 'فول سوداني', a_sesame: 'سمسم', a_soy: 'صويا', a_fish: 'سمك', a_shellfish: 'قشريات', a_mustard: 'خردل', a_celery: 'كرفس',
+      s_new: 'في الطابور', s_reading: 'بيتقري…', s_needs_retake: 'محتاج تصوير تاني', s_ready: 'جاهز للمراجعة', s_approved: 'اتعتمد', s_rejected: 'اترفض', s_failed: 'القراءة فشلت',
+      t_capture: 'تصوير وجرد', t_mine: 'صوري', t_review: 'المراجعة', t_settings: 'الإعدادات',
+      leaveUnsent: 'فيه {0} منتج متصوّر ومش متبعت. تسيبهم؟',
+      gallery: 'من المعرض', hint0: 'صوّر وش المنتج', hint1: 'صوّر ضهر المنتج', hint2: 'صوّر جدول السعرات والمكونات',
+      where: 'المكان اللي بتجرد فيه',
+      howto: 'منتج واحد في كل مرة: صوّر وشّه وضهره وجدول السعرات، واكتب العدد، وبعدين «التالي». في الآخر ابعت الكل مرة واحدة.',
+      productN: 'المنتج رقم {0}', nPhotos: '{0} صورة', removePhoto: 'شيل الصورة',
+      qty: 'العدد', qtyPh: 'مثلاً 4', unit: 'الوحدة', usedIn: 'بيستخدم في', nameOpt: 'اسم المنتج (اختياري، لو الصورة مش واضحة)',
+      next: 'التالي ←', captured: 'اتصوّر ({0})', productK: 'منتج {0}', noCount: 'من غير عدد', remove: 'شيل',
+      confirmDel: 'تشيل المنتج ده من الدفعة؟', photoFirst: 'صوّر المنتج الأول',
+      onePhoto: 'صورة واحدة بس. جدول السعرات بيبقى عادةً على الضهر. تكمل كده؟',
+      saved: 'اتحفظ — صوّر المنتج اللي بعده', nProducts: '{0} منتج', readyToSend: 'جاهزين للإرسال', sendAll: 'إرسال الكل',
+      addCurrent: 'المنتج الحالي متصوّر ومش متضاف. أضيفه للدفعة؟',
+      uploading: 'بيترفع…', upStep: 'المنتج {0} من {1} — صورة {2}', upDone: 'اترفع كله ✓ — Claude بيقرا الصور دلوقتي',
+      readN: 'اتقرا {0} من {1}', batchDone: 'خلصت الدفعة', upErr: 'حصلت مشكلة في الرفع: ',
+      noPhotosYet: 'لسه مفيش صور مرفوعة.', retakeNote: 'فيه {0} منتج محتاجين تصوير تاني. اضغط «صوّر تاني» تحت كل واحد.',
+      product: 'منتج', retakeDefault: 'صوّر المنتج تاني بوضوح', retake: '📷 صوّر تاني', reread: 'اقرا تاني', readingBtn: 'بيقرا…',
+      errNotConf: 'مفتاح Claude لسه مش متسجل في الإعدادات.', errInvalid: 'مفتاح Claude غلط.', errCredit: 'رصيد حساب Claude خلص.', errRead: 'القراءة فشلت.',
+      uploadedReading: 'اترفع — بيتقرا دلوقتي',
+      f_needs_retake: 'مستني تصوير تاني', f_new: 'لسه متقراش',
+      keyMissing: 'مفتاح Claude لسه مش متسجل، فالصور مش بتتقرا. ', keyOwner: 'سجّله من تبويب الإعدادات.', keyOther: 'المالك يسجّله من الإعدادات.',
+      nothing: 'مفيش حاجة هنا.', wrote: 'كتب: ', confidence: 'ثقة القراءة: ', c_high: 'عالية', c_medium: 'متوسطة', c_low: 'ضعيفة', readNote: 'ملاحظة القراءة: ',
+      nameAr: 'الاسم بالعربي', nameEn: 'الاسم بالإنجليزي', brand: 'الشركة / الماركة', category: 'التصنيف',
+      buyUnit: 'وحدة الشراء', unitG: 'وزن الوحدة (جم)', unitPcs: 'حبات في الوحدة', per100: 'لكل 100 جرام',
+      kcal: 'سعرات', protein: 'بروتين', carbs: 'كارب', fat: 'دهون', allergens: 'مسببات الحساسية', ingredients: 'المكونات',
+      inStock: 'الصنف ده موجود في المخزون؟', newItem: 'صنف جديد', addedToStock: 'يتضاف للمخزون', similarity: 'تشابه {0}%',
+      approve: 'اعتماد', askRetake: 'اطلب تصوير تاني', reject: 'رفض', needName: 'اكتب اسم الصنف',
+      approvedExisting: 'اتعتمد واتحدّث الصنف الموجود', approvedNew: 'اتعتمد واتضاف صنف جديد',
+      whatNeeded: 'إيه المطلوب من الموظف؟', retakeSuggest: 'صوّر جدول السعرات من قريب وفي نور كويس', sentToEmp: 'اتبعت للموظف',
+      confirmReject: 'ترفض المنتج ده؟ مش هيتضاف للمخزون.', rereadOk: 'اتقرا تاني',
+      keyTitle: 'مفتاح Claude', keyDesc: 'ده المفتاح اللي بيقرا صور المنتجات وفواتير الموردين. بيتحفظ مخفي في قاعدة البيانات، ومحدش بيشوفه بعد الحفظ.',
+      keySet: 'متسجل', endsWith: 'ينتهي بـ {0}', setBy: 'سجّله {0}', keyNotSet: 'مش متسجل', changeKey: 'تغيير المفتاح', keyLbl: 'المفتاح', startsWith: '(بيبدأ بـ sk-ant-)',
+      save: 'حفظ', testKey: 'جرّب المفتاح', keyMustStart: 'المفتاح لازم يبدأ بـ sk-ant-', savedT: 'اتحفظ', testing: 'بيجرّب…',
+      keyWorks: '✓ المفتاح شغال', keyWrong: 'المفتاح غلط', keyNoCredit: 'المفتاح صح بس الحساب مفيهوش رصيد', cantTest: 'مقدرتش أجرّبه: ',
+      loginFirst: 'سجّل دخول الأول', loginDesc: 'ادخل البوابة وافتح الجرد بالصورة من هناك.', openPortal: 'فتح البوابة',
+      noAccess: 'ما عندك صلاحية', noAccessDesc: 'الخدمة دي محتاجة صلاحية «الجرد بالصورة» من شاشة الصلاحيات في البوابة.', back: 'رجوع للبوابة'
+    },
+    en: {
+      title: 'Photo Stock Count', portal: 'Portal', loading: 'Loading…', noPerm: "You don't have permission for this step.",
+      u_carton: 'Carton', u_pack: 'Pack', u_piece: 'Piece', u_kg: 'kg', u_bag: 'Bag', u_box: 'Box',
+      us_none: 'Not set', us_restaurant: 'Restaurants', us_subscription: 'Subscriptions', us_both: 'Both',
+      a_gluten: 'Gluten', a_dairy: 'Dairy', a_egg: 'Egg', a_tree_nuts: 'Tree nuts', a_peanut: 'Peanut', a_sesame: 'Sesame', a_soy: 'Soy', a_fish: 'Fish', a_shellfish: 'Shellfish', a_mustard: 'Mustard', a_celery: 'Celery',
+      s_new: 'Queued', s_reading: 'Reading…', s_needs_retake: 'Needs new photos', s_ready: 'Ready for review', s_approved: 'Approved', s_rejected: 'Rejected', s_failed: 'Reading failed',
+      t_capture: 'Photo & count', t_mine: 'My photos', t_review: 'Review', t_settings: 'Settings',
+      leaveUnsent: "{0} photographed products haven't been sent. Leave them?",
+      gallery: 'From gallery', hint0: 'Photo the front', hint1: 'Photo the back', hint2: 'Photo the nutrition label',
+      where: 'Where are you counting?',
+      howto: 'One product at a time: photograph the front, the back and the nutrition label, enter the count, then tap “Next”. At the end, send everything at once.',
+      productN: 'Product #{0}', nPhotos: '{0} photos', removePhoto: 'Remove photo',
+      qty: 'Count', qtyPh: 'e.g. 4', unit: 'Unit', usedIn: 'Used in', nameOpt: "Product name (optional, if the photo isn't clear)",
+      next: 'Next →', captured: 'Captured ({0})', productK: 'Product {0}', noCount: 'No count', remove: 'Remove',
+      confirmDel: 'Remove this product from the batch?', photoFirst: 'Take a photo of the product first',
+      onePhoto: 'Only one photo. The nutrition label is usually on the back. Continue anyway?',
+      saved: 'Saved — now photograph the next product', nProducts: '{0} products', readyToSend: 'Ready to send', sendAll: 'Send all',
+      addCurrent: "The current product has photos but wasn't added. Add it to the batch?",
+      uploading: 'Uploading…', upStep: 'Product {0} of {1} — photo {2}', upDone: 'All uploaded ✓ — Claude is reading the photos now',
+      readN: 'Read {0} of {1}', batchDone: 'Batch done', upErr: 'Upload problem: ',
+      noPhotosYet: 'No photos uploaded yet.', retakeNote: '{0} products need new photos. Tap “Retake” under each one.',
+      product: 'Product', retakeDefault: 'Photograph the product again, clearly', retake: '📷 Retake', reread: 'Read again', readingBtn: 'Reading…',
+      errNotConf: "The Claude key isn't set in Settings yet.", errInvalid: 'The Claude key is wrong.', errCredit: 'The Claude account is out of credit.', errRead: 'Reading failed.',
+      uploadedReading: 'Uploaded — reading now',
+      f_needs_retake: 'Waiting for retake', f_new: 'Not read yet',
+      keyMissing: "The Claude key isn't set, so photos aren't being read. ", keyOwner: 'Add it from the Settings tab.', keyOther: 'The owner adds it in Settings.',
+      nothing: 'Nothing here.', wrote: 'Typed: ', confidence: 'Reading confidence: ', c_high: 'High', c_medium: 'Medium', c_low: 'Low', readNote: 'Reading note: ',
+      nameAr: 'Arabic name', nameEn: 'English name', brand: 'Company / brand', category: 'Category',
+      buyUnit: 'Purchase unit', unitG: 'Unit weight (g)', unitPcs: 'Pieces per unit', per100: 'Per 100 g',
+      kcal: 'Calories', protein: 'Protein', carbs: 'Carbs', fat: 'Fat', allergens: 'Allergens', ingredients: 'Ingredients',
+      inStock: 'Is this item already in stock?', newItem: 'New item', addedToStock: 'Will be added to stock', similarity: '{0}% match',
+      approve: 'Approve', askRetake: 'Request new photos', reject: 'Reject', needName: 'Enter the item name',
+      approvedExisting: 'Approved — existing item updated', approvedNew: 'Approved — new item added',
+      whatNeeded: 'What should the employee do?', retakeSuggest: 'Photograph the nutrition label up close, in good light', sentToEmp: 'Sent to the employee',
+      confirmReject: "Reject this product? It won't be added to stock.", rereadOk: 'Read again ✓',
+      keyTitle: 'Claude key', keyDesc: "This key reads product photos and supplier invoices. It's stored hidden in the database, and nobody can see it after saving.",
+      keySet: 'Set', endsWith: 'ends with {0}', setBy: 'set by {0}', keyNotSet: 'Not set', changeKey: 'Change key', keyLbl: 'Key', startsWith: '(starts with sk-ant-)',
+      save: 'Save', testKey: 'Test key', keyMustStart: 'The key must start with sk-ant-', savedT: 'Saved', testing: 'Testing…',
+      keyWorks: '✓ Key works', keyWrong: 'Key is wrong', keyNoCredit: 'Key is valid but the account has no credit', cantTest: "Couldn't test it: ",
+      loginFirst: 'Please sign in first', loginDesc: 'Open the portal and open Photo Stock Count from there.', openPortal: 'Open portal',
+      noAccess: 'No access', noAccessDesc: 'This service needs the “Photo stock count” permission from the portal’s permissions screen.', back: 'Back to portal'
+    },
+    ne: {
+      title: 'फोटो स्टक गणना', portal: 'पोर्टल', loading: 'लोड हुँदैछ…', noPerm: 'तपाईंलाई यो कामको अनुमति छैन।',
+      u_carton: 'कार्टन', u_pack: 'प्याकेट', u_piece: 'गोटा', u_kg: 'केजी', u_bag: 'थैली', u_box: 'बट्टा',
+      us_none: 'तोकिएको छैन', us_restaurant: 'रेस्टुरेन्ट', us_subscription: 'सब्स्क्रिप्सन', us_both: 'दुवै',
+      a_gluten: 'ग्लुटेन', a_dairy: 'दूधजन्य', a_egg: 'अण्डा', a_tree_nuts: 'नट्स (काजु, ओखर)', a_peanut: 'बदाम', a_sesame: 'तिल', a_soy: 'भटमास', a_fish: 'माछा', a_shellfish: 'झिंगा/सिपी', a_mustard: 'तोरी', a_celery: 'सेलेरी',
+      s_new: 'लाइनमा', s_reading: 'पढ्दैछ…', s_needs_retake: 'फेरि फोटो चाहिन्छ', s_ready: 'जाँचको लागि तयार', s_approved: 'स्वीकृत', s_rejected: 'अस्वीकृत', s_failed: 'पढ्न सकिएन',
+      t_capture: 'फोटो र गणना', t_mine: 'मेरा फोटो', t_review: 'जाँच', t_settings: 'सेटिङ',
+      leaveUnsent: '{0} वटा सामानको फोटो पठाइएको छैन। छोडेर जाने?',
+      gallery: 'ग्यालरीबाट', hint0: 'अगाडिको फोटो', hint1: 'पछाडिको फोटो', hint2: 'पोषण लेबलको फोटो',
+      where: 'कहाँ गणना गर्दै हुनुहुन्छ?',
+      howto: 'एक पटकमा एउटा सामान: अगाडि, पछाडि र पोषण लेबलको फोटो खिच्नुहोस्, संख्या लेख्नुहोस्, अनि «अर्को» थिच्नुहोस्। अन्त्यमा सबै एकैपटक पठाउनुहोस्।',
+      productN: 'सामान नं. {0}', nPhotos: '{0} फोटो', removePhoto: 'फोटो हटाउनुहोस्',
+      qty: 'संख्या', qtyPh: 'जस्तै 4', unit: 'एकाइ', usedIn: 'कहाँ प्रयोग हुन्छ', nameOpt: 'सामानको नाम (फोटो प्रस्ट नभए मात्र)',
+      next: 'अर्को →', captured: 'खिचिसकिएको ({0})', productK: 'सामान {0}', noCount: 'संख्या छैन', remove: 'हटाउनुहोस्',
+      confirmDel: 'यो सामान ब्याचबाट हटाउने?', photoFirst: 'पहिले सामानको फोटो खिच्नुहोस्',
+      onePhoto: 'एउटा मात्र फोटो छ। पोषण लेबल प्रायः पछाडि हुन्छ। यसरी नै अगाडि बढ्ने?',
+      saved: 'सेभ भयो — अब अर्को सामान खिच्नुहोस्', nProducts: '{0} सामान', readyToSend: 'पठाउन तयार', sendAll: 'सबै पठाउनुहोस्',
+      addCurrent: 'अहिलेको सामानको फोटो छ तर थपिएको छैन। ब्याचमा थप्ने?',
+      uploading: 'अपलोड हुँदैछ…', upStep: 'सामान {0} / {1} — फोटो {2}', upDone: 'सबै अपलोड भयो ✓ — Claude अहिले फोटो पढ्दैछ',
+      readN: '{1} मध्ये {0} पढियो', batchDone: 'ब्याच सकियो', upErr: 'अपलोडमा समस्या: ',
+      noPhotosYet: 'अहिलेसम्म कुनै फोटो अपलोड भएको छैन।', retakeNote: '{0} वटा सामानको फेरि फोटो चाहिन्छ। हरेकको मुनि «फेरि खिच्नुहोस्» थिच्नुहोस्।',
+      product: 'सामान', retakeDefault: 'सामानको फोटो फेरि प्रस्टसँग खिच्नुहोस्', retake: '📷 फेरि खिच्नुहोस्', reread: 'फेरि पढ्नुहोस्', readingBtn: 'पढ्दैछ…',
+      errNotConf: 'Claude को key अझै सेटिङमा राखिएको छैन।', errInvalid: 'Claude को key गलत छ।', errCredit: 'Claude खातामा ब्यालेन्स सकियो।', errRead: 'पढ्न सकिएन।',
+      uploadedReading: 'अपलोड भयो — अहिले पढ्दैछ',
+      f_needs_retake: 'फेरि फोटो पर्खँदै', f_new: 'अझै पढिएको छैन',
+      keyMissing: 'Claude को key राखिएको छैन, त्यसैले फोटो पढिँदैन। ', keyOwner: 'सेटिङ ट्याबबाट राख्नुहोस्।', keyOther: 'मालिकले सेटिङमा राख्नुहुन्छ।',
+      nothing: 'यहाँ केही छैन।', wrote: 'लेखेको: ', confidence: 'पढाइको भरोसा: ', c_high: 'उच्च', c_medium: 'मध्यम', c_low: 'कम', readNote: 'पढाइ टिप्पणी: ',
+      nameAr: 'अरबी नाम', nameEn: 'अंग्रेजी नाम', brand: 'कम्पनी / ब्रान्ड', category: 'वर्ग',
+      buyUnit: 'किन्ने एकाइ', unitG: 'एकाइको तौल (ग्राम)', unitPcs: 'एकाइमा गोटा', per100: 'प्रति 100 ग्राम',
+      kcal: 'क्यालोरी', protein: 'प्रोटिन', carbs: 'कार्ब्स', fat: 'बोसो', allergens: 'एलर्जी गराउने तत्व', ingredients: 'सामग्री',
+      inStock: 'यो सामान स्टकमा पहिले नै छ?', newItem: 'नयाँ सामान', addedToStock: 'स्टकमा थपिनेछ', similarity: '{0}% मिल्छ',
+      approve: 'स्वीकृत गर्नुहोस्', askRetake: 'फेरि फोटो माग्नुहोस्', reject: 'अस्वीकार', needName: 'सामानको नाम लेख्नुहोस्',
+      approvedExisting: 'स्वीकृत — भएको सामान अपडेट भयो', approvedNew: 'स्वीकृत — नयाँ सामान थपियो',
+      whatNeeded: 'कर्मचारीले के गर्नुपर्छ?', retakeSuggest: 'पोषण लेबल नजिकबाट, राम्रो उज्यालोमा खिच्नुहोस्', sentToEmp: 'कर्मचारीलाई पठाइयो',
+      confirmReject: 'यो सामान अस्वीकार गर्ने? स्टकमा थपिने छैन।', rereadOk: 'फेरि पढियो ✓',
+      keyTitle: 'Claude key', keyDesc: 'यो key ले सामानका फोटो र सप्लायरका बिल पढ्छ। यो डाटाबेसमा लुकाएर राखिन्छ, सेभ गरेपछि कसैले देख्न सक्दैन।',
+      keySet: 'राखिएको', endsWith: 'अन्तिम अंक {0}', setBy: '{0} ले राख्नुभयो', keyNotSet: 'राखिएको छैन', changeKey: 'key बदल्नुहोस्', keyLbl: 'Key', startsWith: '(sk-ant- बाट सुरु हुन्छ)',
+      save: 'सेभ', testKey: 'key जाँच्नुहोस्', keyMustStart: 'key sk-ant- बाट सुरु हुनुपर्छ', savedT: 'सेभ भयो', testing: 'जाँच्दैछ…',
+      keyWorks: '✓ key चल्छ', keyWrong: 'key गलत छ', keyNoCredit: 'key ठीक छ तर खातामा ब्यालेन्स छैन', cantTest: 'जाँच्न सकिएन: ',
+      loginFirst: 'पहिले लगइन गर्नुहोस्', loginDesc: 'पोर्टल खोल्नुहोस् र त्यहाँबाट फोटो स्टक गणना खोल्नुहोस्।', openPortal: 'पोर्टल खोल्नुहोस्',
+      noAccess: 'अनुमति छैन', noAccessDesc: 'यो सेवाका लागि पोर्टलको अनुमति स्क्रिनबाट «फोटो स्टक गणना» अनुमति चाहिन्छ।', back: 'पोर्टलमा फर्कनुहोस्'
+    },
+    hi: {
+      title: 'फ़ोटो से स्टॉक गिनती', portal: 'पोर्टल', loading: 'लोड हो रहा है…', noPerm: 'आपको इस काम की अनुमति नहीं है।',
+      u_carton: 'कार्टन', u_pack: 'पैकेट', u_piece: 'पीस', u_kg: 'किलो', u_bag: 'बैग', u_box: 'डिब्बा',
+      us_none: 'तय नहीं', us_restaurant: 'रेस्टोरेंट', us_subscription: 'सब्सक्रिप्शन', us_both: 'दोनों',
+      a_gluten: 'ग्लूटेन', a_dairy: 'डेयरी', a_egg: 'अंडा', a_tree_nuts: 'मेवे (काजू, बादाम)', a_peanut: 'मूंगफली', a_sesame: 'तिल', a_soy: 'सोया', a_fish: 'मछली', a_shellfish: 'झींगा/सीप', a_mustard: 'सरसों', a_celery: 'सेलेरी',
+      s_new: 'कतार में', s_reading: 'पढ़ा जा रहा है…', s_needs_retake: 'फिर से फ़ोटो चाहिए', s_ready: 'जाँच के लिए तैयार', s_approved: 'मंज़ूर', s_rejected: 'अस्वीकार', s_failed: 'पढ़ नहीं पाया',
+      t_capture: 'फ़ोटो और गिनती', t_mine: 'मेरी फ़ोटो', t_review: 'जाँच', t_settings: 'सेटिंग्स',
+      leaveUnsent: '{0} प्रोडक्ट की फ़ोटो भेजी नहीं गई। छोड़ दें?',
+      gallery: 'गैलरी से', hint0: 'आगे की फ़ोटो', hint1: 'पीछे की फ़ोटो', hint2: 'पोषण लेबल की फ़ोटो',
+      where: 'कहाँ गिनती कर रहे हैं?',
+      howto: 'एक बार में एक प्रोडक्ट: आगे, पीछे और पोषण लेबल की फ़ोटो लें, गिनती लिखें, फिर «अगला» दबाएँ। आख़िर में सब एक साथ भेजें।',
+      productN: 'प्रोडक्ट नं. {0}', nPhotos: '{0} फ़ोटो', removePhoto: 'फ़ोटो हटाएँ',
+      qty: 'गिनती', qtyPh: 'जैसे 4', unit: 'यूनिट', usedIn: 'कहाँ इस्तेमाल होता है', nameOpt: 'प्रोडक्ट का नाम (वैकल्पिक, अगर फ़ोटो साफ़ न हो)',
+      next: 'अगला →', captured: 'खींची गईं ({0})', productK: 'प्रोडक्ट {0}', noCount: 'गिनती नहीं', remove: 'हटाएँ',
+      confirmDel: 'इस प्रोडक्ट को बैच से हटाएँ?', photoFirst: 'पहले प्रोडक्ट की फ़ोटो लें',
+      onePhoto: 'सिर्फ़ एक फ़ोटो है। पोषण लेबल अक्सर पीछे होता है। ऐसे ही आगे बढ़ें?',
+      saved: 'सेव हो गया — अब अगले प्रोडक्ट की फ़ोटो लें', nProducts: '{0} प्रोडक्ट', readyToSend: 'भेजने के लिए तैयार', sendAll: 'सब भेजें',
+      addCurrent: 'मौजूदा प्रोडक्ट की फ़ोटो है पर जोड़ा नहीं गया। बैच में जोड़ें?',
+      uploading: 'अपलोड हो रहा है…', upStep: 'प्रोडक्ट {0} / {1} — फ़ोटो {2}', upDone: 'सब अपलोड हो गया ✓ — Claude अभी फ़ोटो पढ़ रहा है',
+      readN: '{1} में से {0} पढ़ लिए', batchDone: 'बैच पूरा', upErr: 'अपलोड में समस्या: ',
+      noPhotosYet: 'अभी तक कोई फ़ोटो अपलोड नहीं हुई।', retakeNote: '{0} प्रोडक्ट की फिर से फ़ोटो चाहिए। हर एक के नीचे «फिर से खींचें» दबाएँ।',
+      product: 'प्रोडक्ट', retakeDefault: 'प्रोडक्ट की फ़ोटो फिर से साफ़ खींचें', retake: '📷 फिर से खींचें', reread: 'फिर से पढ़ें', readingBtn: 'पढ़ रहा है…',
+      errNotConf: 'Claude की key अभी सेटिंग्स में नहीं डाली गई।', errInvalid: 'Claude की key ग़लत है।', errCredit: 'Claude खाते का बैलेंस ख़त्म हो गया।', errRead: 'पढ़ नहीं पाया।',
+      uploadedReading: 'अपलोड हो गया — अभी पढ़ रहा है',
+      f_needs_retake: 'फिर से फ़ोटो का इंतज़ार', f_new: 'अभी पढ़ा नहीं गया',
+      keyMissing: 'Claude की key नहीं डाली गई, इसलिए फ़ोटो नहीं पढ़ी जा रहीं। ', keyOwner: 'सेटिंग्स टैब से डालें।', keyOther: 'मालिक इसे सेटिंग्स में डालेंगे।',
+      nothing: 'यहाँ कुछ नहीं है।', wrote: 'लिखा: ', confidence: 'पढ़ने का भरोसा: ', c_high: 'ऊँचा', c_medium: 'मध्यम', c_low: 'कम', readNote: 'पढ़ने की टिप्पणी: ',
+      nameAr: 'अरबी नाम', nameEn: 'अंग्रेज़ी नाम', brand: 'कंपनी / ब्रांड', category: 'श्रेणी',
+      buyUnit: 'ख़रीद यूनिट', unitG: 'यूनिट का वज़न (ग्राम)', unitPcs: 'यूनिट में पीस', per100: 'प्रति 100 ग्राम',
+      kcal: 'कैलोरी', protein: 'प्रोटीन', carbs: 'कार्ब्स', fat: 'वसा', allergens: 'एलर्जी वाले तत्व', ingredients: 'सामग्री',
+      inStock: 'क्या यह आइटम पहले से स्टॉक में है?', newItem: 'नया आइटम', addedToStock: 'स्टॉक में जोड़ा जाएगा', similarity: '{0}% मेल',
+      approve: 'मंज़ूर करें', askRetake: 'फिर से फ़ोटो माँगें', reject: 'अस्वीकार करें', needName: 'आइटम का नाम लिखें',
+      approvedExisting: 'मंज़ूर — मौजूदा आइटम अपडेट हुआ', approvedNew: 'मंज़ूर — नया आइटम जुड़ा',
+      whatNeeded: 'कर्मचारी को क्या करना है?', retakeSuggest: 'पोषण लेबल पास से, अच्छी रोशनी में खींचें', sentToEmp: 'कर्मचारी को भेज दिया',
+      confirmReject: 'यह प्रोडक्ट अस्वीकार करें? स्टॉक में नहीं जुड़ेगा।', rereadOk: 'फिर से पढ़ लिया ✓',
+      keyTitle: 'Claude key', keyDesc: 'यह key प्रोडक्ट की फ़ोटो और सप्लायर के बिल पढ़ती है। यह डेटाबेस में छिपाकर रखी जाती है, सेव करने के बाद कोई इसे नहीं देख सकता।',
+      keySet: 'डाली गई', endsWith: 'आख़िरी अंक {0}', setBy: '{0} ने डाली', keyNotSet: 'नहीं डाली गई', changeKey: 'key बदलें', keyLbl: 'Key', startsWith: '(sk-ant- से शुरू होती है)',
+      save: 'सेव', testKey: 'key जाँचें', keyMustStart: 'key sk-ant- से शुरू होनी चाहिए', savedT: 'सेव हो गया', testing: 'जाँच रहा है…',
+      keyWorks: '✓ key काम कर रही है', keyWrong: 'key ग़लत है', keyNoCredit: 'key सही है पर खाते में बैलेंस नहीं', cantTest: 'जाँच नहीं पाया: ',
+      loginFirst: 'पहले लॉग इन करें', loginDesc: 'पोर्टल खोलें और वहाँ से फ़ोटो से स्टॉक गिनती खोलें।', openPortal: 'पोर्टल खोलें',
+      noAccess: 'अनुमति नहीं', noAccessDesc: 'इस सेवा के लिए पोर्टल की अनुमति स्क्रीन से «फ़ोटो से स्टॉक गिनती» की अनुमति चाहिए।', back: 'पोर्टल पर वापस'
+    }
+  };
+  var LANGS = ['ar', 'en', 'ne', 'hi'];
+  var LANG = (function () {
+    try { var s = localStorage.getItem('locarb-lang'); if (LANGS.indexOf(s) > -1) return s; } catch (e) {}
+    var n = ((navigator.languages && navigator.languages[0]) || navigator.language || 'ar').slice(0, 2).toLowerCase();
+    return LANGS.indexOf(n) > -1 ? n : 'ar';
+  })();
+  function t(k) {
+    var s = I[LANG][k]; if (s == null) s = I.ar[k]; if (s == null) return k;
+    var a = arguments; return s.replace(/\{(\d)\}/g, function (_, i) { var v = a[+i + 1]; return v == null ? '' : v; });
+  }
+
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var V = $('view');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(m, bad) { var x = $('toast'); x.textContent = m; x.className = 'toast' + (bad ? ' bad' : ''); x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { x.hidden = true; }, 3200); }
+  function num(v) { if (v === '' || v == null) return null; var x = Number(String(v).replace(',', '.')); return isNaN(x) ? null : x; }
+  function errMsg(e) { var m = (e && e.message) || String(e); return /not allowed|row-level/.test(m) ? t('noPerm') : m; }
+  function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); }
+
+  var UNIT_KEYS = ['carton', 'pack', 'piece', 'kg', 'bag', 'box'];
+  function unitName(u) { return u ? t('u_' + u) : ''; }
+  // DB inventory unit names (Arabic) — used to match the inventory's own unit list, not for display
+  var INV_UNIT = { carton: 'كرتون', pack: 'باكيت', piece: 'حبة', kg: 'كغ', bag: 'كيس', box: 'علبة' };
+  var USAGE_KEYS = ['', 'restaurant', 'subscription', 'both'];
+  function usageName(u) { return t('us_' + (u || 'none')); }
+  var ALG = ['gluten', 'dairy', 'egg', 'tree_nuts', 'peanut', 'sesame', 'soy', 'fish', 'shellfish', 'mustard', 'celery'];
+  var STATUS_CLS = { new: '', reading: 'or', needs_retake: 'warn', ready: 'ok', approved: 'ok', rejected: 'bad', failed: 'bad' };
+  function stTag(s) { return '<span class="tag ' + (STATUS_CLS[s] || '') + '">' + esc(I[LANG]['s_' + s] ? t('s_' + s) : s) + '</span>'; }
+  // DB lookups (branches, units, categories) carry name (Arabic) + name_en; Arabic UI shows Arabic, every other language shows English
+  function nm(o) { if (!o) return ''; return LANG === 'ar' ? (o.name || o.name_en || '') : (o.name_en || o.name || ''); }
+  function unitLabel(arName) { var u = UNITS_DB.filter(function (x) { return x.name === arName; })[0]; return u ? nm(u) : (arName || ''); }
+  function aiName(ai) { if (!ai) return ''; return LANG === 'ar' ? (ai.name_ar || ai.name_en) : (ai.name_en || ai.name_ar); }
+
+  var A = null, BRANCHES = [], CATS = [], TAB = 'capture', GATE = 'loading';
+  var urlCache = {};
+  async function signed(paths) {
+    var need = paths.filter(function (p) { return p && !urlCache[p]; });
+    if (need.length) {
+      var r = await sb.storage.from('product-photos').createSignedUrls(need, 3600);
+      (r.data || []).forEach(function (x) { if (x.signedUrl) urlCache[x.path] = x.signedUrl; });
+    }
+    return paths.map(function (p) { return urlCache[p] || ''; });
+  }
+  function zoom(src) { $('viewer-img').src = src; $('viewer').hidden = false; }
+  $('viewer').addEventListener('click', function () { $('viewer').hidden = true; });
+
+  // shrink phone photos before upload (max 1600px, jpeg) — keeps labels readable and uploads fast
+  function shrink(file) {
+    return new Promise(function (res) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { URL.revokeObjectURL(url); res(b || file); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); res(file); };
+      img.src = url;
+    });
+  }
+  async function readItem(id) {
+    try { var r = await sb.functions.invoke('read-product', { body: { item_id: id } }); return r.error ? null : r.data; } catch (e) { return null; }
+  }
+
+  /* ---------------- language switch ---------------- */
+  function applyLang() {
+    var html = document.documentElement;
+    html.lang = LANG; html.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('title');
+    $('h-title').textContent = t('title');
+    $('h-portal').textContent = t('portal');
+    $('h-mark').title = t('portal');
+    $('lang').value = LANG;
+  }
+  $('lang').addEventListener('change', function () {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // commit any half-typed field
+    LANG = this.value;
+    try { localStorage.setItem('locarb-lang', LANG); } catch (e) {}
+    applyLang();
+    if (!A) return renderGate();
+    renderTabs(); show(TAB);
+  });
+
+  /* ---------------- tabs ---------------- */
+  var COUNTS = {};
+  async function refreshCounts() {
+    if (A.can_review) {
+      var r = await sb.from('photo_items').select('status').in('status', ['ready', 'needs_retake', 'failed', 'new']);
+      COUNTS.review = (r.data || []).filter(function (x) { return x.status === 'ready'; }).length;
+    }
+    var m = await sb.from('photo_items').select('status,photo_batches!inner(created_by)').eq('status', 'needs_retake').eq('photo_batches.created_by', A.employee_id);
+    COUNTS.mine = (m.data || []).length;
+    renderTabs();
+  }
+  function renderTabs() {
+    var x = [];
+    if (A.can_count) x.push(['capture', t('t_capture')], ['mine', t('t_mine'), COUNTS.mine]);
+    if (A.can_review) x.push(['review', t('t_review'), COUNTS.review]);
+    if (A.is_owner) x.push(['settings', t('t_settings')]);
+    $('tabs').hidden = false;
+    $('tabs').innerHTML = x.map(function (y) { return '<button data-t="' + y[0] + '" class="' + (TAB === y[0] ? 'on' : '') + '">' + esc(y[1]) + (y[2] ? '<span class="n">' + y[2] + '</span>' : '') + '</button>'; }).join('');
+    $('tabs').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.t); }); });
+  }
+  function go(x) {
+    if (TAB === 'capture' && x !== 'capture' && CAP.items.length && !confirm(t('leaveUnsent', CAP.items.length))) return;
+    TAB = x; $('bar').hidden = true; renderTabs(); show(x);
+  }
+  function show(x) {
+    if (x === 'capture') return viewCapture();
+    if (x === 'mine') return viewMine();
+    if (x === 'review') return viewReview();
+    if (x === 'settings') return viewSettings();
+  }
+
+  /* ---------------- capture ---------------- */
+  var CAP = { branch: '', items: [], cur: null };
+  function newCur() { return { id: uuid(), files: [], previews: [], name: '', qty: '', unit: 'carton', usage: '' }; }
+  function shotInput(label) {
+    return '<label class="addshot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + esc(label) + '</span><input type="file" accept="image/*" capture="environment" class="shot-in"></label>' +
+      '<label class="addshot" style="border-style:dotted;color:var(--fg-soft);border-color:var(--line)"><span>' + esc(t('gallery')) + '</span><input type="file" accept="image/*" multiple class="shot-in"></label>';
+  }
+  function viewCapture() {
+    if (!CAP.cur) CAP.cur = newCur();
+    if (!CAP.branch) CAP.branch = A.branch_id || (BRANCHES[0] && BRANCHES[0].id) || '';
+    var c = CAP.cur;
+    var hint = t('hint' + Math.min(c.files.length, 2));
+    V.innerHTML = '<div class="grid">' +
+      '<div class="card grid"><div class="f2"><div class="field"><label>' + esc(t('where')) + '</label><select class="input" id="c-br">' + BRANCHES.map(function (b) { return '<option value="' + b.id + '">' + esc(nm(b)) + '</option>'; }).join('') + '</select></div></div>' +
+      '<p class="faint" style="margin:0">' + esc(t('howto')) + '</p></div>' +
+      '<div class="card grid"><div class="row"><h3 style="flex:1">' + esc(t('productN', CAP.items.length + 1)) + '</h3>' + (c.files.length ? '<span class="tag ok">' + esc(t('nPhotos', c.files.length)) + '</span>' : '') + '</div>' +
+      '<div class="shots" id="c-shots">' + c.previews.map(function (p, k) { return '<div class="shot"><img src="' + p + '" alt=""><button data-rm="' + k + '" aria-label="' + esc(t('removePhoto')) + '">×</button></div>'; }).join('') + (c.files.length < 6 ? shotInput(hint) : '') + '</div>' +
+      '<div class="f2"><div class="field"><label>' + esc(t('qty')) + '</label><input class="input ltr" id="c-qty" inputmode="decimal" placeholder="' + esc(t('qtyPh')) + '" value="' + esc(c.qty) + '"></div>' +
+      '<div class="field"><label>' + esc(t('unit')) + '</label><select class="input" id="c-unit">' + UNIT_KEYS.map(function (u) { return '<option value="' + u + '"' + (u === c.unit ? ' selected' : '') + '>' + esc(unitName(u)) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>' + esc(t('usedIn')) + '</label><select class="input" id="c-usage">' + USAGE_KEYS.map(function (u) { return '<option value="' + u + '"' + (u === c.usage ? ' selected' : '') + '>' + esc(usageName(u)) + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="field"><label>' + esc(t('nameOpt')) + '</label><input class="input" id="c-name" value="' + esc(c.name) + '"></div>' +
+      '<button class="btn big" id="c-next">' + esc(t('next')) + '</button></div>' +
+      (CAP.items.length ? '<div class="card grid"><h3>' + esc(t('captured', CAP.items.length)) + '</h3><div class="list">' + CAP.items.map(function (it, k) {
+        return '<div class="li"><img class="thumb" src="' + it.previews[0] + '" alt=""><div class="info"><b>' + esc(it.name || t('productK', k + 1)) + '</b><span class="faint">' + esc(t('nPhotos', it.files.length)) + ' · ' + (it.qty ? esc(it.qty) + ' ' + esc(unitName(it.unit)) : esc(t('noCount'))) + '</span></div><button class="danger" data-del="' + k + '" aria-label="' + esc(t('remove')) + '">✕</button></div>';
+      }).join('') + '</div></div>' : '') +
+    '</div>';
+    $('c-br').value = CAP.branch;
+    $('c-br').addEventListener('change', function () { CAP.branch = this.value; });
+    function sync() { c.qty = $('c-qty').value; c.unit = $('c-unit').value; c.usage = $('c-usage').value; c.name = $('c-name').value.trim(); }
+    ['c-qty', 'c-unit', 'c-usage', 'c-name'].forEach(function (id) { $(id).addEventListener('change', sync); });
+    V.querySelectorAll('.shot-in').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        sync();
+        Array.prototype.slice.call(inp.files || []).slice(0, 6 - c.files.length).forEach(function (f) { c.files.push(f); c.previews.push(URL.createObjectURL(f)); });
+        viewCapture();
+      });
+    });
+    V.querySelectorAll('[data-rm]').forEach(function (b) { b.addEventListener('click', function () { sync(); var k = +b.dataset.rm; c.files.splice(k, 1); c.previews.splice(k, 1); viewCapture(); }); });
+    V.querySelectorAll('.shot img').forEach(function (im) { im.addEventListener('click', function () { zoom(im.src); }); });
+    V.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { if (confirm(t('confirmDel'))) { CAP.items.splice(+b.dataset.del, 1); viewCapture(); } }); });
+    $('c-next').addEventListener('click', function () {
+      sync();
+      if (!c.files.length) return toast(t('photoFirst'), true);
+      if (c.files.length < 2) { if (!confirm(t('onePhoto'))) return; }
+      CAP.items.push(c); CAP.cur = newCur(); viewCapture(); window.scrollTo(0, 0);
+      toast(t('saved'));
+    });
+    renderBar();
+  }
+  function renderBar() {
+    var n = CAP.items.length;
+    $('bar').hidden = TAB !== 'capture' || !n;
+    $('bar-in').innerHTML = '<div style="flex:1"><b>' + esc(t('nProducts', n)) + '</b><div class="faint">' + esc(t('readyToSend')) + '</div></div><button class="btn" id="c-send">' + esc(t('sendAll')) + '</button>';
+    if (n) $('c-send').addEventListener('click', sendAll);
+  }
+  async function sendAll() {
+    var items = CAP.items.slice();
+    if (CAP.cur && CAP.cur.files.length && confirm(t('addCurrent'))) { items.push(CAP.cur); }
+    if (!items.length) return;
+    $('bar').hidden = true;
+    V.innerHTML = '<div class="card grid"><h2>' + esc(t('uploading')) + '</h2><div class="progress"><i id="pg"></i></div><p class="muted" id="pg-t" style="margin:0"></p></div>';
+    var total = items.reduce(function (s, it) { return s + it.files.length; }, 0), done = 0;
+    function step(x) { $('pg').style.width = Math.round(done / Math.max(total, 1) * 100) + '%'; $('pg-t').textContent = x; }
+    try {
+      var b = await sb.from('photo_batches').insert({ branch_id: CAP.branch || null }).select('id').single();
+      if (b.error) throw b.error;
+      var ids = [];
+      for (var k = 0; k < items.length; k++) {
+        var it = items[k], paths = [];
+        for (var j = 0; j < it.files.length; j++) {
+          step(t('upStep', k + 1, items.length, j + 1));
+          var blob = await shrink(it.files[j]);
+          var path = b.data.id + '/' + it.id + '/' + (j + 1) + '.jpg';
+          var up = await sb.storage.from('product-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+          if (up.error) throw up.error;
+          paths.push(path); done++;
+        }
+        var ins = await sb.from('photo_items').insert({ id: it.id, batch_id: b.data.id, seq: k + 1, photo_paths: paths, typed_name: it.name || null,
+          qty: num(it.qty), count_unit: it.unit, usage: it.usage || null });
+        if (ins.error) throw ins.error;
+        ids.push(it.id);
+      }
+      CAP.items = []; CAP.cur = newCur();
+      step(t('upDone'));
+      // read in the background, two at a time; the page doesn't need to stay open for the photos to be saved
+      var q = ids.slice(), running = 0, finished = 0;
+      await new Promise(function (resolve) {
+        function next() {
+          if (!q.length && !running) return resolve();
+          while (running < 2 && q.length) {
+            running++;
+            readItem(q.shift()).then(function () { running--; finished++; $('pg-t').textContent = t('readN', finished, ids.length); next(); });
+          }
+        }
+        next();
+      });
+      toast(t('batchDone'));
+      TAB = 'mine'; renderTabs(); viewMine();
+    } catch (e) {
+      toast(t('upErr') + errMsg(e), true);
+      CAP.items = items; viewCapture();
+    }
+  }
+
+  /* ---------------- my photos ---------------- */
+  async function viewMine() {
+    V.innerHTML = '<p class="muted">' + esc(t('loading')) + '</p>';
+    // only what this person photographed (reviewers see everyone's in the review tab)
+    var r = await sb.from('photo_items').select('id,status,photo_paths,typed_name,qty,count_unit,ai,retake_reason,read_error,created_at,photo_batches!inner(created_by)')
+      .eq('photo_batches.created_by', A.employee_id).order('created_at', { ascending: false }).limit(150);
+    if (TAB !== 'mine') return;
+    var rows = r.data || [];
+    if (!rows.length) { V.innerHTML = '<div class="empty">' + esc(t('noPhotosYet')) + '</div>'; return; }
+    var urls = await signed(rows.map(function (x) { return x.photo_paths[0]; }));
+    var retake = rows.filter(function (x) { return x.status === 'needs_retake'; });
+    V.innerHTML = '<div class="grid">' +
+      (retake.length ? '<div class="note">' + esc(t('retakeNote', retake.length)) + '</div>' : '') +
+      '<div class="list">' + rows.map(function (x, k) {
+        var name = aiName(x.ai) || x.typed_name || t('product');
+        return '<div class="li" style="flex-wrap:wrap"><img class="thumb" src="' + urls[k] + '" alt=""><div class="info"><b>' + esc(name) + '</b><span class="faint">' + (x.qty != null ? x.qty + ' ' + esc(unitName(x.count_unit)) + ' · ' : '') + new Date(x.created_at).toLocaleDateString('en-GB') + '</span></div>' + stTag(x.status) +
+          (x.status === 'needs_retake' ? '<div style="flex-basis:100%" class="grid"><div class="note">' + esc(x.retake_reason || t('retakeDefault')) + '</div><div class="row"><label class="ghost" style="cursor:pointer">' + esc(t('retake')) + '<input type="file" accept="image/*" capture="environment" multiple data-retake="' + x.id + '" hidden></label><label class="ghost" style="cursor:pointer">' + esc(t('gallery')) + '<input type="file" accept="image/*" multiple data-retake="' + x.id + '" hidden></label></div></div>' : '') +
+          (x.status === 'failed' || (x.status === 'new' && x.read_error) ? '<div style="flex-basis:100%" class="row"><span class="faint">' + esc(readErr(x.read_error)) + '</span><button class="ghost" data-reread="' + x.id + '">' + esc(t('reread')) + '</button></div>' : '') +
+          '</div>';
+      }).join('') + '</div></div>';
+    V.querySelectorAll('[data-retake]').forEach(function (inp) { inp.addEventListener('change', function () { retakeUpload(inp.dataset.retake, inp.files, viewMine); }); });
+    V.querySelectorAll('[data-reread]').forEach(function (b) { b.addEventListener('click', async function () { b.disabled = true; b.textContent = t('readingBtn'); await readItem(b.dataset.reread); viewMine(); }); });
+    refreshCounts();
+  }
+  function readErr(e) {
+    if (!e) return '';
+    if (e === 'not_configured') return t('errNotConf');
+    if (e === 'invalid_key') return t('errInvalid');
+    if (e === 'no_credit') return t('errCredit');
+    return t('errRead');
+  }
+  async function retakeUpload(id, files, after) {
+    files = Array.prototype.slice.call(files || []);
+    if (!files.length) return;
+    toast(t('uploading'));
+    try {
+      var r = await sb.from('photo_items').select('batch_id,photo_paths').eq('id', id).single();
+      if (r.error) throw r.error;
+      var paths = r.data.photo_paths.slice(), stamp = Date.now();
+      for (var j = 0; j < files.length; j++) {
+        var path = r.data.batch_id + '/' + id + '/r' + stamp + '-' + (j + 1) + '.jpg';
+        var up = await sb.storage.from('product-photos').upload(path, await shrink(files[j]), { contentType: 'image/jpeg' });
+        if (up.error) throw up.error;
+        paths.push(path);
+      }
+      var u = await sb.from('photo_items').update({ photo_paths: paths, status: 'new', retake_reason: null }).eq('id', id);
+      if (u.error) throw u.error;
+      toast(t('uploadedReading'));
+      await readItem(id);
+      after && after();
+    } catch (e) { toast(errMsg(e), true); }
+  }
+
+  /* ---------------- review ---------------- */
+  var RF = 'ready', UNITS_DB = [];
+  async function viewReview() {
+    V.innerHTML = '<p class="muted">' + esc(t('loading')) + '</p>';
+    if (!UNITS_DB.length) { var u = await sb.from('inv_units').select('id,name,name_en'); UNITS_DB = u.data || []; }
+    var r = await sb.from('photo_items').select('*,photo_batches(branch_id,created_by,employees:created_by(full_name))').eq('status', RF).order('created_at').limit(60);
+    if (TAB !== 'review') return;
+    var rows = r.data || [];
+    var filters = [['ready', t('s_ready')], ['needs_retake', t('f_needs_retake')], ['failed', t('s_failed')], ['new', t('f_new')], ['approved', t('s_approved')], ['rejected', t('s_rejected')]];
+    V.innerHTML = '<div class="grid"><div class="seg" id="rf">' + filters.map(function (f) { return '<button data-f="' + f[0] + '" class="' + (RF === f[0] ? 'on' : '') + '">' + esc(f[1]) + '</button>'; }).join('') + '</div>' +
+      (!A.key_set ? '<div class="note">' + esc(t('keyMissing') + (A.is_owner ? t('keyOwner') : t('keyOther'))) + '</div>' : '') +
+      '<div id="rlist" class="grid"></div></div>';
+    V.querySelectorAll('#rf button').forEach(function (b) { b.addEventListener('click', function () { RF = b.dataset.f; viewReview(); }); });
+    if (!rows.length) { $('rlist').innerHTML = '<div class="empty">' + esc(t('nothing')) + '</div>'; refreshCounts(); return; }
+    var all = []; rows.forEach(function (x) { all = all.concat(x.photo_paths); });
+    await signed(all);
+    $('rlist').innerHTML = rows.map(function (x) { return reviewCard(x); }).join('');
+    rows.forEach(function (x) { wireCard(x); });
+    refreshCounts();
+  }
+  function guessUnit(x, ai) {
+    var cu = x.count_unit || 'carton', w = ai.net_weight_g, pcs = ai.pieces_per_case;
+    if (cu === 'kg') return { unit: 'كغ', grams: 1000, pieces: '' };
+    if (cu === 'carton') return { unit: 'كرتون', pieces: pcs || '', grams: w && pcs ? Math.round(w * pcs) : '' };
+    return { unit: INV_UNIT[cu] || 'حبة', pieces: 1, grams: w || '' };
+  }
+  function reviewCard(x) {
+    var ai = x.ai || {}, n = ai.nutrition_per_100 || {}, g = guessUnit(x, ai);
+    var who = x.photo_batches && x.photo_batches.employees ? x.photo_batches.employees.full_name : '';
+    var br = BRANCHES.filter(function (b) { return x.photo_batches && b.id === x.photo_batches.branch_id; })[0];
+    var cands = x.candidates || [];
+    var done = x.status === 'approved' || x.status === 'rejected';
+    return '<div class="card" id="rc-' + x.id + '"><div class="rev"><div class="grid" style="align-content:start">' +
+      '<div class="shots">' + x.photo_paths.map(function (p) { return '<div class="shot"><img src="' + (urlCache[p] || '') + '" alt=""></div>'; }).join('') + '</div>' +
+      '<div class="faint">' + esc(who) + (br ? ' · ' + esc(nm(br)) : '') + ' · ' + new Date(x.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) + '</div>' +
+      '<div><b>' + esc(t('qty')) + ':</b> ' + (x.qty != null ? x.qty + ' ' + esc(unitName(x.count_unit)) : '—') + (x.typed_name ? '<div class="faint">' + esc(t('wrote')) + esc(x.typed_name) + '</div>' : '') + '</div>' +
+      stTag(x.status) + (ai.confidence ? ' <span class="tag">' + esc(t('confidence')) + esc(I[LANG]['c_' + ai.confidence] ? t('c_' + ai.confidence) : ai.confidence) + '</span>' : '') +
+      (x.retake_reason ? '<div class="note">' + esc(x.retake_reason) + '</div>' : '') +
+      (x.read_error ? '<div class="faint">' + esc(readErr(x.read_error)) + '</div>' : '') +
+      (ai.nutrition_note ? '<div class="faint">' + esc(t('readNote')) + esc(ai.nutrition_note) + '</div>' : '') +
+      '</div><div class="grid">' +
+      '<div class="f2"><div class="field"><label>' + esc(t('nameAr')) + '</label><input class="input" dir="rtl" data-k="name_ar" value="' + esc(ai.name_ar || x.typed_name) + '"></div>' +
+      '<div class="field"><label>' + esc(t('nameEn')) + '</label><input class="input ltr" data-k="name_en" value="' + esc(ai.name_en) + '"></div>' +
+      '<div class="field"><label>' + esc(t('brand')) + '</label><input class="input" data-k="brand" value="' + esc(ai.brand) + '"></div>' +
+      '<div class="field"><label>' + esc(t('category')) + '</label><select class="input" data-k="category_id"><option value="">—</option>' + CATS.map(function (c) { return '<option value="' + c.id + '"' + (c.id === ai.category_id ? ' selected' : '') + '>' + esc(nm(c)) + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="f2"><div class="field"><label>' + esc(t('buyUnit')) + '</label><select class="input" data-k="unit">' + UNITS_DB.map(function (u) { return '<option value="' + esc(u.name) + '"' + (u.name === g.unit ? ' selected' : '') + '>' + esc(nm(u)) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>' + esc(t('unitG')) + '</label><input class="input ltr" data-k="unit_grams" value="' + esc(g.grams) + '"></div>' +
+      '<div class="field"><label>' + esc(t('unitPcs')) + '</label><input class="input ltr" data-k="unit_pieces" value="' + esc(g.pieces) + '"></div>' +
+      '<div class="field"><label>' + esc(t('usedIn')) + '</label><select class="input" data-k="usage">' + USAGE_KEYS.map(function (u) { return '<option value="' + u + '"' + (u === (x.usage || '') ? ' selected' : '') + '>' + esc(usageName(u)) + '</option>'; }).join('') + '</select></div></div>' +
+      '<div><b>' + esc(t('per100')) + '</b></div><div class="f2">' +
+      [['kcal_100', t('kcal'), n.kcal], ['protein_100', t('protein'), n.protein], ['carbs_100', t('carbs'), n.carbs], ['fat_100', t('fat'), n.fat]].map(function (f) { return '<div class="field"><label>' + esc(f[1]) + '</label><input class="input ltr" data-k="' + f[0] + '" value="' + (f[2] == null ? '' : f[2]) + '"></div>'; }).join('') + '</div>' +
+      '<div class="field"><label>' + esc(t('allergens')) + '</label><div class="checks" data-alg>' + ALG.map(function (a) { return '<label><input type="checkbox" value="' + a + '"' + ((ai.allergens || []).indexOf(a) > -1 ? ' checked' : '') + '>' + esc(t('a_' + a)) + '</label>'; }).join('') + '</div></div>' +
+      '<div class="field"><label>' + esc(t('ingredients')) + '</label><textarea class="input" rows="2" data-k="ingredients">' + esc(ai.ingredients) + '</textarea></div>' +
+      '<div class="field"><label>' + esc(t('inStock')) + '</label><div class="grid" style="gap:6px">' +
+        '<label class="cand on"><input type="radio" name="m-' + x.id + '" value="" checked><span><b>' + esc(t('newItem')) + '</b><div class="faint">' + esc(t('addedToStock')) + '</div></span></label>' +
+        cands.map(function (c) { return '<label class="cand"><input type="radio" name="m-' + x.id + '" value="' + c.item_id + '"><span><b>' + esc(LANG === 'ar' ? (c.name_ar || c.name_en) : (c.name_en || c.name_ar)) + '</b><div class="faint">' + esc(LANG === 'ar' ? (c.name_en || '') : (c.name_ar || '')) + ' · ' + esc(unitLabel(c.unit)) + ' · ' + esc(t('similarity', Math.round(c.score * 100))) + '</div></span></label>'; }).join('') +
+      '</div></div>' +
+      (done ? '' : '<div class="row"><button class="btn" data-act="approve">' + esc(t('approve')) + '</button><button class="ghost" data-act="retake">' + esc(t('askRetake')) + '</button><button class="ghost" data-act="reread">' + esc(t('reread')) + '</button><button class="ghost danger" data-act="reject">' + esc(t('reject')) + '</button></div>') +
+      '</div></div></div>';
+  }
+  function wireCard(x) {
+    var el = $('rc-' + x.id); if (!el) return;
+    el.querySelectorAll('.shot img').forEach(function (im) { im.addEventListener('click', function () { zoom(im.src); }); });
+    el.querySelectorAll('.cand input').forEach(function (r) { r.addEventListener('change', function () { el.querySelectorAll('.cand').forEach(function (c) { c.classList.toggle('on', c.querySelector('input').checked); }); }); });
+    el.querySelectorAll('[data-act]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var act = b.dataset.act;
+        try {
+          if (act === 'approve') {
+            var p = {}; el.querySelectorAll('[data-k]').forEach(function (i) { p[i.dataset.k] = i.value.trim(); });
+            ['unit_grams', 'unit_pieces', 'kcal_100', 'protein_100', 'carbs_100', 'fat_100'].forEach(function (k) { var v = num(p[k]); p[k] = v == null ? '' : String(v); });
+            p.allergens = Array.prototype.map.call(el.querySelectorAll('[data-alg] input:checked'), function (c) { return c.value; });
+            if (!p.name_ar && !p.name_en) return toast(t('needName'), true);
+            var target = (el.querySelector('.cand input:checked') || {}).value;
+            b.disabled = true;
+            var r = target ? await sb.rpc('photo_approve_existing', { p_item: x.id, p_target: target, p: p }) : await sb.rpc('photo_approve_new', { p_item: x.id, p: p });
+            if (r.error) throw r.error;
+            toast(target ? t('approvedExisting') : t('approvedNew'));
+          } else if (act === 'retake') {
+            var why = prompt(t('whatNeeded'), t('retakeSuggest'));
+            if (why == null) return;
+            var u = await sb.from('photo_items').update({ status: 'needs_retake', retake_reason: why.trim() || t('retakeDefault') }).eq('id', x.id);
+            if (u.error) throw u.error; toast(t('sentToEmp'));
+          } else if (act === 'reject') {
+            if (!confirm(t('confirmReject'))) return;
+            var j = await sb.from('photo_items').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', x.id);
+            if (j.error) throw j.error; toast(t('s_rejected'));
+          } else if (act === 'reread') {
+            b.disabled = true; b.textContent = t('readingBtn');
+            var res = await readItem(x.id);
+            toast(res && res.ok ? t('rereadOk') : t('errRead'), !(res && res.ok));
+          }
+          el.style.opacity = .4; setTimeout(viewReview, 500);
+        } catch (e) { b.disabled = false; toast(errMsg(e), true); }
+      });
+    });
+  }
+
+  /* ---------------- settings (owner) ---------------- */
+  async function viewSettings() {
+    var st = (await sb.rpc('app_settings_status')).data || {};
+    if (TAB !== 'settings') return;
+    var k = st.anthropic_api_key;
+    V.innerHTML = '<div class="card grid" style="max-width:560px"><h2>' + esc(t('keyTitle')) + '</h2>' +
+      '<p class="muted" style="margin:0">' + esc(t('keyDesc')) + '</p>' +
+      '<div>' + (k ? '<span class="tag ok">' + esc(t('keySet')) + '</span> <span class="faint">' + esc(t('endsWith', k.last4)) + (k.updated_by ? ' · ' + esc(t('setBy', k.updated_by)) : '') + '</span>' : '<span class="tag warn">' + esc(t('keyNotSet')) + '</span>') + '</div>' +
+      '<div class="field"><label>' + esc((k ? t('changeKey') : t('keyLbl')) + ' ' + t('startsWith')) + '</label><input class="input ltr" id="s-key" type="password" autocomplete="off" placeholder="sk-ant-..."></div>' +
+      '<div class="row"><button class="btn" id="s-save">' + esc(t('save')) + '</button>' + (k ? '<button class="ghost" id="s-test">' + esc(t('testKey')) + '</button>' : '') + '</div><p class="faint" id="s-msg" style="margin:0"></p></div>';
+    $('s-save').addEventListener('click', async function () {
+      var v = $('s-key').value.trim();
+      if (!/^sk-ant-/.test(v)) return toast(t('keyMustStart'), true);
+      var r = await sb.rpc('set_app_secret', { p_key: 'anthropic_api_key', p_value: v });
+      if (r.error) return toast(errMsg(r.error), true);
+      $('s-key').value = ''; A.key_set = true; toast(t('savedT')); await viewSettings(); testKey();
+    });
+    if ($('s-test')) $('s-test').addEventListener('click', testKey);
+  }
+  async function testKey() {
+    var m = $('s-msg'); if (m) m.textContent = t('testing');
+    var r = await sb.functions.invoke('read-invoice', { body: { test: true } });
+    var d = r.data || {};
+    var txt = d.ok ? t('keyWorks') : d.error === 'invalid_key' ? t('keyWrong') : d.error === 'no_credit' ? t('keyNoCredit') : t('cantTest') + (d.error || (r.error && r.error.message) || '');
+    if ($('s-msg')) $('s-msg').textContent = txt;
+  }
+
+  /* ---------------- boot ---------------- */
+  function renderGate() {
+    if (GATE === 'loading') { V.innerHTML = '<div class="gate"><p class="muted">' + esc(t('loading')) + '</p></div>'; return; }
+    var login = GATE === 'login';
+    V.innerHTML = '<div class="gate"><div class="card grid" style="max-width:380px"><h2>' + esc(t(login ? 'loginFirst' : 'noAccess')) + '</h2><p class="muted" style="margin:0">' + esc(t(login ? 'loginDesc' : 'noAccessDesc')) + '</p><a class="btn" href="/my/">' + esc(t(login ? 'openPortal' : 'back')) + '</a></div></div>';
+  }
+  async function boot() {
+    applyLang(); renderGate();
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { GATE = 'login'; renderGate(); return; }
+    var r = await sb.rpc('photo_access');
+    if (r.error || !r.data || (!r.data.can_count && !r.data.can_review && !r.data.is_owner)) { GATE = 'noaccess'; renderGate(); return; }
+    var res = await Promise.all([sb.from('branches').select('id,name,name_en').eq('active', true).order('name'), sb.from('inv_categories').select('id,name,name_en').order('sort_order')]);
+    BRANCHES = res[0].data || []; CATS = res[1].data || [];
+    A = r.data;
+    TAB = A.can_count ? 'capture' : A.can_review ? 'review' : 'settings';
+    if (location.hash === '#review' && A.can_review) TAB = 'review';
+    if (location.hash === '#mine' && A.can_count) TAB = 'mine';
+    renderTabs(); go(TAB); refreshCounts();
+  }
+  window.addEventListener('beforeunload', function (e) { if (CAP.items.length) { e.preventDefault(); e.returnValue = ''; } });
+  boot();
+})();
+</script>
+<!-- badges:start -->
+<style>
+  .seg .n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #FF7700; color: #fff; font-size: .72rem; margin-inline-start: 6px; line-height: 1; }
+  .seg button[data-f="ready"] .n { background: #FF4D3D; }
+</style>
+<script>
+(function () {
+  var URL_ = 'https://kuvccaqlyyskuvwoykbs.supabase.co', KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var cli = null, CNT = {}, at = 0, busy = false;
+  var WATCH = ['ready', 'needs_retake', 'failed', 'new'];
+  function client() {
+    if (!cli && window.supabase) cli = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+    return cli;
+  }
+  async function counts() {
+    if (busy) return; busy = true;
+    try {
+      var c = client(); if (!c) return;
+      var res = await Promise.all(WATCH.map(function (s) { return c.from('photo_items').select('id', { count: 'exact', head: true }).eq('status', s); }));
+      res.forEach(function (r, k) { if (!r.error) CNT[WATCH[k]] = r.count || 0; });
+      at = Date.now(); paint();
+    } catch (e) {} finally { busy = false; }
+  }
+  function paint() {
+    var seg = document.getElementById('rf'); if (!seg) return;
+    WATCH.forEach(function (s) {
+      var btn = seg.querySelector('button[data-f="' + s + '"]'); if (!btn) return;
+      var n = CNT[s] || 0, sp = btn.querySelector('.n');
+      if (!n) { if (sp) sp.remove(); return; }
+      if (!sp) { sp = document.createElement('span'); sp.className = 'n'; btn.appendChild(sp); }
+      var txt = n > 99 ? '99+' : String(n);
+      if (sp.textContent !== txt) sp.textContent = txt;
+    });
+  }
+  // the review list redraws after every approve / retake / reject, so re-count whenever a fresh filter bar appears
+  new MutationObserver(function () {
+    var seg = document.getElementById('rf'); if (!seg) return;
+    if (!seg.dataset.bdg) { seg.dataset.bdg = '1'; counts(); }
+    paint();
+  }).observe(document.body, { childList: true, subtree: true });
+  setInterval(function () { if (document.getElementById('rf')) counts(); }, 60000);
+})();
+</script>
+<!-- badges:end -->
+<script src="/my/pw-eye.js" defer></script>
+</body>
+</html>

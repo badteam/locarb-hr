@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>ليبلات الفاكيوم</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Vacuum pouch labels: pick products, set copies and dates, preview, print. Owner settings at the bottom. */
+  :root {
+    --ink: #16190F; --paper: #F4F6EE; --surface: #FFFFFF; --sunk: #E9EDE1;
+    --orange: #FF7700; --orange-deep: #E86A00; --leaf: #3E8E41;
+    --muted: #5C6352; --line: rgba(22,25,15,.12); --danger: #B3261E;
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 8px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding-block: 16px 60px; display: grid; gap: 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+  .mark { width: 46px; height: 46px; border-radius: 14px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--orange); overflow: hidden; }
+  .mark img { width: 80%; }
+  h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1.05; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+  h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; font-size: .88rem; font-weight: 600; color: inherit; text-decoration: none; }
+  .btn { background: var(--orange); color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 12px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.dark { background: var(--ink); }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+  .quiet { color: var(--muted); font-size: .84rem; margin: 0; }
+  .warn { background: #FFF1E3; border: 1px solid #FFC58F; border-radius: 12px; padding: 8px 12px; font-size: .85rem; }
+  .gate { min-height: 60vh; display: grid; place-items: center; text-align: center; }
+  .main { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .main { grid-template-columns: 1fr; } }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }
+  .seg button { padding: 7px 12px; font-size: .84rem; font-weight: 600; color: var(--muted); }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .f { display: grid; gap: 4px; }
+  .f label, .lab { font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .f input, .f select, .f textarea { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--paper); width: 100%; }
+  .f textarea { min-height: 64px; resize: vertical; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .search { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--paper); width: 100%; }
+  .plist { display: grid; gap: 6px; max-height: 460px; overflow: auto; padding-inline-end: 2px; }
+  .pi { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 6px; cursor: pointer; }
+  .pi.on { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(255,119,0,.25); }
+  .pi.cur { background: #FFF6EC; }
+  .pi img, .pi .ph { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; background: var(--sunk); display: block; }
+  .pi b { font-size: .88rem; display: block; line-height: 1.3; }
+  .pi small { color: var(--muted); font-size: .75rem; }
+  .qty { display: flex; align-items: center; gap: 4px; }
+  .qty button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); font-weight: 800; }
+  .qty input { width: 40px; text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 3px; background: #fff; }
+  .chk { width: 18px; height: 18px; accent-color: var(--orange); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .preview { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: center; padding: 16px; background: repeating-conic-gradient(#ECEFE6 0 25%, #F6F8F2 0 50%) 0 0/24px 24px; border-radius: 16px; min-height: 300px; }
+  .preview .lbl { box-shadow: 0 10px 30px -14px rgba(0,0,0,.45); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 12px; font-weight: 600; z-index: 50; }
+  .toast.bad { background: var(--danger); }
+  details.box > summary { cursor: pointer; font-family: var(--display); font-size: 1.2rem; list-style: none; }
+  details.box > summary::after { content: ' ▾'; color: var(--muted); }
+  .badge { display: inline-block; font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; background: var(--sunk); }
+  .badge.or { background: #FFE3C7; color: #8A3D00; }
+  input[type=range] { width: 100%; accent-color: var(--orange); }
+  .ings { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ings label { display: flex; gap: 5px; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: .82rem; cursor: pointer; background: var(--paper); white-space: nowrap; color: var(--ink); font-weight: 600; }
+  .ings label.off { opacity: .5; text-decoration: line-through; }
+  .ings input { accent-color: var(--orange); }
+
+  /* ================= the label ================= */
+  .lbl { --o: #FF7700; --od: #E86A00; --k: #16190F; --w: #fff;
+    width: 100mm; height: var(--h, 150mm); zoom: var(--z, 1); background: var(--o); color: var(--k); direction: rtl;
+    display: grid; grid-template-rows: var(--ph, 40%) 1fr auto; overflow: hidden; font-family: var(--body); position: relative; border-radius: 3mm; }
+  .lbl .pic { position: relative; overflow: hidden; background: #ddd; }
+  .lbl .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lbl .pic .noimg { width: 100%; height: 100%; display: grid; place-items: center; font-size: 10pt; color: #666; background: repeating-linear-gradient(135deg, #eee 0 8px, #e2e2e2 8px 16px); }
+  .lbl .logo { position: absolute; top: 3mm; inset-inline-start: 3mm; width: 13mm; height: 13mm; border-radius: 3.2mm; background: #fff; display: grid; place-items: center; box-shadow: 0 1mm 2.5mm rgba(0,0,0,.25); }
+  .lbl .logo img { width: 80%; height: auto; object-fit: contain; }
+  .lbl .wt { position: absolute; bottom: 2.5mm; inset-inline-end: 3mm; background: var(--k); color: #fff; font-weight: 700; font-size: 10pt; border-radius: 99px; padding: .6mm 3.2mm; }
+  .lbl .pr { position: absolute; top: 3mm; inset-inline-end: 3mm; background: #fff; color: var(--k); font-weight: 800; font-size: 11pt; border-radius: 2.5mm; padding: .8mm 2.6mm; }
+  .lbl .bd { padding: 3mm 4mm 2mm; display: grid; gap: 1.8mm; align-content: start; min-height: 0; overflow: hidden;
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 3mm, transparent 3mm 6mm); }
+  .lbl h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 19pt; line-height: 1.02; color: var(--k); }
+  .lbl .en { direction: ltr; text-align: left; font-weight: 700; font-size: 8.5pt; color: rgba(22,25,15,.78); margin-top: -1mm; }
+  .lbl .nut { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 1.4mm; }
+  .lbl .nut div { background: #fff; border-radius: 2mm; text-align: center; padding: 1mm .5mm .8mm; line-height: 1.1; }
+  .lbl .nut b { display: block; font-size: 12.5pt; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .lbl .nut div:first-child { background: var(--k); color: #fff; }
+  .lbl .nut div:first-child b { font-size: 15pt; color: #FFC14D; }
+  .lbl .nut small { font-size: 6.6pt; font-weight: 600; }
+  .lbl .p100 { font-size: 6.6pt; font-weight: 600; opacity: .85; margin-top: -.6mm; }
+  .lbl .ing { font-size: 7.2pt; line-height: 1.35; }
+  .lbl .ing b, .lbl .alg b { font-weight: 800; }
+  .lbl .ing.en2 { direction: ltr; text-align: left; font-size: 6.4pt; opacity: .9; }
+  .lbl .alg { font-size: 7.4pt; font-weight: 700; background: rgba(255,255,255,.9); border-radius: 1.5mm; padding: .5mm 2mm; width: max-content; max-width: 100%; }
+  .lbl .ft { background: var(--k); color: #fff; padding: 2.2mm 3mm; display: grid; grid-template-columns: auto 1fr auto; gap: 2.5mm; align-items: center; }
+  .lbl .qr { width: 17mm; height: 17mm; background: #fff; border-radius: 1.6mm; padding: .8mm; display: grid; place-items: center; }
+  .lbl .qr svg { width: 100%; height: 100%; display: block; }
+  .lbl .meta { font-size: 6.4pt; line-height: 1.35; display: grid; gap: .3mm; min-width: 0; }
+  .lbl .meta .d { font-weight: 700; font-size: 7.2pt; font-variant-numeric: tabular-nums; }
+  .lbl .meta .d.miss { color: #FFB15C; }
+  .lbl .bc { background: #fff; border-radius: 1.6mm; padding: .6mm 1mm 0; width: 30mm; }
+  .lbl .bc svg { width: 100%; height: 15mm; display: block; }
+  .lbl .bc .int { color: #000; font-size: 5pt; text-align: center; font-weight: 700; padding-bottom: .4mm; }
+  .lbl .scan { font-size: 5.6pt; text-align: center; margin-top: .4mm; opacity: .85; }
+  /* sizes */
+  .lbl.sz-100x100 { --h: 100mm; --ph: 30%; }
+  .lbl.sz-100x100 .ing.en2, .lbl.sz-100x100 .p100 { display: none; }
+  .lbl.sz-100x100 h3 { font-size: 16pt; }
+  .lbl.sz-80x120 { --z: .8; }
+  .lbl.sz-60x100 { --z: .6; --h: 166.7mm; }
+  /* black & white (thermal printers) */
+  .lbl.bw { --o: #fff; background: #fff; border: .5mm solid #000; }
+  .lbl.bw .bd { background-image: none; }
+  .lbl.bw .pic { display: none; }
+  .lbl.bw { grid-template-rows: 1fr auto; }
+  .lbl.bw .nut div { border: .35mm solid #000; }
+  .lbl.bw .nut div:first-child { background: #000; }
+  .lbl.bw .nut div:first-child b { color: #fff; }
+  .lbl.bw .ft { background: #fff; color: #000; border-top: .5mm solid #000; }
+  .lbl.bw .meta .d.miss { color: #000; }
+  .lbl.bw .bwhead { display: flex !important; }
+  .lbl .bwhead { display: none; align-items: center; gap: 2mm; }
+  .lbl .bwhead img { width: 10mm; height: 10mm; object-fit: contain; }
+  .lbl .bwhead span { font-weight: 800; font-size: 9pt; }
+
+
+  /* ===== palettes ===== */
+  .lbl { --od: #B85400; --on: #16190F; --tint: #FFF1E3; }
+  .lbl.p-green { --o: #2F8F46; --od: #1F6B33; --on: #fff; --tint: #E7F4EA; }
+  .lbl.p-red { --o: #D62D20; --od: #A51F15; --on: #fff; --tint: #FCE9E7; }
+  .lbl.p-navy { --o: #1F3A68; --od: #1F3A68; --on: #fff; --tint: #E7ECF5; }
+  .lbl.p-black { --o: #16190F; --od: #16190F; --on: #fff; --tint: #EEF0EA; }
+  .lbl.p-gold { --o: #D9A21B; --od: #8A6400; --on: #16190F; --tint: #FBF3DE; }
+  .lbl.t-brand .bd, .lbl.t-brand h3 { color: var(--on); }
+  .lbl.t-brand .en { color: var(--on); opacity: .82; }
+  .lbl.t-brand.p-black .ft { background: #2B2F24; }
+  .lbl.t-brand .nut div { color: #16190F; }
+  .lbl.t-brand .nut div:first-child { color: #fff; }
+  .lbl.t-brand.p-black .nut div:first-child { background: #FF7700; }
+  .lbl.t-brand.p-black .nut div:first-child b { color: #fff; }
+  .lbl .alg { color: #16190F; }
+  .lbl.t-clean, .lbl.t-facts, .lbl.t-rings, .lbl.t-hero { background: #fff; }
+  .lbl.t-clean .bd, .lbl.t-facts .bd, .lbl.t-rings .bd, .lbl.t-hero .bd { background-image: none; color: #16190F; }
+  .lbl.t-clean h3, .lbl.t-rings h3 { color: var(--od); }
+  .lbl.t-clean .nut div, .lbl.t-hero .nut div { background: var(--tint); }
+  .lbl.t-clean .nut div:first-child, .lbl.t-hero .nut div:first-child { background: var(--o); color: var(--on); }
+  .lbl.t-clean .nut div:first-child b, .lbl.t-hero .nut div:first-child b { color: var(--on); }
+  .lbl.t-clean .pic { border-bottom: 1.6mm solid var(--o); }
+  .lbl.t-clean .ft { background: var(--tint); color: #16190F; border-top: 1mm solid var(--o); }
+  .lbl.t-clean .meta .d.miss { color: var(--od); }
+  .lbl.t-clean .alg, .lbl.t-facts .alg, .lbl.t-rings .alg, .lbl.t-hero .alg { background: var(--tint); }
+  .lbl .nf, .lbl .rings, .lbl .ht { display: none; }
+  .lbl.t-facts .nf { display: block; }
+  .lbl.t-facts .nut, .lbl.t-facts .p100, .lbl.t-rings .nut { display: none; }
+  .lbl.t-facts h3 { color: #000; }
+  .lbl.t-facts .pic { border-bottom: 2mm solid var(--o); }
+  .lbl.t-facts .ft { background: #fff; color: #000; border-top: .6mm solid #000; }
+  .lbl.t-facts .qr { border: .3mm solid #000; }
+  .lbl.t-facts .bc { border: .3mm solid #000; }
+  .lbl.t-facts .meta .d.miss { color: #000; }
+  .lbl .nf { border: .5mm solid #000; padding: .6mm 1.8mm 1mm; font-size: 7.4pt; color: #000; background: #fff; line-height: 1.25; }
+  .lbl .nf .t { display: flex; justify-content: space-between; align-items: baseline; font-weight: 900; font-size: 11.5pt; border-bottom: 1.2mm solid #000; padding-bottom: .4mm; }
+  .lbl .nf .t small { font-size: 6.6pt; font-weight: 700; direction: ltr; }
+  .lbl .nf .r { display: grid; grid-template-columns: 1fr 14mm 14mm; gap: 1mm; border-bottom: .25mm solid #000; padding: .35mm 0; align-items: baseline; }
+  .lbl .nf .r:last-child { border-bottom: 0; }
+  .lbl .nf .r span + span { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .lbl .nf .r.h { font-size: 6.4pt; font-weight: 700; border-bottom: .25mm solid #000; }
+  .lbl .nf .r.k { font-weight: 900; font-size: 10.5pt; border-bottom: .9mm solid #000; }
+  .lbl .nf .r.k span + span { font-weight: 900; }
+  .lbl .nf .r em { font-style: normal; font-size: 6pt; opacity: .75; direction: ltr; margin-inline-start: 1mm; }
+  .lbl.t-rings .rings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1mm; text-align: center; }
+  .lbl .rg { width: 15mm; height: 15mm; border-radius: 50%; margin: 0 auto; display: grid; place-items: center;
+    background: conic-gradient(var(--rc) calc(var(--v) * 1%), #E7EAE1 0); }
+  .lbl .rg i { width: 11.2mm; height: 11.2mm; border-radius: 50%; background: #fff; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 9.5pt; line-height: 1; font-variant-numeric: tabular-nums; }
+  .lbl .rg.kc i { background: var(--o); color: var(--on); font-size: 10.5pt; }
+  .lbl .rings small { display: block; font-size: 6.4pt; font-weight: 700; margin-top: .6mm; line-height: 1.15; }
+  .lbl .rings small em { font-style: normal; opacity: .7; }
+  .lbl.t-rings .pic { border-bottom: 1.6mm solid var(--o); }
+  .lbl.t-hero .pic::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.8)); }
+  .lbl.t-hero .ht { display: block; position: absolute; inset-inline: 4mm; bottom: 3mm; z-index: 2; color: #fff; }
+  .lbl.t-hero .ht h3 { color: #fff; font-size: 22pt; text-shadow: 0 .5mm 2mm rgba(0,0,0,.4); }
+  .lbl.t-hero .ht .en { color: rgba(255,255,255,.9); margin-top: 0; }
+  .lbl.t-hero .bd > h3, .lbl.t-hero .bd > .en { display: none; }
+  .lbl.t-hero .wt { bottom: auto; top: 3.5mm; background: var(--o); color: var(--on); }
+  .lbl.t-hero .pr { top: 10.5mm; }
+  .lbl.t-hero .ft { background: var(--o); color: var(--on); }
+  .lbl.t-hero .meta .d.miss { color: inherit; }
+  .lbl.sz-100x100.t-hero .ht h3 { font-size: 17pt; }
+  .lbl.sz-100x100 .rg { width: 12.5mm; height: 12.5mm; }
+  .lbl.sz-100x100 .rg i { width: 9.4mm; height: 9.4mm; font-size: 8.5pt; }
+  .lbl.sz-100x100 .nf .r.h, .lbl.sz-100x100 .nf .r em { display: none; }
+  .lbl.bw .ht { display: none !important; }
+  .lbl.bw.t-hero .bd > h3, .lbl.bw.t-hero .bd > .en { display: block; }
+  .lbl.bw .rg { --rc: #000 !important; }
+  .lbl.bw .rg.kc i { background: #000; color: #fff; }
+  .lbl.bw .nut div, .lbl.bw .alg { background: #fff !important; color: #000 !important; }
+  .lbl.bw .nut div:first-child { background: #000 !important; }
+  .lbl.bw .nut div:first-child b, .lbl.bw .nut div:first-child small { color: #fff !important; }
+  .lbl.bw h3, .lbl.bw .bd, .lbl.bw .en { color: #000 !important; }
+  .lbl.bw .ft { background: #fff !important; color: #000 !important; }
+  .thm { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .thm button { border: 1px solid var(--line); border-radius: 12px; padding: 6px; background: var(--paper); display: grid; gap: 4px; justify-items: center; font-size: .78rem; font-weight: 700; color: var(--muted); }
+  .thm button.on { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(255,119,0,.25); color: var(--ink); }
+  .thm .mini i { display: block; }
+  .pals { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pals button { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+  .pals button.on { box-shadow: 0 0 0 3px var(--ink); }
+
+
+  /* ===== landscape 100x80: photo on the side ===== */
+  .lbl.sz-100x80 { --h: 80mm; grid-template-columns: 34% 1fr; grid-template-rows: 1fr auto; }
+  .lbl.sz-100x80 .pic { grid-column: 1; grid-row: 1 / span 2; }
+  .lbl.sz-100x80 .bd { grid-column: 2; grid-row: 1; padding: 2mm 3mm 1mm; gap: 1.1mm; }
+  .lbl.sz-100x80 .ft { grid-column: 2; grid-row: 2; padding: 1.4mm 2.2mm; gap: 1.8mm; }
+  .lbl.sz-100x80 .logo { width: 9mm; height: 9mm; top: 2mm; inset-inline-start: 2mm; border-radius: 2.2mm; }
+  .lbl.sz-100x80 .wt { font-size: 7.5pt; padding: .4mm 2mm; bottom: 2mm; inset-inline-end: auto; inset-inline-start: 2mm; }
+  .lbl.sz-100x80 .pr { font-size: 8pt; top: auto; bottom: 7mm; inset-inline-end: auto; inset-inline-start: 2mm; }
+  .lbl.sz-100x80 h3 { font-size: 13pt; }
+  .lbl.sz-100x80 .en { font-size: 6.6pt; margin-top: -.6mm; }
+  .lbl.sz-100x80 .nut { gap: .9mm; }
+  .lbl.sz-100x80 .nut b { font-size: 9.5pt; }
+  .lbl.sz-100x80 .nut div:first-child b { font-size: 11pt; }
+  .lbl.sz-100x80 .nut small { font-size: 5.4pt; }
+  .lbl.sz-100x80 .ing { font-size: 5.9pt; line-height: 1.28; }
+  .lbl.sz-100x80 .ing.en2, .lbl.sz-100x80 .p100 { display: none; }
+  .lbl.sz-100x80 .alg { font-size: 6pt; padding: .3mm 1.4mm; }
+  .lbl.sz-100x80 .qr { width: 12.5mm; height: 12.5mm; padding: .5mm; }
+  .lbl.sz-100x80 .scan { font-size: 4.6pt; }
+  .lbl.sz-100x80 .meta { font-size: 5pt; line-height: 1.25; }
+  .lbl.sz-100x80 .meta .d { font-size: 5.8pt; }
+  .lbl.sz-100x80 .bc { width: 19mm; padding: .4mm .6mm 0; }
+  .lbl.sz-100x80 .bc svg { height: 9mm; }
+  .lbl.sz-100x80 .nf { font-size: 6pt; padding: .3mm 1.4mm .5mm; }
+  .lbl.sz-100x80 .nf .t { font-size: 8.5pt; border-bottom-width: .8mm; }
+  .lbl.sz-100x80 .nf .r { grid-template-columns: 1fr 11mm 11mm; padding: .15mm 0; }
+  .lbl.sz-100x80 .nf .r.k { font-size: 8pt; border-bottom-width: .6mm; }
+  .lbl.sz-100x80 .nf .r em { display: none; }
+  .lbl.sz-100x80 .rg { width: 10.5mm; height: 10.5mm; }
+  .lbl.sz-100x80 .rg i { width: 7.8mm; height: 7.8mm; font-size: 7pt; }
+  .lbl.sz-100x80 .rg.kc i { font-size: 7.5pt; }
+  .lbl.sz-100x80 .rings small { font-size: 5pt; }
+  .lbl.sz-100x80.t-hero .ht { inset-inline: 2mm; bottom: 2mm; }
+  .lbl.sz-100x80.t-hero .ht h3 { font-size: 12pt; }
+  .lbl.sz-100x80.t-hero .ht .en { display: none; }
+  .lbl.sz-100x80.t-hero .wt { top: 13mm; bottom: auto; }
+  .lbl.sz-100x80.t-hero .bd > h3, .lbl.sz-100x80.t-hero .bd > .en { display: none; }
+  .lbl.sz-100x80.t-clean .pic, .lbl.sz-100x80.t-facts .pic, .lbl.sz-100x80.t-rings .pic { border-bottom: 0; border-inline-end: 1.4mm solid var(--o); }
+  .lbl.bw.sz-100x80 { grid-template-columns: 1fr; }
+  .lbl.bw.sz-100x80 .bd, .lbl.bw.sz-100x80 .ft { grid-column: 1; }
+  .lbl.bw.sz-100x80 .ing.en2 { display: block; }
+  .lbl.bw.sz-100x80 .bwhead img { width: 7mm; height: 7mm; }
+  .lbl.bw.sz-100x80 .bwhead span { font-size: 7pt; }
+
+  .rmode #save, .rmode #setbox, .rmode .tools a[href*="vacuum"] { display: none !important; }
+
+  /* ===== order box sticker 100x80 ===== */
+  .box80 { width: 100mm; height: 80mm; background: #fff; color: #000; direction: ltr; text-align: left; font-family: var(--body); padding: 2.6mm 3mm; display: grid; grid-template-rows: auto auto auto auto 1fr auto; gap: 1mm; overflow: hidden; border: .3mm solid #000; border-radius: 2mm; box-sizing: border-box; }
+  .box80 .bh { display: flex; align-items: center; gap: 2mm; border-bottom: .6mm solid #000; padding-bottom: 1mm; }
+  .box80 .bh img { width: 8mm; height: 8mm; object-fit: contain; }
+  .box80 .bh span { font-weight: 800; font-size: 8pt; flex: 1; }
+  .box80 .bno { font-family: var(--display); font-weight: 400; font-size: 22pt; line-height: 1; background: #000; color: #fff; padding: .6mm 2.4mm .2mm; border-radius: 1.5mm; }
+  .box80 .bname { font-weight: 800; font-size: 15pt; line-height: 1.1; unicode-bidi: plaintext; text-align: start; }
+  .box80 .bphone { font-weight: 700; font-size: 10pt; font-variant-numeric: tabular-nums; margin-top: -.6mm; }
+  .box80 .baddr { font-size: 9pt; line-height: 1.25; font-weight: 600; }
+  .box80 .baddr b { font-size: 10pt; unicode-bidi: plaintext; }
+  .box80 .bpick { background: #000; color: #fff; font-weight: 800; font-size: 13pt; padding: .8mm 2mm; border-radius: 1.5mm; text-align: center; }
+  .box80 .bwhen { font-size: 8.5pt; font-weight: 700; border: .35mm solid #000; border-radius: 1.4mm; padding: .5mm 1.6mm; }
+  .box80 .bitems { font-size: 6.8pt; line-height: 1.3; overflow: hidden; }
+  .box80 .bitems b { font-size: 8pt; }
+  .box80 .bnote { font-size: 7pt; font-weight: 700; unicode-bidi: plaintext; }
+  .box80 .bfoot { display: flex; align-items: center; gap: 2mm; border-top: .6mm solid #000; padding-top: 1mm; }
+  .box80 .bpay { font-weight: 800; font-size: 9pt; flex: 1; }
+  .box80 .bpay.cod { background: #000; color: #fff; padding: .8mm 2mm; border-radius: 1.4mm; text-align: center; font-size: 10.5pt; }
+  .box80 .btot { font-weight: 800; font-size: 13pt; font-variant-numeric: tabular-nums; }
+  .box80 .bqr { width: 13mm; height: 13mm; }
+  .box80 .bqr svg { width: 100%; height: 100%; display: block; }
+  .boxprev { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+
+  #print-area { display: none; }
+  body.embed header { display: none; }
+  body.embed .wrap { padding-top: 10px; }
+  @media print {
+    @page { margin: 0; }
+    html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    body > *:not(#print-area) { display: none !important; }
+    #print-area { display: block; }
+    #print-area .lbl { border-radius: 0; page-break-after: always; break-after: page; }
+    #print-area.sheet { display: flex; flex-wrap: wrap; gap: 4mm; padding: 8mm; }
+    #print-area.sheet .lbl { page-break-after: auto; break-after: auto; break-inside: avoid; border-radius: 3mm; }
+    #print-area.sheet .lbl.bw { border-radius: 0; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+  .lbl .rh { font-weight: 700; }
+  /* allergens: small, inside the nutrition facts box (17 Nov 2026) */
+  .lbl .nf .r.al { display: block; font-size: 5.8pt; font-weight: 700; line-height: 1.25; padding-top: .5mm; border-bottom: 0; }
+  .lbl.t-facts .bd > .alg { display: none; }
+</style>
+<style id="page-size"></style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/vacuum-labels/">
+      <div class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></div>
+      <div><h1>ليبلات الفاكيوم</h1><p>اختار المنتجات وعدد النسخ، وراجع الليبل، واطبع</p></div>
+    </a>
+    <div class="tools">
+      <a class="pill" href="/my/vacuum-products/">المنتجات</a>
+      <a class="pill" href="/my/vacuum-orders/">الطلبات</a>
+      <a class="pill" href="/my/">البوابة</a>
+    </div>
+  </header>
+  <main id="view"><div class="gate"><p class="quiet">جاري التحميل…</p></div></main>
+</div>
+<div id="print-area"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script>
+(function () {
+  var SB = 'https://kuvccaqlyyskuvwoykbs.supabase.co';
+  var sb = window.supabase.createClient(SB, 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_', { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var V = $('view');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var kd = function (n) { return Number(n || 0).toFixed(3); };
+  var ALG = { gluten: ['جلوتين', 'Gluten'], dairy: ['حليب ومشتقاته', 'Milk'], egg: ['بيض', 'Egg'], tree_nuts: ['مكسرات', 'Tree nuts'], peanut: ['فول سوداني', 'Peanut'], sesame: ['سمسم', 'Sesame'], soy: ['صويا', 'Soy'], fish: ['سمك', 'Fish'], shellfish: ['قشريات', 'Shellfish'], mustard: ['خردل', 'Mustard'], celery: ['كرفس', 'Celery'] };
+  var SIZES = [['100x80', '10×8 سم (بالعرض)'], ['100x150', '10×15 سم'], ['100x100', '10×10 سم'], ['80x120', '8×12 سم'], ['60x100', '6×10 سم']];
+  var S = { cfg: null, owner: false, items: [], q: '', sel: {}, cur: null, size: '100x150', color: true, price: false, layout: 'roll', theme: 'brand', pal: 'orange', prod: today(), fil: 'all' };
+  var PREF_KEY = 'lcv-labels-ui';
+
+  function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3200); }
+  function imgUrl(p) { if (!p) return ''; if (/^https?:\/\//.test(p)) return p; return SB + '/storage/v1/object/public/dish-photos/' + p.split('/').map(encodeURIComponent).join('/'); }
+  function strip(n) { return String(n || '').replace(/^\s*فاكيوم\s+/, '').replace(/^\s*Vacuum\s+/i, ''); }
+  function szName(s) { return /^\d+$/.test(String(s)) ? s + ' جم' : s; }
+  function fmtD(iso) { if (!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+  function n0(x) { return x == null || x === '' ? '—' : String(Math.round(Number(x))); }
+  function n1(x) { return x == null || x === '' ? '—' : String(Math.round(Number(x) * 10) / 10); }
+  function key(it) { return it.mi_id; }
+  function netOf(it) { if (it.net_g != null && it.net_g !== '') return Number(it.net_g) || null; if (it.g != null && it.g !== '' && Number(it.g) > 0) return Number(it.g); if (it.mix === 'c' && /^\d+$/.test(String(it.size_label))) return Number(it.size_label); return null; }
+  var THEMES = [['brand', 'لوكارب', ['var(--o)', 'var(--o)', '#16190F']], ['clean', 'أبيض نظيف', ['#bbb', '#fff', 'var(--tint)']], ['facts', 'جدول القيم', ['#bbb', '#fff', '#fff']], ['rings', 'دوائر الماكرو', ['#bbb', '#fff', '#16190F']], ['hero', 'صورة كبيرة', ['#888', '#fff', 'var(--o)']]];
+  var PALS = [['orange', '#FF7700', 'برتقالي'], ['green', '#2F8F46', 'أخضر'], ['red', '#D62D20', 'أحمر'], ['navy', '#1F3A68', 'كحلي'], ['black', '#16190F', 'أسود'], ['gold', '#D9A21B', 'ذهبي']];
+  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ size: S.size, color: S.color, price: S.price, layout: S.layout, theme: S.theme, pal: S.pal })); } catch (e) {} }
+  function loadPrefs() { try { var p = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); if (p) { S.size = p.size || S.size; S.color = p.color !== false; S.price = !!p.price; S.layout = p.layout || 'roll'; S.theme = p.theme || S.theme; S.pal = p.pal || S.pal; } } catch (e) {} }
+
+  // clean ingredient names: drop pack sizes and bracketed notes, de-duplicate
+  function cleanIng(list, lang, hidden) {
+    var seen = {}, out = [];
+    (list || []).forEach(function (x) {
+      if (hidden && x.key && hidden.indexOf(x.key) >= 0) return;
+      var n = String(x[lang] || x.ar || '').replace(/\([^)]*\)/g, '').replace(/\s*\d+([.,]\d+)?\s*(لتر|مل|جم|جرام|كجم|كيلو|غ|ml|l|g|kg|L)\b.*$/i, '').replace(/\s+/g, ' ').trim();
+      if (!n) return; var k = n.toLowerCase(); if (seen[k]) return; seen[k] = 1; out.push(n);
+    });
+    return out;
+  }
+  function ingText(it, lang) {
+    var o = lang === 'en' ? it.ing_en_override : it.ing_ar_override;
+    if (o) return o;
+    return cleanIng(it.ingredients, lang, it.ing_hidden).join(lang === 'en' ? ', ' : '، ');
+  }
+  function algText(it, lang) { return (it.allergens || []).map(function (a) { return ALG[a] ? ALG[a][lang === 'en' ? 1 : 0] : a; }).join(lang === 'en' ? ', ' : '، '); }
+
+  function qrSvg(url) {
+    try { var q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); } catch (e) { return ''; }
+  }
+  function barcodeSvg(code) {
+    if (!/^\d{13}$/.test(code || '')) return '';
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    try { JsBarcode(svg, code, { format: 'EAN13', displayValue: true, fontSize: 16, height: 52, margin: 0, width: 1.6, textMargin: 1, flat: true }); } catch (e) { return ''; }
+    svg.setAttribute('preserveAspectRatio', 'none'); return svg.outerHTML;
+  }
+
+  /* ---------- one label ---------- */
+  function label(it) {
+    // per-product shelf life (6/12: butter chicken / cream / shrimp = 5 days) overrides the general settings
+    var c0 = S.cfg || {}, c = it.shelf_days ? Object.assign({}, c0, { shelf_days: it.shelf_days, storage_ar: it.storage_ar || c0.storage_ar, storage_en: it.storage_en || c0.storage_en }) : c0;
+    var u = imgUrl(it.image_path), y = it.label_y == null ? 50 : Number(it.label_y);
+    var g = netOf(it), g0 = it.is_meal && Number(it.g) > 0 ? Number(it.g) : g, kf = g && g0 ? g / g0 : 1;
+    // pack column = per-100 g (from the recipe) x the real pack weight; a weighed net weight rescales the pack column (17 Nov 2026)
+    if (kf !== 1) it = Object.assign({}, it, { kcal: it.kcal == null ? null : Number(it.kcal) * kf, p: it.p == null ? null : Number(it.p) * kf, c: it.c == null ? null : Number(it.c) * kf, f: it.f == null ? null : Number(it.f) * kf });
+    var per = function (v) { return g && v != null ? Math.round(Number(v) / g * 1000) / 10 : null; };
+    var shelf = Number(c.shelf_days) || 0, exp = shelf ? addDays(S.prod, shelf) : '';
+    var ingAr = ingText(it, 'ar'), ingEn = ingText(it, 'en'), alAr = algText(it, 'ar'), alEn = algText(it, 'en');
+    var internal = it.barcode && /^2/.test(it.barcode);
+    var hasNut = it.kcal != null;
+    var th = S.theme || 'brand', sq = S.size === '100x100';
+    var ph = th === 'hero' ? (sq ? '40%' : '46%') : th === 'facts' ? (sq ? '22%' : '29%') : th === 'rings' ? (sq ? '28%' : '36%') : (sq ? '30%' : '40%');
+    var szEn = /^\d+$/.test(String(it.size_label)) ? (it.mix === 'p' ? esc(it.size_label) + ' g cooked protein' : it.mix === 'c' ? esc(it.size_label) + ' g cooked' : 'Size ' + esc(it.size_label)) : '';
+    var nameEn = esc(strip(it.name_en)) + (it.is_meal && szEn ? ' · ' + szEn : '') + (g ? ' · Net ' + Math.round(g) + ' g' : '');
+    var nf = '', rings = '';
+    if (hasNut) {
+      var row = function (ar, en, v, unit, fmt) { return '<div class="r"><span>' + ar + '<em>' + en + '</em></span><span>' + fmt(v) + unit + '</span><span>' + (g ? fmt(per(v)) + unit : '—') + '</span></div>'; };
+      nf = '<div class="nf"><div class="t"><span>القيم الغذائية</span><small>Nutrition Facts</small></div>' +
+        '<div class="r h"><span>' + (g ? 'العبوة ' + Math.round(g) + ' جم' : '') + '</span><span>العبوة</span><span>100 جم</span></div>' +
+        '<div class="r k"><span>السعرات<em>Calories</em></span><span>' + n0(it.kcal) + '</span><span>' + (g ? n0(per(it.kcal)) : '—') + '</span></div>' +
+        row('البروتين', 'Protein', it.p, ' جم', n1) + row('الكاربوهيدرات', 'Carbs', it.c, ' جم', n1) + row('الدهون', 'Fat', it.f, ' جم', n1) +
+        (alAr ? '<div class="r al"><span>يحتوي على: ' + esc(alAr) + ' · <span dir="ltr">Contains: ' + esc(alEn) + '</span></span></div>' : '') + '</div>';
+      var ep = Number(it.p) * 4 || 0, ec = Number(it.c) * 4 || 0, ef = Number(it.f) * 9 || 0, et = ep + ec + ef || 1;
+      var ring = function (v, pct, lab, col) { return '<div><div class="rg" style="--v:' + pct + ';--rc:' + col + '"><i>' + v + '</i></div><small>' + lab + ' <em>' + pct + '%</em></small></div>'; };
+      rings = '<div class="rings"><div><div class="rg kc" style="--v:100;--rc:var(--o)"><i>' + n0(it.kcal) + '</i></div><small>سعرة · kcal</small></div>' +
+        ring(n1(it.p), Math.round(ep / et * 100), 'بروتين جم', 'var(--o)') + ring(n1(it.c), Math.round(ec / et * 100), 'كارب جم', '#3C8DBC') + ring(n1(it.f), Math.round(ef / et * 100), 'دهون جم', '#E0A800') + '</div>';
+    }
+    return '<div class="lbl sz-' + S.size + ' t-' + th + ' p-' + (S.pal || 'orange') + (S.color ? '' : ' bw') + '" style="--ph:' + ph + '">' +
+      '<div class="pic">' + (u ? '<img src="' + esc(u) + '" alt="" style="object-position:50% ' + y + '%">' : '<div class="noimg">بدون صورة</div>') +
+        '<div class="logo"><img src="https://locarbkw.com/images/lor.png" alt=""></div>' +
+        (/^\d+$/.test(String(it.size_label)) && it.is_meal ? '<span class="wt">' + (it.mix === 'p' ? 'بروتين ' + esc(it.size_label) + ' جم' : it.mix === 'c' ? 'كارب ' + esc(it.size_label) + ' جم' : 'حجم ' + esc(it.size_label)) + (g ? ' · العبوة ' + Math.round(g) + ' جم' : '') + '</span>' : '') +
+        (S.price ? '<span class="pr">' + kd(it.price) + ' د.ك</span>' : '') +
+        '<div class="ht"><h3>' + esc(strip(it.name_ar)) + '</h3><div class="en">' + nameEn + '</div></div></div>' +
+      '<div class="bd">' +
+        '<div class="bwhead"><img src="https://locarbkw.com/images/lor.png" alt=""><span>LoCarb · لوكارب</span></div>' +
+        '<h3>' + esc(strip(it.name_ar)) + '</h3><div class="en">' + nameEn + '</div>' + nf + rings +
+        (hasNut ? '<div class="nut"><div><b>' + n0(it.kcal) + '</b><small>سعرة · kcal</small></div><div><b>' + n1(it.p) + '</b><small>بروتين جم</small></div><div><b>' + n1(it.c) + '</b><small>كارب جم</small></div><div><b>' + n1(it.f) + '</b><small>دهون جم</small></div></div>' +
+          (g ? '<div class="p100">القيم للعبوة كاملة · لكل 100 جم: ' + n0(per(it.kcal)) + ' سعرة، بروتين ' + n1(per(it.p)) + '، كارب ' + n1(per(it.c)) + '، دهون ' + n1(per(it.f)) + '</div>' : '') : '') +
+        (alAr ? '<div class="alg"><b>يحتوي على:</b> ' + esc(alAr) + ' · <span dir="ltr">Contains: ' + esc(alEn) + '</span></div>' : '') +
+        (ingAr ? '<div class="ing"><b>المكونات:</b> ' + esc(ingAr) + '</div>' : '') +
+        (ingEn ? '<div class="ing en2"><b>Ingredients:</b> ' + esc(ingEn) + '</div>' : '') +
+      '</div>' +
+      '<div class="ft"><div><div class="qr">' + qrSvg(c.qr_url || 'https://locarbkw.com/links') + '</div><div class="scan">امسح واطلب</div></div>' +
+        '<div class="meta">' +
+          (g ? '<span class="d">الوزن الصافي: ' + Math.round(g) + ' جم · Net ' + Math.round(g) + ' g</span>' : '<span class="d miss">الوزن الصافي: ______ جم</span>') +
+          '<span class="d">الإنتاج: ' + fmtD(S.prod) + '</span>' +
+          '<span class="d' + (exp ? '' : ' miss') + '">الانتهاء: ' + (exp ? fmtD(exp) : '____/____/______') + '</span>' +
+          (c.storage_ar ? '<span>' + esc(c.storage_ar) + '</span>' : '') + (c.storage_en ? '<span dir="ltr" style="text-align:right">' + esc(c.storage_en) + '</span>' : '') +
+          (it.is_meal && c.reheat_ar ? '<span class="rh">' + esc(c.reheat_ar) + '</span>' : '') +
+          '<span>' + esc(c.producer_ar || '') + (c.origin_ar ? ' · ' + esc(c.origin_ar) : '') + '</span>' +
+        '</div>' +
+        (it.barcode ? '<div class="bc">' + barcodeSvg(it.barcode) + (internal ? '<div class="int">داخلي</div>' : '') + '</div>' : '<div></div>') +
+      '</div></div>';
+  }
+
+  /* ---------- page ---------- */
+  function filtered() {
+    var q = S.q.trim().toLowerCase();
+    return S.items.filter(function (it) {
+      if (S.fil === 'meals' && !it.is_meal) return false;
+      if (S.fil === 'other' && it.is_meal) return false;
+      if (S.fil === 'sel' && !S.sel[key(it)]) return false;
+      return !q || (it.name_ar + ' ' + it.name_en).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function current() { return S.items.filter(function (x) { return key(x) === S.cur; })[0] || null; }
+  function render() {
+    var list = filtered(), cur = current(), c = S.cfg || {};
+    var nSel = Object.keys(S.sel).reduce(function (a, k) { return a + (S.sel[k] || 0); }, 0);
+    var warn = [];
+    if (!c.shelf_days) warn.push('مدة الصلاحية مش محددة، فتاريخ الانتهاء هيطلع فاضي تكتبه بالقلم. حددها من الإعدادات تحت.');
+    if (!c.storage_ar) warn.push('طريقة الحفظ (ثلاجة / فريزر) مش مكتوبة. اكتبها من الإعدادات تحت.');
+    V.innerHTML = orderBar() + '<div class="main">' +
+      '<div class="grid" style="display:grid;gap:16px">' +
+        '<section class="box"><h2>1. المنتجات</h2>' +
+          '<input class="search" id="q" type="search" placeholder="دوّر على منتج…" value="' + esc(S.q) + '">' +
+          '<div class="seg" id="fil">' + [['all', 'الكل'], ['meals', 'الوجبات'], ['other', 'باقي المنتجات'], ['sel', 'المختارة']].map(function (f) { return '<button type="button" data-fil="' + f[0] + '" class="' + (S.fil === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>' +
+          '<div class="plist">' + (list.length ? list.map(function (it) {
+            var k = key(it), n = S.sel[k] || 0, u = imgUrl(it.image_path);
+            return '<div class="pi' + (n ? ' on' : '') + (k === S.cur ? ' cur' : '') + '" data-k="' + k + '">' +
+              (u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : '<span class="ph"></span>') +
+              '<div><b>' + esc(strip(it.name_ar)) + '</b><small>' + esc(szName(it.size_label)) + (it.kcal != null ? ' · ' + n0(it.kcal) + ' سعرة' : ' · <span style="color:#B3261E">بدون سعرات</span>') + (it.barcode ? '' : ' · بدون باركود') + (netOf(it) ? '' : ' · <span style="color:#B3261E">بدون وزن صافي</span>') + (it.active ? '' : ' · مخفي') + '</small></div>' +
+              '<div class="qty"><button type="button" data-d="-1" aria-label="أقل">−</button><input data-n inputmode="numeric" value="' + n + '" aria-label="عدد النسخ"><button type="button" data-d="1" aria-label="أكثر">+</button></div></div>';
+          }).join('') : '<p class="quiet">ما في منتجات.</p>') + '</div>' +
+          '<p class="quiet">اضغط على المنتج عشان تشوف الليبل وتعدّله، والأرقام هي عدد النسخ اللي تنطبع.</p>' +
+        '</section>' +
+        '<section class="box"><h2>2. الطباعة</h2>' +
+          '<div class="f"><span class="lab">شكل الليبل</span><div class="thm" id="theme">' + THEMES.map(function (t) { return '<button type="button" data-v="' + t[0] + '" class="' + (S.theme === t[0] ? 'on' : '') + '"><span class="mini lbl p-' + S.pal + '" style="width:46px;height:62px;zoom:1;border-radius:5px;display:grid;grid-template-rows:40% 1fr 18%;background:#fff"><i style="background:' + t[2][0] + '"></i><i style="background:' + t[2][1] + '"></i><i style="background:' + t[2][2] + '"></i></span>' + t[1] + '</button>'; }).join('') + '</div></div>' +
+          '<div class="f"><span class="lab">اللون</span><div class="pals" id="pal">' + PALS.map(function (p) { return '<button type="button" data-v="' + p[0] + '" title="' + p[2] + '" aria-label="' + p[2] + '" class="' + (S.pal === p[0] ? 'on' : '') + '" style="background:' + p[1] + '"></button>'; }).join('') + '</div></div>' +
+          '<div class="f"><span class="lab">مقاس الستيكر</span><div class="seg" id="size">' + SIZES.map(function (s) { return '<button type="button" data-v="' + s[0] + '" class="' + (S.size === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
+          '<div class="f"><span class="lab">الألوان</span><div class="seg" id="color"><button type="button" data-v="1" class="' + (S.color ? 'on' : '') + '">ملوّن (طابعة ألوان)</button><button type="button" data-v="0" class="' + (S.color ? '' : 'on') + '">أبيض وأسود (طابعة حرارية)</button></div></div>' +
+          '<div class="f"><span class="lab">الورق</span><div class="seg" id="layout"><button type="button" data-v="roll" class="' + (S.layout === 'roll' ? 'on' : '') + '">رول ستيكر (ليبل لكل صفحة)</button><button type="button" data-v="sheet" class="' + (S.layout === 'sheet' ? 'on' : '') + '">ورق A4 (كذا ليبل في الصفحة)</button></div></div>' +
+          '<div class="two"><div class="f"><label for="prod">تاريخ الإنتاج</label><input type="date" id="prod" value="' + S.prod + '"></div>' +
+          '<div class="f"><span class="lab">السعر على الليبل</span><label class="row" style="font-weight:600"><input type="checkbox" class="chk" id="price"' + (S.price ? ' checked' : '') + '> يطلع السعر</label></div></div>' +
+          warn.map(function (w) { return '<div class="warn">⚠️ ' + esc(w) + '</div>'; }).join('') +
+          '<button type="button" class="btn" id="print"' + (nSel ? '' : ' disabled') + '>🖨️ اطبع ' + nSel + ' ليبل</button>' +
+          '<p class="quiet">في نافذة الطباعة: اختار طابعة الليبل، وخلّي المقاس نفس مقاس الستيكر، والهوامش "بدون" والتكبير 100%.</p>' +
+        '</section>' +
+      '</div>' +
+      '<div style="display:grid;gap:16px">' +
+        '<section class="box"><div class="row" style="justify-content:space-between"><h2>المعاينة</h2>' + (cur ? '<span class="badge or">' + esc(strip(cur.name_ar)) + ' · ' + esc(szName(cur.size_label)) + '</span>' : '') + '</div>' +
+          '<div class="preview" id="pv">' + (cur ? label(cur) : '<p class="quiet">اختار منتج من القائمة.</p>') + '</div>' +
+          (cur ? editor(cur) : '') +
+        '</section>' +
+        settingsHtml() +
+      '</div></div>';
+  }
+  function editor(it) {
+    var internal = it.barcode && /^2/.test(it.barcode);
+    return '<div class="grid" style="display:grid;gap:10px">' +
+      (it.image_path ? '<div class="f"><label for="ly">مكان قص الصورة (فوق ↔ تحت)</label><input type="range" id="ly" min="0" max="100" value="' + (it.label_y == null ? 50 : it.label_y) + '"></div>' : '<div class="warn">المنتج ده ما له صورة. ضيفها من صفحة المنتجات.</div>') +
+      '<div class="f"><label for="netg">الوزن الصافي للعبوة وهي جاهزة (جم)</label><input id="netg" inputmode="decimal" value="' + (it.net_g == null ? '' : esc(String(it.net_g))) + '" placeholder="' + (it.g ? 'لو فاضي: ' + Math.round(it.g) + ' جم (محسوب من الوصفة)' : it.mix === 'c' && /^\d+$/.test(String(it.size_label)) ? 'لو فاضي: ' + esc(it.size_label) + ' جم (حجم الحصة)' : 'وزّن عبوة جاهزة واكتب الرقم') + '">' +
+        '<p class="quiet">وزن العبوة المحسوب من الوصفة: ' + (it.g ? Math.round(it.g) + ' جم' : '—') + '. ده البروتين مطبوخ مع نصيبه من التتبيلة والصوص اللي جوه، والكارب مطبوخ، والصوص الجانبي مش محسوب. الليبل بيطبع الوزن ده وقيم الـ 100 جم منه. لو وزنت عبوة جاهزة وطلعت مختلفة، اكتب وزنها هنا وقيم العبوة تتظبط على الوزن الحقيقي.</p></div>' +
+      (it.kcal == null ? '<div class="warn">المنتج ده ما له سعرات. ' + (it.is_meal ? 'كمّل مكونات الوصفة في صفحة تكلفة الوجبات.' : 'اكتبها من صفحة المنتجات (تعديل ← الأحجام).') + '</div>' : '') +
+      ((it.ingredients || []).length ? '<div class="f"><div class="row" style="justify-content:space-between"><span class="lab">المكونات اللي تظهر على الليبل' + ((it.ing_hidden || []).length ? ' <span class="badge or">' + it.ing_hidden.length + ' مخفي</span>' : '') + '</span><button type="button" class="pill" id="ing-all" style="padding:4px 10px;font-size:.78rem">إظهار الكل</button></div>' +
+        '<div class="ings">' + it.ingredients.map(function (x) { var on = (it.ing_hidden || []).indexOf(x.key) < 0; return '<label class="' + (on ? '' : 'off') + '"><input type="checkbox" data-ing="' + esc(x.key) + '"' + (on ? ' checked' : '') + '>' + esc(x.ar) + '</label>'; }).join('') + '</div>' +
+        '<p class="quiet">شيل العلامة من أي مكون ما تبيه يطلع (مثلاً الماي أو الملح). ما ينحفظ إلا لما تضغط حفظ تحت.</p></div>' : '') +
+      '<div class="two"><div class="f"><label for="iar">المكونات بالعربي</label><textarea id="iar" placeholder="' + esc(cleanIng(it.ingredients, 'ar', it.ing_hidden).join('، ')) + '">' + esc(it.ing_ar_override || '') + '</textarea></div>' +
+      '<div class="f"><label for="ien">المكونات بالإنجليزي</label><textarea id="ien" dir="ltr" placeholder="' + esc(cleanIng(it.ingredients, 'en', it.ing_hidden).join(', ')) + '">' + esc(it.ing_en_override || '') + '</textarea></div></div>' +
+      '<p class="quiet">' + (it.is_meal ? 'لو تركتها فاضية تنكتب أوتوماتيك من مكونات الوصفة (بالترتيب من الأكثر للأقل). اكتب هنا بس لو تبي تغيّرها.' : 'المنتج ده مش وصفة، فاكتب مكوناته من الملصق الأصلي.') + '</p>' +
+      '<div class="f"><label for="bc">الباركود (13 رقم)</label><input id="bc" inputmode="numeric" dir="ltr" maxlength="13" value="' + esc(it.barcode_draft != null ? it.barcode_draft : (it.barcode || '')) + '" placeholder="مثلاً 628xxxxxxxxxx"></div>' +
+      (internal ? '<p class="quiet">ده باركود داخلي (يبدأ بـ 2). ينفع للمخزن والكاشير عندنا، بس الجمعيات تحتاج باركود رسمي من GS1.</p>' : '') +
+      '<div class="row"><button type="button" class="btn dark" id="save">حفظ تعديلات المنتج</button></div></div>';
+  }
+  function settingsHtml() {
+    var c = S.cfg || {}, dis = S.owner ? '' : ' disabled';
+    var inp = function (id, lab, v, extra) { return '<div class="f"><label for="' + id + '">' + lab + '</label><input id="' + id + '" value="' + esc(v == null ? '' : v) + '"' + (extra || '') + dis + '></div>'; };
+    var missing = S.items.filter(function (x) { return !x.barcode; }).length;
+    return '<details class="box" id="setbox"><summary>⚙️ إعدادات الليبل</summary>' +
+      (S.owner ? '' : '<p class="quiet">الإعدادات دي يغيّرها المالك بس.</p>') +
+      '<div class="two">' + inp('s-shelf', 'مدة الصلاحية (بالأيام من تاريخ الإنتاج)', c.shelf_days, ' inputmode="numeric" dir="ltr"') +
+        inp('s-qr', 'رابط الـ QR', c.qr_url, ' dir="ltr"') + '</div>' +
+      '<div class="two">' + inp('s-sar', 'طريقة الحفظ بالعربي', c.storage_ar, ' placeholder="مثلاً: يحفظ مبرداً من 0 إلى 4°م"') +
+        inp('s-sen', 'طريقة الحفظ بالإنجليزي', c.storage_en, ' dir="ltr" placeholder="Keep refrigerated 0–4°C"') + '</div>' +
+      '<div class="two">' + inp('s-rar', 'طريقة التسخين بالعربي (تطلع على ليبل الوجبات بس)', c.reheat_ar) + inp('s-ren', 'طريقة التسخين بالإنجليزي (لصفحة المتجر)', c.reheat_en, ' dir="ltr"') + '</div>' +
+      '<div class="two">' + inp('s-par', 'اسم المنتِج والعنوان', c.producer_ar) + inp('s-pen', 'Producer (English)', c.producer_en, ' dir="ltr"') + '</div>' +
+      '<div class="two">' + inp('s-oar', 'بلد المنشأ', c.origin_ar) + inp('s-oen', 'Origin (English)', c.origin_en, ' dir="ltr"') + '</div>' +
+      '<div class="two">' + inp('s-pre', 'بداية الباركود (رقم شركتك من GS1، أو 2000 للداخلي)', c.prefix, ' inputmode="numeric" dir="ltr"') +
+        '<div class="f"><label for="s-size">المقاس الافتراضي</label><select id="s-size"' + dis + '>' + SIZES.map(function (s) { return '<option value="' + s[0] + '"' + (c.size === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></div></div>' +
+      (S.owner ? '<div class="row"><button type="button" class="btn" id="s-save">حفظ الإعدادات</button>' +
+        '<button type="button" class="pill" id="s-gen">ولّد باركود لـ ' + missing + ' منتج ما عنده</button></div>' : '') +
+      '<p class="quiet">الباركود اللي يبدأ بـ 2 داخلي لينا بس. لو بننزل الجمعيات لازم نسجل في GS1 الكويت وناخذ رقم شركة، نكتبه هنا، ونمسح الباركود الداخلي من المنتجات ونولّد من جديد.</p>' +
+      '</details>';
+  }
+
+  /* ---------- events ---------- */
+  V.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var pi = t.closest('.pi');
+    if (pi) {
+      var k = pi.dataset.k, d = t.closest('[data-d]');
+      if (d) { S.sel[k] = Math.max(0, Math.min(500, (S.sel[k] || 0) + Number(d.dataset.d))); if (!S.sel[k]) delete S.sel[k]; S.cur = k; render(); return; }
+      if (t.matches('input')) return;
+      S.cur = k; if (!S.sel[k]) S.sel[k] = 1; render(); return;
+    }
+    var b = t.closest('button'); if (!b) return;
+    if (b.dataset.fil) { S.fil = b.dataset.fil; render(); }
+    else if (b.closest('#theme')) { S.theme = b.dataset.v; savePrefs(); render(); }
+    else if (b.closest('#pal')) { S.pal = b.dataset.v; savePrefs(); render(); }
+    else if (b.closest('#size')) { S.size = b.dataset.v; savePrefs(); render(); }
+    else if (b.closest('#color')) { S.color = b.dataset.v === '1'; savePrefs(); render(); }
+    else if (b.closest('#layout')) { S.layout = b.dataset.v; savePrefs(); render(); }
+    else if (b.id === 'print' || b.id === 'print2') doPrint();
+    else if (b.id === 'printbox') doPrintBox();
+    else if (b.id === 'save') saveItem();
+    else if (b.id === 's-save') saveSettings();
+    else if (b.id === 's-gen') genBarcodes();
+    else if (b.id === 'ing-all') { var ia = current(); if (ia) { keepTyped(ia); ia.ing_hidden = []; render(); } }
+  });
+  V.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.id === 'q') { S.q = t.value; var p = t.selectionStart; render(); var q = $('q'); q.focus(); q.setSelectionRange(p, p); }
+    else if (t.id === 'ly') { var it = current(); if (it) { it.label_y = Number(t.value); var img = $('pv').querySelector('.pic img'); if (img) img.style.objectPosition = '50% ' + t.value + '%'; } }
+  });
+  V.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t.matches('.pi input[data-n]')) { var k = t.closest('.pi').dataset.k, n = Math.max(0, Math.min(500, parseInt(t.value, 10) || 0)); if (n) S.sel[k] = n; else delete S.sel[k]; render(); }
+    else if (t.id === 'prod') { S.prod = t.value || today(); render(); }
+    else if (t.id === 'price') { S.price = t.checked; savePrefs(); render(); }
+    else if (t.dataset.ing != null) { var it = current(); if (!it) return; keepTyped(it); var h = (it.ing_hidden || []).filter(function (k) { return k !== t.dataset.ing; }); if (!t.checked) h.push(t.dataset.ing); it.ing_hidden = h; render(); }
+  });
+
+  function keepTyped(it) { var a = $('iar'), e = $('ien'), b = $('bc'); if (a) it.ing_ar_override = a.value.trim() || null; if (e) it.ing_en_override = e.value.trim() || null; if (b) it.barcode_draft = b.value.trim(); }
+  function eanOk(c) { if (!/^\d{13}$/.test(c)) return false; var s = 0; for (var i = 0; i < 12; i++) s += Number(c[i]) * (i % 2 ? 3 : 1); return (10 - s % 10) % 10 === Number(c[12]); }
+  async function saveItem() {
+    var it = current(); if (!it) return;
+    var bc = $('bc').value.trim();
+    if (bc && !eanOk(bc)) return toast('الباركود لازم 13 رقم وصحيح (آخر رقم للتأكيد).', true);
+    var nv = $('netg').value.trim(); if (nv && !(Number(nv) >= 1 && Number(nv) <= 5000)) return toast('الوزن الصافي لازم رقم بالجرام (1 لين 5000).', true);
+    var b = $('save'); b.disabled = true;
+    var r = await sb.rpc('vacuum_label_save', { p: { mi_id: it.mi_id, barcode: bc, label_y: it.label_y, ing_ar: $('iar').value, ing_en: $('ien').value, ing_hidden: it.ing_hidden || [], net_g: $('netg').value.trim() } });
+    b.disabled = false;
+    if (r.error) return toast({ bad_barcode: 'الباركود غلط.', dup_barcode: 'الباركود ده مستخدم لمنتج ثاني.', 'not allowed': 'ما عندك صلاحية.' }[(r.error.message || '').trim()] || r.error.message, true);
+    it.net_g = $('netg').value.trim() === '' ? null : Number($('netg').value.trim()); it.barcode = bc || null; it.ing_ar_override = $('iar').value.trim() || null; it.ing_en_override = $('ien').value.trim() || null;
+    render(); toast('انحفظ');
+  }
+  async function saveSettings() {
+    var p = { shelf_days: $('s-shelf').value.trim(), qr_url: $('s-qr').value.trim(), storage_ar: $('s-sar').value.trim(), storage_en: $('s-sen').value.trim(), reheat_ar: $('s-rar').value.trim(), reheat_en: $('s-ren').value.trim(),
+      producer_ar: $('s-par').value.trim(), producer_en: $('s-pen').value.trim(), origin_ar: $('s-oar').value.trim(), origin_en: $('s-oen').value.trim(),
+      prefix: $('s-pre').value.trim(), size: $('s-size').value, show_price: S.price, color: S.color, theme: S.theme, pal: S.pal };
+    var r = await sb.rpc('vacuum_label_settings', { p: p });
+    if (r.error) return toast({ bad_prefix: 'بداية الباركود لازم أرقام (3 لين 10).', bad_url: 'الرابط لازم يبدأ بـ https://', bad_value: 'رقم مو مضبوط.', 'only the owner can change settings': 'المالك بس يغيّر الإعدادات.' }[(r.error.message || '').trim()] || r.error.message, true);
+    S.cfg = r.data; render(); $('setbox').open = true; toast('انحفظت الإعدادات');
+  }
+  async function genBarcodes() {
+    if (!confirm('يولّد باركود لكل منتج ما عنده باركود، باستخدام البداية المكتوبة في الإعدادات. تكمل؟')) return;
+    var r = await sb.rpc('vacuum_label_assign_barcodes');
+    if (r.error) return toast(r.error.message, true);
+    await load(); toast('اتولّد ' + r.data.assigned + ' باركود');
+  }
+  async function doPrint() {
+    var out = [];
+    S.items.forEach(function (it) { var n = S.sel[key(it)] || 0; for (var i = 0; i < n; i++) out.push(label(it)); });
+    if (!out.length) return;
+    var pa = $('print-area'); pa.className = S.layout === 'sheet' ? 'sheet' : ''; pa.innerHTML = out.join('');
+    var dims = S.size.split('x');
+    $('page-size').textContent = S.layout === 'sheet' ? '@page { size: A4; margin: 0; }' : '@page { size: ' + dims[0] + 'mm ' + dims[1] + 'mm; margin: 0; }';
+    var b = $('print'); b.disabled = true; b.textContent = 'جاري التجهيز…';
+    try { await document.fonts.ready; } catch (e) {}
+    await Promise.all([].map.call(pa.querySelectorAll('img'), function (im) { return im.complete ? 0 : new Promise(function (ok) { im.onload = im.onerror = ok; setTimeout(ok, 6000); }); }));
+    window.print();
+    render();
+  }
+
+  async function fromOrder() {
+    var m = location.search.match(/[?&]order=([0-9a-f-]{36})/); if (!m) return;
+    var r = await sb.rpc('vacuum_order_labels', { p_id: m[1] });
+    if (r.error || !r.data) { toast('ما قدرت أجيب الطلب', true); return; }
+    S.sel = {}; var miss = [], n = 0;
+    (r.data.items || []).forEach(function (i) {
+      var it = S.items.filter(function (x) { return x.recipe_id === i.recipe_id; })[0];
+      if (it) { S.sel[key(it)] = (S.sel[key(it)] || 0) + (Number(i.qty) || 0); n += Number(i.qty) || 0; } else miss.push(i.name);
+    });
+    S.order = { no: r.data.no, customer: r.data.customer, n: n, miss: miss, d: r.data };
+    S.fil = 'sel'; S.q = ''; var k0 = Object.keys(S.sel)[0]; if (k0) S.cur = k0;
+    document.title = 'ستيكرات ' + r.data.no;
+    render();
+  }
+  function boxLabel(d) {
+    var en = function (s) { return String(s || '').replace(/\s*(vacuum(ed)?)\s*/ig, ' ').replace(/\s+/g, ' ').trim(); };
+    var when = '';
+    try { when = new Date(d.deliver_at).toLocaleString('en-GB', { timeZone: 'Asia/Kuwait', weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) {}
+    var pick = d.fulfil === 'pickup';
+    var addr = pick ? '<div class="bpick">PICKUP · ' + esc(d.pickup_branch_en || d.pickup_branch || '') + ' branch</div>'
+      : '<div class="baddr"><b>' + esc([d.governorate, d.area].filter(Boolean).join(' · ')) + '</b><br>Block ' + esc(d.block) + ' · Street ' + esc(d.street) + ' · House ' + esc(d.house) + '</div>';
+    var meals = (d.items || []).reduce(function (a, i) { return a + (Number(i.qty) || 0); }, 0);
+    var list = (d.items || []).map(function (i) { return i.qty + '× ' + esc(en(i.name_en || i.name)) + (/^\d+$/.test(String(i.size)) ? ' ' + esc(i.size) + 'g' : ''); }).join(' · ');
+    var paid = d.pay_status === 'paid';
+    var pm = { apple_pay: 'Apple Pay', knet: 'KNET', card: 'Card', cash: 'Cash' }[d.pay_method] || (d.pay === 'tap' ? 'Online' : 'Cash');
+    var maps = d.lat && d.lng ? 'https://www.google.com/maps?q=' + Number(d.lat) + ',' + Number(d.lng) : '';
+    return '<div class="box80">' +
+      '<div class="bh"><img src="https://locarbkw.com/images/lor.png" alt=""><span>LoCarb · Vacuum Meals</span><b class="bno">' + esc(d.no) + '</b></div>' +
+      '<div><div class="bname" dir="auto">' + esc(d.customer) + '</div><div class="bphone">+965 ' + esc(String(d.phone || '').replace(/^(\d{4})(\d{4})$/, '$1 $2')) + '</div></div>' +
+      addr +
+      '<div class="bwhen">' + (pick ? 'Ready by: ' : 'Deliver by: ') + esc(when) + '</div>' +
+      '<div class="bitems"><b>' + meals + ' meals:</b> ' + list + (d.notes ? '<div class="bnote" dir="auto">Note: ' + esc(d.notes) + '</div>' : '') + '</div>' +
+      '<div class="bfoot">' + (paid ? '<span class="bpay">PAID ✓ · ' + esc(pm) + '</span>' : '<span class="bpay cod">COLLECT ' + kd(d.total) + ' KD</span>') +
+        '<b class="btot">' + kd(d.total) + ' KD</b>' + (maps ? '<div class="bqr">' + qrSvg(maps) + '</div>' : '') + '</div></div>';
+  }
+  async function doPrintBox() {
+    var pa = $('print-area'); pa.className = ''; pa.innerHTML = boxLabel(S.order.d);
+    $('page-size').textContent = '@page { size: 100mm 80mm; margin: 0; }';
+    try { await document.fonts.ready; } catch (e) {}
+    await Promise.all([].map.call(pa.querySelectorAll('img'), function (im) { return im.complete ? 0 : new Promise(function (ok) { im.onload = im.onerror = ok; setTimeout(ok, 5000); }); }));
+    window.print();
+  }
+  function orderBar() {
+    var o = S.order; if (!o) return '';
+    var n = Object.keys(S.sel).reduce(function (a, k) { return a + (S.sel[k] || 0); }, 0);
+    return '<section class="box" style="margin-bottom:16px;border-color:var(--orange);box-shadow:0 0 0 2px rgba(255,119,0,.18)"><div class="row" style="justify-content:space-between">' +
+      '<div><h2>ستيكرات طلب ' + esc(o.no) + '</h2><p class="quiet">' + esc(o.customer || '') + ' · ' + n + ' ستيكر، واحد لكل وجبة. تقدر تغيّر العدد أو الشكل أو المقاس تحت قبل الطباعة.</p></div>' +
+      '<button type="button" class="btn" id="print2" style="font-size:1.05rem;padding:12px 22px">🖨 اطبع كل ستيكرات الطلب</button></div>' +
+      (o.miss.length ? '<p class="quiet" style="color:#B3261E">ما لقيت ليبل لـ: ' + esc(o.miss.join('، ')) + '</p>' : '') +
+      '<div class="boxprev"><div style="box-shadow:0 10px 30px -14px rgba(0,0,0,.45)">' + boxLabel(o.d) + '</div><div style="display:grid;gap:8px;max-width:320px"><b>ستيكر البوكس (10×8 سم)</b><span class="quiet">فيه رقم الطلب، والاسم، والرقم، والعنوان أو فرع البيك أب، والوقت، والوجبات، والمبلغ ومدفوع ولا لأ. بالإنجليزي، ويطلع واضح بالأبيض والأسود.</span><button type="button" class="btn" id="printbox">📦 اطبع ستيكر البوكس</button></div></div></section>';
+  }
+  async function load() {
+    var rid = (location.search.match(/[?&]recipe=([0-9a-f-]{36})/) || [])[1]; S.rmode = !!rid;
+    var r = rid ? await sb.rpc('recipe_label_item', { p_id: rid }) : await sb.rpc('vacuum_labels_list');
+    if (r.error) throw r.error;
+    S.cfg = r.data.cfg || {}; S.owner = !!r.data.is_owner; S.items = r.data.items || [];
+    if (!localStorage.getItem(PREF_KEY)) { S.size = S.cfg.size || S.size; S.color = S.cfg.color !== false; S.price = !!S.cfg.show_price; S.theme = S.cfg.theme || 'brand'; S.pal = S.cfg.pal || 'orange'; }
+    if (S.rmode && S.items.length) { S.sel = {}; S.sel[key(S.items[0])] = 1; S.cur = key(S.items[0]); S.fil = 'sel'; document.body.classList.add('rmode'); var h1 = document.querySelector('header h1'); if (h1) h1.textContent = 'ليبل الطبق'; document.title = 'ليبل ' + (S.items[0].name_ar || ''); }
+    if (!S.cur && S.items.length) S.cur = key(S.items[0]);
+    fromHash();
+    render();
+  }
+  function fromHash() { var m = location.hash.match(/mi=([0-9a-f-]{36})/); if (m && S.items.some(function (x) { return key(x) === m[1]; })) { S.cur = m[1]; if (!S.sel[m[1]]) S.sel[m[1]] = 1; S.fil = 'all'; S.q = ''; } }
+  window.addEventListener('hashchange', function () { if (S.items.length) { fromHash(); render(); } });
+  (async function boot() {
+    if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
+    loadPrefs();
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="box" style="max-width:380px"><h2>سجّل دخول أول</h2><p class="quiet">ادخل البوابة وافتح "منتجات الفاكيوم" من هناك.</p><a class="btn" href="/my/">فتح البوابة</a></div></div>'; return; }
+    try { await load(); await fromOrder(); }
+    catch (e) {
+      V.innerHTML = '<div class="gate"><div class="box" style="max-width:420px">' + ((e.message || '').indexOf('not allowed') >= 0
+        ? '<h2>ما عندك صلاحية</h2><p class="quiet">هالشاشة تحتاج صلاحية "منتجات الفاكيوم".</p>' : '<p>صار خطأ: ' + esc(e.message) + '</p>') + '<a class="btn" href="/my/">رجوع للبوابة</a></div></div>';
+    }
+  })();
+})();
+</script>
+</body>
+</html>

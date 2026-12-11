@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Locarb - وجبات صحية توصيل</title>
+  <meta name="description" content="وجبات صحية منخفضة الكربوهيدرات مع توصيل داخل الكويت">
+  <meta name="keywords" content="وجبات صحية, وجبات توصيل, تغذية صحية, طعام صحي, لو كارب, الكويت">
+  <meta name="theme-color" content="#16190F">
+  <meta property="og:title" content="Locarb - وجبات صحية توصيل">
+  <meta property="og:description" content="وجبات صحية منخفضة الكربوهيدرات مع توصيل داخل الكويت">
+  <meta property="og:image" content="https://locarbkw.com/images/lor.png">
+  <link rel="icon" type="image/png" href="images/lor.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    :root {
+      --ink: #16190F;
+      --ink-2: #2A2F22;
+      --paper: #F4F6EE;
+      --surface: #FFFFFF;
+      --orange: #FF7700;
+      --orange-soft: #FFB066;
+      --leaf: #3E8E41;
+      --leaf-soft: #DDEBD3;
+      --muted: #5C6352;
+      --line: rgba(22, 25, 15, .12);
+      --radius: 22px;
+      --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      --gutter: clamp(16px, 4vw, 48px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--body);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.7;
+      overflow-x: hidden;
+      font-size: 16px;
+    }
+    img, video { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+    :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 8px; }
+    h1, h2, h3, h4 { text-wrap: balance; }
+
+    /* bilingual */
+    html[lang="ar"] [data-l="en"], html[lang="en"] [data-l="ar"] { display: none !important; }
+    html[lang="en"] body { --display: 'Lalezar', system-ui, sans-serif; }
+    .flip-x { display: inline-block; }
+    html[lang="en"] .flip-x { transform: scaleX(-1); }
+
+    .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+
+    /* ---------- preloader ---------- */
+    .loader {
+      position: fixed; inset: 0; z-index: 9999; background: var(--ink);
+      display: grid; place-items: center;
+    }
+    .loader img { width: 84px; height: 84px; object-fit: contain; }
+    .loader-bar { width: 140px; height: 3px; background: rgba(255,255,255,.15); border-radius: 3px; margin-top: 22px; overflow: hidden; }
+    .loader-bar i { display: block; height: 100%; width: 0; background: var(--orange); }
+    .no-js .loader, .reduce .loader { display: none; }
+
+    /* ---------- progress + nav ---------- */
+    .progress { position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 1001; background: transparent; }
+    .progress i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--leaf), var(--orange)); transform-origin: right; transform: scaleX(0); }
+    html[lang="en"] .progress i { transform-origin: left; }
+
+    .nav {
+      position: fixed; top: 0; inset-inline: 0; z-index: 1000;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 0 14px;
+      transition: background .4s var(--ease), box-shadow .4s, padding .4s;
+    }
+    .nav.scrolled { background: rgba(244, 246, 238, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); padding-block: calc(10px + env(safe-area-inset-top, 0px)) 10px; }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 1.6rem; color: #fff; transition: color .4s; line-height: 1; }
+    .nav.scrolled .brand { color: var(--ink); }
+    .brand img { width: 42px; height: 42px; object-fit: contain; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link { color: rgba(255,255,255,.85); font-weight: 500; padding: 8px 14px; border-radius: 999px; transition: background .3s, color .3s; font-size: .95rem; }
+    .nav-link:hover { background: rgba(255,255,255,.12); color: #fff; }
+    .nav.scrolled .nav-link { color: var(--muted); }
+    .nav.scrolled .nav-link:hover { background: rgba(22,25,15,.06); color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .lang-btn { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-weight: 600; font-size: .9rem; transition: all .3s; }
+    .nav.scrolled .lang-btn { border-color: var(--line); color: var(--ink); }
+    .lang-btn:hover { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+
+    .btn {
+      --bg: var(--orange); --fg: #fff;
+      position: relative; display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 26px; border-radius: 999px; background: var(--bg); color: var(--fg);
+      font-weight: 700; font-size: 1rem; overflow: hidden; isolation: isolate;
+      transition: transform .35s var(--ease), box-shadow .35s;
+      box-shadow: 0 10px 30px -10px rgba(255, 119, 0, .7);
+      will-change: transform;
+    }
+    .btn::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink);
+      transform: translateY(101%); transition: transform .45s var(--ease); border-radius: inherit;
+    }
+    .btn:hover::before { transform: translateY(0); }
+    .btn i { transition: transform .35s var(--ease); }
+    .btn:hover i { transform: translateX(-4px); }
+    html[lang="en"] .btn:hover i { transform: translateX(4px); }
+    .btn-sm { padding: 10px 18px; font-size: .92rem; }
+    .btn-ghost { --bg: rgba(255,255,255,.1); box-shadow: none; border: 1.5px solid rgba(255,255,255,.4); backdrop-filter: blur(8px); }
+    .btn-ghost::before { background: #fff; }
+    .btn-ghost:hover { color: var(--ink); }
+
+    /* ---------- hero ---------- */
+    .hero { position: relative; background: var(--ink); color: #fff; overflow: hidden; }
+    .hero-stage { position: relative; min-height: min(92vh, 860px); display: flex; align-items: flex-end; padding-block: 140px 70px; }
+    .hero-media {
+      position: absolute; inset: 0; overflow: hidden;
+      clip-path: inset(0 0 0 0 round 0);
+    }
+    .hero-media video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
+    .hero-media::after {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(120% 90% at 50% 110%, rgba(22,25,15,.95) 10%, rgba(22,25,15,.35) 55%, rgba(22,25,15,.55) 100%);
+    }
+    .hero-content { position: relative; z-index: 2; width: 100%; display: grid; grid-template-columns: 1.35fr .9fr; gap: 40px; align-items: end; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(8px);
+      font-weight: 600; font-size: .85rem; letter-spacing: .02em; margin-bottom: 20px;
+    }
+    .kicker i { color: #8BD17C; }
+    .hero h1 {
+      font-family: var(--display); font-weight: 400;
+      font-size: clamp(2.8rem, 7.6vw, 6.2rem); line-height: 1.02; letter-spacing: -.01em;
+      margin-bottom: 20px;
+    }
+    html[lang="en"] .hero h1 { line-height: .98; }
+    .hero h1 .ln { display: block; overflow: hidden; padding-bottom: .08em; }
+    .hero h1 .ln > span { display: inline-block; }
+    .hero h1 em { font-style: normal; color: var(--orange); position: relative; }
+    .hero h1 em svg { position: absolute; inset-inline: -4%; bottom: -.12em; width: 108%; height: .35em; overflow: visible; }
+    .hero h1 em path { stroke: var(--orange); stroke-width: 6; fill: none; stroke-linecap: round; }
+    .hero-sub { font-size: clamp(1rem, 1.6vw, 1.15rem); color: rgba(255,255,255,.85); max-width: 34rem; margin-bottom: 28px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: .95rem; color: rgba(255,255,255,.85); }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
+    .hero-meta i { color: #8BD17C; }
+
+    /* nutrition label cards */
+    .labels { position: relative; height: 340px; }
+    .nlabel {
+      position: absolute; width: 230px; background: #fff; color: var(--ink);
+      border-radius: 18px; padding: 16px 18px 14px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.55);
+      font-size: .82rem; will-change: transform;
+    }
+    .nlabel h5 { font-family: var(--display); font-weight: 400; font-size: 1.15rem; line-height: 1.2; margin-bottom: 2px; }
+    .nlabel .kcal { font-family: var(--display); font-size: 2rem; color: var(--orange); line-height: 1; }
+    .nlabel .kcal small { font-family: var(--body); font-size: .8rem; color: var(--muted); margin-inline-start: 4px; }
+    .nlabel .rule { height: 6px; background: var(--ink); border-radius: 2px; margin: 8px 0; }
+    .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-variant-numeric: tabular-nums; }
+    .macros div { background: var(--paper); border-radius: 10px; padding: 6px 4px; text-align: center; line-height: 1.25; }
+    .macros b { display: block; font-size: 1rem; }
+    .macros span { font-size: .7rem; color: var(--muted); letter-spacing: .04em; }
+    .nlabel.a { top: 0; inset-inline-start: 0; transform: rotate(-6deg); }
+    .nlabel.b { top: 150px; inset-inline-start: 150px; transform: rotate(5deg); }
+    .nlabel.b .kcal { color: var(--leaf); }
+    .leaf-chip {
+      position: absolute; bottom: 10px; inset-inline-start: 30px; display: inline-flex; align-items: center; gap: 8px;
+      background: var(--leaf); color: #fff; font-weight: 700; border-radius: 999px; padding: 10px 16px; font-size: .85rem;
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,.5);
+    }
+    .scroll-cue { position: absolute; bottom: 22px; inset-inline-end: var(--gutter); z-index: 3; display: flex; align-items: center; gap: 10px; font-size: .8rem; letter-spacing: .12em; color: rgba(255,255,255,.6); text-transform: uppercase; }
+    .scroll-cue i { width: 1px; height: 44px; background: rgba(255,255,255,.3); position: relative; overflow: hidden; }
+    .scroll-cue i::after { content: ""; position: absolute; top: -50%; left: 0; width: 100%; height: 50%; background: #fff; animation: cue 1.8s var(--ease) infinite; }
+    @keyframes cue { to { top: 110%; } }
+
+    /* ---------- marquee ---------- */
+    .marquee { background: var(--orange); color: var(--ink); overflow: hidden; padding: 16px 0; transform: rotate(-1.2deg); margin: -18px -10px 0; position: relative; z-index: 5; }
+    .marquee-track { display: flex; width: max-content; gap: 0; animation: marq 32s linear infinite; }
+    html[lang="en"] .marquee-track { animation-direction: reverse; }
+    .marquee-track span { font-family: var(--display); font-size: clamp(1.3rem, 2.6vw, 2rem); white-space: nowrap; padding-inline: 22px; display: inline-flex; align-items: center; gap: 44px; line-height: 1.2; }
+    .marquee-track span::after { content: "✦"; font-size: .7em; color: #fff; }
+    @keyframes marq { to { transform: translateX(50%); } }
+
+    /* ---------- sections ---------- */
+    section { position: relative; }
+    .sec { padding-block: clamp(80px, 11vw, 140px); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--leaf); font-weight: 700; font-size: .85rem; letter-spacing: .08em; margin-bottom: 14px; }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: currentColor; border-radius: 2px; }
+    .h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.1; margin-bottom: 14px; }
+    .lead { color: var(--muted); font-size: 1.08rem; max-width: 38rem; }
+    .sec-head { margin-bottom: clamp(36px, 5vw, 60px); }
+    .sec-head.center { text-align: center; }
+    .sec-head.center .lead { margin-inline: auto; }
+    .sec-head.center .eyebrow::after { content: ""; width: 28px; height: 2px; background: currentColor; border-radius: 2px; }
+
+    /* discover */
+    .discover-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+    .disc-visual { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 4 / 5; max-width: 100%; background: var(--ink-2); }
+    .disc-visual img { width: 100%; height: 118%; object-fit: cover; position: absolute; top: -9%; left: 0; }
+    .disc-visual::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(22,25,15,.75)); }
+    .disc-tag { position: absolute; bottom: 24px; inset-inline-start: 24px; z-index: 2; color: #fff; font-weight: 300; letter-spacing: .3em; font-size: .85rem; direction: ltr; }
+    .disc-badge {
+      position: absolute; top: 22px; inset-inline-end: 22px; z-index: 2; width: 108px; height: 108px; border-radius: 50%;
+      background: var(--orange); color: #fff; display: grid; place-items: center; text-align: center; line-height: 1.05;
+    }
+    .disc-badge b { font-family: var(--display); font-size: 1.9rem; font-weight: 400; display: block; }
+    .disc-badge small { font-size: .72rem; font-weight: 600; }
+    .disc-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 18s linear infinite; }
+    .disc-badge text { fill: rgba(255,255,255,.85); font-size: 9.5px; letter-spacing: 2.4px; font-family: var(--body); font-weight: 600; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .blocks { display: grid; gap: 26px; margin-block: 28px 32px; }
+    .block { padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+    .block:last-child { border-bottom: 0; padding-bottom: 0; }
+    .block h3 { font-size: 1.25rem; font-weight: 700; color: var(--leaf); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+    .block h3 i { width: 34px; height: 34px; border-radius: 10px; background: var(--leaf-soft); display: grid; place-items: center; font-size: .9rem; }
+    .block p { color: var(--ink-2); max-width: 62ch; }
+
+    /* stats */
+    .stats { background: var(--ink); color: #fff; border-radius: 32px; padding: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: clamp(60px, 8vw, 100px); }
+    .stat { display: grid; gap: 4px; padding-inline-start: 18px; border-inline-start: 1px solid rgba(255,255,255,.14); }
+    .stat:first-child { border-inline-start: 0; padding-inline-start: 0; }
+    .stat b { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height: 1; color: var(--orange-soft); font-variant-numeric: tabular-nums; direction: ltr; text-align: start; }
+    html[lang="ar"] .stat b { text-align: right; }
+    .stat span { color: rgba(255,255,255,.72); font-size: .95rem; }
+
+    /* plans */
+    .plans { background: var(--surface); border-radius: 48px 48px 0 0; }
+    .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; perspective: 1200px; }
+    .plan {
+      --mx: 50%; --my: 50%; --tone: var(--leaf);
+      position: relative; border-radius: var(--radius); padding: 34px 28px 30px; background: var(--paper);
+      border: 1px solid var(--line); overflow: hidden; transform-style: preserve-3d;
+      transition: transform .5s var(--ease), box-shadow .5s var(--ease), border-color .4s;
+      display: flex; flex-direction: column; gap: 14px; min-height: 360px;
+    }
+    .plan::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+      background: radial-gradient(360px circle at var(--mx) var(--my), color-mix(in srgb, var(--tone) 18%, transparent), transparent 60%);
+    }
+    .plan:hover { box-shadow: 0 40px 70px -35px rgba(22,25,15,.45); border-color: var(--tone); }
+    .plan:hover::before { opacity: 1; }
+    .plan.fitness { --tone: var(--orange); }
+    .plan.custom { --tone: var(--ink-2); }
+    .plan-num { font-family: var(--display); font-size: 5.5rem; line-height: .8; color: color-mix(in srgb, var(--tone) 16%, transparent); position: absolute; top: 18px; inset-inline-end: 22px; }
+    .plan-ico { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; font-size: 1.6rem; color: #fff; background: var(--tone); transform: translateZ(40px); box-shadow: 0 16px 30px -14px var(--tone); }
+    .plan h3 { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1.15; margin-top: 18px; transform: translateZ(30px); }
+    .plan p { color: var(--muted); transform: translateZ(20px); }
+    .plan-link { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--tone); padding-top: 18px; border-top: 1px dashed var(--line); transform: translateZ(20px); }
+    .plan-link i { transition: transform .3s var(--ease); }
+    .plan:hover .plan-link i { transform: translateX(-5px); }
+    html[lang="en"] .plan:hover .plan-link i { transform: translateX(5px); }
+
+    /* why */
+    .why { background: var(--surface); padding-top: 0; }
+    .why-grid { display: grid; grid-template-columns: .85fr 1.4fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+    .why-sticky { position: sticky; top: 120px; }
+    .why-list { display: grid; gap: 14px; counter-reset: why; }
+    .why-item {
+      display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center;
+      padding: 22px 24px; border-radius: var(--radius); background: var(--paper); border: 1px solid transparent;
+      transition: border-color .35s, transform .35s var(--ease), background .35s;
+    }
+    .why-item:hover { border-color: var(--leaf); transform: translateX(-6px); background: #fff; }
+    html[lang="en"] .why-item:hover { transform: translateX(6px); }
+    .why-ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--leaf); color: #fff; font-size: 1.25rem; transition: transform .5s var(--ease), background .35s; }
+    .why-item:hover .why-ico { transform: rotate(-12deg) scale(1.08); background: var(--orange); }
+    .why-item h4 { font-size: 1.12rem; font-weight: 700; margin-bottom: 2px; }
+    .why-item p { color: var(--muted); font-size: .96rem; }
+
+    /* order channels */
+    .order { background: var(--ink); color: #fff; border-radius: 48px; margin-inline: clamp(0px, 1.5vw, 20px); overflow: hidden; }
+    .order .h2 { color: #fff; }
+    .order .lead { color: rgba(255,255,255,.7); }
+    .order .eyebrow { color: #8BD17C; }
+    .order-glow { position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(255,119,0,.28), transparent 65%); top: -250px; inset-inline-start: -200px; pointer-events: none; }
+    .ch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; position: relative; }
+    .ch {
+      position: relative; border-radius: var(--radius); padding: 32px 26px; background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px;
+      transition: transform .45s var(--ease), background .4s, border-color .4s;
+    }
+    .ch:hover { transform: translateY(-8px); background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.25); }
+    .ch h3 { font-family: var(--display); font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
+    .ch p { color: rgba(255,255,255,.7); }
+    .ch-logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; display: grid; place-items: center; transition: transform .6s var(--ease); }
+    .ch-logo img { width: 74px; height: 74px; object-fit: contain; }
+    .ch:hover .ch-logo { transform: rotate(-10deg) scale(1.06); }
+    .stores { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .store { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 14px; background: #fff; color: var(--ink); transition: transform .3s var(--ease); direction: ltr; }
+    .store:hover { transform: translateY(-3px); }
+    .store i { font-size: 1.6rem; }
+    .store span { display: grid; line-height: 1.1; text-align: left; }
+    .store small { font-size: .65rem; color: var(--muted); }
+    .store b { font-size: .98rem; }
+    .support { display: flex; gap: 14px; }
+    .support a { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; background: rgba(255,255,255,.1); transition: transform .35s var(--ease), background .3s; }
+    .support a:hover { transform: translateY(-4px); }
+    .support a.wa:hover { background: #25D366; }
+    .support a.tel:hover { background: var(--orange); }
+    .phone-num { direction: ltr; font-weight: 700; letter-spacing: .05em; color: #fff; }
+
+    /* social */
+    .social-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+    .soc {
+      width: 76px; height: 76px; border-radius: 24px; display: grid; place-items: center; font-size: 1.7rem;
+      background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+      transition: transform .45s var(--ease), background .3s, color .3s, border-color .3s;
+    }
+    .soc:hover { transform: translateY(-6px) rotate(-6deg); color: #fff; border-color: transparent; }
+    .soc.ig:hover { background: linear-gradient(45deg, #F58529, #DD2A7B, #8134AF); }
+    .soc.x:hover { background: #000; }
+    .soc.fb:hover { background: #1877F2; }
+    .soc.tt:hover { background: #111; }
+
+    /* branches */
+    .branch-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; align-items: stretch; }
+    .branch-list { display: grid; gap: 10px; align-content: start; }
+    .branch {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; text-align: start;
+      padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); width: 100%;
+      transition: border-color .3s, transform .35s var(--ease), box-shadow .35s;
+    }
+    .branch:hover, .branch.on { border-color: var(--orange); transform: translateX(-4px); box-shadow: 0 16px 30px -20px rgba(22,25,15,.4); }
+    html[lang="en"] .branch:hover, html[lang="en"] .branch.on { transform: translateX(4px); }
+    .branch .pin { width: 42px; height: 42px; border-radius: 12px; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; transition: background .3s, color .3s; }
+    .branch.on .pin { background: var(--orange); color: #fff; }
+    .branch b { display: block; font-size: 1.02rem; }
+    .branch small { color: var(--muted); direction: ltr; display: inline-block; font-variant-numeric: tabular-nums; }
+    .branch .go { color: var(--muted); font-size: .9rem; }
+    #map { min-height: 460px; border-radius: 28px; overflow: hidden; border: 1px solid var(--line); z-index: 1; }
+    .leaflet-popup-content-wrapper { border-radius: 16px; font-family: var(--body); }
+    .pop { display: grid; gap: 8px; min-width: 180px; text-align: start; }
+    .pop h4 { font-size: 1rem; margin: 0; }
+    .pop a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .pop .tel { color: var(--ink); direction: ltr; }
+    .pop .gm { background: var(--orange); color: #fff !important; padding: 8px 12px; border-radius: 999px; justify-content: center; font-size: .85rem; }
+
+    /* footer */
+    .foot { background: var(--ink); color: rgba(255,255,255,.75); padding-block: 70px calc(30px + env(safe-area-inset-bottom, 0px)); margin-top: clamp(80px, 10vw, 120px); overflow: hidden; }
+    .foot-big { font-family: var(--display); font-size: clamp(3.4rem, 15vw, 12rem); line-height: .9; color: rgba(255,255,255,.06); white-space: nowrap; direction: ltr; text-align: center; user-select: none; }
+    .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .foot .brand { color: #fff; }
+    .foot-tag { color: rgba(255,255,255,.6); margin-top: 6px; }
+    .foot-links { display: flex; gap: 22px; }
+    .foot-links a:hover { color: var(--orange); }
+    .foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 22px; font-size: .88rem; }
+    .foot-bottom a { color: #fff; }
+    .foot-bottom a:hover { color: var(--orange); }
+
+    /* whatsapp fab */
+    .fab {
+      position: fixed; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); inset-inline-start: 22px; z-index: 900;
+      width: 60px; height: 60px; border-radius: 50%; background: #25D366; color: #fff; display: grid; place-items: center; font-size: 1.9rem;
+      box-shadow: 0 14px 30px -10px rgba(37, 211, 102, .8); transition: transform .35s var(--ease);
+    }
+    .fab::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #25D366; animation: ping 2.4s var(--ease) infinite; }
+    .fab:hover { transform: scale(1.08); }
+    @keyframes ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.7); opacity: 0; } }
+
+    /* reveal helpers (only hidden once JS confirms it can animate) */
+    .anim [data-rv] { opacity: 0; }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 1024px) {
+      .hero-content { grid-template-columns: 1fr; }
+      .labels { display: none; }
+      .plan-grid, .ch-grid { grid-template-columns: 1fr 1fr; }
+      .plan.custom, .ch:last-child { grid-column: 1 / -1; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat:nth-child(3) { border-inline-start: 0; padding-inline-start: 0; }
+      .why-grid, .branch-grid, .discover-grid { grid-template-columns: 1fr; }
+      .why-sticky { position: static; }
+      .disc-visual { aspect-ratio: 16 / 11; }
+    }
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .brand { font-size: 1.35rem; }
+      .brand img { width: 36px; height: 36px; }
+      .nav .btn-sm { padding: 9px 14px; font-size: .85rem; }
+      .lang-btn { padding: 8px 12px; font-size: .82rem; }
+      .hero-stage { min-height: 88svh; padding-block: 120px 60px; }
+      .plan-grid, .ch-grid { grid-template-columns: 1fr; }
+      .plan { min-height: 0; }
+      .why-item { padding: 18px; gap: 16px; }
+      .why-ico { width: 48px; height: 48px; font-size: 1.1rem; }
+      #map { min-height: 340px; }
+      .scroll-cue { display: none; }
+      .plans { border-radius: 32px 32px 0 0; }
+      .order { border-radius: 32px; }
+      .fab { width: 54px; height: 54px; font-size: 1.7rem; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); inset-inline-start: 16px; }
+    }
+    @media (max-width: 420px) {
+      .stats { grid-template-columns: 1fr 1fr; gap: 20px 14px; padding: 24px 20px; }
+      .hero-ctas .btn { width: 100%; justify-content: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="loader" id="loader" aria-hidden="true">
+    <div style="display:grid;justify-items:center">
+      <img src="images/lor.png" alt="">
+      <div class="loader-bar"><i id="loaderBar"></i></div>
+    </div>
+  </div>
+
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
+  <!-- NAV -->
+  <nav class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Locarb">
+        <img src="images/lor.png" alt="Locarb" width="42" height="42">
+        Locarb
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="#discover-locarb"><span data-l="ar">عن لو كارب</span><span data-l="en">About</span></a>
+        <a class="nav-link" href="#meal-plans"><span data-l="ar">الباقات</span><span data-l="en">Plans</span></a>
+        <a class="nav-link" href="#ordering-channels"><span data-l="ar">اطلب</span><span data-l="en">Order</span></a>
+        <a class="nav-link" href="#branches"><span data-l="ar">فروعنا</span><span data-l="en">Branches</span></a>
+      </div>
+      <div class="nav-actions">
+        <button class="lang-btn" id="languageToggle" type="button">English</button>
+        <a class="btn btn-sm" href="https://order.locarbkw.com/" target="_blank" rel="noopener">
+          <span data-l="ar">اطلب الآن</span><span data-l="en">Order now</span>
+          <i class="fa-solid fa-arrow-left flip-x"></i>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="hero-stage">
+      <div class="hero-media" id="heroMedia">
+        <video autoplay muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture
+          controlslist="nodownload nofullscreen noremoteplayback" oncontextmenu="return false;">
+          <source src="images/land.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="wrap hero-content">
+        <div>
+          <div class="kicker" data-hero><i class="fa-solid fa-leaf"></i>
+            <span data-l="ar">وجبات صحية · الكويت</span><span data-l="en">Healthy meals · Kuwait</span>
+          </div>
+
+          <h1 data-l="ar">
+            <span class="ln"><span>وجبات صحية،</span></span>
+            <span class="ln"><span>توصل لحد <em>بابك<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 50 4, 120 4, 197 12"/></svg></em></span></span>
+          </h1>
+          <h1 data-l="en">
+            <span class="ln"><span>Healthy meals,</span></span>
+            <span class="ln"><span>delivered <em>your way<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 50 4, 120 4, 197 12"/></svg></em></span></span>
+          </h1>
+
+          <p class="hero-sub" data-hero>
+            <span data-l="ar">خطط منخفضة الكربوهيدرات، مرونة في الطلب من المطعم، وتوصيل سريع يناسب روتينك اليومي.</span>
+            <span data-l="en">Daily low-carb plans, flexible restaurant orders, and fast delivery designed for your lifestyle.</span>
+          </p>
+
+          <div class="hero-ctas" data-hero>
+            <a href="https://order.locarbkw.com/" class="btn magnetic" target="_blank" rel="noopener">
+              <span data-l="ar">اطلب من المطعم</span><span data-l="en">Order from restaurant</span>
+              <i class="fa-solid fa-utensils"></i>
+            </a>
+            <a href="#meal-plans" class="btn btn-ghost magnetic">
+              <span data-l="ar">شوف باقات الاشتراك</span><span data-l="en">View subscription plans</span>
+              <i class="fa-solid fa-calendar-check"></i>
+            </a>
+          </div>
+
+          <div class="hero-meta" data-hero>
+            <span><i class="fa-solid fa-seedling"></i><span data-l="ar">منخفض الكارب ومتوازن</span><span data-l="en">Low-carb & balanced macros</span></span>
+            <span><i class="fa-solid fa-truck-fast"></i><span data-l="ar">توصيل سريع في الكويت</span><span data-l="en">Fast delivery in Kuwait</span></span>
+          </div>
+        </div>
+
+        <!-- nutrition labels: real items from the LoCarb menu -->
+        <div class="labels" aria-hidden="true">
+          <div class="nlabel a" data-depth="30">
+            <h5>Chicken Avocado Burger</h5>
+            <div class="kcal">280<small>kcal</small></div>
+            <div class="rule"></div>
+            <div class="macros">
+              <div><b>21g</b><span>CARB</span></div>
+              <div><b>33g</b><span>PROTEIN</span></div>
+              <div><b>5g</b><span>FAT</span></div>
+            </div>
+          </div>
+          <div class="nlabel b" data-depth="-45">
+            <h5>Morabian</h5>
+            <div class="kcal">286<small>kcal</small></div>
+            <div class="rule"></div>
+            <div class="macros">
+              <div><b>30g</b><span>CARB</span></div>
+              <div><b>25g</b><span>PROTEIN</span></div>
+              <div><b>5g</b><span>FAT</span></div>
+            </div>
+          </div>
+          <div class="leaf-chip" data-depth="60"><i class="fa-solid fa-fire-flame-curved"></i>
+            <span data-l="ar">سعرات محسوبة بدقة</span><span data-l="en">Calories, counted</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+    </div>
+  </header>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marquee"></div>
+  </div>
+
+  <main>
+    <!-- DISCOVER -->
+    <section class="sec" id="discover-locarb">
+      <div class="wrap">
+        <div class="discover-grid">
+          <div class="disc-visual" data-rv="clip">
+            <img src="images/discover.jpeg" alt="LoCarb Lifestyle" loading="lazy" id="discImg">
+            <div class="disc-badge" aria-hidden="true">
+              <svg viewBox="0 0 108 108"><defs><path id="circ" d="M54,54 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs><text><textPath href="#circ">LOW CARB · HIGH PROTEIN · FRESH DAILY ·</textPath></text></svg>
+              <div><small>SINCE</small><b>2015</b></div>
+            </div>
+            <div class="disc-tag">LO · CARB · LIFESTYLE</div>
+          </div>
+
+          <div>
+            <div data-rv="up">
+              <div class="eyebrow">LO · CARB</div>
+              <h2 class="h2"><span data-l="ar">اكتشف لو كارب</span><span data-l="en">Discover LoCarb</span></h2>
+              <p class="lead">
+                <span data-l="ar">اعرف أكثر عن فكرتنا ووجباتنا وليه ناس كتير بتختار LoCarb.</span>
+                <span data-l="en">Learn more about our concept, our meals, and why people choose LoCarb.</span>
+              </p>
+            </div>
+
+            <div class="blocks">
+              <div class="block" data-rv="up">
+                <h3><i class="fa-solid fa-store"></i><span data-l="ar">عن لو كارب</span><span data-l="en">About LoCarb</span></h3>
+                <p data-l="ar">تأسست شركة لوكارب للوجبات الصحية عام 2015، وتختص بتقديم وجبات صحية متوازنة عالية الجودة بطعم مميز وتنوع يناسب مختلف الاحتياجات. تعتمد الشركة على مكونات طبيعية وطازة وعضوية، وتلتزم بأفضل ممارسات التحضير والتغليف للحفاظ على الجودة والنضارة. توفر لوكارب خدمة توصيل سريعة للمنازل والمكاتب والمؤسسات، وتمتلك مطبخًا مركزيًا مجهزًا بالكامل وخمسة فروع مطاعم، مما جعلها من الشركات الرائدة في مجال الوجبات الصحية في الكويت.</p>
+                <p data-l="en">Established in 2015, Locarb Healthy Meals Company specializes in providing high-quality, nutritious, and flavorful meals made from fresh, natural, and organic ingredients. The company follows best practices in meal preparation, packaging, and distribution to ensure freshness and fast delivery to homes, offices, and institutions. With a fully equipped central kitchen and five restaurant branches, Locarb has grown rapidly and is now one of the leading healthy meal providers in Kuwait.</p>
+              </div>
+              <div class="block" data-rv="up">
+                <h3><i class="fa-solid fa-eye"></i><span data-l="ar">رؤيتنا</span><span data-l="en">Our Vision</span></h3>
+                <p data-l="ar">تقدم لوكارب وجبات صحية متوازنة ولذيذة تدعم نمط الحياة الصحي، مع التركيز على الجودة والسعر المناسب ونشر الوعي بالتغذية السليمة، وتسعى لأن تكون من الشركات الرائدة في مجال الأكل الصحي في الكويت والمنطقة.</p>
+                <p data-l="en">Locarb offers healthy, balanced, and tasty meals designed to support a healthy lifestyle. The company focuses on quality, affordability, and raising awareness about proper nutrition, with the goal of becoming a leading healthy food provider in Kuwait and the region.</p>
+              </div>
+            </div>
+
+            <div data-rv="up">
+              <a href="page.html" class="btn magnetic">
+                <span data-l="ar">معرفة المزيد</span><span data-l="en">Interested to know more</span>
+                <i class="fa-solid fa-arrow-left flip-x"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- figures taken from the site's Resources page -->
+        <div class="stats" data-rv="up">
+          <div class="stat"><b data-count="2015" data-plain>2015</b><span><span data-l="ar">سنة التأسيس</span><span data-l="en">Established</span></span></div>
+          <div class="stat"><b><span data-count="500">500</span> m²</b><span><span data-l="ar">مطبخ مركزي مجهز بالكامل</span><span data-l="en">Fully equipped central kitchen</span></span></div>
+          <div class="stat"><b data-count="20">20</b><span><span data-l="ar">سيارات مبردة للتوصيل</span><span data-l="en">Refrigerated delivery cars</span></span></div>
+          <div class="stat"><b data-count="15">15</b><span><span data-l="ar">دراجة لتوصيل المطاعم</span><span data-l="en">Restaurant delivery bikes</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANS -->
+    <section class="sec plans" id="meal-plans">
+      <div class="wrap">
+        <div class="sec-head center" data-rv="up">
+          <div class="eyebrow">PLANS</div>
+          <h2 class="h2"><span data-l="ar">باقاتنا</span><span data-l="en">Our Meal Plans</span></h2>
+          <p class="lead"><span data-l="ar">اختر الباقة اللي تتناسب مع أهدافك الصحية والرياضية.</span><span data-l="en">Choose the plan that aligns with your health and fitness goals.</span></p>
+        </div>
+
+        <div class="plan-grid">
+          <article class="plan weight-loss" data-rv="card" data-tilt>
+            <span class="plan-num" aria-hidden="true">01</span>
+            <div class="plan-ico"><i class="fa-solid fa-weight-scale"></i></div>
+            <h3><span data-l="ar">باقة خسارة الوزن</span><span data-l="en">Weight Loss Plan</span></h3>
+            <p data-l="ar">مصممة للي حاب ينزل وزنه بدون حرمان. وجبات متوازنة، سعرات محسوبة، ونتائج واقعية تقدر تحافظ عليها.</p>
+            <p data-l="en">Designed for those who want to lose weight without deprivation. Balanced meals, carefully calculated calories, and realistic results you can sustain.</p>
+            <a class="plan-link" href="#ordering-channels"><span data-l="ar">اشترك الآن</span><span data-l="en">Subscribe now</span><i class="fa-solid fa-arrow-left flip-x"></i></a>
+          </article>
+
+          <article class="plan fitness" data-rv="card" data-tilt>
+            <span class="plan-num" aria-hidden="true">02</span>
+            <div class="plan-ico"><i class="fa-solid fa-dumbbell"></i></div>
+            <h3><span data-l="ar">باقة اللياقة</span><span data-l="en">Fitness Plan</span></h3>
+            <p data-l="ar">مخصصة للي يتمرن ويبغى أداء أعلى. بروتين عالي، طاقة ثابتة، ودعم حقيقي لبناء العضلات.</p>
+            <p data-l="en">Built for active lifestyles and training performance. High protein, steady energy, and full support for muscle building.</p>
+            <a class="plan-link" href="#ordering-channels"><span data-l="ar">اشترك الآن</span><span data-l="en">Subscribe now</span><i class="fa-solid fa-arrow-left flip-x"></i></a>
+          </article>
+
+          <article class="plan custom" data-rv="card" data-tilt>
+            <span class="plan-num" aria-hidden="true">03</span>
+            <div class="plan-ico"><i class="fa-solid fa-sliders"></i></div>
+            <h3><span data-l="ar">صمّم باقتك بنفسك</span><span data-l="en">Build Your Own</span></h3>
+            <p data-l="ar">أنت تختار عدد الوجبات ونوعها، ونحن نجهزها حسب احتياجك وأهدافك.</p>
+            <p data-l="en">You choose the number of meals and the types you prefer. We prepare everything based on your personal needs.</p>
+            <a class="plan-link" href="#ordering-channels"><span data-l="ar">اشترك الآن</span><span data-l="en">Subscribe now</span><i class="fa-solid fa-arrow-left flip-x"></i></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section class="sec why" id="why-locarb">
+      <div class="wrap why-grid">
+        <div class="why-sticky" data-rv="up">
+          <div class="eyebrow">WHY LOCARB</div>
+          <h2 class="h2"><span data-l="ar">لماذا لوكارب؟</span><span data-l="en">Why LoCarb?</span></h2>
+          <p class="lead"><span data-l="ar">اكتشف اللي يميز خدمتنا ويخلي آلاف العملاء يثقون فينا.</span><span data-l="en">Discover what makes our service different and trusted by thousands.</span></p>
+        </div>
+
+        <div class="why-list">
+          <div class="why-item" data-rv="side">
+            <div class="why-ico"><i class="fa-solid fa-calculator"></i></div>
+            <div>
+              <h4><span data-l="ar">وجبات محسوبة السعرات والماكروز بدقة</span><span data-l="en">Precisely calculated calories and macros</span></h4>
+              <p><span data-l="ar">كل وجبة محسوبة بعناية عشان تناسب احتياجك الغذائي.</span><span data-l="en">Every meal is carefully measured to match your nutritional needs.</span></p>
+            </div>
+          </div>
+          <div class="why-item" data-rv="side">
+            <div class="why-ico"><i class="fa-solid fa-dumbbell"></i></div>
+            <div>
+              <h4><span data-l="ar">بروتين عالي لدعم خسارة الوزن وبناء العضلات</span><span data-l="en">High-protein meals for weight loss and muscle building</span></h4>
+              <p><span data-l="ar">ادعم أهدافك الرياضية بمصادر بروتين عالية الجودة.</span><span data-l="en">Support your fitness goals with quality protein sources.</span></p>
+            </div>
+          </div>
+          <div class="why-item" data-rv="side">
+            <div class="why-ico"><i class="fa-solid fa-calendar-days"></i></div>
+            <div>
+              <h4><span data-l="ar">اشتراكات شهرية مرنة</span><span data-l="en">Flexible monthly subscriptions</span></h4>
+              <p><span data-l="ar">اختار، أوقف، أو عدّل خطتك أي وقت يناسب جدولك.</span><span data-l="en">Choose, pause, or modify your plan anytime to fit your schedule.</span></p>
+            </div>
+          </div>
+          <div class="why-item" data-rv="side">
+            <div class="why-ico"><i class="fa-solid fa-utensils"></i></div>
+            <div>
+              <h4><span data-l="ar">تختار وجباتك بنفسك يوميًا</span><span data-l="en">Full freedom to choose your meals daily</span></h4>
+              <p><span data-l="ar">اختار اللي يعجبك من قوائمنا المتنوعة كل يوم.</span><span data-l="en">Select what you like from our diverse menu every day.</span></p>
+            </div>
+          </div>
+          <div class="why-item" data-rv="side">
+            <div class="why-ico"><i class="fa-solid fa-truck-fast"></i></div>
+            <div>
+              <h4><span data-l="ar">توصيل يومي بجودة ثابتة</span><span data-l="en">Consistent quality with daily delivery</span></h4>
+              <p><span data-l="ar">وجبات طازجة ولذيذة توصلك لحد بابك كل يوم.</span><span data-l="en">Fresh, delicious meals delivered to your door every day.</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDER CHANNELS -->
+    <section class="sec order" id="ordering-channels">
+      <div class="order-glow" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="sec-head center" data-rv="up">
+          <div class="eyebrow">ORDER</div>
+          <h2 class="h2"><span data-l="ar">اطلب بالطريقة اللي تريحك</span><span data-l="en">Order Your Way</span></h2>
+          <p class="lead"><span data-l="ar">اختر الطريقة الأنسب لنمط حياتك.</span><span data-l="en">Choose the method that fits your lifestyle best.</span></p>
+        </div>
+
+        <div class="ch-grid">
+          <a class="ch" href="https://order.locarbkw.com/" target="_blank" rel="noopener" data-rv="card">
+            <h3><span data-l="ar">الطلب من المطعم</span><span data-l="en">Order from the restaurant</span></h3>
+            <div class="ch-logo"><img src="images/lor.png" alt="Locarb Restaurant"></div>
+            <p><span data-l="ar">اطلب مباشرة من مطعم لوكارب</span><span data-l="en">Order directly from our restaurant</span></p>
+          </a>
+
+          <div class="ch" data-rv="card">
+            <h3><span data-l="ar">الاشتراك من خلال التطبيق</span><span data-l="en">Subscribe through the application</span></h3>
+            <div class="stores">
+              <a class="store" href="https://apps.apple.com/app/id1640467099" target="_blank" rel="noopener">
+                <i class="fa-brands fa-apple"></i><span><small>Download on the</small><b>App Store</b></span>
+              </a>
+              <a class="store" href="https://play.google.com/store/apps/details?id=com.locarb.kwt" target="_blank" rel="noopener">
+                <i class="fa-brands fa-google-play"></i><span><small>GET IT ON</small><b>Google Play</b></span>
+              </a>
+            </div>
+            <p><span data-l="ar">حمّل التطبيق وادِر اشتراكك بسهولة</span><span data-l="en">Download the app and manage your subscriptions</span></p>
+          </div>
+
+          <div class="ch" data-rv="card">
+            <h3><span data-l="ar">الطلب من خلال خدمة العملاء</span><span data-l="en">Order through customer support</span></h3>
+            <div class="support">
+              <a class="tel" href="tel:+96598908087" aria-label="Call Us"><i class="fa-solid fa-phone"></i></a>
+              <a class="wa" href="https://api.whatsapp.com/send?phone=96598908087" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+            <div class="phone-num">+965 9890 8087</div>
+            <p><span data-l="ar">تواصل معنا مباشرة للمساعدة</span><span data-l="en">Contact us directly for assistance</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOCIAL -->
+    <section class="sec" id="contact">
+      <div class="wrap">
+        <div class="sec-head center" data-rv="up">
+          <div class="eyebrow">SOCIAL</div>
+          <h2 class="h2"><span data-l="ar">تابعنا على مواقع التواصل الاجتماعي</span><span data-l="en">Follow us on social media</span></h2>
+        </div>
+        <div class="social-row">
+          <a href="https://instagram.com/locarbkw" class="soc ig" target="_blank" rel="noopener" aria-label="Instagram @locarbkw" data-rv="pop"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://www.tiktok.com/@locarbkwt" class="soc tt" target="_blank" rel="noopener" aria-label="TikTok @locarbkwt" data-rv="pop"><i class="fa-brands fa-tiktok"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRANCHES -->
+    <section class="sec" id="branches" style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head" data-rv="up">
+          <div class="eyebrow">BRANCHES</div>
+          <h2 class="h2"><span data-l="ar">فروعنا</span><span data-l="en">Our branches</span></h2>
+          <p class="lead"><span data-l="ar">اعرف مكاننا على الخريطة وزور أقرب فرع ليك.</span><span data-l="en">Find us on the map and visit your nearest branch.</span></p>
+        </div>
+        <div class="branch-grid">
+          <div class="branch-list" id="branchList"></div>
+          <div id="map" data-rv="up"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-row">
+        <div>
+          <a href="#top" class="brand"><img src="images/lor.png" alt="Locarb">Locarb</a>
+          <div class="foot-tag"><span data-l="ar">حياة صحية، توصل لحد بابك</span><span data-l="en">Healthy Living, Delivered</span></div>
+        </div>
+        <div class="foot-links">
+          <a href="#discover-locarb"><span data-l="ar">عنا</span><span data-l="en">About</span></a>
+          <a href="#meal-plans"><span data-l="ar">الباقات</span><span data-l="en">Plans</span></a>
+          <a href="#contact"><span data-l="ar">تواصل</span><span data-l="en">Contact</span></a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <p><span data-l="ar">© <span class="year"></span> شركة لو كارب. جميع الحقوق محفوظة.</span><span data-l="en">© <span class="year"></span> Locarb Company. All rights reserved.</span></p>
+      </div>
+    </div>
+    <div class="foot-big" aria-hidden="true">LOCARB</div>
+  </footer>
+
+  <a class="fab" href="https://api.whatsapp.com/send?phone=96598908087" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+    if (reduce) root.classList.add('reduce');
+
+    /* ---------- language ---------- */
+    var toggle = document.getElementById('languageToggle');
+    var META = {
+      ar: { title: 'Locarb - وجبات صحية توصيل', desc: 'وجبات صحية منخفضة الكربوهيدرات مع توصيل داخل الكويت', btn: 'English' },
+      en: { title: 'Locarb - Healthy Meals Delivered', desc: 'Healthy low-carb meals delivered in Kuwait', btn: 'العربية' }
+    };
+    var MARQ = {
+      ar: ['منخفض الكارب', 'بروتين عالي', 'سعرات محسوبة', 'توصيل يومي', 'مكونات طازجة', 'اشتراكات مرنة'],
+      en: ['Low carb', 'High protein', 'Counted calories', 'Daily delivery', 'Fresh ingredients', 'Flexible plans']
+    };
+    function buildMarquee(lang) {
+      var items = MARQ[lang].concat(MARQ[lang]);
+      var html = items.map(function (t) { return '<span>' + t + '</span>'; }).join('');
+      document.getElementById('marquee').innerHTML = html + html;
+    }
+    function setLanguage(lang) {
+      root.lang = lang;
+      root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.title = META[lang].title;
+      document.querySelector('meta[name="description"]').content = META[lang].desc;
+      toggle.textContent = META[lang].btn;
+      buildMarquee(lang);
+      renderBranches(lang);
+      try { localStorage.setItem('locarb-lang', lang); } catch (e) {}
+      if (hasGsap) ScrollTrigger.refresh();
+    }
+    toggle.addEventListener('click', function () { setLanguage(root.lang === 'ar' ? 'en' : 'ar'); });
+    document.querySelectorAll('.year').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+    /* ---------- branches + map ---------- */
+    var branches = [
+      { ar: 'صباح السالم', en: 'Sabah Al-Salem', lat: 29.2632054, lng: 48.0824747, phone: '65558200' },
+      { ar: 'الجابرية', en: 'Jabriya', lat: 29.3205426, lng: 48.0163998, phone: '65558202' },
+      { ar: 'المهبولة', en: 'Mahboula', lat: 29.1463688, lng: 48.1253259, phone: '65558017' },
+      { ar: 'الجهراء', en: 'Jahra', lat: 29.3409673, lng: 47.6720134, phone: '67086083' },
+      { ar: 'العارضية', en: 'Ardiya', lat: 29.2968295, lng: 47.9124648, phone: '60976125' }
+    ];
+    var map, markers = [];
+    function popupHtml(b, lang) {
+      return '<div class="pop"><h4>LoCarb · ' + b[lang] + '</h4>' +
+        '<a class="tel" href="tel:+965' + b.phone + '"><i class="fa-solid fa-phone"></i>' + b.phone + '</a>' +
+        '<a class="gm" href="https://maps.google.com/?q=' + b.lat + ',' + b.lng + '" target="_blank" rel="noopener">' +
+        (lang === 'ar' ? 'فتح في خرائط جوجل' : 'Open in Google Maps') + ' <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>';
+    }
+    function focusBranch(i) {
+      document.querySelectorAll('.branch').forEach(function (el, j) { el.classList.toggle('on', i === j); });
+      if (!map) return;
+      map.flyTo([branches[i].lat, branches[i].lng], 14, { duration: reduce ? 0 : 1.2 });
+      markers[i].openPopup();
+    }
+    function renderBranches(lang) {
+      var list = document.getElementById('branchList');
+      list.innerHTML = branches.map(function (b, i) {
+        return '<button type="button" class="branch" data-i="' + i + '">' +
+          '<span class="pin"><i class="fa-solid fa-location-dot"></i></span>' +
+          '<span><b>LoCarb · ' + b[lang] + '</b><small>' + b.phone + '</small></span>' +
+          '<i class="fa-solid fa-arrow-left flip-x go"></i></button>';
+      }).join('');
+      list.querySelectorAll('.branch').forEach(function (el) {
+        el.addEventListener('click', function () { focusBranch(+el.dataset.i); });
+      });
+      markers.forEach(function (m, i) { m.setPopupContent(popupHtml(branches[i], lang)); });
+    }
+    function initMap() {
+      if (typeof L === 'undefined') return;
+      map = L.map('map', { scrollWheelZoom: false }).setView([29.3, 47.95], 10);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap', maxZoom: 19
+      }).addTo(map);
+      var icon = L.icon({ iconUrl: 'images/lor.png', iconSize: [46, 46], iconAnchor: [23, 46], popupAnchor: [0, -40] });
+      var bounds = [];
+      branches.forEach(function (b, i) {
+        var m = L.marker([b.lat, b.lng], { icon: icon }).addTo(map).bindPopup(popupHtml(b, root.lang));
+        m.on('click', function () { document.querySelectorAll('.branch').forEach(function (el, j) { el.classList.toggle('on', i === j); }); });
+        markers.push(m);
+        bounds.push([b.lat, b.lng]);
+      });
+      map.fitBounds(bounds, { padding: [40, 40] });
+    }
+    initMap();
+
+    var saved = 'ar';
+    try { saved = localStorage.getItem('locarb-lang') || 'ar'; } catch (e) {}
+    setLanguage(saved === 'en' ? 'en' : 'ar');
+
+    /* ---------- nav state + progress ---------- */
+    var nav = document.getElementById('nav');
+    var bar = document.getElementById('progress');
+    function onScroll() {
+      var y = window.scrollY;
+      nav.classList.toggle('scrolled', y > 40);
+      var h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = 'scaleX(' + (h > 0 ? y / h : 0) + ')';
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    var loader = document.getElementById('loader');
+    if (!hasGsap || reduce) { if (loader) loader.remove(); return; }
+
+    /* ---------- animations ---------- */
+    gsap.registerPlugin(ScrollTrigger);
+    root.classList.add('anim');
+    var isDesktop = window.matchMedia('(min-width: 1025px) and (pointer: fine)').matches;
+
+    // preloader -> hero intro
+    var tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+    tl.to('#loaderBar', { width: '100%', duration: .9, ease: 'power2.inOut' })
+      .to(loader, { yPercent: -100, duration: .9, ease: 'expo.inOut' })
+      .set(loader, { display: 'none' })
+      .from('.hero-media video', { scale: 1.35, duration: 1.8, ease: 'expo.out' }, '-=.6')
+      .from('.hero h1 .ln > span', { yPercent: 110, duration: 1.1, stagger: .12 }, '-=1.5')
+      .from('.hero h1 em path', { strokeDasharray: 220, strokeDashoffset: 220, duration: 1, ease: 'power2.inOut' }, '-=.5')
+      .from('[data-hero]', { y: 30, opacity: 0, duration: .9, stagger: .1 }, '-=1.1')
+      .from('.nlabel, .leaf-chip', { y: 80, opacity: 0, rotate: 0, duration: 1.1, stagger: .12 }, '-=1')
+      .from('.nav .wrap > *', { y: -20, opacity: 0, duration: .7, stagger: .08 }, '-=1');
+
+    // hero: video frame closes into a rounded card as you scroll away
+    gsap.to('#heroMedia', {
+      clipPath: isDesktop ? 'inset(0 3% 8% 3% round 40px)' : 'inset(0 0 6% 0 round 28px)',
+      ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+    });
+    gsap.to('.hero-media video', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-content', { y: -60, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: '40% top', end: 'bottom top', scrub: true } });
+
+    // nutrition labels follow the mouse
+    if (isDesktop) {
+      var hero = document.querySelector('.hero');
+      var layers = document.querySelectorAll('[data-depth]');
+      hero.addEventListener('mousemove', function (e) {
+        var x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+        layers.forEach(function (el) {
+          var d = +el.dataset.depth;
+          gsap.to(el, { x: x * d, y: y * d, duration: 1, ease: 'power3.out' });
+        });
+      });
+    }
+
+    // generic reveals
+    gsap.utils.toArray('[data-rv="up"]').forEach(function (el) {
+      gsap.fromTo(el, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+    });
+    ScrollTrigger.batch('[data-rv="card"]', {
+      start: 'top 88%',
+      onEnter: function (els) { gsap.fromTo(els, { y: 80, opacity: 0, rotateX: -18 }, { y: 0, opacity: 1, rotateX: 0, duration: 1.1, stagger: .12, ease: 'power3.out', overwrite: true }); }
+    });
+    ScrollTrigger.batch('[data-rv="side"]', {
+      start: 'top 90%',
+      onEnter: function (els) { gsap.fromTo(els, { x: root.dir === 'rtl' ? -60 : 60, opacity: 0 }, { x: 0, opacity: 1, duration: .9, stagger: .1, ease: 'power3.out', overwrite: true }); }
+    });
+    ScrollTrigger.batch('[data-rv="pop"]', {
+      start: 'top 92%',
+      onEnter: function (els) { gsap.fromTo(els, { scale: 0, opacity: 0, rotate: -30 }, { scale: 1, opacity: 1, rotate: 0, duration: .8, stagger: .08, ease: 'back.out(1.8)', overwrite: true }); }
+    });
+
+    // discover image: clip reveal + parallax
+    var clipEl = document.querySelector('[data-rv="clip"]');
+    gsap.fromTo(clipEl, { clipPath: 'inset(100% 0 0 0 round 28px)', opacity: 1 }, {
+      clipPath: 'inset(0% 0 0 0 round 28px)', duration: 1.4, ease: 'expo.out',
+      scrollTrigger: { trigger: clipEl, start: 'top 80%' }
+    });
+    gsap.to('#discImg', { yPercent: -10, ease: 'none', scrollTrigger: { trigger: clipEl, start: 'top bottom', end: 'bottom top', scrub: true } });
+
+    // counters
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var end = +el.dataset.count, start = el.hasAttribute('data-plain') ? end - 40 : 0, obj = { v: start };
+      el.textContent = start;
+      ScrollTrigger.create({
+        trigger: el, start: 'top 90%', once: true,
+        onEnter: function () { gsap.to(obj, { v: end, duration: 1.8, ease: 'power2.out', onUpdate: function () { el.textContent = Math.round(obj.v); } }); }
+      });
+    });
+
+    // plans: 3D tilt + spotlight
+    if (isDesktop) {
+      document.querySelectorAll('[data-tilt]').forEach(function (card) {
+        card.addEventListener('mousemove', function (e) {
+          var r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+          card.style.setProperty('--mx', px * 100 + '%');
+          card.style.setProperty('--my', py * 100 + '%');
+          gsap.to(card, { rotateY: (px - .5) * 14, rotateX: (.5 - py) * 12, y: -6, duration: .6, ease: 'power3.out' });
+        });
+        card.addEventListener('mouseleave', function () { gsap.to(card, { rotateX: 0, rotateY: 0, y: 0, duration: .8, ease: 'elastic.out(1, .6)' }); });
+      });
+
+      // magnetic buttons
+      document.querySelectorAll('.magnetic').forEach(function (b) {
+        b.addEventListener('mousemove', function (e) {
+          var r = b.getBoundingClientRect();
+          gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * .25, y: (e.clientY - r.top - r.height / 2) * .35, duration: .5, ease: 'power3.out' });
+        });
+        b.addEventListener('mouseleave', function () { gsap.to(b, { x: 0, y: 0, duration: .7, ease: 'elastic.out(1, .5)' }); });
+      });
+    }
+
+    // marquee speeds up with scroll velocity
+    var track = document.getElementById('marquee');
+    ScrollTrigger.create({
+      onUpdate: function (self) {
+        var v = Math.min(Math.abs(self.getVelocity()) / 400, 5);
+        track.style.animationDuration = (32 / (1 + v)) + 's';
+      }
+    });
+
+    // footer giant word slides in
+    gsap.fromTo('.foot-big', { xPercent: 15 }, { xPercent: -5, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+
+    // safety: anything still hidden after 4s becomes visible
+    setTimeout(function () {
+      document.querySelectorAll('[data-rv]').forEach(function (el) { if (getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().top < innerHeight) gsap.to(el, { opacity: 1, y: 0, x: 0, scale: 1, rotate: 0, duration: .4 }); });
+    }, 4000);
+  })();
+  </script>
+<script src="/mascots.js" defer></script></body>
+</html>

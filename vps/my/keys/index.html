@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>مفاتيح الـAPI · سند</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  :root {
+    --ink: #16190F; --paper: #F4F6EE; --surface: #FFFFFF; --sunk: #E9EDE1;
+    --orange: #FF7700; --leaf: #3E8E41; --leaf-soft: #DDEBD3;
+    --muted: #5C6352; --line: rgba(22,25,15,.12); --grid: rgba(22,25,15,.07); --danger: #B3261E; --warn: #B26A00;
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+    padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px)); }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 8px; }
+  .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding-block: 16px 48px; display: grid; gap: 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+  .mark { width: 46px; height: 46px; border-radius: 14px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--orange); overflow: hidden; }
+  .mark img { width: 80%; }
+  h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1.05; }
+  h2 { margin: 0 0 10px; font-family: var(--display); font-weight: 400; font-size: 1.25rem; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: .85rem; text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 6px; }
+  .pill.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .kpi b { display: block; font-size: 1.6rem; line-height: 1.1; }
+  .kpi span { color: var(--muted); font-size: .8rem; }
+  .kpi.bad b { color: var(--danger); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+  .card.warn { border-color: rgba(178,106,0,.5); }
+  .card.bad { border-color: rgba(179,38,30,.55); box-shadow: 0 0 0 1px rgba(179,38,30,.2) inset; }
+  .card h3 { margin: 0; font-size: 1rem; line-height: 1.35; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: .72rem; border-radius: 999px; padding: 2px 9px; background: var(--sunk); color: var(--muted); font-weight: 600; }
+  .tag.p { background: var(--leaf-soft); color: #24572a; }
+  .tag.o { background: #FFE6CF; color: #8A3F00; }
+  .tag.r { background: #F9DEDC; color: var(--danger); }
+  .row { display: flex; justify-content: space-between; gap: 8px; font-size: .85rem; }
+  .row span:first-child { color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; background: var(--paper); border-radius: 12px; padding: 8px 4px; }
+  .stats b { display: block; font-size: 1.05rem; }
+  .stats span { font-size: .7rem; color: var(--muted); }
+  .uses { font-size: .78rem; color: var(--muted); }
+  .err { font-size: .78rem; color: var(--danger); background: #FBEDEC; border-radius: 10px; padding: 6px 8px; overflow-wrap: anywhere; }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .acts a, .acts button { font-size: .78rem; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: inherit; text-decoration: none; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--grid); text-align: right; }
+  th { color: var(--muted); font-weight: 600; font-size: .78rem; }
+  td.n, th.n { text-align: left; }
+  .scroll { overflow-x: auto; }
+  .chart { width: 100%; height: 190px; display: block; }
+  .legend { display: flex; gap: 14px; font-size: .78rem; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 4px; vertical-align: -1px; }
+  .ev { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--grid); font-size: .85rem; }
+  .ev small { color: var(--muted); }
+  .quiet { color: var(--muted); font-size: .85rem; }
+  .gate { min-height: 60vh; display: grid; place-items: center; text-align: center; }
+  .btn { display: inline-block; background: var(--orange); color: #fff; border-radius: 12px; padding: 10px 18px; font-weight: 700; text-decoration: none; }
+  .note { font-size: .8rem; color: var(--muted); background: var(--sunk); border-radius: 12px; padding: 10px 12px; }
+  .bill { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .keyform { display: flex; gap: 6px; }
+  .keyform input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: .85rem; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface); color: inherit; direction: ltr; text-align: left; }
+  .keyform button { flex: none; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 8px 16px; font-weight: 700; font-size: .85rem; }
+  .keyform button[disabled] { opacity: .5; cursor: wait; }
+  .help { font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; }
+  .okmsg { font-size: .78rem; color: #24572a; background: var(--leaf-soft); border-radius: 10px; padding: 6px 8px; }
+  .chart.sm { height: 110px; }
+  .lbl { font-size: .8rem; font-weight: 600; }
+  @media (max-width: 560px) { h1 { font-size: 1.4rem; } .kpi b { font-size: 1.3rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/">
+      <span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span>
+      <span><h1>مفاتيح الـAPI</h1><p>سند · مين بيستخدم أنهي مفتاح، وبكام، وإيه اللي فشل</p></span>
+    </a>
+    <div class="tools">
+      <button class="pill" id="refresh" type="button">↻ تحديث</button>
+      <a class="pill" href="/my/">البوابة</a>
+    </div>
+  </header>
+  <main id="view"><p class="quiet">ثانية بنحمّل...</p></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var V = $('view');
+  var S = { data: null, internal: false };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(x) { return Number(x || 0).toLocaleString('en-US'); }
+  function usd(x) { var v = Number(x || 0); return '$' + (v >= 10 ? v.toFixed(1) : v.toFixed(2)); }
+  function day(t) { if (!t) return '—'; var d = new Date(t); return d.toLocaleDateString('en-GB', { timeZone: 'Asia/Kuwait', day: '2-digit', month: '2-digit', year: 'numeric' }); }
+  function when(t) {
+    if (!t) return '—';
+    var s = (Date.now() - new Date(t).getTime()) / 1000;
+    if (s < 90) return 'دلوقتي';
+    if (s < 3600) return 'من ' + Math.round(s / 60) + ' دقيقة';
+    if (s < 86400) return 'من ' + Math.round(s / 3600) + ' ساعة';
+    return 'من ' + Math.round(s / 86400) + ' يوم';
+  }
+  function ageDays(t) { return t ? Math.floor((Date.now() - new Date(t).getTime()) / 86400000) : null; }
+  var KIND = { seeded: 'اتسجل', rotated: 'اتغيّر', alert_spike: 'استهلاك عالي', alert_fail: 'أخطاء', alert_expiry: 'قرب ينتهي', note: 'ملاحظة' };
+
+  function cardOf(k) {
+    var t = k.today || {}, w = k.week || {}, m = k.month || {};
+    var age = ageDays(k.rotated_at);
+    var cls = '';
+    var flags = [];
+    if (k.expires_at && new Date(k.expires_at) < new Date(Date.now() + 14 * 86400000)) { cls = 'bad'; flags.push('<span class="tag r">بينتهي ' + day(k.expires_at) + '</span>'); }
+    if (w.fails > 0 && w.calls > 0 && w.fails / w.calls >= 0.2) { cls = 'bad'; flags.push('<span class="tag r">' + n(w.fails) + ' فشل الأسبوع ده</span>'); }
+    else if (w.fails > 0) { cls = cls || 'warn'; flags.push('<span class="tag o">' + n(w.fails) + ' فشل الأسبوع ده</span>'); }
+    if (age != null && age > 180) { cls = cls || 'warn'; flags.push('<span class="tag o">ما اتغيرش من ' + age + ' يوم</span>'); }
+    var hasUsage = (m.calls || 0) > 0 || k.last_used;
+    return '<article class="card ' + cls + '">' +
+      '<h3>' + esc(k.name) + '</h3>' +
+      '<div class="meta"><span class="tag p">' + esc(k.provider) + '</span><span class="tag">' + esc(k.project) + '</span>' + flags.join('') + '</div>' +
+      '<div class="row"><span>آخر 4</span><span class="num">' + (k.last4 ? '••••' + esc(k.last4) : '—') + '</span></div>' +
+      '<div class="row"><span>آخر تغيير</span><span>' + (k.rotated_at ? day(k.rotated_at) + ' (' + age + ' يوم)' : 'مش معروف') + '</span></div>' +
+      '<div class="row"><span>متخزن في</span><span class="num" style="font-size:.75rem">' + esc(k.stored_at || '—') + '</span></div>' +
+      (hasUsage ? '<div class="stats">' +
+        '<div><b class="num">' + n(t.calls) + '</b><span>النهارده' + (t.cost > 0 ? ' · ' + usd(t.cost) : '') + '</span></div>' +
+        '<div><b class="num">' + n(w.calls) + '</b><span>7 أيام' + (w.cost > 0 ? ' · ' + usd(w.cost) : '') + '</span></div>' +
+        '<div><b class="num">' + n(m.calls) + '</b><span>30 يوم' + (m.cost > 0 ? ' · ' + usd(m.cost) : '') + '</span></div></div>' +
+        '<div class="row"><span>آخر استخدام</span><span>' + when(k.last_used) + '</span></div>'
+        : '<div class="quiet" style="font-size:.78rem">الاستهلاك لسه مش متسجل للمفتاح ده.</div>') +
+      (k.last_error && w.fails > 0 ? '<div class="err">آخر خطأ (' + esc(k.last_error.section) + ', ' + when(k.last_error.at) + '): ' + esc(k.last_error.status || '') + ' ' + esc((k.last_error.error || '').slice(0, 140)) + '</div>' : '') +
+      (k.used_in && k.used_in.length ? '<div class="uses">بيستخدمه: ' + k.used_in.map(esc).join('، ') + '</div>' : '') +
+      (k.notes ? '<div class="uses">' + esc(k.notes) + '</div>' : '') +
+      (/^tap-/.test(k.id) ? '<div class="acts" style="flex-wrap:nowrap"><input type="password" autocomplete="off" data-tapin="' + esc(k.id.slice(4)) + '" placeholder="الصق Live Secret Key (sk_live_...)" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit;font-size:.8rem;direction:ltr"><button type="button" data-tapsave="' + esc(k.id.slice(4)) + '">حفظ</button></div>' : '') +
+      '<div class="acts">' + (k.console_url ? '<a href="' + esc(k.console_url) + '" target="_blank" rel="noopener">فتح لوحة المزوّد ↗</a>' : '') +
+      '<button type="button" data-rot="' + esc(k.id) + '">غيّرته؟ سجّل التاريخ</button></div>' +
+      '</article>';
+  }
+
+  function chart(daily) {
+    if (!daily || !daily.length) return '';
+    var W = 720, H = 170, P = 22, bw = (W - P * 2) / daily.length;
+    var maxC = Math.max.apply(null, daily.map(function (d) { return d.calls; }).concat([1]));
+    var maxCost = Math.max.apply(null, daily.map(function (d) { return Number(d.cost); }).concat([0.01]));
+    var bars = daily.map(function (d, i) {
+      var h = (d.calls / maxC) * (H - P * 2), x = P + i * bw, y = H - P - h;
+      var fh = d.calls ? (d.fails / maxC) * (H - P * 2) : 0;
+      return '<rect x="' + (x + 1).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(bw - 2, 1).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="#3E8E41"><title>' + d.day + ': ' + d.calls + ' طلب، ' + d.fails + ' فشل، ' + usd(d.cost) + '</title></rect>' +
+        (fh ? '<rect x="' + (x + 1).toFixed(1) + '" y="' + (H - P - fh).toFixed(1) + '" width="' + Math.max(bw - 2, 1).toFixed(1) + '" height="' + fh.toFixed(1) + '" rx="2" fill="#B3261E"></rect>' : '');
+    }).join('');
+    var pts = daily.map(function (d, i) { return (P + i * bw + bw / 2).toFixed(1) + ',' + (H - P - (Number(d.cost) / maxCost) * (H - P * 2)).toFixed(1); }).join(' ');
+    var lbl = function (i) { var d = daily[i]; return '<text x="' + (P + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" font-size="10" fill="#5C6352" text-anchor="middle">' + d.day.slice(8, 10) + '/' + d.day.slice(5, 7) + '</text>'; };
+    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="direction:ltr" role="img" aria-label="الطلبات يوميًا آخر 30 يوم">' +
+      '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + (H - P) + '" y2="' + (H - P) + '" stroke="rgba(22,25,15,.15)"/>' + bars +
+      '<polyline points="' + pts + '" fill="none" stroke="#FF7700" stroke-width="2"/>' + lbl(0) + lbl(Math.floor(daily.length / 2)) + lbl(daily.length - 1) + '</svg>' +
+      '<div class="legend"><span><i class="dot" style="background:#3E8E41"></i>طلبات (أعلى يوم ' + n(maxC) + ')</span><span><i class="dot" style="background:#B3261E"></i>فشل</span><span><i class="dot" style="background:#FF7700"></i>التكلفة التقريبية (أعلى يوم ' + usd(maxCost) + ')</span></div>';
+  }
+
+  var PROV = {
+    anthropic: { label: 'Anthropic (Claude)', uses: 'البوابة', pre: 'sk-ant-admin01-...', help: 'من console.anthropic.com ← Settings ← Admin keys ← Create', url: 'https://console.anthropic.com/settings/admin-keys' },
+    openai: { label: 'OpenAI', uses: 'بوتات واتساب وإنستجرام', pre: 'sk-admin-...', help: 'من platform.openai.com ← Settings ← Organization ← Admin keys ← Create', url: 'https://platform.openai.com/settings/organization/admin-keys' }
+  };
+  S.msg = {};
+  function billChart(daily) {
+    if (!daily || !daily.length) return '';
+    var W = 720, H = 120, P = 18, bw = (W - P * 2) / daily.length;
+    var max = Math.max.apply(null, daily.map(function (d) { return Number(d.usd); }).concat([0.01]));
+    var bars = daily.map(function (d, i) {
+      var h = (Number(d.usd) / max) * (H - P * 2), x = P + i * bw, y = H - P - h;
+      return '<rect x="' + (x + 1).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(bw - 2, 1).toFixed(1) + '" height="' + Math.max(h, 0).toFixed(1) + '" rx="2" fill="#FF7700"><title>' + d.day + ': ' + usd(d.usd) + '</title></rect>';
+    }).join('');
+    var lbl = function (i) { var d = daily[i]; return '<text x="' + (P + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 4) + '" font-size="10" fill="#5C6352" text-anchor="middle">' + d.day.slice(8, 10) + '/' + d.day.slice(5, 7) + '</text>'; };
+    return '<svg class="chart sm" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="direction:ltr" role="img" aria-label="الفاتورة يوميًا آخر 30 يوم">' +
+      '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + (H - P) + '" y2="' + (H - P) + '" stroke="rgba(22,25,15,.15)"/>' + bars +
+      lbl(0) + lbl(Math.floor(daily.length / 2)) + lbl(daily.length - 1) + '</svg>' +
+      '<div class="legend"><span><i class="dot" style="background:#FF7700"></i>الفاتورة اليومية (أعلى يوم ' + usd(max) + ')</span></div>';
+  }
+  function billCard(p, b) {
+    var c = PROV[p]; b = b || {};
+    var m = S.msg[p];
+    var head = '<h3>' + esc(c.label) + '</h3><div class="meta"><span class="tag">' + esc(c.uses) + '</span>' +
+      (b.key_set ? '<span class="tag p">مربوط <span class="num">••••' + esc(b.last4) + '</span></span>' : '<span class="tag o">مش مربوط</span>') + '</div>';
+    var body;
+    if (b.key_set && b.has_data) {
+      body = '<div class="stats">' +
+        '<div><b class="num">' + usd(b.mtd) + '</b><span>الشهر ده</span></div>' +
+        '<div><b class="num">' + usd(b.d30) + '</b><span>آخر 30 يوم</span></div>' +
+        '<div><b class="num">' + usd(b.yesterday) + '</b><span>امبارح</span></div></div>' +
+        billChart(b.daily) +
+        '<div class="row"><span>آخر 7 أيام</span><span class="num">' + usd(b.d7) + '</span></div>' +
+        '<div class="row"><span>آخر تحديث</span><span>' + when(b.last_ok_at) + '</span></div>';
+    } else if (b.key_set) {
+      body = '<div class="quiet" style="font-size:.85rem">' + (b.last_ok_at ? 'المزوّد لسه ما بعتش أرقام للفترة دي.' : 'لسه ما جبناش الأرقام.') + '</div>';
+    } else {
+      body = '<div class="quiet" style="font-size:.85rem">لسه ما حطيتش مفتاح. الصق مفتاح Admin تحت عشان تشوف الفاتورة الحقيقية.</div>';
+    }
+    var err = b.key_set && b.last_error ? '<div class="err">' + esc(b.last_error) + ' · ' + when(b.last_run_at) + '</div>' : '';
+    var msg = m ? '<div class="' + (m.ok ? 'okmsg' : 'err') + '">' + esc(m.text) + '</div>' : '';
+    var form = '<div class="lbl">' + (b.key_set ? 'تغيير مفتاح Admin' : 'لصق مفتاح Admin') + '</div>' +
+      '<div class="keyform"><input type="password" id="k-' + p + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="' + esc(c.pre) + '" aria-label="مفتاح Admin لـ ' + esc(c.label) + '">' +
+      '<button type="button" data-savekey="' + p + '">حفظ</button></div>' +
+      '<div class="help">' + esc(c.help) + '</div>';
+    var acts = '<div class="acts"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">فتح صفحة الـAdmin keys ↗</a>' +
+      (b.key_set ? '<button type="button" data-syncbill="' + p + '">↻ هات الأرقام دلوقتي</button><button type="button" data-clearkey="' + p + '">شيل المفتاح</button>' : '') + '</div>';
+    return '<article class="card' + (err ? ' warn' : '') + '">' + head + body + err + msg + form + acts + '</article>';
+  }
+  function billSection(d) {
+    var b = d.billing || {};
+    return '<section class="box"><h2>الفاتورة الحقيقية</h2>' +
+      '<p class="quiet" style="margin:-4px 0 10px;font-size:.8rem">الأرقام دي من المزوّد نفسه بالدولار (الأيام بتوقيت UTC)، وبتتحدث لوحدها كل يوم الساعة 6:10 الصبح. المفتاح بيتحفظ متشفّر ومش بيظهر تاني، بس آخر 4 حروف.</p>' +
+      '<div class="bill">' + billCard('anthropic', b.anthropic) + billCard('openai', b.openai) + '</div></section>';
+  }
+  async function syncBill(p) {
+    S.msg[p] = { ok: true, text: 'بنجيب الفاتورة من المزوّد...' }; render();
+    var r = await sb.functions.invoke('sanad-billing-sync', { body: { provider: p } });
+    var res = r.data && r.data.results ? r.data.results[p] : null;
+    if (r.error) S.msg[p] = { ok: false, text: 'ما قدرناش نشغّل التحديث دلوقتي، هيتحدث لوحده الصبح.' };
+    else if (res && !res.ok) S.msg[p] = { ok: false, text: 'المزوّد رفض الطلب، شوف الرسالة فوق.' };
+    else S.msg[p] = { ok: true, text: 'اتحدثت الأرقام ✓' };
+    await load();
+  }
+
+  function render() {
+    var d = S.data; if (!d) return;
+    var keys = (d.keys || []).filter(function (k) { return S.internal ? k.kind === 'internal' : k.kind !== 'internal'; });
+    var all = d.keys || [];
+    var sum = function (p, f) { return all.reduce(function (a, k) { return a + Number((k[p] || {})[f] || 0); }, 0); };
+    var alertsNow = all.filter(function (k) { return (k.week && k.week.fails > 0) || (k.expires_at && new Date(k.expires_at) < new Date(Date.now() + 14 * 86400000)); }).length;
+    var names = {}; all.forEach(function (k) { names[k.id] = k.name; });
+    var secs = (d.sections || []).map(function (s) {
+      return '<tr><td>' + esc(s.section) + '<br><small class="quiet">' + esc(names[s.key_id] || s.key_id) + '</small></td>' +
+        '<td class="n num">' + n(s.today_calls) + (s.today_cost > 0 ? '<br><small class="quiet">' + usd(s.today_cost) + '</small>' : '') + '</td>' +
+        '<td class="n num">' + n(s.week_calls) + (s.week_cost > 0 ? '<br><small class="quiet">' + usd(s.week_cost) + '</small>' : '') + '</td>' +
+        '<td class="n num">' + n(s.month_calls) + (s.month_cost > 0 ? '<br><small class="quiet">' + usd(s.month_cost) + '</small>' : '') + '</td>' +
+        '<td class="n num"' + (s.month_fails > 0 ? ' style="color:var(--danger);font-weight:700"' : '') + '>' + n(s.month_fails) + '</td></tr>';
+    }).join('');
+    var evs = (d.events || []).map(function (e) {
+      return '<div class="ev"><div><span class="tag' + (/alert/.test(e.kind) ? ' r' : e.kind === 'rotated' ? ' p' : '') + '">' + esc(KIND[e.kind] || e.kind) + '</span> <b>' + esc(e.key_name || e.key_id || '') + '</b></div>' +
+        '<div>' + esc(e.detail || '') + '</div><small>' + day(e.at) + ' · ' + when(e.at) + (e.actor ? ' · ' + esc(e.actor) : '') + '</small></div>';
+    }).join('');
+    V.innerHTML =
+      billSection(d) +
+      '<section class="kpis">' +
+        '<div class="kpi"><b class="num">' + n(sum('today', 'calls')) + '</b><span>طلب النهارده</span></div>' +
+        '<div class="kpi"><b class="num">' + usd(sum('today', 'cost')) + '</b><span>تكلفة النهارده (تقريبي)</span></div>' +
+        '<div class="kpi"><b class="num">' + usd(sum('month', 'cost')) + '</b><span>تكلفة آخر 30 يوم (تقريبي)</span></div>' +
+        '<div class="kpi' + (alertsNow ? ' bad' : '') + '"><b class="num">' + alertsNow + '</b><span>مفاتيح محتاجة نظرة</span></div>' +
+      '</section>' +
+      '<section class="box"><h2>الاستهلاك اليومي (30 يوم)</h2>' + chart(d.daily) + '</section>' +
+      '<section><div class="tools" style="margin-bottom:10px"><button type="button" class="pill' + (S.internal ? '' : ' on') + '" data-tab="ext">مفاتيح المزوّدين</button><button type="button" class="pill' + (S.internal ? ' on' : '') + '" data-tab="int">توكنات داخلية</button></div>' +
+        '<div class="cards">' + (keys.map(cardOf).join('') || '<p class="quiet">مفيش.</p>') + '</div></section>' +
+      '<section class="box"><h2>الاستهلاك حسب القسم</h2><div class="scroll"><table><thead><tr><th>القسم</th><th class="n">النهارده</th><th class="n">7 أيام</th><th class="n">30 يوم</th><th class="n">فشل (30)</th></tr></thead><tbody>' +
+        (secs || '<tr><td colspan="5" class="quiet">لسه مفيش استهلاك متسجل.</td></tr>') + '</tbody></table></div>' +
+        '<p class="note">التكلفة هنا تقريبية من عدد التوكنز. الفاتورة الحقيقية من المزوّد نفسه في قسم «الفاتورة الحقيقية» فوق.</p></section>' +
+      '<section class="box"><h2>سجل الأحداث</h2>' + (evs || '<p class="quiet">مفيش أحداث.</p>') + '</section>' +
+      '<p class="quiet" style="text-align:center">آخر تحديث ' + new Date(d.now).toLocaleTimeString('en-GB', { timeZone: 'Asia/Kuwait', hour: '2-digit', minute: '2-digit' }) + ' · المفاتيح نفسها عمرها ما بتظهر هنا، بس آخر 4 حروف.</p>';
+  }
+
+  async function load() {
+    var r = await sb.rpc('sanad_overview');
+    if (r.error) {
+      var owner = /owner only|42501/.test((r.error.message || '') + (r.error.code || ''));
+      V.innerHTML = '<div class="gate"><div class="box" style="max-width:380px"><h2>' + (owner ? 'الصفحة دي للملاك بس' : 'حصلت مشكلة') + '</h2><p class="quiet">' +
+        (owner ? 'مفاتيح الـAPI بيشوفها الملاك بس.' : 'جرّب تحدّث الصفحة. لو فضلت، افتح البوابة وسجّل دخول تاني.') + '</p><a class="btn" href="/my/">فتح البوابة</a></div></div>';
+      return;
+    }
+    S.data = r.data; render();
+  }
+
+  V.addEventListener('click', async function (e) {
+    var tab = e.target.closest('[data-tab]');
+    if (tab) { S.internal = tab.getAttribute('data-tab') === 'int'; render(); return; }
+    var sv = e.target.closest('[data-savekey]');
+    if (sv) {
+      var pv = sv.getAttribute('data-savekey'), inp = $('k-' + pv), val = (inp.value || '').trim();
+      if (!val) { inp.focus(); return; }
+      sv.disabled = true;
+      var r1 = await sb.rpc('sanad_set_admin_key', { p_provider: pv, p_key: val });
+      inp.value = ''; val = null;
+      if (r1.error) { S.msg[pv] = { ok: false, text: 'ما اتحفظش: ' + r1.error.message }; render(); return; }
+      S.msg[pv] = { ok: true, text: 'اتحفظ ••••' + r1.data.last4 + ' · بنجيب الفاتورة...' };
+      await load();
+      syncBill(pv);
+      return;
+    }
+    var sy = e.target.closest('[data-syncbill]');
+    if (sy) { syncBill(sy.getAttribute('data-syncbill')); return; }
+    var cl = e.target.closest('[data-clearkey]');
+    if (cl) {
+      var pc = cl.getAttribute('data-clearkey');
+      if (!confirm('تشيل مفتاح Admin ده من سند؟ الأرقام اللي اتجابت قبل كده هتفضل.')) return;
+      var r2 = await sb.rpc('sanad_clear_admin_key', { p_provider: pc });
+      S.msg[pc] = r2.error ? { ok: false, text: 'ما اتشالش: ' + r2.error.message } : { ok: true, text: 'اتشال المفتاح.' };
+      load();
+      return;
+    }
+    var ts = e.target.closest('[data-tapsave]');
+    if (ts) { var slot = ts.getAttribute('data-tapsave'); var inp = V.querySelector('[data-tapin="' + slot + '"]'); var val = (inp && inp.value || '').trim();
+      if (!val) { alert('الصق المفتاح أول'); return; }
+      ts.disabled = true; var rr = await sb.rpc('sanad_set_tap_key', { p_slot: slot, p_key: val }); if (inp) inp.value = ''; ts.disabled = false;
+      if (rr.error) { alert('ما انحفظ: ' + rr.error.message); return; }
+      alert('انحفظ ✓ ••••' + rr.data.last4); load(); return; }
+    var b = e.target.closest('[data-rot]');
+    if (!b) return;
+    var id = b.getAttribute('data-rot');
+    if (!confirm('سجّل إن المفتاح ده اتغيّر النهارده؟ (ده بيسجل التاريخ بس، مش بيغيّر المفتاح نفسه)')) return;
+    var l4 = prompt('اكتب آخر 4 حروف من المفتاح الجديد (اختياري، سيبه فاضي لو مش عايز):', '') || null;
+    if (l4) l4 = l4.trim().slice(-4);
+    var r = await sb.rpc('sanad_mark_rotated', { p_key: id, p_last4: l4, p_note: 'اتسجل التغيير من صفحة المفاتيح' });
+    if (r.error) { alert('ما اتسجلش: ' + r.error.message); return; }
+    load();
+  });
+  $('refresh').addEventListener('click', load);
+
+  (async function boot() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="box" style="max-width:380px"><h2>سجّل دخول أول</h2><p class="quiet">ادخل البوابة بالموبايل والباسورد، وافتح "مفاتيح الـAPI" من هناك.</p><a class="btn" href="/my/">فتح البوابة</a></div></div>'; return; }
+    load();
+    setInterval(function () { if (!document.hidden) load(); }, 5 * 60 * 1000);
+  })();
+})();
+</script>
+<script src="https://ismnxzvywbhboxgiiuqh.supabase.co/functions/v1/key-rotate?js=1" defer></script>
+</body>
+</html>

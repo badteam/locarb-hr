@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>تجهيزات المطبخ · الفاكيوم</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* تجهيزات المطبخ: كم وجبة من كل حجم، كم بروتين وكارب مطبوخ، المجموع بالكيلو حسب النوع، والوصفة المضاعفة. */
+  :root { --ink:#16190F; --paper:#F4F6EE; --surface:#FFFFFF; --sunk:#E9EDE1; --orange:#FF7700; --orange-deep:#E86A00; --leaf:#3E8E41; --leaf-soft:#DDEBD3;
+    --amber:#E0A100; --muted:#5C6352; --line:rgba(22,25,15,.12); --danger:#B3261E;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.5;
+    padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display:none !important; }
+  :focus-visible { outline:3px solid var(--orange); outline-offset:2px; border-radius:10px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width:1300px; margin:0 auto; padding-block:16px 40px; display:grid; gap:14px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:12px; color:inherit; text-decoration:none; }
+  .mark { width:46px; height:46px; border-radius:14px; background:#fff; display:grid; place-items:center; box-shadow:0 0 0 2px var(--orange); overflow:hidden; }
+  .mark img { width:80%; }
+  h1 { margin:0; font-family:var(--display); font-weight:400; font-size:1.7rem; line-height:1.05; }
+  h2 { margin:0; font-family:var(--display); font-weight:400; font-size:1.3rem; }
+  header p { margin:2px 0 0; color:var(--muted); font-size:.85rem; }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .pill { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:8px 14px; font-size:.88rem; font-weight:600; color:inherit; text-decoration:none; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:14px 16px; display:grid; gap:10px; }
+  .frow { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
+  .frow label { display:grid; gap:3px; font-size:.78rem; color:var(--muted); font-weight:600; }
+  .frow label.ck { display:flex; align-items:center; gap:6px; font-size:.88rem; color:var(--ink); }
+  .frow input[type=date], .frow select, .frow input[type=number] { border:1px solid var(--line); border-radius:10px; padding:9px 10px; background:var(--paper); color:var(--ink); }
+  .btn { background:var(--orange); color:#fff; font-weight:700; padding:10px 16px; border-radius:12px; border:0; }
+  .btn.dark { background:var(--ink); color:var(--paper); } .btn.ghost { background:var(--surface); color:var(--ink); border:1px solid var(--line); }
+  .sums { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
+  .sum { background:var(--sunk); border-radius:14px; padding:10px 12px; }
+  .sum small { display:block; color:var(--muted); font-size:.78rem; font-weight:600; } .sum b { font-size:1.3rem; }
+  .tblwrap { overflow-x:auto; }
+  table.t { width:100%; border-collapse:collapse; font-size:.92rem; }
+  .t th, .t td { text-align:start; padding:8px 7px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .t th { color:var(--muted); font-size:.78rem; font-weight:600; white-space:nowrap; }
+  .t .n { text-align:end; } .t .c { text-align:center; }
+  .t tfoot td { font-weight:700; border-top:2px solid var(--ink); }
+  .sz { display:inline-block; min-width:2.2em; text-align:center; border-radius:8px; background:var(--sunk); padding:1px 6px; font-weight:700; }
+  .sz.z { opacity:.35; font-weight:400; }
+  .quiet { color:var(--muted); font-size:.86rem; margin:0; }
+  .mini { border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:5px 9px; font-size:.8rem; font-weight:600; white-space:nowrap; }
+  .grid3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+  .kg { font-weight:700; color:var(--orange-deep); }
+  .rec ul { list-style:none; margin:0; padding:0; } .rec li { padding:6px 0; border-bottom:1px dashed var(--line); display:flex; justify-content:space-between; gap:10px; }
+  .rec li.sub { display:block; } .rec li.sub > div { display:flex; justify-content:space-between; gap:10px; font-weight:700; }
+  .rec li.sub ul { margin:4px 14px 0 0; padding-inline-start:10px; border-inline-start:3px solid var(--leaf-soft); }
+  .rec .role { font-size:.72rem; border-radius:6px; padding:0 6px; background:var(--sunk); margin-inline-start:6px; font-weight:600; }
+  .gate { min-height:50vh; display:grid; place-items:center; text-align:center; }
+  .toast { position:fixed; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); inset-inline:16px; margin:0 auto; max-width:420px; z-index:90; padding:12px 16px; border-radius:14px; background:var(--ink); color:var(--paper); font-weight:600; text-align:center; }
+  .toast.bad { background:var(--danger); }
+  .printhead { display:none; }
+  @media (max-width:900px) { .grid3 { grid-template-columns:1fr; } .sums { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width:600px) { h1 { font-size:1.35rem; } .t { font-size:.85rem; } .t th, .t td { padding:6px 4px; } .hide-sm { display:none; } }
+  @media (max-width:600px) { .meals thead { display:none; } .meals, .meals tbody, .meals tfoot { display:block; width:100%; }
+    .meals tr { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; border-bottom:1px solid var(--line); padding:8px 0; }
+    .meals td { border:0; padding:0; } .meals td:first-child { flex-basis:100%; }
+    .meals td.c::before { content: attr(data-l) ': '; color:var(--muted); font-size:.75rem; }
+    .meals td.n::before { content: attr(data-l) ' '; color:var(--muted); font-size:.75rem; } }
+  @media print {
+    body { background:#fff; padding:0; font-size:12px; } header, .noprint, .toast { display:none !important; }
+    .card { border:0; padding:0; break-inside:avoid; } .printhead { display:block; } .wrap { padding:0; gap:8px; }
+    .t th, .t td { padding:4px; } .sum { background:#fff; border:1px solid #999; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/vacuum-kitchen/">
+      <div class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></div>
+      <div><h1>تجهيزات المطبخ · الفاكيوم</h1><p>كم وجبة من كل حجم، والبروتين والكارب المطبوخ بالكيلو</p></div>
+    </a>
+    <div class="tools">
+      <a class="pill" href="/my/vacuum-orders/">الطلبات</a>
+      <a class="pill" href="/my/">البوابة</a>
+    </div>
+  </header>
+  <main id="view"><div class="gate"><p class="quiet">جاري التحميل…</p></div></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var V = $('view');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3500); }
+  var g = function (n) { return Math.round(Number(n || 0)).toLocaleString('en-US'); };
+  var kg = function (n) { return (Number(n || 0) / 1000).toFixed(2); };
+  var WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function hrName(h) { h = Number(h); return h === 0 || h === 24 ? '12 ص' : h < 12 ? h + ' ص' : h === 12 ? '12 م' : (h - 12) + ' م'; }
+  function dayName(s) { var d = new Date(s + 'T00:00:00Z'); return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + '/' + (d.getUTCMonth() + 1); }
+
+  var P = { date: '', win: '', all_open: false, include_unpaid: false, include_done: false };
+  var D = null, RECIPES = [], SCALE = null, SC = { id: '', n: '' };
+
+  function controls() {
+    var wins = (D && D.windows) || [];
+    return '<section class="card noprint"><div class="frow">' +
+      '<label>يوم التوصيل<input type="date" id="kDate" value="' + esc(P.date || (D && D.date) || '') + '"' + (P.all_open ? ' disabled' : '') + '></label>' +
+      '<label>الفترة<select id="kWin"' + (P.all_open ? ' disabled' : '') + '><option value="">كل اليوم</option><option value="asap"' + (P.win === 'asap' ? ' selected' : '') + '>أقرب وقت</option>' +
+        wins.map(function (w) { return '<option value="' + w[0] + '"' + (String(P.win) === String(w[0]) ? ' selected' : '') + '>من ' + hrName(w[0]) + ' إلى ' + hrName(w[1]) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="ck"><input type="checkbox" id="kAll"' + (P.all_open ? ' checked' : '') + '> كل الطلبات المفتوحة (أي يوم)</label>' +
+      '<label class="ck"><input type="checkbox" id="kUnpaid"' + (P.include_unpaid ? ' checked' : '') + '> ضم الأونلاين اللي للحين ما دفع</label>' +
+      '<label class="ck"><input type="checkbox" id="kDone"' + (P.include_done ? ' checked' : '') + '> ضم اللي تم توصيله</label>' +
+      '<button class="btn dark" id="kGo" type="button">عرض</button><button class="btn ghost" id="kPrint" type="button">🖨 اطبع ورقة التجهيز</button></div>' +
+      '<p class="quiet">الافتراضي: أقرب يوم توصيل، كل الطلبات المفتوحة غير الملغية. طلبات الأونلاين اللي ما دفعت ما تنحسب (لا تنطبخ قبل الدفع).</p></section>';
+  }
+  function sizeCell(m, s) { var n = (m.sizes || {})[s] || 0; return '<span class="sz' + (n ? '' : ' z') + ' num">' + n + '</span>'; }
+  function render() {
+    if (!D) { V.innerHTML = controls() + '<section class="card"><p class="quiet">جاري التحميل…</p></section>'; bind(); return; }
+    var meals = D.meals || [], tot = { p: 0, c: 0, s: 0, n: 0, s100: 0, s150: 0, s200: 0 };
+    meals.forEach(function (m) { tot.p += Number(m.protein_g); tot.c += Number(m.carb_g); tot.s += Number(m.sauce_g); tot.n += Number(m.portions);
+      tot.s100 += (m.sizes || {})['100'] || 0; tot.s150 += (m.sizes || {})['150'] || 0; tot.s200 += (m.sizes || {})['200'] || 0; });
+    var T = D.totals || [], by = function (k) { return T.filter(function (x) { return x.kind === k; }); };
+    var title = D.all_open ? 'كل الطلبات المفتوحة' : dayName(D.date) + (P.win === 'asap' ? ' · أقرب وقت' : P.win ? ' · فترة ' + hrName(P.win) : '');
+    function kindTable(k, head) {
+      var rows = by(k); if (!rows.length) return '<p class="quiet">ما في.</p>';
+      var sc = 0, sr = 0; rows.forEach(function (r) { sc += Number(r.cooked_g); sr += Number(r.raw_g); });
+      return '<table class="t"><thead><tr><th>' + head + '</th>' + (k === 'sauce' ? '<th class="n">كجم</th>' : '<th class="n">مطبوخ كجم</th><th class="n">ني كجم</th>') + '</tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td class="n num kg">' + kg(r.cooked_g) + '</td>' + (k === 'sauce' ? '' : '<td class="n num">' + kg(r.raw_g) + '</td>') + '</tr>'; }).join('') +
+        '</tbody><tfoot><tr><td>المجموع</td><td class="n num">' + kg(sc) + '</td>' + (k === 'sauce' ? '' : '<td class="n num">' + kg(sr) + '</td>') + '</tr></tfoot></table>';
+    }
+    V.innerHTML = controls() +
+      '<div class="printhead"><h2>ورقة تجهيز الفاكيوم · ' + esc(title) + '</h2><p class="quiet">انطبعت ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kuwait' }) + '</p></div>' +
+      '<section class="sums"><div class="sum"><small>الطلبات · ' + esc(title) + '</small><b class="num">' + D.orders + '</b></div><div class="sum"><small>الوجبات</small><b class="num">' + tot.n + '</b></div>' +
+        '<div class="sum"><small>بروتين مطبوخ</small><b class="num">' + kg(tot.p) + ' كجم</b></div><div class="sum"><small>كارب مطبوخ</small><b class="num">' + kg(tot.c) + ' كجم</b></div></section>' +
+      '<section class="card"><h2>الوجبات</h2>' + (meals.length ? '<div class="tblwrap"><table class="t meals"><thead><tr><th>الوجبة</th><th class="c">100</th><th class="c">150</th><th class="c">200</th><th class="n">المجموع</th>' +
+        '<th class="n">بروتين جم</th><th class="n">كارب جم</th><th class="hide-sm">الصوصات</th><th class="noprint"></th></tr></thead><tbody>' +
+        meals.map(function (m, i) {
+          return '<tr><td><b>' + esc(m.name) + '</b>' + (Number(m.mixed_g) ? '<div class="quiet">طبق مخلوط: ' + g(m.mixed_g) + ' جم</div>' : '') + '</td><td class="c" data-l="100">' + sizeCell(m, '100') + '</td><td class="c" data-l="150">' + sizeCell(m, '150') + '</td><td class="c" data-l="200">' + sizeCell(m, '200') + '</td>' +
+            '<td class="n num" data-l="المجموع"><b>' + m.portions + '</b></td><td class="n num" data-l="بروتين جم">' + g(m.protein_g) + '</td><td class="n num" data-l="كارب جم">' + g(m.carb_g) + '</td>' +
+            '<td class="hide-sm">' + (m.sauces || []).map(function (s) { return esc(s.name) + ' <span class="num">' + g(s.g) + '</span> جم'; }).join('<br>') + '</td>' +
+            '<td class="noprint"><button class="mini" data-scale="' + i + '">الوصفة المضاعفة</button></td></tr>';
+        }).join('') +
+        '</tbody><tfoot><tr><td>المجموع</td><td class="c num" data-l="100">' + tot.s100 + '</td><td class="c num" data-l="150">' + tot.s150 + '</td><td class="c num" data-l="200">' + tot.s200 + '</td><td class="n num" data-l="الوجبات">' + tot.n + '</td><td class="n num" data-l="بروتين جم">' + g(tot.p) + '</td><td class="n num" data-l="كارب جم">' + g(tot.c) + '</td><td class="hide-sm num">' + g(tot.s) + ' جم</td><td class="noprint"></td></tr></tfoot></table></div>'
+        : '<p class="quiet">ما في وجبات مطلوبة بهالاختيار.</p>') + '</section>' +
+      '<div class="grid3"><section class="card"><h2>🍗 البروتين حسب النوع</h2>' + kindTable('protein', 'النوع') + '</section>' +
+        '<section class="card"><h2>🍚 الكارب حسب النوع</h2>' + kindTable('carb', 'النوع') + '</section>' +
+        '<section class="card"><h2>🥫 الصوصات</h2>' + kindTable('sauce', 'الصوص') + '</section></div>' +
+      ((D.products || []).length ? '<section class="card"><h2>منتجات جاهزة (مو وجبات)</h2><div class="tblwrap"><table class="t"><tbody>' + D.products.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.size) + '</td><td class="n num"><b>' + p.qty + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>' : '') +
+      '<section class="card rec" id="scaleBox"><h2>الوصفة المضاعفة</h2><div class="frow noprint"><label>الوجبة<select id="sRec"><option value="">اختار…</option>' +
+        RECIPES.map(function (r) { return '<option value="' + r.id + '"' + (r.id === SC.id ? ' selected' : '') + '>' + esc(r.name) + ' · ' + esc(r.size || '') + '</option>'; }).join('') + '</select></label>' +
+        '<label>عدد الحصص<input type="number" id="sN" min="1" max="100000" value="' + esc(SC.n) + '" style="width:120px"></label><button class="btn" id="sGo" type="button">احسب</button></div>' +
+        '<div id="sOut">' + scaleHtml() + '</div></section>' +
+      '<p class="quiet">البروتين المطبوخ = حجم الوجبة (100 جم بروتين + 100 جم كارب للحجم 100، و150/150 للحجم 150…). الني محسوب من نسبة الطبخ في الوصفة. الصوصات بحصتها من الطبخة. الطلبات: ' + esc((D.order_nos || []).join('، ')) + '</p>';
+    bind();
+  }
+  function lineHtml(l) {
+    var role = { protein: 'بروتين', side: 'كارب', sauce: 'صوص', cost_only: 'تكلفة بس' }[l.role] || '';
+    var amt = l.unit === 'pc' ? g(l.gross) + ' حبة' : (Number(l.gross) >= 1000 ? kg(l.gross) + ' كجم' : g(l.gross) + ' جم');
+    var net = l.net != null && Number(l.net) !== Number(l.gross) ? ' <span class="quiet">(بعد الطبخ ' + (Number(l.net) >= 1000 ? kg(l.net) + ' كجم' : g(l.net) + ' جم') + ')</span>' : '';
+    if (l.sub) return '<li class="sub"><div><span>' + esc(l.name) + (role ? '<span class="role">' + role + '</span>' : '') + ' <span class="quiet">وصفة فرعية' + (l.yield_known ? '' : ' · الناتج تقديري') + '</span></span><span class="num">' + amt + '</span></div><ul>' + (l.lines || []).map(lineHtml).join('') + '</ul></li>';
+    return '<li><span>' + esc(l.name) + (role ? '<span class="role">' + role + '</span>' : '') + '</span><span class="num">' + amt + net + '</span></li>';
+  }
+  function scaleHtml() {
+    if (!SCALE) return '<p class="quiet">اختار وجبة وعدد الحصص (أو اضغط "الوصفة المضاعفة" جنب أي وجبة فوق).</p>';
+    var s = SCALE;
+    return '<p><b>' + esc(s.name) + '</b> · حجم ' + esc(s.size || '') + ' · <b class="num">' + g(s.portions) + '</b> حصة' +
+      (s.is_batch ? ' · الطبخة الأصلية تطلع <span class="num">' + Number(s.batch_portions || 0).toFixed(1) + '</span> حصة' + (s.yield_estimated ? ' (تقديري)' : '') : '') + '</p>' +
+      '<ul>' + (s.lines || []).map(lineHtml).join('') + '</ul>' +
+      '<p class="quiet">الكميات ني / قبل التنظيف (gross) من وصفة الشيف، والكارب جنبه وزنه بعد الطبخ. الوصفات الفرعية مفتوحة تحت بحصتها.</p>';
+  }
+  function bind() {
+    $('kGo').onclick = function () { P.date = $('kDate').value; P.win = $('kWin').value; P.all_open = $('kAll').checked; P.include_unpaid = $('kUnpaid').checked; P.include_done = $('kDone').checked; load(); };
+    $('kAll').onchange = function () { $('kDate').disabled = this.checked; $('kWin').disabled = this.checked; };
+    $('kPrint').onclick = function () { window.print(); };
+    if ($('sGo')) $('sGo').onclick = function () { SC.id = $('sRec').value; SC.n = $('sN').value; scale(); };
+  }
+  V.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-scale]'); if (!b) return;
+    var m = D.meals[Number(b.dataset.scale)], r = (m.recipes || []).slice().sort(function (a, c) { return c.qty - a.qty; })[0];
+    SC.id = r.recipe_id; SC.n = m.recipes.length > 1 ? r.qty : m.portions;
+    if ($('sRec')) { $('sRec').value = SC.id; $('sN').value = SC.n; }
+    scale(); $('scaleBox').scrollIntoView({ behavior: 'smooth' });
+  });
+  async function scale() {
+    if (!SC.id || !(Number(SC.n) > 0)) return toast('اختار وجبة واكتب عدد الحصص', true);
+    $('sOut').innerHTML = '<p class="quiet">جاري الحساب…</p>';
+    var r = await sb.rpc('vacuum_recipe_scale', { p_recipe: SC.id, p_portions: Number(SC.n) });
+    if (r.error) { $('sOut').innerHTML = '<p class="quiet">ما انحسبت: ' + esc(r.error.message) + '</p>'; return; }
+    SCALE = r.data; $('sOut').innerHTML = scaleHtml();
+  }
+  async function load() {
+    D = null; render();
+    var p = { all_open: P.all_open, include_unpaid: P.include_unpaid, include_done: P.include_done };
+    if (P.date) p.date = P.date; if (P.win && !P.all_open) p.win = P.win;
+    var r = await sb.rpc('vacuum_kitchen_prep', { p: p });
+    if (r.error) { V.innerHTML = '<div class="gate"><div class="card"><p>' + (r.error.message === 'not_allowed' ? 'ما عندك صلاحية تجهيزات المطبخ.' : 'ما تحمّل: ' + esc(r.error.message)) + '</p></div></div>'; return; }
+    D = r.data; if (!P.date) P.date = D.date; render();
+  }
+  async function boot() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="card"><h2>سجّل دخول أول</h2><p class="quiet">ادخل البوابة وافتح الفاكيوم من هناك.</p><a class="btn" href="/my/">فتح البوابة</a></div></div>'; return; }
+    var rr = await sb.rpc('vacuum_kitchen_recipes'); RECIPES = rr.data || [];
+    await load();
+  }
+  boot();
+})();
+</script>
+<script src="/my/pw-eye.js" defer></script>
+</body>
+</html>

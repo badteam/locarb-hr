@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>بيزات لوكارب</title>
+<link rel="icon" type="image/svg+xml" href="/my/icons/wallet.svg?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* بيزات لوكارب: one customer database for all LoCarb systems + the points wallet. Same palette as the other portal pages. */
+  :root {
+    --ink: #16190F; --paper: #F4F6EE; --surface: #FFFFFF; --sunk: #E9EDE1;
+    --orange: #FF7700; --orange-deep: #E86A00; --leaf: #3E8E41; --leaf-soft: #DDEBD3; --gold: #B87A00; --gold-soft: #FFF1CF;
+    --muted: #5C6352; --line: rgba(22,25,15,.12); --danger: #B3261E;
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+    padding: env(safe-area-inset-top, 0px) max(14px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(14px, env(safe-area-inset-left, 0px)); }
+  body.lock { overflow: hidden; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 10px; }
+  .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .wrap { max-width: 760px; margin: 0 auto; padding-block: 14px 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .wrap > * { min-width: 0; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; min-width: 0; }
+  .mark { width: 42px; height: 42px; flex: none; border-radius: 13px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--orange); overflow: hidden; }
+  .mark img { width: 78%; }
+  h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.45rem; line-height: 1.1; }
+  header p { margin: 0; color: var(--muted); font-size: .8rem; }
+  .pill { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 13px; font-size: .85rem; font-weight: 600; color: inherit; text-decoration: none; white-space: nowrap; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--sunk); border-radius: 14px; padding: 4px; position: sticky; top: 0; z-index: 6; }
+  .tabs button { border-radius: 11px; padding: 10px 6px; font-weight: 700; color: var(--muted); min-height: 44px; }
+  .tabs button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .sbox { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 2px solid var(--ink); border-radius: 16px; padding: 4px 6px 4px 12px; }
+  .sbox input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 1.1rem; padding: 10px 4px; }
+  .sbox button { border-radius: 12px; padding: 8px 12px; color: var(--muted); font-weight: 700; min-height: 40px; }
+  .hint { color: var(--muted); font-size: .82rem; margin: 4px 2px 0; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .filters button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: .84rem; font-weight: 600; min-height: 36px; }
+  .filters button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .list { display: grid; gap: 10px; }
+  .oc { width: 100%; text-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; display: grid; gap: 6px; }
+  .oc .r1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .oc .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .oc .bal { font-family: var(--display); font-size: 1.2rem; color: var(--gold); white-space: nowrap; }
+  .oc .r3 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .82rem; color: var(--muted); }
+  .chip { display: inline-block; font-size: .76rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; white-space: nowrap; background: var(--sunk); color: var(--ink); }
+  .chip.vacuum { background: rgba(255,119,0,.14); color: var(--orange-deep); }
+  .chip.app { background: var(--leaf-soft); color: var(--leaf); }
+  .chip.restaurant { background: #E5E9FF; color: #3446A8; }
+  .chip.b2b { background: #F1E4FF; color: #6A2FA8; }
+  .chip.bad { background: rgba(179,38,30,.10); color: var(--danger); }
+  .chip.gold { background: var(--gold-soft); color: var(--gold); }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .gate { min-height: 60vh; display: grid; place-items: center; text-align: center; }
+  .card, .sec { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 8px; }
+  .sec h3 { margin: 0; font-size: .95rem; color: var(--muted); font-weight: 700; }
+  .btn { background: var(--orange); color: #fff; font-weight: 700; padding: 12px 18px; border-radius: 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; }
+  .btn.dark { background: var(--ink); color: var(--paper); }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 640px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; }
+  .kpi span { display: block; color: var(--muted); font-size: .8rem; font-weight: 600; }
+  .kpi b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; }
+  .kpi small { color: var(--muted); font-size: .76rem; }
+  .kv { display: flex; justify-content: space-between; gap: 10px; }
+  .kv span:first-child { color: var(--muted); }
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .rows li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+  .rows li:last-child { border-bottom: 0; }
+  .rows small { color: var(--muted); display: block; font-size: .78rem; }
+  .plus { color: var(--leaf); font-weight: 700; } .minus { color: var(--danger); font-weight: 700; }
+  .f { display: grid; gap: 4px; }
+  .f > span { font-weight: 600; font-size: .88rem; }
+  .f small { color: var(--muted); font-size: .78rem; }
+  .f input, .f select, .f textarea { width: 100%; border: 1px solid rgba(22,25,15,.25); border-radius: 12px; padding: 11px 12px; background: #fff; font-size: 16px; }
+  .f textarea { min-height: 70px; resize: vertical; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sw { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .sw:last-child { border-bottom: 0; }
+  .sw input { width: 24px; height: 24px; accent-color: var(--orange); flex: none; }
+  .sw small { display: block; color: var(--muted); font-size: .78rem; }
+  .banner { border-radius: 14px; padding: 10px 12px; font-weight: 600; font-size: .9rem; }
+  .banner.amber { background: rgba(224,161,0,.16); color: #6E4E00; }
+  .banner.green { background: var(--leaf-soft); color: #2C6A2F; }
+  .sheet { position: fixed; inset: 0; z-index: 30; background: rgba(22,25,15,.45); display: flex; align-items: flex-end; justify-content: center; }
+  .panel { background: var(--paper); width: 100%; max-width: 760px; max-height: 94vh; max-height: 94dvh; border-radius: 22px 22px 0 0; overflow: auto; -webkit-overflow-scrolling: touch;
+    padding: 0 14px calc(20px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; display: grid; gap: 10px; align-content: start; }
+  @media (min-width: 800px) { .sheet { align-items: center; } .panel { border-radius: 22px; max-height: 90vh; } }
+  .ph { position: sticky; top: 0; z-index: 2; background: var(--paper); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 10px; border-bottom: 1px solid var(--line); }
+  .ph h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.35rem; }
+  .ph .x { width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); font-size: 1.2rem; flex: none; }
+  .big { font-family: var(--display); font-size: 2rem; color: var(--gold); line-height: 1.1; }
+  .toast { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 12px; z-index: 50; font-weight: 600; max-width: 92vw; }
+  .toast.bad { background: var(--danger); }
+  .more { width: 100%; }
+  pre.wa { white-space: pre-wrap; background: var(--sunk); border-radius: 12px; padding: 8px 10px; font-size: .8rem; margin: 0; font-family: var(--body); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/wallet/">
+      <div class="mark"><img src="/my/icons/wallet.svg?v=1" alt=""></div>
+      <div><h1>بيزات لوكارب</h1><p id="who">قاعدة العملاء الموحدة والمحفظة</p></div>
+    </a>
+    <a class="pill" href="/my/">البوابة</a>
+  </header>
+  <nav class="tabs" id="tabs" hidden>
+    <button type="button" data-t="customers" class="on">العملاء</button>
+    <button type="button" data-t="summary">ملخص</button>
+    <button type="button" data-t="settings">الإعدادات</button>
+  </nav>
+  <main id="view"><div class="gate"><p>جاري التحميل…</p></div></main>
+</div>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="sheetT"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var V = $('view'), SHEET = $('sheet'), P = $('panel');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var kd = function (n) { return Number(n || 0).toFixed(3); };
+  var fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3800); }
+  var SRC = { vacuum: 'فاكيوم', app: 'اشتراكات', restaurant: 'مطاعم', b2b: 'B2B Max' };
+  var RSN = { earn: 'نقاط طلب', redeem: 'استخدام بيزات', gift: 'هدية', adjust: 'تعديل يدوي', expire: 'انتهاء', refund: 'رجوع (إلغاء)' };
+  var STN = { new: 'جديد', prep: 'قيد التحضير', ready: 'جاهز', out: 'مع المندوب', done: 'تم التوصيل', cancel: 'ملغي' };
+  var SUBN = { active: 'فعّال', cancelled: 'ملغي', completed: 'منتهي', frozen: 'موقوف', not_started: 'ما بدأ', pending_payment: 'بانتظار الدفع' };
+  var ERR = { not_allowed: 'ما عندك صلاحية', owner_only: 'الإعدادات للملاك بس', bad_points: 'عدد البيزات غلط', reason_required: 'اكتب السبب (3 حروف على الأقل)',
+    negative_balance: 'الرصيد ما يصير بالسالب', no_customer: 'العميل مو موجود', bad_earn: 'نقاط كل دينار لازم بين 0 و 1000', bad_value: 'قيمة البيزة لازم بين 0.0001 و 1 د.ك',
+    bad_gift: 'الهدية لازم بين 0 و 100000', bad_min: 'أقل رصيد للاستخدام غلط', bad_pct: 'أقصى نسبة لازم بين 0 و 90', bad_template: 'اسم القالب: حروف إنجليزي صغيرة وأرقام و _ بس' };
+  function errText(e) {
+    var m = (e && (e.message || e.details)) || String(e || '');
+    for (var k in ERR) if (m.indexOf(k) !== -1) return ERR[k];
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'النت فاصل، جرّب مرة ثانية';
+    return 'صار خطأ: ' + m;
+  }
+  async function rpc(fn, args) { var r = await sb.rpc(fn, args || {}); if (r.error) throw r.error; return r.data; }
+  function kw(iso) { return new Date(new Date(iso).getTime() + 3 * 3600 * 1000); }
+  function dstr(iso, time) { if (!iso) return '—'; var d = kw(iso); return d.getUTCDate() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCFullYear() + (time ? ' · ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') : ''); }
+  function digits(s) { return String(s || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }); }
+  function chips(src) { return (src || []).map(function (s) { return '<span class="chip ' + esc(s) + '">' + esc(SRC[s] || s) + '</span>'; }).join(''); }
+
+  var ME = null, TAB = 'customers', Q = '', FIL = 'all', ROWS = [], TOTAL = 0, CFG = null;
+
+  async function boot() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="card"><b>سجّل دخولك من البوابة أول</b><a class="btn" href="/my/">فتح البوابة</a></div></div>'; return; }
+    try { ME = await rpc('bezat_admin_me'); } catch (e) { ME = null; }
+    if (!ME || !ME.view) { V.innerHTML = '<div class="gate"><div class="card"><b>ما عندك صلاحية بيزات لوكارب</b><p class="hint">اطلبها من المالك (صلاحية «بيزات لوكارب: عرض العملاء والأرصدة»).</p><a class="btn ghost" href="/my/">رجوع للبوابة</a></div></div>'; return; }
+    $('who').textContent = (ME.me && ME.me.name ? ME.me.name + ' · ' : '') + (ME.owner ? 'مالك' : ME.manage ? 'تعديل الأرصدة' : 'عرض فقط');
+    $('tabs').hidden = false;
+    $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; TAB = b.getAttribute('data-t'); [].forEach.call($('tabs').children, function (x) { x.classList.toggle('on', x === b); }); show(); };
+    show();
+  }
+  function show() { if (TAB === 'customers') customers(); else if (TAB === 'summary') summary(); else settings(); }
+
+  /* ---------- customers ---------- */
+  function customers() {
+    V.innerHTML = '<div><div class="sbox"><input id="q" type="search" inputmode="search" placeholder="رقم الموبايل أو الاسم أو رقم الطلب (V1234)" value="' + esc(Q) + '" aria-label="بحث"><button type="button" id="qx" aria-label="مسح">✕</button></div>' +
+      '<div class="filters" id="fil">' + [['all', 'الكل'], ['balance', 'عندهم رصيد'], ['vacuum', 'فاكيوم'], ['app', 'اشتراكات']].map(function (f) { return '<button type="button" data-f="' + f[0] + '"' + (FIL === f[0] ? ' class="on"' : '') + '>' + f[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="hint" id="cnt"></p></div><div class="list" id="list"><div class="empty">جاري التحميل…</div></div>';
+    var t = null;
+    $('q').oninput = function () { clearTimeout(t); t = setTimeout(function () { Q = digits($('q').value).trim(); search(true); }, 300); };
+    $('qx').onclick = function () { $('q').value = ''; Q = ''; search(true); $('q').focus(); };
+    $('fil').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; FIL = b.getAttribute('data-f'); [].forEach.call($('fil').children, function (x) { x.classList.toggle('on', x === b); }); search(true); };
+    search(true);
+  }
+  var SEQ = 0;
+  async function search(fresh) {
+    var my = ++SEQ;
+    try {
+      var r = await rpc('bezat_admin_search', { p_q: Q, p_filter: FIL, p_limit: 50, p_offset: fresh ? 0 : ROWS.length });
+      if (my !== SEQ) return;
+      ROWS = fresh ? r.rows : ROWS.concat(r.rows); TOTAL = r.total;
+      var L = $('list'); if (!L) return;
+      $('cnt').textContent = fmt(TOTAL) + ' عميل';
+      if (!ROWS.length) { L.innerHTML = '<div class="empty">ما فيه نتائج</div>'; return; }
+      L.innerHTML = ROWS.map(function (c) {
+        return '<button type="button" class="oc" data-id="' + esc(c.id) + '"><div class="r1"><span class="nm">' + esc(c.name || 'بدون اسم') + '</span><span class="bal num">' + fmt(c.balance) + '</span></div>' +
+          '<div class="r3"><span class="num" dir="ltr">' + esc(c.phone) + '</span>' + chips(c.sources) + '<span>آخر نشاط ' + dstr(c.last) + '</span>' + (c.balance ? '<span class="chip gold">' + kd(c.balance_kd) + ' د.ك</span>' : '') + '</div></button>';
+      }).join('') + (ROWS.length < TOTAL ? '<button type="button" class="btn ghost more" id="more">المزيد</button>' : '');
+      L.onclick = function (e) { var b = e.target.closest('.oc'); if (b) openCustomer(b.getAttribute('data-id')); if (e.target.id === 'more') search(false); };
+    } catch (e) { var L2 = $('list'); if (L2) L2.innerHTML = '<div class="empty">' + esc(errText(e)) + '</div>'; }
+  }
+
+  /* ---------- customer page ---------- */
+  function openSheet(html) { P.innerHTML = html; SHEET.hidden = false; document.body.classList.add('lock'); var x = P.querySelector('.x'); if (x) { x.onclick = closeSheet; x.focus(); } }
+  function closeSheet() { SHEET.hidden = true; document.body.classList.remove('lock'); P.innerHTML = ''; }
+  SHEET.addEventListener('click', function (e) { if (e.target === SHEET) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !SHEET.hidden) closeSheet(); });
+
+  async function openCustomer(id) {
+    openSheet('<div class="ph"><h2 id="sheetT">العميل</h2><button class="x" type="button" aria-label="إغلاق">✕</button></div><div class="empty">جاري التحميل…</div>');
+    var d; try { d = await rpc('bezat_admin_customer', { p_id: id }); } catch (e) { P.querySelector('.empty').textContent = errText(e); return; }
+    var c = d.customer, app = (d.links || []).filter(function (l) { return l.source === 'app'; });
+    var h = '<div class="ph"><h2 id="sheetT">' + esc(c.name || 'بدون اسم') + '</h2><button class="x" type="button" aria-label="إغلاق">✕</button></div>' +
+      '<div class="sec"><div class="kv"><span>الموبايل</span><a class="num" dir="ltr" href="tel:+965' + esc(c.phone) + '">' + esc(c.phone) + '</a></div>' +
+      '<div class="kv"><span>الرصيد</span><span><span class="big num">' + fmt(d.balance) + '</span> <small class="num">(' + kd(d.balance_kd) + ' د.ك)</small></span></div>' +
+      '<div class="kv"><span>أول ظهور</span><span>' + dstr(c.created_at) + ' · ' + esc(SRC[c.first_seen_source] || c.first_seen_source || '—') + '</span></div>' +
+      '<div class="kv"><span>آخر نشاط</span><span>' + dstr(c.last_seen_at) + '</span></div></div>';
+    h += '<div class="sec"><h3>الحسابات المرتبطة</h3>' + (d.links.length ? d.links.map(function (l) {
+      var i = l.info || {}, extra = l.source === 'app' ? ('اشتراكات: <span class="num">' + (i.subs || 0) + '</span>' + (i.active_sub ? ' · <span class="chip app">اشتراك فعّال</span>' : '') +
+        (i.last_sub_end ? ' · آخر اشتراك لين ' + esc(i.last_sub_end) + ' (' + esc(SUBN[i.last_sub_status] || i.last_sub_status || '') + ')' : '') + (i.paid_total ? ' · مدفوع <span class="num">' + kd(i.paid_total) + '</span> د.ك' : '') + ' · رقم العميل في التطبيق <span class="num">' + esc(l.external_id) + '</span>')
+        : l.source === 'vacuum' ? ('متجر الفاكيوم' + (i.google ? ' · مربوط بحساب Google' : '')) : '';
+      return '<div class="kv"><span>' + chips([l.source]) + '</span><span style="text-align:end;font-size:.86rem">' + extra + '</span></div>';
+    }).join('') : '<p class="hint">ما فيه حسابات مرتبطة</p>') + '</div>';
+    var vo = d.vacuum_orders || [];
+    h += '<div class="sec"><h3>طلبات الفاكيوم (' + vo.length + ')</h3>' + (vo.length ? '<ul class="rows">' + vo.map(function (o) {
+      return '<li><span><b class="num">' + esc(o.no) + '</b> · ' + esc(STN[o.status] || o.status) + '<small>' + dstr(o.at, true) + ' · ' + (o.meals || 0) + ' وجبة · ' + (o.pay_status === 'paid' ? 'مدفوع' : o.pay === 'tap' ? 'أونلاين' : 'عند الاستلام') + '</small></span>' +
+        '<span style="text-align:end"><span class="num">' + kd(o.total) + '</span> د.ك<small>' + (o.earned ? '+' + o.earned + ' بيزة' : '') + (o.redeemed ? ' · استخدم ' + o.redeemed : '') + '</small></span></li>';
+    }).join('') + '</ul>' : '<p class="hint">ما عنده طلبات فاكيوم</p>') + (app.length ? '<p class="hint">طلبات الاشتراكات تفاصيلها في نظام الاشتراكات؛ الملخص فوق في «الحسابات المرتبطة».</p>' : '') + '</div>';
+    if (d.can_manage) {
+      h += '<div class="sec"><h3>تعديل الرصيد يدويًا</h3><div class="grid2"><label class="f"><span>البيزات</span><input id="adjP" type="number" inputmode="numeric" step="1" placeholder="مثلاً 500 أو -200"></label>' +
+        '<label class="f"><span>&nbsp;</span><button class="btn dark" type="button" id="adjGo">سجّل التعديل</button></label></div>' +
+        '<label class="f"><span>السبب (إجباري)</span><textarea id="adjR" maxlength="300" placeholder="مثلاً: تعويض تأخير طلب V1300"></textarea><small>ينحفظ باسمك في السجل' + (ME.owner ? '' : '، ويوصل تنبيه للملاك') + '.</small></label></div>';
+      h += '<div class="sec"><h3>ملاحظات</h3><label class="f"><textarea id="note" maxlength="1000">' + esc(c.notes || '') + '</textarea></label><button class="btn ghost" type="button" id="noteGo">حفظ الملاحظة</button></div>';
+    }
+    h += '<div class="sec"><h3>سجل البيزات</h3>' + (d.ledger.length ? '<ul class="rows">' + d.ledger.map(function (l) {
+      return '<li><span>' + esc(RSN[l.reason] || l.reason) + (l.ref ? ' · <span class="num">' + esc(l.ref) + '</span>' : '') + '<small>' + dstr(l.at, true) + (l.note ? ' · ' + esc(l.note) : '') + (l.actor && l.actor !== 'system' ? ' · ' + esc(l.actor) : '') + '</small></span>' +
+        '<span class="num ' + (l.delta > 0 ? 'plus' : 'minus') + '">' + (l.delta > 0 ? '+' : '') + fmt(l.delta) + '</span></li>';
+    }).join('') + '</ul>' : '<p class="hint">ما فيه حركات بعد</p>') + '</div>';
+    openSheet(h);
+    if ($('adjGo')) $('adjGo').onclick = async function () {
+      var p = parseInt(digits($('adjP').value), 10), r = $('adjR').value.trim();
+      if (!p) return toast('اكتب عدد البيزات (موجب للإضافة، سالب للخصم من الرصيد)', true);
+      if (r.length < 3) return toast(ERR.reason_required, true);
+      if (!confirm((p > 0 ? 'إضافة ' : 'سحب ') + Math.abs(p) + ' بيزة للعميل ' + c.phone + '؟')) return;
+      this.disabled = true;
+      try { var x = await rpc('bezat_admin_adjust', { p_id: c.id, p_points: p, p_reason: r }); toast('تم. الرصيد الحين ' + fmt(x.balance)); openCustomer(c.id); search(true); }
+      catch (e) { toast(errText(e), true); this.disabled = false; }
+    };
+    if ($('noteGo')) $('noteGo').onclick = async function () { try { await rpc('bezat_admin_note', { p_id: c.id, p_notes: $('note').value }); toast('انحفظت'); } catch (e) { toast(errText(e), true); } };
+  }
+
+  /* ---------- summary ---------- */
+  async function summary() {
+    V.innerHTML = '<div class="empty">جاري التحميل…</div>';
+    var s; try { s = await rpc('bezat_admin_summary'); } catch (e) { V.innerHTML = '<div class="empty">' + esc(errText(e)) + '</div>'; return; }
+    var bs = s.by_source || {}, al = s.app_sync_last || null;
+    var h = '<div class="kpis">' +
+      kpi('كل العملاء', fmt(s.customers), 'فاكيوم ' + fmt(bs.vacuum || 0) + ' · اشتراكات ' + fmt(bs.app || 0)) +
+      kpi('محافظ فيها رصيد', fmt(s.active_wallets), '') +
+      kpi('بيزات عند العملاء', fmt(s.points_out), 'قيمتها ' + kd(s.liability_kd) + ' د.ك (التزام علينا)') +
+      kpi('انكسبت هالشهر', fmt(s.earned_month), 'مع هدايا أول طلب') +
+      kpi('استُخدمت هالشهر', fmt(s.redeemed_month), kd(s.redeemed_month * s.point_value) + ' د.ك') +
+      kpi('تعديلات يدوية هالشهر', fmt(s.adjusted_month), '') + '</div>';
+    h += '<div class="sec"><h3>ربط عملاء الاشتراكات</h3><div class="kv"><span>آخر مزامنة</span><span>' + (al ? dstr(al.at, true) + ' · ' + fmt(al.ok) + ' عميل' + (al.bad ? ' · ' + fmt(al.bad) + ' رقم مو كويتي/غلط تجاهلناه' : '') + (al.errors ? ' · <span class="chip bad">' + al.errors + ' خطأ</span>' : '') : 'ما صارت بعد') + '</span></div><p class="hint">تتحدث كل يوم الساعة 1:40 بالليل تلقائيًا.</p></div>';
+    var wa = s.wa_outbox || [];
+    h += '<div class="sec"><h3>فواتير الواتساب (آخر 20)</h3>' + (wa.length ? wa.map(function (w) {
+      return '<div><div class="kv"><span class="num">' + esc(w.no) + ' · ' + dstr(w.at, true) + '</span><span class="chip' + (w.status === 'sent' ? ' app' : w.status === 'failed' ? ' bad' : '') + '">' + esc({ dry_run: 'تجربة (ما انرسلت)', queued: 'بالطريق', sent: 'انرسلت', failed: 'فشلت', skipped: 'متروكة' }[w.status] || w.status) + '</span></div><pre class="wa">' + esc((w.vars || []).join(' | ')) + '</pre></div>';
+    }).join('') : '<p class="hint">ما فيه بعد</p>') + '</div>';
+    V.innerHTML = h;
+  }
+  function kpi(t, v, s) { return '<div class="kpi"><span>' + t + '</span><b class="num">' + v + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</div>'; }
+
+  /* ---------- settings ---------- */
+  async function settings() {
+    V.innerHTML = '<div class="empty">جاري التحميل…</div>';
+    try { CFG = await rpc('bezat_admin_config'); } catch (e) { V.innerHTML = '<div class="empty">' + esc(errText(e)) + '</div>'; return; }
+    var c = CFG, ro = !c.can_edit ? ' disabled' : '';
+    var h = (c.can_edit ? '' : '<div class="banner amber">الإعدادات يعدلها الملاك بس. تقدر تشوفها.</div>') +
+      '<div class="sec"><h3>التشغيل</h3>' +
+      sw('on', 'بيزات لوكارب شغّالة', 'لو طفيتها: ما ينكسب شي جديد ولا يبين الرصيد في المتجر (الأرصدة تبقى محفوظة).', c.on, ro) +
+      sw('redeem_on', 'العملاء يقدرون يستخدمون بيزاتهم', 'في المتجر، لعميل أثبت إن الرقم له (عنده طلب مدفوع أو مستلم على نفس الجهاز أو فتح رابط فاتورته).', c.redeem_on, ro) +
+      sw('whatsapp_invoice_on', 'إرسال الفاتورة على الواتساب', 'مطفّي لين يوافق ميتا على قالب locarb_order_receipt. وهو مطفّي الفواتير تنحفظ «تجربة» بس وتبين في الملخص.', c.whatsapp_invoice_on, ro) + '</div>' +
+      '<div class="sec"><h3>الأرقام</h3><div class="grid2">' +
+      fld('earn_points_per_kd', 'بيزات كل 1 د.ك', c.earn_points_per_kd, 'على قيمة الأكل المدفوعة (بدون التوصيل)', ro) +
+      fld('point_value_kd', 'قيمة البيزة (د.ك)', c.point_value_kd, '0.001 = كل 1000 بيزة بدينار', ro) +
+      fld('welcome_gift_points', 'هدية أول طلب', c.welcome_gift_points, 'تنضاف أول ما يندفع أو يستلم أول طلب', ro) +
+      fld('min_redeem_points', 'أقل رصيد للاستخدام', c.min_redeem_points, 'بالبيزات', ro) +
+      fld('max_redeem_pct_of_order', 'أقصى جزء من الطلب بالبيزات (%)', c.max_redeem_pct_of_order, 'من قيمة الأكل، للإدارة بس (ما تبين للعميل)', ro) +
+      fld('whatsapp_template', 'اسم قالب الواتساب', c.whatsapp_template, 'في Rabt / ميتا', ro, 'text') + '</div>' +
+      '<p class="hint">تنكسب البيزات لما الطلب يندفع أونلاين أو ينضغط «تم الدفع» أو ينسلّم، وترجع لو انلغى. البيزات ما تنصرف كاش أبد.</p>' +
+      (c.can_edit ? '<button class="btn" type="button" id="save">حفظ الإعدادات</button>' : '') + '<p class="hint">آخر تعديل ' + dstr(c.updated_at, true) + '</p></div>';
+    V.innerHTML = h;
+    if ($('save')) $('save').onclick = async function () {
+      var p = {};
+      ['on', 'redeem_on', 'whatsapp_invoice_on'].forEach(function (k) { p[k] = $('s-' + k).checked; });
+      ['earn_points_per_kd', 'point_value_kd', 'welcome_gift_points', 'min_redeem_points', 'max_redeem_pct_of_order'].forEach(function (k) { p[k] = Number(digits($('s-' + k).value)); });
+      p.whatsapp_template = $('s-whatsapp_template').value.trim();
+      if (p.whatsapp_invoice_on && !CFG.whatsapp_invoice_on && !confirm('متأكد؟ لازم يكون القالب locarb_order_receipt متوافق عليه في ميتا، وبعدها كل طلب جديد يوصل صاحبه رسالة واتساب حقيقية.')) return;
+      this.disabled = true;
+      try { CFG = await rpc('bezat_admin_config_set', { p: p }); toast('انحفظت الإعدادات'); settings(); } catch (e) { toast(errText(e), true); this.disabled = false; }
+    };
+  }
+  function sw(k, t, s, v, ro) { return '<label class="sw"><span><b>' + t + '</b><small>' + s + '</small></span><input type="checkbox" id="s-' + k + '"' + (v ? ' checked' : '') + ro + '></label>'; }
+  function fld(k, t, v, s, ro, type) { return '<label class="f"><span>' + t + '</span><input id="s-' + k + '" ' + (type === 'text' ? 'type="text" dir="ltr"' : 'type="text" inputmode="decimal" dir="ltr"') + ' value="' + esc(v) + '"' + ro + '><small>' + s + '</small></label>'; }
+
+  boot();
+})();
+</script>
+<script src="/my/wallet/wallet-x.js?v=6"></script>
+<script src="/my/wallet/wallet-ref.js?v=2"></script>
+</body>
+</html>
