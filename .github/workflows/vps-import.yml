@@ -1,5 +1,5 @@
 # One-time import: copies the live portal/site files from the VPS into vps/ on branch claude/portal-import.
-# Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 5: drop .bak files, classify findings.
+# Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 6: allow public Supabase keys only.
 # Runs when this file is pushed on that branch. Needs secret VPS_SSH_KEY (deploy key added to the VPS root user).
 # Never copies secret files; a secret scan must pass before anything is committed.
 name: VPS import (one time)
@@ -69,7 +69,7 @@ jobs:
         run: |
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar xz -C /tmp gitleaks
           /tmp/gitleaks dir vps --redact --no-banner -v --report-path /tmp/leaks.json --exit-code 1 || {
-            echo "Possible secrets found in the copied files (values hidden). Nothing was committed."
+            echo "Findings (values hidden). Public Supabase keys (publishable / anon) are allowed in pages; anything else stops the import."
             python3 /dev/stdin <<'PY'
           import json, base64, re, collections
           kinds = collections.Counter(); bad = []
@@ -90,8 +90,9 @@ jobs:
                   bad.append((x['File'], x['StartLine'], found))
           print('KINDS:'); [print('  %4d  %s' % (n, k)) for k, n in kinds.most_common()]
           print('NOT PUBLIC (file, line, kind):'); [print('  ', *b) for b in bad]
+          raise SystemExit(1 if bad else 0)
           PY
-            exit 1; }
+          }
       - name: Commit
         run: |
           git config user.name "locarb-vps-import"; git config user.email "actions@users.noreply.github.com"
