@@ -1,5 +1,5 @@
 # One-time import: copies the live portal/site files from the VPS into vps/ on branch claude/portal-import.
-# Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 4: scan only the copied files.
+# Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 5: drop .bak files, classify findings.
 # Runs when this file is pushed on that branch. Needs secret VPS_SSH_KEY (deploy key added to the VPS root user).
 # Never copies secret files; a secret scan must pass before anything is committed.
 name: VPS import (one time)
@@ -59,7 +59,7 @@ jobs:
           rsync -a -e "ssh -o BatchMode=yes" --max-size=3m \
             --exclude '.git/' --exclude 'node_modules/' --exclude '.env*' --exclude '*.env' \
             --exclude '*.pem' --exclude '*.key' --exclude 'id_*' --exclude '*.sql' --exclude '*.sql.gz' \
-            --exclude '*.zip' --exclude '*.tar*' --exclude '*.bak' --exclude '*.log' \
+            --exclude '*.zip' --exclude '*.tar*' --exclude '*.bak' --exclude '*.bak*' --exclude '*.log' \
             --exclude 'config*.php' --exclude 'wp-config.php' --exclude '*secret*' --exclude '*credential*' \
             "root@${{ steps.find.outputs.host }}:${{ steps.find.outputs.root }}/" vps/
           printf 'host=%s\nroot=%s\nimported=%s\n' "${{ steps.find.outputs.host }}" "${{ steps.find.outputs.root }}" "$(date -u +%FT%TZ)" > vps/.server
@@ -70,7 +70,27 @@ jobs:
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar xz -C /tmp gitleaks
           /tmp/gitleaks dir vps --redact --no-banner -v --report-path /tmp/leaks.json --exit-code 1 || {
             echo "Possible secrets found in the copied files (values hidden). Nothing was committed."
-            python3 -c "import json;[print(x['File'], x['RuleID'], 'line', x['StartLine']) for x in json.load(open('/tmp/leaks.json'))]"
+            python3 /dev/stdin <<'PY'
+          import json, base64, re, collections
+          kinds = collections.Counter(); bad = []
+          for x in json.load(open('/tmp/leaks.json')):
+              line = open(x['File'], errors='ignore').read().splitlines()[x['StartLine'] - 1]
+              found = None
+              for t in re.findall(r'eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', line):
+                  p = t.split('.')[1]; p += '=' * (-len(p) % 4)
+                  try:
+                      c = json.loads(base64.urlsafe_b64decode(p)); found = 'jwt role=%s ref=%s' % (c.get('role'), c.get('ref'))
+                  except Exception:
+                      found = 'jwt (unreadable)'
+              if not found:
+                  m = re.search(r'(sb_publishable_|sb_secret_|sk_live|sk_test|pk_live|pk_test|AIza|ghp_|xox[bp]-|SG\.|re_)', line)
+                  found = 'prefix ' + m.group(1) if m else 'other'
+              kinds[found] += 1
+              if not (found.startswith('jwt role=anon') or found == 'prefix sb_publishable_' or found.startswith('prefix pk_')):
+                  bad.append((x['File'], x['StartLine'], found))
+          print('KINDS:'); [print('  %4d  %s' % (n, k)) for k, n in kinds.most_common()]
+          print('NOT PUBLIC (file, line, kind):'); [print('  ', *b) for b in bad]
+          PY
             exit 1; }
       - name: Commit
         run: |
