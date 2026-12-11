@@ -49,10 +49,8 @@ jobs:
           ssh root@${{ steps.srv.outputs.host }} "mkdir -p /root/locarb-deploy-backups && cd '${{ steps.srv.outputs.root }}' && tar czf /root/locarb-deploy-backups/${{ github.sha }}.tgz --ignore-failed-read -T - 2>/dev/null; ls -la /root/locarb-deploy-backups | tail -3" < changed.txt
       - name: Copy to server (no delete)
         run: |
-          # keep the server's own owner (rsync -a as root would copy the runner's uid/gid)
-          OWN=$(ssh -o BatchMode=yes root@${{ steps.srv.outputs.host }} "stat -c %u:%g '${{ steps.srv.outputs.root }}'")
-          echo "owner: $OWN"
-          rsync -a --chown="$OWN" --itemize-changes --exclude '.server' -e "ssh -o BatchMode=yes" vps/ "root@${{ steps.srv.outputs.host }}:${{ steps.srv.outputs.root }}/"
+          # site files belong to the web user www-data (33:33); rsync -a as root would copy the runner's uid 1001
+          rsync -a --chown=33:33 --itemize-changes --exclude '.server' -e "ssh -o BatchMode=yes" vps/ "root@${{ steps.srv.outputs.host }}:${{ steps.srv.outputs.root }}/"
       - name: Check the site answers
         run: |
           for u in https://locarbkw.com/ https://locarbkw.com/my/ https://locarbkw.com/my/vacuum-sales/forecast.js; do
