@@ -1,0 +1,66 @@
+# One-time import: copies the live portal/site files from the VPS into vps/ on branch claude/portal-import.
+# Runs when this file is pushed on that branch. Needs secret VPS_SSH_KEY (deploy key added to the VPS root user).
+# Never copies secret files; a secret scan must pass before anything is committed.
+name: VPS import (one time)
+on:
+  push:
+    branches: [claude/portal-import]
+    paths: [.github/workflows/vps-import.yml]
+permissions:
+  contents: write
+concurrency:
+  group: vps
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH key
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+      - name: Find the server and folder that serve locarbkw.com
+        id: find
+        run: |
+          echo "DNS locarbkw.com: $(getent hosts locarbkw.com | awk '{print $1}' | tr '\n' ' ')"
+          for h in 187.124.4.29 91.108.104.173; do
+            ssh-keyscan -T 10 "$h" >> ~/.ssh/known_hosts 2>/dev/null || continue
+            # the portal is the folder that has my/council/index.html (uploaded on 10 Dec)
+            root=$(ssh -o BatchMode=yes -o ConnectTimeout=15 root@"$h" \
+              "find / \( -path /proc -o -path /sys -o -path /var/lib/docker/overlay2 \) -prune -o -type f -path '*/my/council/index.html' -print 2>/dev/null | head -1" || true)
+            if [ -n "$root" ]; then
+              root="${root%/my/council/index.html}"
+              echo "host=$h" >> "$GITHUB_OUTPUT"; echo "root=$root" >> "$GITHUB_OUTPUT"
+              echo "FOUND host=$h root=$root"
+              ssh root@"$h" "cd '$root' && du -sh . && find . -maxdepth 2 -type d | head -80"
+              exit 0
+            fi
+          done
+          echo "portal folder not found on either server"; exit 1
+      - name: Copy files (no secrets, no big media)
+        run: |
+          mkdir -p vps
+          rsync -a -e "ssh -o BatchMode=yes" --max-size=3m \
+            --exclude '.git/' --exclude 'node_modules/' --exclude '.env*' --exclude '*.env' \
+            --exclude '*.pem' --exclude '*.key' --exclude 'id_*' --exclude '*.sql' --exclude '*.sql.gz' \
+            --exclude '*.zip' --exclude '*.tar*' --exclude '*.bak' --exclude '*.log' \
+            --exclude 'config*.php' --exclude 'wp-config.php' --exclude '*secret*' --exclude '*credential*' \
+            "root@${{ steps.find.outputs.host }}:${{ steps.find.outputs.root }}/" vps/
+          printf 'host=%s\nroot=%s\nimported=%s\n' "${{ steps.find.outputs.host }}" "${{ steps.find.outputs.root }}" "$(date -u +%FT%TZ)" > vps/.server
+          echo "files: $(find vps -type f | wc -l)  size: $(du -sh vps | cut -f1)"
+          echo "skipped big files:"; ssh root@${{ steps.find.outputs.host }} "cd '${{ steps.find.outputs.root }}' && find . -type f -size +3M | head -50"
+      - name: Secret scan (stop if anything looks like a key)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+          GITLEAKS_ENABLE_SUMMARY: true
+        with:
+          args: dir vps --redact
+      - name: Commit
+        run: |
+          git config user.name "locarb-vps-import"; git config user.email "actions@users.noreply.github.com"
+          git add vps
+          git commit -q -m "Import live portal files from the VPS (one time)" || echo "nothing new"
+          git push origin HEAD:claude/portal-import
