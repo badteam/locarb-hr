@@ -2,7 +2,7 @@
 # Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 6: allow public Supabase keys only.
 # Runs when this file is pushed on that branch. Needs secret VPS_SSH_KEY (deploy key added to the VPS root user).
 # Never copies secret files; a secret scan must pass before anything is committed.
-name: VPS import (one time) - now a read-only owner check
+name: VPS import (one time) - now a one-time owner repair
 on:
   push:
     branches: [claude/portal-import]
@@ -31,8 +31,9 @@ jobs:
           print('-----BEGIN OPENSSH PRIVATE KEY-----'); [print(b[i:i+70]) for i in range(0,len(b),70)]; print('-----END OPENSSH PRIVATE KEY-----')
           " > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null && echo "key file ok" || { echo "key file is not a valid key"; exit 1; }
-      - name: Read-only owner check (changes nothing)
+      - name: One-time repair - files owned by 1001 (no such user) go back to www-data
         run: |
           H=91.108.104.173; R=/var/www/html/locarbkw.com
           ssh-keyscan -T 10 $H >> ~/.ssh/known_hosts 2>/dev/null
-          ssh -o BatchMode=yes root@$H "cd $R; echo '--- site folder and files that came from git'; stat -c '%u:%g %U:%G %n' . my my/vacuum-sales/index.html index.html; echo '--- files that stayed only on the server'; ls -ln | grep -vE ' (my|appv2|links)$' | head -20; stat -c '%u:%g %U:%G %n' land.mp4 2>/dev/null; echo '--- who is 1001'; getent passwd 1001 || echo 'no user 1001'; getent group 1001 || echo 'no group 1001'; echo '--- web server user'; ps -eo user,comm | grep -E 'nginx|apache|httpd|php|lsws|litespeed' | sort | uniq -c | head; echo '--- owners in the first backup (before deploy)'; tar tvzf /root/locarb-deploy-backups/fa014a67fb7518907ac97dcde472834403f4e26e.tgz --numeric-owner | awk '{print \$2}' | sort | uniq -c"
+          ssh -o BatchMode=yes root@$H "cd $R && echo before: \$(find . -uid 1001 | wc -l) && find . -uid 1001 -exec chown -h 33:33 {} + ; chown 33:33 . ; echo after: \$(find . -uid 1001 | wc -l); stat -c '%U:%G %n' . my/vacuum-sales/forecast.js index.html"
+          for u in https://locarbkw.com/ https://locarbkw.com/my/ https://locarbkw.com/my/vacuum-sales/forecast.js; do echo "$(curl -s -o /dev/null -w '%{http_code}' $u) $u"; done
