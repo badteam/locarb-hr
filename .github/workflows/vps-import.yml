@@ -1,4 +1,5 @@
 # One-time import: copies the live portal/site files from the VPS into vps/ on branch claude/portal-import.
+# Triggered 2026-12-11 after the deploy key was added (Badr approved).
 # Runs when this file is pushed on that branch. Needs secret VPS_SSH_KEY (deploy key added to the VPS root user).
 # Never copies secret files; a secret scan must pass before anything is committed.
 name: VPS import (one time)
