@@ -1,5 +1,5 @@
 # One-time import: copies the live portal/site files from the VPS into vps/ on branch claude/portal-import.
-# Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 3: key file rebuilt from the paste.
+# Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 4: scan only the copied files.
 # Runs when this file is pushed on that branch. Needs secret VPS_SSH_KEY (deploy key added to the VPS root user).
 # Never copies secret files; a secret scan must pass before anything is committed.
 name: VPS import (one time)
@@ -65,14 +65,13 @@ jobs:
           printf 'host=%s\nroot=%s\nimported=%s\n' "${{ steps.find.outputs.host }}" "${{ steps.find.outputs.root }}" "$(date -u +%FT%TZ)" > vps/.server
           echo "files: $(find vps -type f | wc -l)  size: $(du -sh vps | cut -f1)"
           echo "skipped big files:"; ssh root@${{ steps.find.outputs.host }} "cd '${{ steps.find.outputs.root }}' && find . -type f -size +3M | head -50"
-      - name: Secret scan (stop if anything looks like a key)
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
-          GITLEAKS_ENABLE_SUMMARY: true
-        with:
-          args: dir vps --redact
+      - name: Secret scan of the copied files only (stop if anything looks like a key)
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar xz -C /tmp gitleaks
+          /tmp/gitleaks dir vps --redact --no-banner -v --report-path /tmp/leaks.json --exit-code 1 || {
+            echo "Possible secrets found in the copied files (values hidden). Nothing was committed."
+            python3 -c "import json;[print(x['File'], x['RuleID'], 'line', x['StartLine']) for x in json.load(open('/tmp/leaks.json'))]"
+            exit 1; }
       - name: Commit
         run: |
           git config user.name "locarb-vps-import"; git config user.email "actions@users.noreply.github.com"
