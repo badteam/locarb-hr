@@ -2,13 +2,13 @@
 # Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 6: allow public Supabase keys only.
 # Runs when this file is pushed on that branch. Needs secret VPS_SSH_KEY (deploy key added to the VPS root user).
 # Never copies secret files; a secret scan must pass before anything is committed.
-name: VPS import (one time)
+name: VPS import (one time) - now a read-only owner check
 on:
   push:
     branches: [claude/portal-import]
     paths: [.github/workflows/vps-import.yml]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: vps
   cancel-in-progress: false
@@ -31,71 +31,8 @@ jobs:
           print('-----BEGIN OPENSSH PRIVATE KEY-----'); [print(b[i:i+70]) for i in range(0,len(b),70)]; print('-----END OPENSSH PRIVATE KEY-----')
           " > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null && echo "key file ok" || { echo "key file is not a valid key"; exit 1; }
-      - name: Find the server and folder that serve locarbkw.com
-        id: find
+      - name: Read-only owner check (changes nothing)
         run: |
-          for h in 187.124.4.29 91.108.104.173; do
-            echo "=== $h"
-            ssh-keyscan -T 10 "$h" >> ~/.ssh/known_hosts 2>/dev/null || { echo "keyscan failed"; continue; }
-            if ! ssh -o BatchMode=yes -o ConnectTimeout=15 root@"$h" true; then echo "ssh login failed"; continue; fi
-            ssh -o BatchMode=yes root@"$h" 'hostname; echo "--- web servers"; (ss -ltnp 2>/dev/null | grep -E ":(80|443) " ) ;
-              echo "--- docker"; (docker ps --format "{{.Names}} | {{.Image}} | {{.Ports}}" 2>/dev/null);
-              echo "--- configs naming locarbkw"; grep -rlis "locarbkw" /etc/nginx /etc/caddy /etc/apache2 /etc/httpd /opt /srv /root /home 2>/dev/null --include=*.conf --include=Caddyfile --include=*.yml --include=*.yaml | head -20;
-              echo "--- root/alias lines"; grep -rhiEs "^\s*(root|alias)\s" /etc/nginx 2>/dev/null | sort -u | head -20;
-              echo "--- council folders"; find / \( -path /proc -o -path /sys \) -prune -o -type d -name council -print 2>/dev/null | head -20'
-            root=$(ssh -o BatchMode=yes root@"$h" "find / \( -path /proc -o -path /sys -o -path '/var/lib/docker/overlay2/*/diff' -o -path '/var/lib/docker/overlay2/*/merged' \) -prune -o -type f -path '*/my/council/index.html' -print 2>/dev/null | head -1")
-            if [ -n "$root" ]; then
-              root="${root%/my/council/index.html}"
-              echo "host=$h" >> "$GITHUB_OUTPUT"; echo "root=$root" >> "$GITHUB_OUTPUT"
-              echo "FOUND host=$h root=$root"
-              ssh root@"$h" "cd '$root' && du -sh . && find . -maxdepth 2 -type d | head -80"
-              exit 0
-            fi
-          done
-          echo "portal folder not found on either server"; exit 1
-      - name: Copy files (no secrets, no big media)
-        run: |
-          mkdir -p vps
-          rsync -a -e "ssh -o BatchMode=yes" --max-size=3m \
-            --exclude '.git/' --exclude 'node_modules/' --exclude '.env*' --exclude '*.env' \
-            --exclude '*.pem' --exclude '*.key' --exclude 'id_*' --exclude '*.sql' --exclude '*.sql.gz' \
-            --exclude '*.zip' --exclude '*.tar*' --exclude '*.bak' --exclude '*.bak*' --exclude '*.log' \
-            --exclude 'config*.php' --exclude 'wp-config.php' --exclude '*secret*' --exclude '*credential*' \
-            "root@${{ steps.find.outputs.host }}:${{ steps.find.outputs.root }}/" vps/
-          printf 'host=%s\nroot=%s\nimported=%s\n' "${{ steps.find.outputs.host }}" "${{ steps.find.outputs.root }}" "$(date -u +%FT%TZ)" > vps/.server
-          echo "files: $(find vps -type f | wc -l)  size: $(du -sh vps | cut -f1)"
-          echo "skipped big files:"; ssh root@${{ steps.find.outputs.host }} "cd '${{ steps.find.outputs.root }}' && find . -type f -size +3M | head -50"
-      - name: Secret scan of the copied files only (stop if anything looks like a key)
-        run: |
-          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar xz -C /tmp gitleaks
-          /tmp/gitleaks dir vps --redact --no-banner -v --report-path /tmp/leaks.json --exit-code 1 || {
-            echo "Findings (values hidden). Public Supabase keys (publishable / anon) are allowed in pages; anything else stops the import."
-            python3 /dev/stdin <<'PY'
-          import json, base64, re, collections
-          kinds = collections.Counter(); bad = []
-          for x in json.load(open('/tmp/leaks.json')):
-              line = open(x['File'], errors='ignore').read().splitlines()[x['StartLine'] - 1]
-              found = None
-              for t in re.findall(r'eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', line):
-                  p = t.split('.')[1]; p += '=' * (-len(p) % 4)
-                  try:
-                      c = json.loads(base64.urlsafe_b64decode(p)); found = 'jwt role=%s ref=%s' % (c.get('role'), c.get('ref'))
-                  except Exception:
-                      found = 'jwt (unreadable)'
-              if not found:
-                  m = re.search(r'(sb_publishable_|sb_secret_|sk_live|sk_test|pk_live|pk_test|AIza|ghp_|xox[bp]-|SG\.|re_)', line)
-                  found = 'prefix ' + m.group(1) if m else 'other'
-              kinds[found] += 1
-              if not (found.startswith('jwt role=anon') or found == 'prefix sb_publishable_' or found.startswith('prefix pk_')):
-                  bad.append((x['File'], x['StartLine'], found))
-          print('KINDS:'); [print('  %4d  %s' % (n, k)) for k, n in kinds.most_common()]
-          print('NOT PUBLIC (file, line, kind):'); [print('  ', *b) for b in bad]
-          raise SystemExit(1 if bad else 0)
-          PY
-          }
-      - name: Commit
-        run: |
-          git config user.name "locarb-vps-import"; git config user.email "actions@users.noreply.github.com"
-          git add vps
-          git commit -q -m "Import live portal files from the VPS (one time)" || echo "nothing new"
-          git push origin HEAD:claude/portal-import
+          H=91.108.104.173; R=/var/www/html/locarbkw.com
+          ssh-keyscan -T 10 $H >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -o BatchMode=yes root@$H "cd $R; echo '--- site folder and files that came from git'; stat -c '%u:%g %U:%G %n' . my my/vacuum-sales/index.html index.html; echo '--- files that stayed only on the server'; ls -ln | grep -vE ' (my|appv2|links)$' | head -20; stat -c '%u:%g %U:%G %n' land.mp4 2>/dev/null; echo '--- who is 1001'; getent passwd 1001 || echo 'no user 1001'; getent group 1001 || echo 'no group 1001'; echo '--- web server user'; ps -eo user,comm | grep -E 'nginx|apache|httpd|php|lsws|litespeed' | sort | uniq -c | head; echo '--- owners in the first backup (before deploy)'; tar tvzf /root/locarb-deploy-backups/fa014a67fb7518907ac97dcde472834403f4e26e.tgz --numeric-owner | awk '{print \$2}' | sort | uniq -c"
