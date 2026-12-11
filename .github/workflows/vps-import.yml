@@ -1,5 +1,5 @@
 # One-time import: copies the live portal/site files from the VPS into vps/ on branch claude/portal-import.
-# Triggered 2026-12-11 after the deploy key was added (Badr approved).
+# Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 2: with diagnostics.
 # Runs when this file is pushed on that branch. Needs secret VPS_SSH_KEY (deploy key added to the VPS root user).
 # Never copies secret files; a secret scan must pass before anything is committed.
 name: VPS import (one time)
@@ -24,12 +24,16 @@ jobs:
       - name: Find the server and folder that serve locarbkw.com
         id: find
         run: |
-          echo "DNS locarbkw.com: $(getent hosts locarbkw.com | awk '{print $1}' | tr '\n' ' ')"
           for h in 187.124.4.29 91.108.104.173; do
-            ssh-keyscan -T 10 "$h" >> ~/.ssh/known_hosts 2>/dev/null || continue
-            # the portal is the folder that has my/council/index.html (uploaded on 10 Dec)
-            root=$(ssh -o BatchMode=yes -o ConnectTimeout=15 root@"$h" \
-              "find / \( -path /proc -o -path /sys -o -path /var/lib/docker/overlay2 \) -prune -o -type f -path '*/my/council/index.html' -print 2>/dev/null | head -1" || true)
+            echo "=== $h"
+            ssh-keyscan -T 10 "$h" >> ~/.ssh/known_hosts 2>/dev/null || { echo "keyscan failed"; continue; }
+            if ! ssh -o BatchMode=yes -o ConnectTimeout=15 root@"$h" true; then echo "ssh login failed"; continue; fi
+            ssh -o BatchMode=yes root@"$h" 'hostname; echo "--- web servers"; (ss -ltnp 2>/dev/null | grep -E ":(80|443) " ) ;
+              echo "--- docker"; (docker ps --format "{{.Names}} | {{.Image}} | {{.Ports}}" 2>/dev/null);
+              echo "--- configs naming locarbkw"; grep -rlis "locarbkw" /etc/nginx /etc/caddy /etc/apache2 /etc/httpd /opt /srv /root /home 2>/dev/null --include=*.conf --include=Caddyfile --include=*.yml --include=*.yaml | head -20;
+              echo "--- root/alias lines"; grep -rhiEs "^\s*(root|alias)\s" /etc/nginx 2>/dev/null | sort -u | head -20;
+              echo "--- council folders"; find / \( -path /proc -o -path /sys \) -prune -o -type d -name council -print 2>/dev/null | head -20'
+            root=$(ssh -o BatchMode=yes root@"$h" "find / \( -path /proc -o -path /sys -o -path '/var/lib/docker/overlay2/*/diff' -o -path '/var/lib/docker/overlay2/*/merged' \) -prune -o -type f -path '*/my/council/index.html' -print 2>/dev/null | head -1")
             if [ -n "$root" ]; then
               root="${root%/my/council/index.html}"
               echo "host=$h" >> "$GITHUB_OUTPUT"; echo "root=$root" >> "$GITHUB_OUTPUT"
