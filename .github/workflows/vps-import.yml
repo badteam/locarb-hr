@@ -1,5 +1,5 @@
 # One-time import: copies the live portal/site files from the VPS into vps/ on branch claude/portal-import.
-# Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 2: with diagnostics.
+# Triggered 2026-12-11 after the deploy key was added (Badr approved). Run 3: key file rebuilt from the paste.
 # Runs when this file is pushed on that branch. Needs secret VPS_SSH_KEY (deploy key added to the VPS root user).
 # Never copies secret files; a secret scan must pass before anything is committed.
 name: VPS import (one time)
@@ -18,9 +18,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          # rebuild the key file so a paste with lost line breaks, spaces or Windows line ends still works
+          printf '%s' "$VPS_SSH_KEY" | python3 -c "
+          import sys,re
+          t=sys.stdin.read().replace('\\r','')
+          b=re.sub(r'-----(BEGIN|END) OPENSSH PRIVATE KEY-----','',t)
+          b=re.sub(r'\\s+','',b)
+          print('-----BEGIN OPENSSH PRIVATE KEY-----'); [print(b[i:i+70]) for i in range(0,len(b),70)]; print('-----END OPENSSH PRIVATE KEY-----')
+          " > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null && echo "key file ok" || { echo "key file is not a valid key"; exit 1; }
       - name: Find the server and folder that serve locarbkw.com
         id: find
         run: |
