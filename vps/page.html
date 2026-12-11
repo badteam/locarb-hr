@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Locarb - الموارد والأهداف</title>
+  <meta name="description" content="موارد وإمكانيات لوكارب">
+  <meta name="keywords" content="وجبات صحية, وجبات توصيل, تغذية صحية, طعام صحي, لو كارب, الكويت">
+  <meta name="theme-color" content="#16190F">
+  <meta property="og:title" content="Locarb - وجبات صحية توصيل">
+  <meta property="og:description" content="وجبات صحية منخفضة الكربوهيدرات مع توصيل داخل الكويت">
+  <meta property="og:image" content="https://locarbkw.com/images/lor.png">
+  <link rel="icon" type="image/png" href="images/lor.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    :root {
+      --ink: #16190F;
+      --ink-2: #2A2F22;
+      --paper: #F4F6EE;
+      --surface: #FFFFFF;
+      --orange: #FF7700;
+      --orange-soft: #FFB066;
+      --leaf: #3E8E41;
+      --leaf-soft: #DDEBD3;
+      --muted: #5C6352;
+      --line: rgba(22, 25, 15, .12);
+      --radius: 22px;
+      --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      --gutter: clamp(16px, 4vw, 48px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--body);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.7;
+      overflow-x: hidden;
+      font-size: 16px;
+    }
+    img, video { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+    :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 8px; }
+    h1, h2, h3, h4 { text-wrap: balance; }
+
+    /* bilingual */
+    html[lang="ar"] [data-l="en"], html[lang="en"] [data-l="ar"] { display: none !important; }
+    html[lang="en"] body { --display: 'Lalezar', system-ui, sans-serif; }
+    .flip-x { display: inline-block; }
+    html[lang="en"] .flip-x { transform: scaleX(-1); }
+
+    .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+
+    /* ---------- preloader ---------- */
+    .loader {
+      position: fixed; inset: 0; z-index: 9999; background: var(--ink);
+      display: grid; place-items: center;
+    }
+    .loader img { width: 84px; height: 84px; object-fit: contain; }
+    .loader-bar { width: 140px; height: 3px; background: rgba(255,255,255,.15); border-radius: 3px; margin-top: 22px; overflow: hidden; }
+    .loader-bar i { display: block; height: 100%; width: 0; background: var(--orange); }
+    .no-js .loader, .reduce .loader { display: none; }
+
+    /* ---------- progress + nav ---------- */
+    .progress { position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 1001; background: transparent; }
+    .progress i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--leaf), var(--orange)); transform-origin: right; transform: scaleX(0); }
+    html[lang="en"] .progress i { transform-origin: left; }
+
+    .nav {
+      position: fixed; top: 0; inset-inline: 0; z-index: 1000;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 0 14px;
+      transition: background .4s var(--ease), box-shadow .4s, padding .4s;
+    }
+    .nav.scrolled { background: rgba(244, 246, 238, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); padding-block: calc(10px + env(safe-area-inset-top, 0px)) 10px; }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 1.6rem; color: #fff; transition: color .4s; line-height: 1; }
+    .nav.scrolled .brand { color: var(--ink); }
+    .brand img { width: 42px; height: 42px; object-fit: contain; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link { color: rgba(255,255,255,.85); font-weight: 500; padding: 8px 14px; border-radius: 999px; transition: background .3s, color .3s; font-size: .95rem; }
+    .nav-link:hover { background: rgba(255,255,255,.12); color: #fff; }
+    .nav.scrolled .nav-link { color: var(--muted); }
+    .nav.scrolled .nav-link:hover { background: rgba(22,25,15,.06); color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .lang-btn { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-weight: 600; font-size: .9rem; transition: all .3s; }
+    .nav.scrolled .lang-btn { border-color: var(--line); color: var(--ink); }
+    .lang-btn:hover { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+
+    .btn {
+      --bg: var(--orange); --fg: #fff;
+      position: relative; display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 26px; border-radius: 999px; background: var(--bg); color: var(--fg);
+      font-weight: 700; font-size: 1rem; overflow: hidden; isolation: isolate;
+      transition: transform .35s var(--ease), box-shadow .35s;
+      box-shadow: 0 10px 30px -10px rgba(255, 119, 0, .7);
+      will-change: transform;
+    }
+    .btn::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink);
+      transform: translateY(101%); transition: transform .45s var(--ease); border-radius: inherit;
+    }
+    .btn:hover::before { transform: translateY(0); }
+    .btn i { transition: transform .35s var(--ease); }
+    .btn:hover i { transform: translateX(-4px); }
+    html[lang="en"] .btn:hover i { transform: translateX(4px); }
+    .btn-sm { padding: 10px 18px; font-size: .92rem; }
+    .btn-ghost { --bg: rgba(255,255,255,.1); box-shadow: none; border: 1.5px solid rgba(255,255,255,.4); backdrop-filter: blur(8px); }
+    .btn-ghost::before { background: #fff; }
+    .btn-ghost:hover { color: var(--ink); }
+
+    /* ---------- hero ---------- */
+    .hero { position: relative; background: var(--ink); color: #fff; overflow: hidden; }
+    .hero-stage { position: relative; min-height: min(92vh, 860px); display: flex; align-items: flex-end; padding-block: 140px 70px; }
+    .hero-media {
+      position: absolute; inset: 0; overflow: hidden;
+      clip-path: inset(0 0 0 0 round 0);
+    }
+    .hero-media video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
+    .hero-media::after {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(120% 90% at 50% 110%, rgba(22,25,15,.95) 10%, rgba(22,25,15,.35) 55%, rgba(22,25,15,.55) 100%);
+    }
+    .hero-content { position: relative; z-index: 2; width: 100%; display: grid; grid-template-columns: 1.35fr .9fr; gap: 40px; align-items: end; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(8px);
+      font-weight: 600; font-size: .85rem; letter-spacing: .02em; margin-bottom: 20px;
+    }
+    .kicker i { color: #8BD17C; }
+    .hero h1 {
+      font-family: var(--display); font-weight: 400;
+      font-size: clamp(2.8rem, 7.6vw, 6.2rem); line-height: 1.02; letter-spacing: -.01em;
+      margin-bottom: 20px;
+    }
+    html[lang="en"] .hero h1 { line-height: .98; }
+    .hero h1 .ln { display: block; overflow: hidden; padding-bottom: .08em; }
+    .hero h1 .ln > span { display: inline-block; }
+    .hero h1 em { font-style: normal; color: var(--orange); position: relative; }
+    .hero h1 em svg { position: absolute; inset-inline: -4%; bottom: -.12em; width: 108%; height: .35em; overflow: visible; }
+    .hero h1 em path { stroke: var(--orange); stroke-width: 6; fill: none; stroke-linecap: round; }
+    .hero-sub { font-size: clamp(1rem, 1.6vw, 1.15rem); color: rgba(255,255,255,.85); max-width: 34rem; margin-bottom: 28px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: .95rem; color: rgba(255,255,255,.85); }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
+    .hero-meta i { color: #8BD17C; }
+
+    /* nutrition label cards */
+    .labels { position: relative; height: 340px; }
+    .nlabel {
+      position: absolute; width: 230px; background: #fff; color: var(--ink);
+      border-radius: 18px; padding: 16px 18px 14px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.55);
+      font-size: .82rem; will-change: transform;
+    }
+    .nlabel h5 { font-family: var(--display); font-weight: 400; font-size: 1.15rem; line-height: 1.2; margin-bottom: 2px; }
+    .nlabel .kcal { font-family: var(--display); font-size: 2rem; color: var(--orange); line-height: 1; }
+    .nlabel .kcal small { font-family: var(--body); font-size: .8rem; color: var(--muted); margin-inline-start: 4px; }
+    .nlabel .rule { height: 6px; background: var(--ink); border-radius: 2px; margin: 8px 0; }
+    .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-variant-numeric: tabular-nums; }
+    .macros div { background: var(--paper); border-radius: 10px; padding: 6px 4px; text-align: center; line-height: 1.25; }
+    .macros b { display: block; font-size: 1rem; }
+    .macros span { font-size: .7rem; color: var(--muted); letter-spacing: .04em; }
+    .nlabel.a { top: 0; inset-inline-start: 0; transform: rotate(-6deg); }
+    .nlabel.b { top: 150px; inset-inline-start: 150px; transform: rotate(5deg); }
+    .nlabel.b .kcal { color: var(--leaf); }
+    .leaf-chip {
+      position: absolute; bottom: 10px; inset-inline-start: 30px; display: inline-flex; align-items: center; gap: 8px;
+      background: var(--leaf); color: #fff; font-weight: 700; border-radius: 999px; padding: 10px 16px; font-size: .85rem;
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,.5);
+    }
+    .scroll-cue { position: absolute; bottom: 22px; inset-inline-end: var(--gutter); z-index: 3; display: flex; align-items: center; gap: 10px; font-size: .8rem; letter-spacing: .12em; color: rgba(255,255,255,.6); text-transform: uppercase; }
+    .scroll-cue i { width: 1px; height: 44px; background: rgba(255,255,255,.3); position: relative; overflow: hidden; }
+    .scroll-cue i::after { content: ""; position: absolute; top: -50%; left: 0; width: 100%; height: 50%; background: #fff; animation: cue 1.8s var(--ease) infinite; }
+    @keyframes cue { to { top: 110%; } }
+
+    /* ---------- marquee ---------- */
+    .marquee { background: var(--orange); color: var(--ink); overflow: hidden; padding: 16px 0; transform: rotate(-1.2deg); margin: -18px -10px 0; position: relative; z-index: 5; }
+    .marquee-track { display: flex; width: max-content; gap: 0; animation: marq 32s linear infinite; }
+    html[lang="en"] .marquee-track { animation-direction: reverse; }
+    .marquee-track span { font-family: var(--display); font-size: clamp(1.3rem, 2.6vw, 2rem); white-space: nowrap; padding-inline: 22px; display: inline-flex; align-items: center; gap: 44px; line-height: 1.2; }
+    .marquee-track span::after { content: "✦"; font-size: .7em; color: #fff; }
+    @keyframes marq { to { transform: translateX(50%); } }
+
+    /* ---------- sections ---------- */
+    section { position: relative; }
+    .sec { padding-block: clamp(80px, 11vw, 140px); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--leaf); font-weight: 700; font-size: .85rem; letter-spacing: .08em; margin-bottom: 14px; }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: currentColor; border-radius: 2px; }
+    .h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.1; margin-bottom: 14px; }
+    .lead { color: var(--muted); font-size: 1.08rem; max-width: 38rem; }
+    .sec-head { margin-bottom: clamp(36px, 5vw, 60px); }
+    .sec-head.center { text-align: center; }
+    .sec-head.center .lead { margin-inline: auto; }
+    .sec-head.center .eyebrow::after { content: ""; width: 28px; height: 2px; background: currentColor; border-radius: 2px; }
+
+    /* discover */
+    .discover-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+    .disc-visual { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 4 / 5; max-width: 100%; background: var(--ink-2); }
+    .disc-visual img { width: 100%; height: 118%; object-fit: cover; position: absolute; top: -9%; left: 0; }
+    .disc-visual::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(22,25,15,.75)); }
+    .disc-tag { position: absolute; bottom: 24px; inset-inline-start: 24px; z-index: 2; color: #fff; font-weight: 300; letter-spacing: .3em; font-size: .85rem; direction: ltr; }
+    .disc-badge {
+      position: absolute; top: 22px; inset-inline-end: 22px; z-index: 2; width: 108px; height: 108px; border-radius: 50%;
+      background: var(--orange); color: #fff; display: grid; place-items: center; text-align: center; line-height: 1.05;
+    }
+    .disc-badge b { font-family: var(--display); font-size: 1.9rem; font-weight: 400; display: block; }
+    .disc-badge small { font-size: .72rem; font-weight: 600; }
+    .disc-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 18s linear infinite; }
+    .disc-badge text { fill: rgba(255,255,255,.85); font-size: 9.5px; letter-spacing: 2.4px; font-family: var(--body); font-weight: 600; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .blocks { display: grid; gap: 26px; margin-block: 28px 32px; }
+    .block { padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+    .block:last-child { border-bottom: 0; padding-bottom: 0; }
+    .block h3 { font-size: 1.25rem; font-weight: 700; color: var(--leaf); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+    .block h3 i { width: 34px; height: 34px; border-radius: 10px; background: var(--leaf-soft); display: grid; place-items: center; font-size: .9rem; }
+    .block p { color: var(--ink-2); max-width: 62ch; }
+
+    /* stats */
+    .stats { background: var(--ink); color: #fff; border-radius: 32px; padding: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: clamp(60px, 8vw, 100px); }
+    .stat { display: grid; gap: 4px; padding-inline-start: 18px; border-inline-start: 1px solid rgba(255,255,255,.14); }
+    .stat:first-child { border-inline-start: 0; padding-inline-start: 0; }
+    .stat b { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height: 1; color: var(--orange-soft); font-variant-numeric: tabular-nums; direction: ltr; text-align: start; }
+    html[lang="ar"] .stat b { text-align: right; }
+    .stat span { color: rgba(255,255,255,.72); font-size: .95rem; }
+
+    /* plans */
+    .plans { background: var(--surface); border-radius: 48px 48px 0 0; }
+    .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; perspective: 1200px; }
+    .plan {
+      --mx: 50%; --my: 50%; --tone: var(--leaf);
+      position: relative; border-radius: var(--radius); padding: 34px 28px 30px; background: var(--paper);
+      border: 1px solid var(--line); overflow: hidden; transform-style: preserve-3d;
+      transition: transform .5s var(--ease), box-shadow .5s var(--ease), border-color .4s;
+      display: flex; flex-direction: column; gap: 14px; min-height: 360px;
+    }
+    .plan::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+      background: radial-gradient(360px circle at var(--mx) var(--my), color-mix(in srgb, var(--tone) 18%, transparent), transparent 60%);
+    }
+    .plan:hover { box-shadow: 0 40px 70px -35px rgba(22,25,15,.45); border-color: var(--tone); }
+    .plan:hover::before { opacity: 1; }
+    .plan.fitness { --tone: var(--orange); }
+    .plan.custom { --tone: var(--ink-2); }
+    .plan-num { font-family: var(--display); font-size: 5.5rem; line-height: .8; color: color-mix(in srgb, var(--tone) 16%, transparent); position: absolute; top: 18px; inset-inline-end: 22px; }
+    .plan-ico { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; font-size: 1.6rem; color: #fff; background: var(--tone); transform: translateZ(40px); box-shadow: 0 16px 30px -14px var(--tone); }
+    .plan h3 { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1.15; margin-top: 18px; transform: translateZ(30px); }
+    .plan p { color: var(--muted); transform: translateZ(20px); }
+    .plan-link { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--tone); padding-top: 18px; border-top: 1px dashed var(--line); transform: translateZ(20px); }
+    .plan-link i { transition: transform .3s var(--ease); }
+    .plan:hover .plan-link i { transform: translateX(-5px); }
+    html[lang="en"] .plan:hover .plan-link i { transform: translateX(5px); }
+
+    /* why */
+    .why { background: var(--surface); padding-top: 0; }
+    .why-grid { display: grid; grid-template-columns: .85fr 1.4fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+    .why-sticky { position: sticky; top: 120px; }
+    .why-list { display: grid; gap: 14px; counter-reset: why; }
+    .why-item {
+      display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center;
+      padding: 22px 24px; border-radius: var(--radius); background: var(--paper); border: 1px solid transparent;
+      transition: border-color .35s, transform .35s var(--ease), background .35s;
+    }
+    .why-item:hover { border-color: var(--leaf); transform: translateX(-6px); background: #fff; }
+    html[lang="en"] .why-item:hover { transform: translateX(6px); }
+    .why-ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--leaf); color: #fff; font-size: 1.25rem; transition: transform .5s var(--ease), background .35s; }
+    .why-item:hover .why-ico { transform: rotate(-12deg) scale(1.08); background: var(--orange); }
+    .why-item h4 { font-size: 1.12rem; font-weight: 700; margin-bottom: 2px; }
+    .why-item p { color: var(--muted); font-size: .96rem; }
+
+    /* order channels */
+    .order { background: var(--ink); color: #fff; border-radius: 48px; margin-inline: clamp(0px, 1.5vw, 20px); overflow: hidden; }
+    .order .h2 { color: #fff; }
+    .order .lead { color: rgba(255,255,255,.7); }
+    .order .eyebrow { color: #8BD17C; }
+    .order-glow { position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(255,119,0,.28), transparent 65%); top: -250px; inset-inline-start: -200px; pointer-events: none; }
+    .ch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; position: relative; }
+    .ch {
+      position: relative; border-radius: var(--radius); padding: 32px 26px; background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px;
+      transition: transform .45s var(--ease), background .4s, border-color .4s;
+    }
+    .ch:hover { transform: translateY(-8px); background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.25); }
+    .ch h3 { font-family: var(--display); font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
+    .ch p { color: rgba(255,255,255,.7); }
+    .ch-logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; display: grid; place-items: center; transition: transform .6s var(--ease); }
+    .ch-logo img { width: 74px; height: 74px; object-fit: contain; }
+    .ch:hover .ch-logo { transform: rotate(-10deg) scale(1.06); }
+    .stores { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .store { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 14px; background: #fff; color: var(--ink); transition: transform .3s var(--ease); direction: ltr; }
+    .store:hover { transform: translateY(-3px); }
+    .store i { font-size: 1.6rem; }
+    .store span { display: grid; line-height: 1.1; text-align: left; }
+    .store small { font-size: .65rem; color: var(--muted); }
+    .store b { font-size: .98rem; }
+    .support { display: flex; gap: 14px; }
+    .support a { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; background: rgba(255,255,255,.1); transition: transform .35s var(--ease), background .3s; }
+    .support a:hover { transform: translateY(-4px); }
+    .support a.wa:hover { background: #25D366; }
+    .support a.tel:hover { background: var(--orange); }
+    .phone-num { direction: ltr; font-weight: 700; letter-spacing: .05em; color: #fff; }
+
+    /* social */
+    .social-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+    .soc {
+      width: 76px; height: 76px; border-radius: 24px; display: grid; place-items: center; font-size: 1.7rem;
+      background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+      transition: transform .45s var(--ease), background .3s, color .3s, border-color .3s;
+    }
+    .soc:hover { transform: translateY(-6px) rotate(-6deg); color: #fff; border-color: transparent; }
+    .soc.ig:hover { background: linear-gradient(45deg, #F58529, #DD2A7B, #8134AF); }
+    .soc.x:hover { background: #000; }
+    .soc.fb:hover { background: #1877F2; }
+    .soc.tt:hover { background: #111; }
+
+    /* branches */
+    .branch-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; align-items: stretch; }
+    .branch-list { display: grid; gap: 10px; align-content: start; }
+    .branch {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; text-align: start;
+      padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); width: 100%;
+      transition: border-color .3s, transform .35s var(--ease), box-shadow .35s;
+    }
+    .branch:hover, .branch.on { border-color: var(--orange); transform: translateX(-4px); box-shadow: 0 16px 30px -20px rgba(22,25,15,.4); }
+    html[lang="en"] .branch:hover, html[lang="en"] .branch.on { transform: translateX(4px); }
+    .branch .pin { width: 42px; height: 42px; border-radius: 12px; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; transition: background .3s, color .3s; }
+    .branch.on .pin { background: var(--orange); color: #fff; }
+    .branch b { display: block; font-size: 1.02rem; }
+    .branch small { color: var(--muted); direction: ltr; display: inline-block; font-variant-numeric: tabular-nums; }
+    .branch .go { color: var(--muted); font-size: .9rem; }
+    #map { min-height: 460px; border-radius: 28px; overflow: hidden; border: 1px solid var(--line); z-index: 1; }
+    .leaflet-popup-content-wrapper { border-radius: 16px; font-family: var(--body); }
+    .pop { display: grid; gap: 8px; min-width: 180px; text-align: start; }
+    .pop h4 { font-size: 1rem; margin: 0; }
+    .pop a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .pop .tel { color: var(--ink); direction: ltr; }
+    .pop .gm { background: var(--orange); color: #fff !important; padding: 8px 12px; border-radius: 999px; justify-content: center; font-size: .85rem; }
+
+    /* footer */
+    .foot { background: var(--ink); color: rgba(255,255,255,.75); padding-block: 70px calc(30px + env(safe-area-inset-bottom, 0px)); margin-top: clamp(80px, 10vw, 120px); overflow: hidden; }
+    .foot-big { font-family: var(--display); font-size: clamp(3.4rem, 15vw, 12rem); line-height: .9; color: rgba(255,255,255,.06); white-space: nowrap; direction: ltr; text-align: center; user-select: none; }
+    .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .foot .brand { color: #fff; }
+    .foot-tag { color: rgba(255,255,255,.6); margin-top: 6px; }
+    .foot-links { display: flex; gap: 22px; }
+    .foot-links a:hover { color: var(--orange); }
+    .foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 22px; font-size: .88rem; }
+    .foot-bottom a { color: #fff; }
+    .foot-bottom a:hover { color: var(--orange); }
+
+    /* whatsapp fab */
+    .fab {
+      position: fixed; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); inset-inline-start: 22px; z-index: 900;
+      width: 60px; height: 60px; border-radius: 50%; background: #25D366; color: #fff; display: grid; place-items: center; font-size: 1.9rem;
+      box-shadow: 0 14px 30px -10px rgba(37, 211, 102, .8); transition: transform .35s var(--ease);
+    }
+    .fab::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #25D366; animation: ping 2.4s var(--ease) infinite; }
+    .fab:hover { transform: scale(1.08); }
+    @keyframes ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.7); opacity: 0; } }
+
+    /* reveal helpers (only hidden once JS confirms it can animate) */
+    .anim [data-rv] { opacity: 0; }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 1024px) {
+      .hero-content { grid-template-columns: 1fr; }
+      .labels { display: none; }
+      .plan-grid, .ch-grid { grid-template-columns: 1fr 1fr; }
+      .plan.custom, .ch:last-child { grid-column: 1 / -1; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat:nth-child(3) { border-inline-start: 0; padding-inline-start: 0; }
+      .why-grid, .branch-grid, .discover-grid { grid-template-columns: 1fr; }
+      .why-sticky { position: static; }
+      .disc-visual { aspect-ratio: 16 / 11; }
+    }
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .brand { font-size: 1.35rem; }
+      .brand img { width: 36px; height: 36px; }
+      .nav .btn-sm { padding: 9px 14px; font-size: .85rem; }
+      .lang-btn { padding: 8px 12px; font-size: .82rem; }
+      .hero-stage { min-height: 88svh; padding-block: 120px 60px; }
+      .plan-grid, .ch-grid { grid-template-columns: 1fr; }
+      .plan { min-height: 0; }
+      .why-item { padding: 18px; gap: 16px; }
+      .why-ico { width: 48px; height: 48px; font-size: 1.1rem; }
+      #map { min-height: 340px; }
+      .scroll-cue { display: none; }
+      .plans { border-radius: 32px 32px 0 0; }
+      .order { border-radius: 32px; }
+      .fab { width: 54px; height: 54px; font-size: 1.7rem; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); inset-inline-start: 16px; }
+    }
+    @media (max-width: 420px) {
+      .stats { grid-template-columns: 1fr 1fr; gap: 20px 14px; padding: 24px 20px; }
+      .hero-ctas .btn { width: 100%; justify-content: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+
+    /* ---------- resources page ---------- */
+    .phero { background: var(--ink); color: #fff; padding-block: calc(150px + env(safe-area-inset-top, 0px)) 90px; position: relative; overflow: hidden; }
+    .phero .glow { position: absolute; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(255,119,0,.25), transparent 65%); top: -300px; inset-inline-end: -200px; pointer-events: none; }
+    .phero .glow.g2 { background: radial-gradient(circle, rgba(62,142,65,.3), transparent 65%); top: auto; bottom: -380px; inset-inline-start: -250px; inset-inline-end: auto; }
+    .phero .wrap { position: relative; }
+    .back { display: inline-flex; align-items: center; gap: 8px; color: rgba(255,255,255,.7); font-weight: 600; margin-bottom: 26px; transition: color .3s; }
+    .back:hover { color: #fff; }
+    .phero h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.8rem, 7vw, 5.6rem); line-height: 1.05; margin-bottom: 18px; }
+    .phero h1 .ln { display: block; overflow: hidden; padding-bottom: .06em; }
+    .phero h1 .ln > span { display: inline-block; }
+    .phero p { color: rgba(255,255,255,.8); font-size: 1.12rem; max-width: 36rem; }
+    .jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+    .jump a { padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); color: #fff; font-weight: 600; font-size: .92rem; transition: background .3s, border-color .3s; }
+    .jump a:hover { background: var(--orange); border-color: var(--orange); }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+    .split.rev > :first-child { order: 2; }
+    .photo { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 5 / 4; max-width: 100%; background: var(--ink-2); }
+    .photo img { position: absolute; left: 0; top: -8%; width: 100%; height: 116%; object-fit: cover; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--leaf-soft); color: var(--leaf); font-weight: 700; font-size: .85rem; margin-bottom: 16px; direction: ltr; }
+    .stamps { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+    .stamp {
+      width: 118px; height: 118px; border-radius: 50%; border: 2px dashed var(--leaf); color: var(--leaf);
+      display: grid; place-items: center; text-align: center; line-height: 1.1; direction: ltr; transform: rotate(-8deg);
+      transition: transform .6s var(--ease), background .3s, color .3s;
+    }
+    .stamp:hover { transform: rotate(0) scale(1.06); background: var(--leaf); color: #fff; }
+    .stamp b { font-family: var(--display); font-weight: 400; font-size: 1.5rem; display: block; }
+    .stamp small { font-size: .7rem; font-weight: 700; letter-spacing: .08em; }
+    .stamp.o { border-color: var(--orange); color: var(--orange); transform: rotate(6deg); }
+    .stamp.o:hover { background: var(--orange); color: #fff; transform: rotate(0) scale(1.06); }
+    .body-text { color: var(--ink-2); font-size: 1.05rem; max-width: 62ch; }
+
+    .assets { background: var(--surface); border-radius: 48px; margin-inline: clamp(0px, 1.5vw, 20px); }
+    .asset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .asset {
+      position: relative; padding: 24px 22px; border-radius: var(--radius); background: var(--paper); border: 1px solid transparent;
+      display: flex; flex-direction: column; gap: 14px; min-height: 190px;
+      transition: transform .45s var(--ease), border-color .3s, background .3s, box-shadow .45s;
+    }
+    .asset:hover { transform: translateY(-6px); border-color: var(--orange); background: #fff; box-shadow: 0 30px 50px -30px rgba(22,25,15,.45); }
+    .asset .top { display: flex; align-items: center; justify-content: space-between; }
+    .asset .ico { width: 50px; height: 50px; border-radius: 16px; background: var(--leaf); color: #fff; display: grid; place-items: center; font-size: 1.2rem; transition: transform .5s var(--ease), background .3s; }
+    .asset:hover .ico { transform: rotate(-10deg) scale(1.08); background: var(--orange); }
+    .asset .num { font-family: var(--display); font-size: 1.6rem; color: rgba(22,25,15,.18); font-variant-numeric: tabular-nums; }
+    .asset p { color: var(--ink-2); line-height: 1.6; }
+    .asset.big { grid-column: span 2; background: var(--ink); color: #fff; }
+    .asset.big p { color: rgba(255,255,255,.85); font-size: 1.1rem; }
+    .asset.big .num { color: rgba(255,255,255,.2); }
+    .asset.big .ico { background: var(--orange); }
+    .asset.big .figure { font-family: var(--display); font-size: clamp(3rem, 6vw, 4.6rem); line-height: 1; color: var(--orange-soft); direction: ltr; text-align: start; }
+    html[lang="ar"] .asset.big .figure { text-align: right; }
+    .asset.big:hover { background: var(--ink-2); }
+
+    .pgroup + .pgroup { margin-top: 56px; }
+    .pgroup h3 { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 22px; display: flex; align-items: center; gap: 14px; }
+    .pgroup h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .partner-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .partner {
+      padding: 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line);
+      display: grid; gap: 10px; align-content: start; transition: transform .45s var(--ease), box-shadow .45s, border-color .3s;
+    }
+    .partner:hover { transform: translateY(-6px); box-shadow: 0 26px 44px -28px rgba(22,25,15,.45); border-color: var(--leaf); }
+    .logo-box { height: 92px; border-radius: 14px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; padding: 10px; }
+    .logo-box img { max-height: 72px; max-width: 100%; object-fit: contain; filter: grayscale(1); opacity: .8; transition: filter .45s, opacity .45s, transform .45s var(--ease); }
+    .partner:hover .logo-box img { filter: none; opacity: 1; transform: scale(1.06); }
+    .partner h4 { font-size: 1.05rem; font-weight: 700; direction: ltr; text-align: start; }
+    html[lang="ar"] .partner h4 { text-align: right; }
+    .partner p { color: var(--muted); font-size: .93rem; line-height: 1.55; }
+
+    .cta-band { margin-top: clamp(60px, 8vw, 100px); background: var(--orange); color: var(--ink); border-radius: 32px; padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+    .cta-band h3 { font-family: var(--display); font-weight: 400; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.1; }
+    .cta-band .btn { --bg: var(--ink); box-shadow: none; }
+    .cta-band .btn::before { background: #fff; }
+    .cta-band .btn:hover { color: var(--ink); }
+
+    @media (max-width: 1024px) {
+      .split, .split.rev { grid-template-columns: 1fr; }
+      .split.rev > :first-child { order: 0; }
+      .asset-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .asset-grid { grid-template-columns: 1fr; }
+      .asset.big { grid-column: auto; }
+      .asset { min-height: 0; }
+      .assets { border-radius: 32px; }
+      .partner-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .partner { padding: 14px; }
+      .logo-box { height: 74px; }
+      .phero { padding-block: calc(120px + env(safe-area-inset-top, 0px)) 64px; }
+    }
+    .foot-links a { font-size: 1.3rem; }
+  </style>
+</head>
+
+<body>
+
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
+  <nav class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Locarb">
+        <img src="images/lor.png" alt="Locarb" width="42" height="42">
+        Locarb
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="#quality"><span data-l="ar">الجودة</span><span data-l="en">Quality</span></a>
+        <a class="nav-link" href="#assets"><span data-l="ar">إمكانياتنا</span><span data-l="en">Assets</span></a>
+        <a class="nav-link" href="#partners"><span data-l="ar">شركاؤنا</span><span data-l="en">Partners</span></a>
+        <a class="nav-link" href="#goals"><span data-l="ar">أهدافنا</span><span data-l="en">Goals</span></a>
+      </div>
+      <div class="nav-actions">
+        <button class="lang-btn" id="languageToggle" type="button">English</button>
+        <a class="btn btn-sm" href="https://order.locarbkw.com/" target="_blank" rel="noopener">
+          <span data-l="ar">اطلب الآن</span><span data-l="en">Order now</span>
+          <i class="fa-solid fa-arrow-left flip-x"></i>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="phero" id="top">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="glow g2" aria-hidden="true"></div>
+    <div class="wrap">
+      <a class="back" href="/" data-hero><i class="fa-solid fa-arrow-right flip-x"></i><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></a>
+      <h1 data-l="ar"><span class="ln"><span>الموارد</span></span><span class="ln"><span>والأهداف</span></span></h1>
+      <h1 data-l="en"><span class="ln"><span>Resources</span></span><span class="ln"><span>&amp; Goals</span></span></h1>
+      <p data-hero><span data-l="ar">اكتشف أنظمة الجودة وإمكانياتنا وشركاؤنا وأهدافنا الاستراتيجية</span><span data-l="en">Discover our quality systems, assets, partners, and strategic objectives</span></p>
+      <div class="jump" data-hero>
+        <a href="#quality"><span data-l="ar">الجودة والسلامة</span><span data-l="en">Quality & safety</span></a>
+        <a href="#assets"><span data-l="ar">الإمكانيات</span><span data-l="en">Assets</span></a>
+        <a href="#partners"><span data-l="ar">الشركاء والموردين</span><span data-l="en">Partners & suppliers</span></a>
+        <a href="#goals"><span data-l="ar">أهدافنا</span><span data-l="en">Our goals</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- QUALITY -->
+    <section class="sec" id="quality">
+      <div class="wrap split">
+        <div class="photo" data-rv="clip"><img src="images/bc.jpg" alt="Quality and Safety" loading="lazy" data-par></div>
+        <div>
+          <div data-rv="up">
+            <span class="badge"><i class="fa-solid fa-shield-halved"></i> ISO &amp; HACCP</span>
+            <h2 class="h2"><span data-l="ar">نظام الجودة والسلامة والنظافة</span><span data-l="en">Quality, Safety and Hygiene System</span></h2>
+            <p class="body-text" data-l="ar">تلتزم لوكارب بتطبيق أعلى معايير الجودة والسلامة والنظافة لضمان تقديم وجبات آمنة وعالية الجودة. تعتمد الشركة على نظام ISO 9001:2015 ومبادئ HACCP لمنع التلوث وضمان التخزين والتبريد الآمن، مع مراجعة مستمرة للأنظمة وفق المعايير الدولية.</p>
+            <p class="body-text" data-l="en">Locarb follows strict quality, hygiene, and food safety standards to ensure high-quality meals. The company applies ISO 9001:2015 and HACCP principles to prevent contamination, maintain safe storage and refrigeration, and continuously review its quality systems in line with international standards.</p>
+          </div>
+          <div class="stamps" aria-hidden="true">
+            <div class="stamp" data-rv="pop"><div><small>ISO</small><b>9001</b><small>2015</small></div></div>
+            <div class="stamp o" data-rv="pop"><div><small>FOOD SAFETY</small><b>HACCP</b></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASSETS -->
+    <section class="sec assets" id="assets">
+      <div class="wrap">
+        <div class="sec-head center" data-rv="up">
+          <div class="eyebrow">ASSETS</div>
+          <h2 class="h2"><span data-l="ar">إمكانيات وموارد لو كارب</span><span data-l="en">LoCarb Assets &amp; Resources</span></h2>
+          <p class="lead"><span data-l="ar">لمحة سريعة عن بنيتنا التحتية وقدراتنا التشغيلية.</span><span data-l="en">Our infrastructure and operational capabilities at a glance.</span></p>
+        </div>
+
+        <div class="asset-grid">
+          <div class="asset big" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-kitchen-set"></i></span><span class="num">01</span></div>
+            <div class="figure"><span data-count="500">500</span> m²</div>
+            <p><span data-l="ar">مطبخ مركزي بمساحة ٥٠٠ متر مربع مجهز بالكامل لإعداد اشتراكات الوجبات الشهرية.</span><span data-l="en">A 500 square meter central kitchen that is fully equipped to prepare monthly subscriptions for customers.</span></p>
+          </div>
+          <div class="asset" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-store"></i></span><span class="num">02</span></div>
+            <p><span data-l="ar">مطعم بمساحة ٤٠ مترًا مربعًا يقع في منطقة صباح السالم.</span><span data-l="en">A 40 square meter restaurant located in Sabah Al-Salem area.</span></p>
+          </div>
+          <div class="asset" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-store"></i></span><span class="num">03</span></div>
+            <p><span data-l="ar">مطعم بمساحة ٤٠ مترًا مربعًا يقع في منطقة الجابرية.</span><span data-l="en">A 40 square meter restaurant located in Jabriya.</span></p>
+          </div>
+          <div class="asset" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-store"></i></span><span class="num">04</span></div>
+            <p><span data-l="ar">مطعم بمساحة ٤٠ مترًا مربعًا يقع في منطقة المهبولة.</span><span data-l="en">A 40 square meter restaurant located in Mahboula area.</span></p>
+          </div>
+          <div class="asset" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-store"></i></span><span class="num">05</span></div>
+            <p><span data-l="ar">مطعم بمساحة ٤٠ مترًا مربعًا يقع في منطقة الجهراء.</span><span data-l="en">A 40 square meter restaurant located in Jahra.</span></p>
+          </div>
+          <div class="asset" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-store"></i></span><span class="num">06</span></div>
+            <p><span data-l="ar">مطعم بمساحة ٤٠ مترًا مربعًا يقع في منطقة العارضية.</span><span data-l="en">A 40 square meter restaurant located in Ardiyah.</span></p>
+          </div>
+          <div class="asset" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-mug-hot"></i></span><span class="num">07</span></div>
+            <p><span data-l="ar">مطعم ومقهى بمساحة ١٠٠ متر مربع يقع في منطقة صباح الأحمد.</span><span data-l="en">A 100 square meter restaurant and café located in Sabah Al-Ahmad.</span></p>
+          </div>
+          <div class="asset big" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-truck"></i></span><span class="num">08</span></div>
+            <div class="figure"><span data-count="20">20</span></div>
+            <p><span data-l="ar">أسطول مكوّن من ٢٠ سيارة مبردة لضمان توصيل الوجبات بأمان.</span><span data-l="en">A fleet of twenty refrigerated cars to ensure the safe delivery of meals to customers.</span></p>
+          </div>
+          <div class="asset" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-bicycle"></i></span><span class="num">09</span></div>
+            <p><span data-l="ar">١٥ دراجة مخصصة لخدمات توصيل المطاعم.</span><span data-l="en">15 bicycles for restaurant delivery services.</span></p>
+          </div>
+          <div class="asset" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-mobile-screen"></i></span><span class="num">10</span></div>
+            <p><span data-l="ar">تطبيق اشتراكات وقوائم يسهّل وصول العملاء إلى خدمات لوكارب.</span><span data-l="en">A subscription and menu application to provide customers with convenient access to services.</span></p>
+          </div>
+          <div class="asset" data-rv="card">
+            <div class="top"><span class="ico"><i class="fa-solid fa-bag-shopping"></i></span><span class="num">11</span></div>
+            <p><span data-l="ar">تطبيق خاص بطلبات المطعم لتسهيل وتسريع عملية الطلب.</span><span data-l="en">A restaurant order application to streamline the ordering process.</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARTNERS -->
+    <section class="sec" id="partners">
+      <div class="wrap">
+        <div class="sec-head" data-rv="up">
+          <div class="eyebrow">PARTNERS</div>
+          <h2 class="h2"><span data-l="ar">شركاؤنا</span><span data-l="en">Our partners</span></h2>
+        </div>
+
+        <div class="pgroup">
+          <h3 data-rv="up"><span data-l="ar">مزودي خدمات اللوجستيات والتكنولوجيا</span><span data-l="en">Logistics &amp; Technology Service Providers</span></h3>
+          <div class="partner-grid">
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/partners/deliveroo.jpg" alt="Deliveroo" loading="lazy"></div><h4>Deliveroo</h4><p><span data-l="ar">خدمة توصيل طعام تنقل الطلبات من المطعم إلى العميل</span><span data-l="en">A food delivery service that delivers orders from the restaurant to the customer</span></p></div>
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/partners/talabat.jpg" alt="Talabat" loading="lazy"></div><h4>Talabat</h4><p><span data-l="ar">منصة توصيل تربط المطاعم بالعملاء</span><span data-l="en">A food delivery platform connecting restaurants with customers</span></p></div>
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/partners/deliverect.webp" alt="Deliverect" loading="lazy"></div><h4>Deliverect</h4><p><span data-l="ar">نظام يجمع جميع الطلبات الإلكترونية في نقطة بيع واحدة</span><span data-l="en">A service that consolidates all online orders into one system</span></p></div>
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/partners/ordable.png" alt="Ordable" loading="lazy"></div><h4>Ordable</h4><p><span data-l="ar">منصة تجارة إلكترونية لإدارة الطلبات</span><span data-l="en">E-commerce platform for online ordering</span></p></div>
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/partners/foodics.jpg" alt="Foodics" loading="lazy"></div><h4>Foodics</h4><p><span data-l="ar">نظام نقاط بيع وإدارة مطاعم</span><span data-l="en">Point of sale and restaurant management system</span></p></div>
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/keeta.png" alt="Keeta" loading="lazy"></div><h4>Keeta</h4><p><span data-l="ar">شريك توصيل</span><span data-l="en">Delivery Partner</span></p></div>
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/jahez.png" alt="Jahez" loading="lazy"></div><h4>Jahez</h4><p><span data-l="ar">منصة توصيل تربط المطاعم بالعملاء</span><span data-l="en">A food delivery platform connecting restaurants with customers</span></p></div>
+          </div>
+        </div>
+
+        <div class="pgroup">
+          <h3 data-rv="up"><span data-l="ar">الموردين والوكلاء</span><span data-l="en">Suppliers and Dealers</span></h3>
+          <div class="partner-grid">
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/partners/alyasra.jpg" alt="Al-Yasra" loading="lazy"></div><h4>Al-Yasra Foodstuff</h4><p><span data-l="ar">شركة متخصصة في توريد المواد الغذائية</span><span data-l="en">Foodstuff supply partner</span></p></div>
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/proteins.png" alt="Protein Foodstuff" loading="lazy"></div><h4>Protein Foodstuff</h4><p><span data-l="ar">مورد بروتينات ومكونات غذائية</span><span data-l="en">Protein and food ingredients supplier</span></p></div>
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/biarek.png" alt="Bayariq Al-Khaleej" loading="lazy"></div><h4>Bayariq Al-Khaleej</h4><p><span data-l="ar">شركة تجارة عامة ومقاولات</span><span data-l="en">General trading and contracting services</span></p></div>
+            <div class="partner" data-rv="card"><div class="logo-box"><img src="images/jana.png" alt="Jana International" loading="lazy"></div><h4>Jana International</h4><p><span data-l="ar">حلول تغليف وتوريد</span><span data-l="en">Packaging and supply solutions</span></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GOALS -->
+    <section class="sec" id="goals" style="padding-top:0">
+      <div class="wrap">
+        <div class="split rev">
+          <div class="photo" data-rv="clip"><img src="images/partners/goals.jpg" alt="Our Goals" loading="lazy" data-par></div>
+          <div data-rv="up">
+            <span class="badge"><i class="fa-solid fa-bullseye"></i> Vision &amp; Strategy</span>
+            <h2 class="h2"><span data-l="ar">أهدافنا</span><span data-l="en">Our Goals</span></h2>
+            <p class="body-text" data-l="ar">تهدف لوكارب إلى تعزيز نمط الحياة الصحي من خلال وجبات متوازنة عالية الجودة بمكونات طبيعية، مع التركيز على التوسع الإقليمي وبناء شراكات قوية والابتكار وتقديم حلول غذائية مخصصة.</p>
+            <p class="body-text" data-l="en">Locarb aims to promote a healthy lifestyle through balanced, high-quality meals made from natural ingredients. The company focuses on regional expansion, strong partnerships, innovation, and delivering customized nutritional solutions.</p>
+          </div>
+        </div>
+
+        <div class="cta-band" data-rv="up">
+          <h3><span data-l="ar">جاهز تبدأ؟</span><span data-l="en">Ready to start?</span></h3>
+          <a class="btn magnetic" href="https://order.locarbkw.com/" target="_blank" rel="noopener"><span data-l="ar">اطلب من المطعم</span><span data-l="en">Order from restaurant</span><i class="fa-solid fa-utensils"></i></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-row">
+        <div>
+          <a href="/" class="brand"><img src="images/lor.png" alt="Locarb">Locarb</a>
+          <div class="foot-tag"><span data-l="ar">حياة صحية، توصل لحد بابك</span><span data-l="en">Healthy Living, Delivered</span></div>
+        </div>
+        <div class="foot-links">
+          <a href="https://instagram.com/locarbkw" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://www.tiktok.com/@locarbkwt" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <p><span data-l="ar">© <span class="year"></span> شركة لو كارب. جميع الحقوق محفوظة.</span><span data-l="en">© <span class="year"></span> Locarb Company. All rights reserved.</span></p>
+      </div>
+    </div>
+    <div class="foot-big" aria-hidden="true">LOCARB</div>
+  </footer>
+
+  <a class="fab" href="https://api.whatsapp.com/send?phone=96598908087" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+
+    var toggle = document.getElementById('languageToggle');
+    var META = {
+      ar: { title: 'Locarb - الموارد والأهداف', desc: 'موارد وإمكانيات لوكارب', btn: 'English' },
+      en: { title: 'Locarb - Resources & Goals', desc: 'Locarb resources and capabilities', btn: 'العربية' }
+    };
+    function setLanguage(lang) {
+      root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.title = META[lang].title;
+      document.querySelector('meta[name="description"]').content = META[lang].desc;
+      toggle.textContent = META[lang].btn;
+      try { localStorage.setItem('locarb-lang', lang); } catch (e) {}
+      if (hasGsap) ScrollTrigger.refresh();
+    }
+    toggle.addEventListener('click', function () { setLanguage(root.lang === 'ar' ? 'en' : 'ar'); });
+    var saved = 'ar';
+    try { saved = localStorage.getItem('locarb-lang') || 'ar'; } catch (e) {}
+    setLanguage(saved === 'en' ? 'en' : 'ar');
+    document.querySelectorAll('.year').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+    var nav = document.getElementById('nav'), bar = document.getElementById('progress');
+    function onScroll() {
+      var y = window.scrollY; nav.classList.toggle('scrolled', y > 40);
+      var h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = 'scaleX(' + (h > 0 ? y / h : 0) + ')';
+    }
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+    if (!hasGsap || reduce) return;
+    gsap.registerPlugin(ScrollTrigger);
+    root.classList.add('anim');
+    var isDesktop = window.matchMedia('(min-width: 1025px) and (pointer: fine)').matches;
+
+    gsap.timeline({ defaults: { ease: 'power4.out' } })
+      .from('.phero h1 .ln > span', { yPercent: 110, duration: 1.1, stagger: .12 })
+      .from('[data-hero]', { y: 24, opacity: 0, duration: .8, stagger: .1 }, '-=.7')
+      .from('.nav .wrap > *', { y: -20, opacity: 0, duration: .6, stagger: .08 }, '-=.9');
+    gsap.to('.phero .glow', { yPercent: 30, ease: 'none', scrollTrigger: { trigger: '.phero', start: 'top top', end: 'bottom top', scrub: true } });
+
+    gsap.utils.toArray('[data-rv="up"]').forEach(function (el) {
+      gsap.fromTo(el, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+    });
+    ScrollTrigger.batch('[data-rv="card"]', {
+      start: 'top 90%',
+      onEnter: function (els) { gsap.fromTo(els, { y: 70, opacity: 0, rotateX: -15 }, { y: 0, opacity: 1, rotateX: 0, duration: 1, stagger: .08, ease: 'power3.out', overwrite: true }); }
+    });
+    ScrollTrigger.batch('[data-rv="pop"]', {
+      start: 'top 92%',
+      onEnter: function (els) { gsap.fromTo(els, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .9, stagger: .15, ease: 'back.out(1.8)', overwrite: true }); }
+    });
+    gsap.utils.toArray('[data-rv="clip"]').forEach(function (el) {
+      gsap.fromTo(el, { clipPath: 'inset(100% 0 0 0 round 28px)', opacity: 1 }, { clipPath: 'inset(0% 0 0 0 round 28px)', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 80%' } });
+      var img = el.querySelector('[data-par]');
+      if (img) gsap.to(img, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var end = +el.dataset.count, obj = { v: 0 }; el.textContent = 0;
+      ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: function () {
+        gsap.to(obj, { v: end, duration: 1.6, ease: 'power2.out', onUpdate: function () { el.textContent = Math.round(obj.v); } });
+      } });
+    });
+    if (isDesktop) {
+      document.querySelectorAll('.magnetic').forEach(function (b) {
+        b.addEventListener('mousemove', function (e) { var r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * .25, y: (e.clientY - r.top - r.height / 2) * .35, duration: .5 }); });
+        b.addEventListener('mouseleave', function () { gsap.to(b, { x: 0, y: 0, duration: .7, ease: 'elastic.out(1, .5)' }); });
+      });
+    }
+    gsap.fromTo('.foot-big', { xPercent: 15 }, { xPercent: -5, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+    setTimeout(function () {
+      document.querySelectorAll('[data-rv]').forEach(function (el) { if (getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().top < innerHeight) gsap.to(el, { opacity: 1, y: 0, scale: 1, duration: .4 }); });
+    }, 4000);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+/* LoCarb portal - Magic UI layer (ported from magicui.design to plain CSS). Approved by Badr 21 Nov 2026.
+   Everything is scoped under html.fx (added by magic.js). Remove the two include lines to roll back. */
+html.fx .mgrid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(244,246,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(244,246,238,.045) 1px,transparent 1px);
+  background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 80% 65% at 50% 35%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 80% 65% at 50% 35%,#000 30%,transparent 100%)}
+html.fx .grain{display:none}
+html.fx .mgrid .sq{position:absolute;width:43px;height:43px;background:#FF7700;opacity:0;border-radius:2px;animation:mfx-sq 5s ease-in-out infinite}
+html.fx .mgrid .sq.g{background:#57C46B}
+@keyframes mfx-sq{0%,100%{opacity:0}45%,55%{opacity:.16}}
+
+/* blur fade (class .mfx-in added by JS each time the desk renders) */
+html.fx .app.mfx-in{animation:mfx-blur .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes mfx-blur{from{opacity:0;filter:blur(8px);transform:translateY(10px)}to{opacity:1;filter:blur(0);transform:none}}
+
+/* magic card spotlight */
+html.fx .app{position:relative}
+html.fx .app::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(160px circle at var(--mx,50%) var(--my,50%),rgba(255,119,0,.20),transparent 70%)}
+html.fx .app::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(140px circle at var(--mx,50%) var(--my,50%),rgba(255,119,0,.85),rgba(87,196,107,.5) 45%,transparent 75%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+html.fx .app:hover::before,html.fx .app:hover::after,html.fx .app.mfx-lit::before,html.fx .app.mfx-lit::after{opacity:1}
+html.fx .app .tile{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+html.fx .app:hover .tile{transform:translateY(-4px) scale(1.06)}
+
+/* badge ping */
+html.fx .app .bdg,html.fx #bell-dot{isolation:isolate}
+html.fx .app .bdg::after,html.fx #bell-dot::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;animation:mfx-ping 2.2s cubic-bezier(0,0,.2,1) infinite;z-index:-1}
+@keyframes mfx-ping{0%{transform:scale(1);opacity:.6}80%,100%{transform:scale(2.1);opacity:0}}
+
+/* gradient greeting */
+html.fx #hi{background:linear-gradient(90deg,#FFB36B,#FF7700,#57C46B,#FFB36B);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mfx-grad 7s linear infinite}
+@keyframes mfx-grad{to{background-position:300% 0}}
+
+/* border beam on the login card */
+html.fx .mfx-beam{position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;overflow:hidden;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+html.fx .mfx-beam::before{content:"";position:absolute;width:200%;aspect-ratio:1;top:50%;left:50%;
+  background:conic-gradient(from 0deg,transparent 0 300deg,#57C46B 330deg,#FF7700 355deg,transparent 360deg);transform:translate(-50%,-50%) rotate(0);animation:mfx-spin 6s linear infinite}
+@keyframes mfx-spin{to{transform:translate(-50%,-50%) rotate(1turn)}}
+
+/* shimmer login button (pseudo-elements only, so the page can change the button text freely) */
+html.fx #login-btn.mfx-btn{position:relative;isolation:isolate;overflow:hidden;background:#1a1d12!important;box-shadow:inset 0 -8px 12px rgba(255,255,255,.08)}
+html.fx #login-btn.mfx-btn::before{content:"";position:absolute;z-index:-1;width:300%;aspect-ratio:1;top:50%;left:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 290deg,#fff 340deg,transparent 360deg);filter:blur(2px);transform:translate(-50%,-50%) rotate(0);animation:mfx-spin 3s linear infinite}
+html.fx #login-btn.mfx-btn::after{content:"";position:absolute;z-index:-1;inset:2px;border-radius:14px;pointer-events:none;background:linear-gradient(180deg,#FF8A24,#E86A00)}
+html.fx #login-btn.mfx-btn:hover::after{background:linear-gradient(180deg,#FF7A10,#D86200)}
+html.fx #login-btn.mfx-btn:disabled::before{animation-play-state:paused}
+
+/* number ticker: drawn in a pseudo-element so the page's own badge text is never touched */
+html.fx .mfx-count{color:transparent!important}
+html.fx .mfx-count::before{content:counter(mfxn);counter-reset:mfxn var(--mfxn,0);position:absolute;inset:0;display:grid;place-items:center;color:var(--mfxc,#fff)}
+
+@media (prefers-reduced-motion:reduce){html.fx *,html.fx *::before,html.fx *::after{animation:none!important;transition:none!important}}

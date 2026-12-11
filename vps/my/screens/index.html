@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>الشاشات</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: header; the wall (three screens edge to edge) always on top as a live preview; tabs below like a remote. */
+  :root {
+    --ink: #16190F; --paper: #F4F6EE; --surface: #FFFFFF; --sunk: #E9EDE1;
+    --orange: #FF7700; --leaf: #3E8E41; --leaf-soft: #DDEBD3; --bezel: #111512;
+    --muted: #5C6352; --line: rgba(22,25,15,.12); --danger: #B3261E; --warn: #9a5b00;
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+    padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px)); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 8px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding-block: 16px 56px; display: grid; gap: 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+  .mark { width: 46px; height: 46px; border-radius: 14px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--orange); overflow: hidden; }
+  .mark img { width: 80%; }
+  h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1.05; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+  h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
+  h3 { margin: 0; font-size: 1rem; }
+  .pill { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; font-size: .88rem; font-weight: 600; color: inherit; text-decoration: none; display: inline-block; }
+  .btn { background: var(--orange); color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 12px; text-decoration: none; display: inline-block; }
+  .btn.dark { background: var(--ink); }
+  .btn:disabled { opacity: .55; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+  .quiet { color: var(--muted); font-size: .85rem; margin: 0; }
+  .gate { min-height: 60vh; display: grid; place-items: center; text-align: center; }
+
+  /* the wall */
+  .wallwrap { display: grid; gap: 8px; }
+  .wall { display: flex; gap: 4px; direction: ltr; background: var(--bezel); padding: 5px; border-radius: 8px; }
+  .wall.tall { width: 100%; max-width: 520px; margin-inline: auto; box-sizing: border-box; }
+  .wall.tall .scr { aspect-ratio: 9 / 16; }
+  .scr { flex: 1; min-width: 0; position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; border-radius: 2px; }
+  .scr .lyr { position: absolute; inset: 0; opacity: 0; transition: opacity .6s linear; z-index: 1; }
+  .scr .lyr.on { opacity: 1; }
+  .scr .lyr img, .scr .lyr video, .scr .lyr canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scr .idle { position: absolute; inset: 0; display: grid; place-items: center; background: #0f2017; }
+  .scr .idle img { width: 22%; opacity: .85; }
+  .scr .lab { position: absolute; bottom: 3px; left: 5px; z-index: 2; font-size: 10px; font-weight: 600; color: #fff; background: rgba(0,0,0,.45); border-radius: 6px; padding: 0 6px; direction: rtl; display: flex; gap: 4px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #888; display: inline-block; }
+  .dot.ok { background: #4ade80; } .dot.bad { background: #f87171; }
+  .nowline { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .86rem; color: var(--muted); }
+  .nowline b { color: var(--ink); }
+
+  .tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; position: sticky; top: 6px; z-index: 5; }
+  .tabs button { flex: 1; padding: 9px 6px; border-radius: 10px; font-weight: 700; font-size: .9rem; white-space: nowrap; position: relative; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  .badge { background: var(--orange); color: #fff; border-radius: 999px; font-size: .7rem; padding: 0 6px; margin-inline-start: 4px; }
+
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; background: var(--sunk); border-radius: 14px; padding: 4px; }
+  .seg button { flex: 1 1 140px; padding: 10px 8px; border-radius: 10px; font-weight: 700; font-size: .88rem; }
+  .seg button[aria-pressed="true"] { background: var(--leaf); color: #fff; }
+  .seg button small { display: block; font-weight: 500; font-size: .74rem; opacity: .8; }
+
+  .devs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .dev { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 6px; background: var(--paper); }
+  .dev .u { direction: ltr; text-align: left; font-size: .82rem; background: var(--surface); border-radius: 8px; padding: 6px 8px; word-break: break-all; font-weight: 600; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sp { flex: 1; }
+  .warnbox { background: rgba(255,119,0,.1); border-radius: 12px; padding: 10px 12px; font-size: .85rem; }
+  ol.steps { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: .88rem; }
+
+  .list { display: grid; gap: 8px; }
+  .it { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px; }
+  .it.off { opacity: .55; }
+  .it.now { box-shadow: 0 0 0 2px var(--leaf); }
+  .th { display: flex; gap: 1px; direction: ltr; background: var(--bezel); border-radius: 6px; padding: 2px; aspect-ratio: 48 / 9; overflow: hidden; }
+  .th.one { aspect-ratio: 16 / 9; }
+  .th > * { flex: 1; min-width: 0; background: #0f2017 center / cover no-repeat; }
+  .th .an { display: grid; place-items: center; color: #8ee0a6; font-size: .62rem; font-weight: 700; background: linear-gradient(90deg, #123b25, #1f6b3d); }
+  .it h3 { font-size: .95rem; line-height: 1.3; }
+  .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+  .tag { background: var(--sunk); border-radius: 8px; padding: 1px 8px; font-size: .74rem; font-weight: 600; }
+  .tag.g { background: var(--leaf-soft); color: #23552a; } .tag.o { background: rgba(255,119,0,.15); color: var(--warn); } .tag.r { background: #f6d5d2; color: var(--danger); }
+  .acts { display: flex; flex-direction: column; gap: 4px; }
+  .ib { border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px; font-size: .82rem; font-weight: 600; background: var(--surface); }
+  a.ib { color: inherit; text-decoration: none; display: inline-block; }
+  .ib.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .arrows { display: flex; gap: 4px; }
+  .arrows .ib { padding: 2px 8px; }
+  .empty { text-align: center; padding: 24px 12px; }
+
+  .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .lib.wide { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .mc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: grid; text-align: start; padding: 0; }
+  .mc .cap { padding: 6px 8px; display: grid; gap: 2px; font-size: .8rem; }
+  .mc .cap b { font-size: .84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mc[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--orange); }
+  .ups { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+  .up { border: 1.5px dashed var(--orange); border-radius: 14px; padding: 12px; font-weight: 700; color: var(--ink); background: rgba(255,119,0,.05); text-align: start; display: grid; gap: 2px; }
+  .up small { font-weight: 500; color: var(--muted); font-size: .78rem; }
+
+  dialog { border: 0; border-radius: 22px; padding: 0; width: min(720px, calc(100vw - 20px)); max-height: calc(100vh - 24px); background: var(--surface); color: var(--ink); }
+  dialog::backdrop { background: rgba(22,25,15,.55); }
+  .dlg { padding: 16px; display: grid; gap: 14px; }
+  .dh { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .x { font-size: 1.5rem; line-height: 1; padding: 4px 8px; }
+  .f { display: grid; gap: 4px; }
+  .f > label, .lbl { font-size: .82rem; font-weight: 700; color: var(--muted); }
+  .f input, .f select, .f textarea { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--paper); width: 100%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .days { display: flex; gap: 4px; flex-wrap: wrap; }
+  .days button, .chip { border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: .82rem; font-weight: 600; background: var(--surface); }
+  .days button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .pick { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: var(--paper); }
+  .pick .lib { max-height: 290px; overflow: auto; }
+  .chk { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: .9rem; }
+  .chk input { width: 20px; height: 20px; accent-color: var(--orange); }
+  .err { color: var(--danger); font-weight: 600; font-size: .88rem; margin: 0; }
+  .df { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--surface); padding-top: 8px; }
+  .df .r { display: flex; gap: 8px; }
+  .del { color: var(--danger); font-weight: 700; padding: 10px 6px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 12px; font-weight: 600; z-index: 50; max-width: calc(100vw - 32px); text-align: center; }
+  .toast.bad { background: var(--danger); }
+  .busy { position: fixed; inset: 0; background: rgba(22,25,15,.55); display: grid; place-items: center; z-index: 60; }
+  .busy div { background: var(--surface); border-radius: 16px; padding: 18px 22px; font-weight: 700; max-width: 320px; text-align: center; }
+  /* guide: numbered steps with small drawings of what the person will see */
+  .guide { display: grid; gap: 14px; }
+  .gs { display: grid; grid-template-columns: 1fr 260px; gap: 14px; align-items: center; }
+  .gs ol, .gs ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 5px; font-size: .92rem; }
+  .gs .note { background: var(--leaf-soft); border-radius: 12px; padding: 8px 12px; font-size: .85rem; margin-top: 8px; }
+  .gs .warn { background: rgba(255,119,0,.12); border-radius: 12px; padding: 8px 12px; font-size: .85rem; margin-top: 8px; }
+  .code { direction: ltr; unicode-bidi: isolate; font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--sunk); border-radius: 6px; padding: 1px 6px; font-weight: 700; word-break: break-all; }
+  .tvm { background: var(--bezel); border-radius: 10px; padding: 6px; }
+  .tvm .in { aspect-ratio: 16 / 9; border-radius: 4px; display: grid; place-items: center; text-align: center; color: #fff; overflow: hidden; position: relative; font-size: 11px; line-height: 1.35; }
+  .tvm .stand { width: 34%; height: 6px; margin: 4px auto 0; background: var(--bezel); border-radius: 0 0 6px 6px; }
+  .tvm .big { font: 700 30px/1 'Readex Pro', sans-serif; letter-spacing: 6px; color: #8ee0a6; direction: ltr; }
+  .phm { width: 150px; margin: 0 auto; background: var(--bezel); border-radius: 22px; padding: 8px; }
+  .phm .in { background: var(--paper); border-radius: 15px; padding: 10px 8px; display: grid; gap: 6px; font-size: 10px; color: var(--ink); min-height: 200px; align-content: start; }
+  .phm .bt { background: var(--orange); color: #fff; border-radius: 7px; padding: 4px; text-align: center; font-weight: 700; }
+  .phm .fld { border: 1px solid var(--line); border-radius: 6px; padding: 3px; text-align: center; letter-spacing: 3px; font-weight: 700; background: #fff; direction: ltr; }
+  .phm .chips { display: flex; gap: 3px; flex-wrap: wrap; } .phm .chips span { border: 1px solid var(--line); border-radius: 99px; padding: 1px 5px; }
+  .phm .chips span.on { background: var(--ink); color: var(--paper); }
+  .remote { display: flex; justify-content: center; gap: 6px; align-items: center; font-size: 12px; }
+  .remote b { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 16px; }
+  .gtoc { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gtoc a { border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: .82rem; font-weight: 600; color: inherit; text-decoration: none; background: var(--surface); }
+  .tabs { overflow-x: auto; }
+  @media (max-width: 600px) {
+    .gs { grid-template-columns: 1fr; }
+    .two { grid-template-columns: 1fr; }
+    .it { grid-template-columns: 76px 1fr; }
+    .it .acts { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
+    h1 { font-size: 1.45rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/screens/" title="الشاشات">
+      <div class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></div>
+      <div><h1>الشاشات</h1><p id="sub">التحكم في شاشات الفرع من الموبايل</p></div>
+    </a>
+    <a class="pill" href="/my/">البوابة</a>
+  </header>
+  <main id="view"><div class="gate"><p class="quiet">جاري التحميل…</p></div></main>
+</div>
+<dialog id="dlg"><form class="dlg" id="form" method="dialog" novalidate></form></dialog>
+<div class="toast" id="toast" hidden></div>
+<div class="busy" id="busy" hidden><div id="busyt">جاري الرفع…</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="engine.js?v=6"></script>
+<script src="player.js?v=4"></script>
+<script>
+(function () {
+  // v2: pairing, "who am I", remote restart
+  var SB = 'https://kuvccaqlyyskuvwoykbs.supabase.co';
+  var sb = window.supabase.createClient(SB, 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var E = window.LcScreens;
+  var $ = function (id) { return document.getElementById(id); };
+  var V = $('view');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var POSN = function (i, n) { return i === 1 ? 'يسار' : i === n ? 'يمين' : 'النص'; };
+  var MODES = [['schedule', 'بالجدول', 'العريض والمنفصل بالترتيب'], ['wide', 'التلاتة كشاشة واحدة', 'العريض بس'], ['split', 'كل شاشة لوحدها', 'المنفصل بس']];
+  var MAXB = 50 * 1024 * 1024;
+  var S = { tab: 'live', walls: [], wall: null, devs: [], media: [], slides: [], off: 0, edit: null, players: [] };
+
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3600); }
+  function busy(m) { $('busy').hidden = !m; if (m) $('busyt').textContent = m; }
+  function now() { return Date.now() + S.off; }
+  function url(p) { return E.mediaUrl(SB, p); }
+  function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
+  function n() { return S.wall ? S.wall.screens : 3; }
+  function tall() { var st = S.wall && S.wall.settings; return !!(st && st.orient === 'portrait'); }
+  function maxN() { return S.walls.reduce(function (a, w) { return Math.max(a, w.screens || 1); }, 1); }
+  function mediaById(id) { return S.media.filter(function (m) { return m.id === id; })[0]; }
+  function kwDate(ms) { return E.kw(ms).date; }
+
+  /* ---------- data ---------- */
+  async function load() {
+    var w = await sb.from('screen_walls').select('*').order('created_at');
+    if (w.error) throw w.error;
+    S.walls = w.data || [];
+    if (!S.wall || !S.walls.some(function (x) { return x.id === S.wall.id; })) S.wall = S.walls[0] || null;
+    else S.wall = S.walls.filter(function (x) { return x.id === S.wall.id; })[0];
+    if (!S.wall) return;
+    var r = await Promise.all([
+      sb.from('screen_devices').select('*').eq('wall_id', S.wall.id).order('position'),
+      sb.from('screen_media').select('*').order('created_at', { ascending: false }),
+      sb.from('screen_slides').select('*').order('sort').order('created_at')
+    ]);
+    r.forEach(function (x) { if (x.error) throw x.error; });
+    S.devs = r[0].data; S.media = r[1].data; S.slides = r[2].data;
+  }
+  async function refreshDevs() {
+    if (!S.wall) return;
+    var r = await sb.from('screen_devices').select('*').eq('wall_id', S.wall.id).order('position');
+    if (!r.error) { S.devs = r.data; if (S.tab === 'live') paintDevs(); paintLabels(); }
+  }
+  // same shape as the feed the screens get, so the preview runs the same engine
+  function feed(pos) {
+    var media = {};
+    S.media.forEach(function (m) { media[m.id] = { k: m.kind, l: m.layout, p: m.paths, d: m.duration_ms, f: m.fit }; });
+    return {
+      pos: pos, media: media,
+      wall: { mode: S.wall.mode, screens: S.wall.screens, rev: new Date(S.wall.rev_at).getTime() },
+      slides: S.slides.filter(function (s) { return s.active && here(s); }).map(function (s) {
+        return { id: s.id, title: s.title, kind: s.kind, content: s.content, dur: s.duration_s, promo: s.is_promo, df: s.date_from, dt: s.date_to,
+          days: s.days, tf: s.time_from ? s.time_from.slice(0, 5) : null, tt: s.time_to ? s.time_to.slice(0, 5) : null };
+      })
+    };
+  }
+
+  // does this slide show in the branch being viewed? (walls empty = every branch)
+  function here(s) { return !s.walls || !s.walls.length || s.walls.indexOf(S.wall.id) >= 0; }
+  function wallName(id) { var w = S.walls.filter(function (x) { return x.id === id; })[0]; return w ? w.name : '؟'; }
+  function targetsText(s) { return !s.walls || !s.walls.length ? 'كل الفروع' : s.walls.map(wallName).join('، '); }
+
+  /* ---------- summaries ---------- */
+  function schedText(s) {
+    var p = [];
+    if (s.time_from && s.time_to && s.time_from !== s.time_to) p.push('من ' + s.time_from.slice(0, 5) + ' لين ' + s.time_to.slice(0, 5));
+    else p.push('طول اليوم');
+    if (s.days && s.days.length && s.days.length < 7) p.push(s.days.map(function (d) { return DAYS[d]; }).join('، '));
+    if (s.date_from || s.date_to) p.push((s.date_from ? 'من ' + s.date_from : '') + (s.date_to ? ' لين ' + s.date_to : ''));
+    return p.join(' · ');
+  }
+  function promoState(s) {
+    var t = kwDate(now());
+    if (s.date_to && s.date_to < t) return ['انتهى', 'r'];
+    if (s.date_from && s.date_from > t) return ['يبدأ ' + s.date_from, 'o'];
+    return ['شغّال الحين', 'g'];
+  }
+  function slideLen(s) {
+    var f = feed(1), x = f.slides.filter(function (y) { return y.id === s.id; })[0] || { kind: s.kind, content: s.content, dur: s.duration_s };
+    return Math.round(E.slideMs(f, x) / 1000);
+  }
+  function thumbHtml(s) {
+    var c = s.content || {}, cells = [];
+    if (s.kind === 'wide') {
+      if (c.t === 'anim') return '<div class="th"><div class="an">' + (c.tpl === 'ticker' ? 'نص متحرك' : 'حركة العربية') + '</div></div>';
+      var m = mediaById(c.media);
+      if (!m) return '<div class="th"><div class="an">ناقص</div></div>';
+      if (m.kind === 'image') cells = m.paths.map(function (p) { return url(p); });
+      else return '<div class="th"><div style="background-image:url(\'' + esc(url(m.thumb || '')) + '\')"></div></div>';
+    } else {
+      for (var i = 0; i < n(); i++) {
+        var pp = c.parts && c.parts[i], mm = pp && mediaById(pp.media);
+        cells.push(pp && pp.menu ? 'menu:' + (pp.menu.title || 'منيو') : mm ? url(mm.kind === 'image' ? mm.paths[0] : (mm.thumb || '')) : '');
+      }
+    }
+    return '<div class="th">' + cells.map(function (u) {
+      if (u.indexOf('menu:') === 0) return '<div class="an">' + esc(u.slice(5)) + '</div>';
+      return '<div' + (u ? ' style="background-image:url(\'' + esc(u) + '\')"' : '') + '></div>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    if (!S.wall) { V.innerHTML = '<div class="box"><p>ما في شاشات مسجلة.</p></div>'; return; }
+    $('sub').textContent = S.wall.name + ' · ' + n() + ' شاشات';
+    var promos = S.slides.filter(function (s) { return s.is_promo && promoState(s)[1] !== 'r' && s.active; }).length;
+    var down = S.devs.filter(function (d) { return !online(d); }).length;
+    V.innerHTML =
+      '<div class="row"><span class="lbl">الفرع:</span>' + S.walls.map(function (w) { return '<button class="chip" type="button" data-wall="' + w.id + '" aria-pressed="' + (w.id === S.wall.id) + '">' + esc(w.name) + ' <span class="num">(' + w.screens + ')</span></button>'; }).join('') +
+        '<button class="chip" type="button" id="addwall">＋ فرع</button></div>' + (S.addWall ? addWallHtml() : '') +
+      '<section class="wallwrap"><div class="wall' + (tall() ? ' tall' : '') + '" id="wall">' + S.devs.map(function (d) {
+        return '<div class="scr" data-pos="' + d.position + '"><div class="idle"><img src="https://locarbkw.com/images/lor.png" alt=""></div><span class="lab"><span class="dot"></span>' + d.position + ' · ' + POSN(d.position, n()) + '</span></div>';
+      }).join('') + '</div><div class="nowline"><span id="nowt">—</span><span id="nowl"></span></div></section>' +
+      '<div class="tabs" role="tablist">' + [['live', 'التحكم', down ? down : 0], ['prog', 'البرنامج', 0], ['promo', 'العروض', promos], ['lib', 'المكتبة', 0], ['guide', 'الدليل', 0]].map(function (t) {
+        return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + (t[2] ? '<span class="badge num">' + t[2] + '</span>' : '') + '</button>';
+      }).join('') + '</div><section id="pane"></section>';
+    mountPlayers(); paintLabels(); paintPane();
+  }
+  function paintPane() {
+    var P = $('pane');
+    if (S.tab === 'live') P.innerHTML = liveHtml();
+    else if (S.tab === 'prog') P.innerHTML = listHtml(false);
+    else if (S.tab === 'promo') P.innerHTML = listHtml(true);
+    else if (S.tab === 'guide') P.innerHTML = guideHtml();
+    else P.innerHTML = libHtml();
+    if (S.tab === 'live') paintDevs();
+  }
+  function online(d) { return d.last_seen && Date.now() - new Date(d.last_seen).getTime() < 75000; }
+  function ago(ts) {
+    if (!ts) return 'ما اشتغلت للحين';
+    var m = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
+    return m < 1 ? 'الحين' : m < 60 ? 'قبل ' + m + ' دقيقة' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' ساعة' : 'قبل ' + Math.round(m / 1440) + ' يوم';
+  }
+  function tvUrl(d) { return 'locarbkw.com/my/screens/tv/?k=' + d.key; }
+
+  function liveHtml() {
+    return '<div class="box"><h2>طريقة العرض</h2><div class="seg" id="modes">' + MODES.map(function (m) {
+        return '<button type="button" data-mode="' + m[0] + '" aria-pressed="' + (S.wall.mode === m[0]) + '">' + m[1] + '<small>' + m[2] + '</small></button>';
+      }).join('') + '</div><p class="quiet">أي تغيير يوصل للتلات شاشات مع بعض خلال ٣٥ ثانية تقريباً، علشان يتبدلوا في نفس اللحظة.</p></div>' +
+      '<div class="box"><h2>اتجاه الشاشات</h2><div class="seg">' +
+        '<button type="button" data-or="landscape" aria-pressed="' + !tall() + '">بالعرض<small>الوضع العادي</small></button>' +
+        '<button type="button" data-or="portrait" aria-pressed="' + tall() + '">بالطول<small>الشاشات واقفة جنب بعض</small></button></div>' +
+      (tall() ? '<p class="quiet" style="margin-top:8px">لو الصورة طلعت مقلوبة على الشاشات، غيّر اتجاه اللفة:</p><div class="days">' +
+        '<button type="button" data-rot="90" aria-pressed="' + (S.wall.settings.rot !== 270) + '">لفّة يمين ↻</button>' +
+        '<button type="button" data-rot="270" aria-pressed="' + (S.wall.settings.rot === 270) + '">لفّة يسار ↺</button></div>' : '') +
+      '<p class="quiet">ركّب الشاشات واقفة واختار "بالطول"؛ الصفحة تلف الصورة لحالها. الصور العريضة الجديدة تتقطع على مقاس الطول.</p></div>' +
+      '<div class="box"><div class="row"><h2>حالة الشاشات</h2><span class="sp"></span><button class="ib dark" type="button" id="who">مين أنا؟</button><button class="ib" type="button" id="rf">تحديث</button></div>' +
+      '<p class="quiet">"مين أنا؟" يطلّع رقم كبير على كل شاشة لمدة ١٠ ثواني، علشان تعرف كل وحدة وين.</p><div class="devs" id="devs"></div></div>' +
+      '<div class="box" id="pairbox"><h2>ربط شاشة</h2><p class="quiet">الشاشة الجديدة تطلّع رقم من ٤ أرقام. اكتبه هني واختار رقمها.</p>' +
+      '<div class="row"><input id="pc" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="رقم الربط" style="width:110px;font-size:1.4rem;letter-spacing:.3em;text-align:center;direction:ltr;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper)">' +
+      '<div class="days" id="pp">' + S.devs.map(function (d) { return '<button type="button" data-pp="' + d.id + '" aria-pressed="false">الشاشة ' + d.position + ' (' + POSN(d.position, n()) + ')</button>'; }).join('') + '</div>' +
+      '<button class="btn" type="button" id="pgo">اربط</button></div><p class="err" id="perr"></p></div>' +
+      '<details class="box"><summary><b>طريقة تركيب الشاشة (مرة وحدة لكل شاشة)</b></summary>' +
+      '<p><b>شاشة أندرويد / Google TV (مثل سكاي وورث):</b></p>' +
+      '<ol class="steps"><li>من Google Play نزّل تطبيق <b>Downloader</b> (مجاني).</li>' +
+      '<li>افتحه واكتب: <b dir="ltr">locarbkw.com/tv</b> ونزّل تطبيق <b>LoCarb Screens</b> وثبّته (لو طلب السماح بالتثبيت، وافق).</li>' +
+      '<li>افتح LoCarb Screens، يطلع رقم ربط. اكتبه فوق في "ربط شاشة" واختار رقمها.</li>' +
+      '<li>من هني ورايح يفتح لحاله كل ما تشتغل الشاشة.</li></ol>' +
+      '<p><b>شاشة سامسونج تجارية (QM55C):</b></p>' +
+      '<ol class="steps"><li>من الريموت: <b>Home</b> ← <b>URL Launcher Settings</b> ← <b>Install Web App</b>، واكتب: <b dir="ltr">locarbkw.com/my/screens/tv/</b></li>' +
+      '<li>من <b>Settings ← System ← Play via</b> اختار <b>URL Launcher</b>، وطفّي <b>Auto Source Switching</b>.</li>' +
+      '<li>يطلع رقم ربط على الشاشة، اربطه من فوق.</li></ol>' +
+      '<p class="quiet">الشاشة 1 هي اللي على اليسار وانت واقف قدامهم، و2 النص، و3 اليمين. لو النت فصل، الشاشة تكمل باللي محفوظ عندها.</p></details>';
+  }
+  function paintDevs() {
+    var box = $('devs'); if (!box) return;
+    box.innerHTML = S.devs.map(function (d) {
+      var i = d.info || {}, ok = online(d), e = (i.errs || []).slice(-2);
+      return '<div class="dev"><div class="row"><span class="dot ' + (ok ? 'ok' : d.last_seen ? 'bad' : '') + '"></span><b>الشاشة ' + d.position + ' (' + POSN(d.position, n()) + ')</b><span class="sp"></span><span class="quiet">' + (ok ? 'شغالة' : ago(d.last_seen)) + '</span></div>' +
+        '<div class="u">' + esc(tvUrl(d)) + '</div>' +
+        (d.last_seen ? '<p class="quiet num">ملفات محفوظة فيها: ' + (i.saved || 0) + (i.up != null ? ' · شغالة من ' + (i.up >= 60 ? Math.round(i.up / 60) + ' ساعة' : i.up + ' دقيقة') : '') + '</p>' : '') +
+        (e.length && ok ? '<p class="quiet" style="color:var(--warn)">ملاحظة: ' + esc(e.join(' · ')) + '</p>' : '') +
+        (i.ua && i.ua.indexOf('LoCarbTV/') >= 0 ? '<p class="quiet">شغالة بتطبيق LoCarb Screens ' + esc((i.ua.match(/LoCarbTV\/([\d.]+)/) || [])[1] || '') + '</p>' : '') +
+        '<div class="row"><button class="ib" type="button" data-reload="' + d.id + '">إعادة تشغيل</button><button class="ib" type="button" data-copy="' + d.position + '">نسخ الرابط</button><a class="ib" target="_blank" rel="noopener" href="/my/screens/tv/?k=' + esc(d.key) + '">جرّبها هني</a></div></div>';
+    }).join('');
+  }
+  function paintLabels() {
+    document.querySelectorAll('.scr').forEach(function (el) {
+      var d = S.devs.filter(function (x) { return String(x.position) === el.dataset.pos; })[0];
+      var dot = el.querySelector('.dot'); if (dot && d) dot.className = 'dot ' + (online(d) ? 'ok' : d.last_seen ? 'bad' : '');
+    });
+  }
+
+  function listHtml(promo) {
+    var L = S.slides.filter(function (s) { return !!s.is_promo === promo; });
+    L = L.filter(here).concat(L.filter(function (s) { return !here(s); })); // this branch first, others after
+    var cur = S.wall && E.current(feed(1), now()), curId = cur && cur.slide.id;
+    var head = '<div class="row" style="margin-bottom:10px"><div><h2>' + (promo ? 'العروض' : 'البرنامج') + '</h2><p class="quiet">' +
+      (promo ? 'كل عرض يطلع من تاريخ البداية لين تاريخ النهاية، وبعدها يختفي لحاله.' : 'الشرائح تدور بهالترتيب. حدد لكل وحدة ساعاتها (فطور، غدا، عشا…) والأيام.') +
+      '</p></div><span class="sp"></span><button class="btn" type="button" data-add="' + (promo ? 1 : 0) + '">＋ ' + (promo ? 'عرض جديد' : 'شريحة جديدة') + '</button></div>';
+    if (!L.length) return head + '<div class="box empty"><p class="quiet">' + (promo ? 'ما في عروض للحين.' : 'ما في شرائح للحين. ابدأ بشريحة جديدة.') + '</p></div>';
+    return head + '<div class="list">' + L.map(function (s, i) {
+      var ps = promo ? promoState(s) : null;
+      return '<article class="it' + (s.active ? '' : ' off') + (s.id === curId ? ' now' : '') + '">' + thumbHtml(s) +
+        '<div><h3>' + esc(s.title || 'بدون اسم') + '</h3><div class="meta">' +
+        '<span class="tag ' + (s.kind === 'wide' ? 'g' : '') + '">' + (s.kind === 'wide' ? 'التلاتة كشاشة وحدة' : 'كل شاشة لوحدها') + '</span>' +
+        '<span class="tag num">' + slideLen(s) + ' ث</span>' + (ps ? '<span class="tag ' + ps[1] + '">' + ps[0] + '</span>' : '') +
+        '<span class="tag ' + (here(s) ? 'o' : '') + '">📍 ' + esc(targetsText(s)) + '</span>' + (here(s) ? '' : '<span class="tag r">مو في ' + esc(S.wall.name) + '</span>') +
+        (s.id === curId ? '<span class="tag g">على الشاشات الحين</span>' : '') + (s.active ? '' : '<span class="tag r">موقّفة</span>') +
+        '</div><p class="quiet" style="margin-top:3px">' + esc(schedText(s)) + '</p></div>' +
+        '<div class="acts"><button class="ib dark" type="button" data-edit="' + s.id + '">تعديل</button>' +
+        '<button class="ib" type="button" data-toggle="' + s.id + '">' + (s.active ? 'وقّف' : 'شغّل') + '</button>' +
+        '<div class="arrows"><button class="ib" type="button" data-move="' + s.id + '" data-d="-1" aria-label="لفوق"' + (i ? '' : ' disabled') + '>↑</button><button class="ib" type="button" data-move="' + s.id + '" data-d="1" aria-label="لتحت"' + (i < L.length - 1 ? '' : ' disabled') + '>↓</button></div></div></article>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- guide: how to set up and use the screens (for anyone who opens this page) ---------- */
+  function tv(inner, bg) { return '<div class="tvm"><div class="in" style="background:' + (bg || '#0f2017') + '">' + inner + '</div></div><div class="stand"></div>'; }
+  function guideHtml() {
+    var sec = function (id, title, body, pic) { return '<section class="box" id="g-' + id + '"><h2>' + title + '</h2><div class="gs"><div>' + body + '</div><div>' + (pic || '') + '</div></div></section>'; };
+    var links = S.devs.map(function (d) { return '<li>الشاشة ' + d.position + ' (' + POSN(d.position, n()) + '): <span class="code">https://' + esc(tvUrl(d)) + '</span></li>'; }).join('');
+    return '<div class="guide">' +
+      '<div class="box"><h2>دليل الشاشات</h2><p class="quiet">كل اللي تحتاجه علشان تركّب شاشة جديدة، أو تصلّح شاشة، أو تغيّر اللي يطلع عليها. اقرأ الخطوات بالترتيب.</p>' +
+      '<div class="gtoc"><a href="#g-app">١. تنزيل التطبيق</a><a href="#g-pair">٢. ربط الشاشة</a><a href="#g-who">٣. التأكد من الترتيب</a><a href="#g-auto">٤. الفتح التلقائي</a><a href="#g-settings">٥. الإعدادات المخفية</a><a href="#g-manual">٦. الروابط اليدوية</a><a href="#g-samsung">٧. شاشة سامسونج</a><a href="#g-content">٨. تغيير المحتوى</a><a href="#g-fix">٩. مشاكل وحلول</a></div></div>' +
+
+      sec('app', '١. تنزيل تطبيق LoCarb Screens على التلفزيون',
+        '<p class="quiet">لأي تلفزيون أندرويد أو Google TV (مثل سكاي وورث). التطبيق مو موجود في Google Play، ينزل من موقعنا.</p>' +
+        '<ol><li>من <b>Google Play</b> في التلفزيون نزّل تطبيق <b>Downloader</b> (مجاني، أيقونته برتقالي).</li>' +
+        '<li>افتح Downloader واكتب في الخانة: <span class="code">locarbkw.com/tv</span> ودوس <b>Go</b>.</li>' +
+        '<li>تطلع صفحة لوكارب، دوس <b>تنزيل التطبيق</b> وبعدين <b>Install</b>.</li>' +
+        '<li>لو طلب السماح لـ Downloader بتثبيت التطبيقات: دوس <b>Settings</b> وفعّل السماح، وارجع كمّل.</li>' +
+        '<li>بعد التثبيت دوس <b>Open</b>. (تقدر تمسح ملف التنزيل لما يسأل.)</li></ol>',
+        tv('<div><div style="background:#fff;color:#16190F;border-radius:6px;padding:6px 10px;display:inline-block;direction:ltr;font-weight:700">locarbkw.com/tv</div><div style="margin-top:8px;background:#FF7700;border-radius:6px;padding:4px 12px;display:inline-block;font-weight:700">Go</div><div style="margin-top:6px;opacity:.7">Downloader</div></div>', '#2b2b2b')) +
+
+      sec('pair', '٢. ربط الشاشة (أول مرة بس)',
+        '<ol><li>أول ما يفتح التطبيق يطلع على الشاشة <b>رقم ربط من ٤ أرقام</b>.</li>' +
+        '<li>من موبايلك افتح البوابة ← <b>الشاشات</b> ← تبويب <b>التحكم</b> ← قسم <b>ربط شاشة</b>.</li>' +
+        '<li>اكتب الرقم، واختار رقم الشاشة (١ يسار، ٢ النص، ٣ يمين وانت واقف قدامهم)، ودوس <b>اربط</b>.</li>' +
+        '<li>خلال ثواني الشاشة تشتغل لحالها. ما تحتاج تكتب أي رابط.</li></ol>' +
+        '<div class="note">الرقم صالح ٣٠ دقيقة، وبعدها يطلع رقم جديد لحاله. لو بدّلت تلفزيون، اربط الجديد بنفس رقم الشاشة القديمة.</div>',
+        tv('<div><div style="font-weight:700;margin-bottom:4px">ربط الشاشة</div><div class="big">7524</div><div style="opacity:.75;margin-top:4px">البوابة ← الشاشات ← ربط شاشة</div></div>') +
+        '<div style="height:10px"></div><div class="phm"><div class="in"><b>ربط شاشة</b><div class="fld">7524</div><div class="chips"><span class="on">الشاشة 1</span><span>الشاشة 2</span><span>الشاشة 3</span></div><div class="bt">اربط</div></div></div>') +
+
+      sec('who', '٣. التأكد إن كل شاشة في مكانها',
+        '<ol><li>من تبويب <b>التحكم</b> دوس <b>مين أنا؟</b>.</li><li>خلال ١٥ ثانية يطلع على كل شاشة رقم كبير برتقالي لمدة ١٠ ثواني.</li>' +
+        '<li>لازم يكون <b>1</b> على اليسار، <b>2</b> في النص، <b>3</b> على اليمين. لو مو مرتبين، اربط الشاشة الغلط من جديد بالرقم الصح.</li></ol>',
+        tv('<div style="font:700 54px/1 Readex Pro,sans-serif">1<div style="font-size:12px;font-weight:600;margin-top:4px">يسار</div></div>', '#FF7700')) +
+
+      sec('auto', '٤. الفتح التلقائي لما ينشغل التلفزيون',
+        '<p class="quiet">التطبيق يفتح لحاله بعد تشغيل التلفزيون أو رجوع الكهربا. بعض التلفزيونات الجديدة تحتاج إذن مرة وحدة:</p>' +
+        '<ol><li>افتح الإعدادات المخفية (الخطوة ٥).</li><li>دوس <b>السماح بالفتح التلقائي بعد تشغيل التلفزيون</b>، وفعّل <b>LoCarb Screens</b>.</li>' +
+        '<li>جرّب: طفّي التلفزيون من الريموت وشغّله. لازم تطلع الشاشة لحالها.</li></ol>' +
+        '<div class="warn">لو التلفزيون ما فيه هالخيار وما فتح لحاله، افتح التطبيق من القائمة الرئيسية مرة، أو كلّمنا.</div>') +
+
+      sec('settings', '٥. الإعدادات المخفية',
+        '<ol><li>وانت على الشاشة اضغط زر <b>الرجوع</b> في الريموت <b>٥ مرات ورا بعض</b> بسرعة (أو زر Menu لو موجود).</li>' +
+        '<li>اكتب الرقم السري: <span class="code">9597</span></li></ol>' +
+        '<p style="margin:8px 0 4px"><b>الموجود في الإعدادات:</b></p><ul>' +
+        '<li><b>الطريقة التلقائية وربط جديد:</b> يمسح الربط ويطلّع رقم ربط جديد.</li>' +
+        '<li><b>الطريقة اليدوية:</b> تكتب رابط الشاشة بنفسك (الخطوة ٦).</li>' +
+        '<li><b>إعادة تحميل الشاشة</b>، و<b>السماح بالفتح التلقائي</b>، و<b>إعدادات التلفزيون</b>.</li>' +
+        '<li><b>تغيير الرقم السري</b>، و<b>خروج من التطبيق</b>.</li></ul>' +
+        '<div class="note">باقي أزرار الريموت ما تسوي شي على الشاشة، علشان محد يسكّرها بالغلط.</div>',
+        '<div class="remote"><b>↩</b><b>↩</b><b>↩</b><b>↩</b><b>↩</b></div><p class="quiet" style="text-align:center;margin-top:8px">٥ مرات ← الرقم السري</p>') +
+
+      sec('manual', '٦. الروابط اليدوية (لو التطبيق خرب)',
+        '<p class="quiet">كل شاشة لها رابط ثابت يشتغل في أي متصفح أو أي تطبيق عرض (مثل Fully Kiosk) أو أي تلفزيون:</p><ul>' + links + '</ul>' +
+        '<div class="note">تقدر تنسخ الرابط من تبويب التحكم ← نسخ الرابط. ولو تبي تحطه داخل تطبيقنا: الإعدادات المخفية ← الطريقة اليدوية.</div>') +
+
+      sec('samsung', '٧. شاشة سامسونج التجارية (QM55C)',
+        '<ol><li>من ريموت الشاشة: <b>Home</b> ← <b>URL Launcher Settings</b> ← <b>Install Web App</b>.</li>' +
+        '<li>اكتب: <span class="code">https://locarbkw.com/my/screens/tv/</span> (أو رابط الشاشة اليدوي من الخطوة ٦) ودوس Done.</li>' +
+        '<li>من <b>Settings ← System ← Play via</b> اختار <b>URL Launcher</b>، وطفّي <b>Auto Source Switching</b>.</li>' +
+        '<li>لو استخدمت الرابط العام يطلع رقم ربط: اربطه مثل الخطوة ٢.</li></ol>') +
+
+      sec('content', '٨. تغيير اللي يطلع على الشاشات',
+        '<ul><li><b>المكتبة:</b> ارفع الصور والفيديوهات. صورة لشاشة وحدة 3840×2160، وصورة عريضة للتلاتة 11520×2160 (تتقسم لحالها). لو الشاشات بالطول: شاشة وحدة 2160×3840، والعريضة 6480×3840.</li>' +
+        '<li><b>الشاشات بالطول:</b> من التحكم ← اتجاه الشاشات ← بالطول. لو طلعت الصورة مقلوبة اختار اللفّة الثانية.</li>' +
+        '<li><b>البرنامج:</b> اعمل شرائح، ولكل شريحة ساعاتها وأيامها (مثلاً منيو الفطور من 6 لين 11).</li>' +
+        '<li><b>العروض:</b> عرض له تاريخ بداية ونهاية، ويختفي لحاله لما ينتهي.</li>' +
+        '<li><b>طريقة العرض</b> (تبويب التحكم): بالجدول، أو التلاتة كشاشة وحدة، أو كل شاشة لوحدها.</li>' +
+        '<li><b>الفروع:</b> فوق تختار الفرع، و"＋ فرع" يضيف فرع بعدد شاشاته. كل شريحة تختار لها "كل الفروع" أو فروع معينة (مثلاً عرض خاص لفرع واحد).</li>' +
+        '<li><b>منيو:</b> شريحة جديدة ← كل شاشة لوحدها ← زر "منيو" لكل شاشة، تختار الأصناف من منيو Foodics بالأسعار والسعرات.</li>' +
+        '<li>أي تغيير يوصل للشاشات خلال حوالي ٣٥ ثانية. فوق تشوف معاينة حية للتلات شاشات.</li></ul>') +
+
+      sec('fix', '٩. مشاكل وحلول',
+        '<ul><li><b>الشاشة تعرض اللوجو بس:</b> ما في شي مجدول هالساعة. شوف تبويب البرنامج والساعات.</li>' +
+        '<li><b>شاشة معلّقة أو قديمة:</b> تبويب التحكم ← <b>إعادة تشغيل</b> تحت الشاشة.</li>' +
+        '<li><b>النت فصل:</b> الشاشة تكمل باللي محفوظ عندها، وترجع تتحدث لحالها لما يرجع النت.</li>' +
+        '<li><b>الشاشة في حالة الشاشات حمرا:</b> يعني ما اتصلت من أكثر من دقيقة. تأكد إن التلفزيون شغال وفيه نت.</li>' +
+        '<li><b>التحديث الجديد ما يتثبت:</b> امسح تطبيق LoCarb Screens القديم من التلفزيون وثبّت الجديد، وبعدين اربطه من جديد.</li>' +
+        '<li><b>نسيت الرقم السري:</b> امسح التطبيق وثبّته من جديد، يرجع الرقم <span class="code">9597</span>.</li></ul>') +
+      '</div>';
+  }
+
+  function mediaCard(m, pickable, sel) {
+    var cells = m.kind === 'image' ? m.paths.map(url) : [url(m.thumb || '')];
+    var used = S.slides.some(function (s) { return JSON.stringify(s.content).indexOf(m.id) >= 0; });
+    return '<' + (pickable ? 'button type="button" data-pick="' + m.id + '" aria-pressed="' + (sel === m.id) + '"' : 'div') + ' class="mc">' +
+      '<div class="th' + (m.layout === 'single' ? ' one' : '') + '">' + cells.map(function (u) { return '<div' + (u ? ' style="background-image:url(\'' + esc(u) + '\')"' : '') + '></div>'; }).join('') + '</div>' +
+      '<div class="cap"><b>' + esc(m.title || 'بدون اسم') + '</b><span class="quiet num">' + (m.kind === 'video' ? '🎬 فيديو ' + Math.round((m.duration_ms || 0) / 1000) + ' ث' : '🖼 صورة') + (m.bytes ? ' · ' + (m.bytes / 1048576).toFixed(1) + ' م.ب' : '') + '</span>' +
+      (pickable || m.layout !== 'single' ? '' : '<div class="days" style="margin-top:2px"><button type="button" data-fit="' + m.id + '" data-v="contain" aria-pressed="' + (m.fit !== 'cover') + '">الصورة كاملة</button><button type="button" data-fit="' + m.id + '" data-v="cover" aria-pressed="' + (m.fit === 'cover') + '">ملء الشاشة</button></div>') +
+      (pickable ? '' : '<div class="row"><span class="quiet">' + (used ? 'مستخدمة' : 'مو مستخدمة') + '</span><span class="sp"></span>' + (used ? '' : '<button class="ib" type="button" data-delm="' + m.id + '">مسح</button>') + '</div>') +
+      '</div></' + (pickable ? 'button' : 'div') + '>';
+  }
+  function uploadsHtml(only) {
+    var U = [['single', 'صورة أو فيديو لشاشة وحدة', 'أي مقاس · تختار تطلع كاملة أو تملى الشاشة'], ['wide-img', 'صورة عريضة للتلاتة', (tall() ? '6480×3840' : '11520×2160') + ' · تتقطع ٣ أجزاء لحالها'], ['wide-vid', 'فيديو عريض للتلاتة', '٣ ملفات: يسار، نص، يمين · نفس المدة']];
+    return '<div class="ups">' + U.filter(function (u) { return !only || only.indexOf(u[0]) >= 0; }).map(function (u) {
+      return '<button class="up" type="button" data-up="' + u[0] + '">＋ ' + u[1] + '<small>' + u[2] + '</small></button>';
+    }).join('') + '</div><input type="file" id="fileIn" hidden>';
+  }
+  function libHtml() {
+    var W = S.media.filter(function (m) { return m.layout === 'wide'; }), O = S.media.filter(function (m) { return m.layout === 'single'; });
+    return '<div class="box"><h2>المكتبة</h2>' + uploadsHtml() +
+      '<p class="quiet">الفيديو لازم يكون MP4 وأصغر من 50 ميجا. الأفضل H.264 بدون صوت، 30 إطار.</p></div>' +
+      '<div class="box"><div class="row"><div><h3>منيو لوكارب (من Foodics)</h3><p class="quiet">' + (window.LcMenu ? Object.keys(LcMenu.items).length + ' صنف · آخر تحديث للأسعار ' + esc(LcMenu.synced || '') : 'جاري التحميل…') +
+      '. تستخدمه من "شريحة جديدة" ← كل شاشة لوحدها ← منيو.</p></div><span class="sp"></span><button class="ib dark" type="button" id="fsync">تحديث من Foodics</button></div></div>' +
+      '<div class="box"><h3>للتلات شاشات مع بعض</h3>' + (W.length ? '<div class="lib wide">' + W.map(function (m) { return mediaCard(m); }).join('') + '</div>' : '<p class="quiet">ما في شي.</p>') + '</div>' +
+      '<div class="box"><h3>لشاشة وحدة</h3>' + (O.length ? '<div class="lib">' + O.map(function (m) { return mediaCard(m); }).join('') + '</div>' : '<p class="quiet">ما في شي.</p>') + '</div>';
+  }
+
+  /* ---------- live preview ---------- */
+  function mountPlayers() {
+    S.players = [];
+    document.querySelectorAll('.scr').forEach(function (el) {
+      var pos = Number(el.dataset.pos);
+      var f = null, fAt = 0;
+      S.players.push(new LcPlayer(el, { base: SB, pos: function () { return pos; }, n: n, now: now, src: function (u) { return u; },
+        feed: function () { if (!f || fAt !== S.ver) { f = feed(pos); fAt = S.ver; } return f; } }));
+    });
+  }
+  S.ver = 0;
+  function bump() { S.ver++; }
+  function loop() {
+    try {
+      S.players.forEach(function (p) { p.tick(); });
+      var t = $('nowt'), l = $('nowl');
+      if (t && S.wall) {
+        var c = E.current(feed(1), now());
+        if (!c) { t.textContent = 'ما في شي مجدول الحين · يطلع اللوجو'; l.textContent = ''; }
+        else { t.innerHTML = 'على الشاشات الحين: <b>' + esc(c.slide.title || 'بدون اسم') + '</b>'; l.textContent = 'يتغير بعد ' + Math.max(0, Math.ceil((c.end - now()) / 1000)) + ' ث · ' + c.list.length + ' شرائح شغالة الحين'; }
+      }
+    } catch (e) { }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- slide editor ---------- */
+  function openEdit(s, promo) {
+    var today = kwDate(now());
+    S.edit = s ? JSON.parse(JSON.stringify(s)) : {
+      id: null, title: '', kind: 'wide', content: { t: 'anim', tpl: 'car', h: '', s: '' }, duration_s: 12, active: true, walls: null,
+      is_promo: !!promo, date_from: promo ? today : null, date_to: null, days: null, time_from: null, time_to: null
+    };
+    var e = S.edit;
+    if (!e.content.parts) e.content.parts = [];
+    e._allday = !(e.time_from && e.time_to && e.time_from !== e.time_to);
+    e._pickFor = null;
+    paintEdit(); $('dlg').showModal();
+  }
+  function paintEdit() {
+    var e = S.edit, c = e.content, isW = e.kind === 'wide';
+    var src = isW ? (c.t === 'anim' ? 'anim' : 'media') : 'split';
+    var h = '<div class="dh"><h2>' + (e.id ? 'تعديل ' : '') + (e.is_promo ? (e.id ? 'العرض' : 'عرض جديد') : (e.id ? 'الشريحة' : 'شريحة جديدة')) + '</h2><button class="x" type="button" data-close aria-label="سكّر">×</button></div>' +
+      '<div class="f"><label for="e-t">الاسم (لك انت بس، ما يطلع على الشاشة)</label><input id="e-t" maxlength="80" value="' + esc(e.title) + '" placeholder="مثلاً: منيو الفطور"></div>' +
+      '<div class="f"><span class="lbl">طريقة العرض</span><div class="seg" id="e-kind">' +
+        '<button type="button" data-kind="wide" aria-pressed="' + isW + '">التلاتة كشاشة واحدة<small>صورة أو فيديو أو حركة على العرض كله</small></button>' +
+        '<button type="button" data-kind="split" aria-pressed="' + !isW + '">كل شاشة لوحدها<small>مثلاً منيو مختلف على كل شاشة</small></button></div></div>';
+    if (isW) {
+      h += '<div class="row"><button class="chip" type="button" data-src="anim" aria-pressed="' + (src === 'anim') + '">حركة جاهزة</button><button class="chip" type="button" data-src="media" aria-pressed="' + (src === 'media') + '">صورة أو فيديو عريض</button></div>';
+      if (src === 'anim') {
+        h += '<div class="pick"><div class="row">' + [['car', 'العربية تعدّي على التلاتة'], ['ticker', 'نص يمشي على التلاتة']].map(function (t) {
+            return '<button class="chip" type="button" data-tpl="' + t[0] + '" aria-pressed="' + ((c.tpl || 'car') === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+          '<div class="f"><label for="e-h">الجملة الكبيرة</label><input id="e-h" maxlength="60" value="' + esc(c.h || '') + '" placeholder="وجبتك الصحية… مشوية مو مقلية"></div>' +
+          '<div class="f"><label for="e-s">الجملة الصغيرة</label><input id="e-s" maxlength="80" value="' + esc(c.s || '') + '" placeholder="لوكارب · فرع صباح الأحمد"></div>' +
+          '<div class="row"><span class="lbl">اللون</span>' + [['', 'أخضر'], ['orange', 'برتقالي']].map(function (b) {
+            return '<button class="chip" type="button" data-bg="' + b[0] + '" aria-pressed="' + ((c.bg || '') === b[0]) + '">' + b[1] + '</button>'; }).join('') + '</div></div>';
+      } else {
+        h += pickHtml('wide', c.media, 'w');
+      }
+    } else {
+      var N = maxN();
+      h += '<div class="row"><span class="quiet">اختار المحتوى لكل شاشة.</span><span class="sp"></span>' + (c.parts[0] && c.parts[0].media ? '<button class="ib" type="button" id="same">نفس الشاشة 1 للكل</button>' : '') + '</div>';
+      for (var i = 1; i <= N; i++) {
+        var pp = c.parts[i - 1], m = pp && mediaById(pp.media), mn = pp && pp.menu;
+        h += '<div class="pick"><div class="row"><b>الشاشة ' + i + ' (' + POSN(i, N) + ')</b><span class="sp"></span>' +
+          (m ? '<span class="quiet">' + esc(m.title) + '</span>' : mn ? '<span class="quiet">منيو: ' + esc(mn.title || '') + ' · ' + (mn.items || []).length + ' صنف</span>' : '<span class="quiet">فاضية · يطلع اللوجو</span>') +
+          '<button class="ib" type="button" data-pfor="' + i + '">' + (e._pickFor === i ? 'سكّر' : m ? 'غيّر' : 'صورة/فيديو') + '</button>' +
+          '<button class="ib' + (mn ? ' dark' : '') + '" type="button" data-mfor="' + i + '">' + (e._menuFor === i ? 'سكّر' : mn ? 'عدّل المنيو' : 'منيو') + '</button></div>' +
+          (e._pickFor === i ? pickHtml('single', pp && pp.media, 's' + i) : '') +
+          (e._menuFor === i ? menuPickHtml(i, mn || { title: '', sub: '', items: [] }) : '') + '</div>';
+      }
+    }
+    var wideVideo = isW && src === 'media' && mediaById(c.media) && mediaById(c.media).kind === 'video';
+    h += wideVideo ? '<p class="quiet">الفيديو العريض يطلع بطوله كامل (' + Math.round(mediaById(c.media).duration_ms / 1000) + ' ث).</p>'
+      : '<div class="f"><label for="e-d">كم ثانية تطلع؟</label><input id="e-d" type="number" min="3" max="3600" step="1" value="' + e.duration_s + '" style="max-width:140px"></div>';
+    var allW = !e.walls;
+    h += '<div class="pick"><b>يطلع في أي فرع؟</b><div class="days" id="e-walls">' +
+      '<button type="button" data-wt="all" aria-pressed="' + allW + '">كل الفروع</button>' +
+      S.walls.map(function (w) { return '<button type="button" data-wt="' + w.id + '" aria-pressed="' + (!allW && e.walls.indexOf(w.id) >= 0) + '">' + esc(w.name) + '</button>'; }).join('') +
+      '</div><p class="quiet">' + (allW ? 'يطلع في كل الفروع، وأي فرع جديد تضيفه ياخذه لحاله.' : 'يطلع بس في الفروع المختارة، مثلاً عرض خاص لزباين فرع واحد.') + '</p></div>';
+    h += '<div class="pick"><b>متى تطلع؟</b><label class="chk"><input type="checkbox" id="e-all"' + (e._allday ? ' checked' : '') + '> طول اليوم</label>' +
+      (e._allday ? '' : '<div class="two"><div class="f"><label for="e-tf">من الساعة</label><input id="e-tf" type="time" value="' + esc((e.time_from || '06:00').slice(0, 5)) + '"></div><div class="f"><label for="e-tt">لين الساعة</label><input id="e-tt" type="time" value="' + esc((e.time_to || '11:00').slice(0, 5)) + '"></div></div><p class="quiet">لو "لين" أصغر من "من" (مثلاً 22:00 لين 04:00) تكمل بعد نص الليل.</p>') +
+      '<div class="days" id="e-days">' + DAYS.map(function (d, i) { return '<button type="button" data-day="' + i + '" aria-pressed="' + (!e.days || !e.days.length || e.days.indexOf(i) >= 0) + '">' + d + '</button>'; }).join('') + '</div>' +
+      '<div class="two"><div class="f"><label for="e-df">من تاريخ' + (e.is_promo ? ' *' : ' (اختياري)') + '</label><input id="e-df" type="date" value="' + esc(e.date_from || '') + '"></div>' +
+      '<div class="f"><label for="e-dt">لين تاريخ' + (e.is_promo ? ' *' : ' (اختياري)') + '</label><input id="e-dt" type="date" value="' + esc(e.date_to || '') + '"></div></div></div>' +
+      '<label class="chk"><input type="checkbox" id="e-on"' + (e.active ? ' checked' : '') + '> شغّالة</label>' +
+      '<p class="err" id="err"></p>' +
+      '<div class="df">' + (e.id ? '<button class="del" type="button" id="e-del">مسح</button>' : '<span></span>') +
+      '<div class="r"><button type="button" class="pill" data-close>إلغاء</button><button type="submit" class="btn" id="save">حفظ</button></div></div>';
+    $('form').innerHTML = h;
+  }
+  /* menu board picker: title + dishes from the LoCarb menu (Foodics) */
+  function menuPickHtml(i, mn) {
+    var M = window.LcMenu;
+    if (!M) return '<p class="quiet">جاري تحميل المنيو…</p>';
+    var cat = S.edit._mcat || (mn.items[0] && M.items[mn.items[0]] ? M.items[mn.items[0]].c : M.cats[0].id);
+    S.edit._mcat = cat;
+    var q = (S.edit._mq || '').trim().toLowerCase();
+    var ids = Object.keys(M.items).filter(function (id) { var x = M.items[id]; return q ? (x.n + ' ' + x.ne).toLowerCase().indexOf(q) >= 0 : x.c === cat; });
+    var sel = mn.items || [];
+    return '<div class="pick" style="background:var(--surface)">' +
+      '<div class="two"><div class="f"><label for="mt">العنوان على الشاشة</label><input id="mt" maxlength="40" value="' + esc(mn.title) + '" placeholder="مثلاً: الفطور"></div>' +
+      '<div class="f"><label for="ms">سطر صغير (اختياري)</label><input id="ms" maxlength="70" value="' + esc(mn.sub || '') + '" placeholder="مثلاً: من ٦ الصبح لين ١١"></div></div>' +
+      '<div class="row"><b>اختار الأصناف</b><span class="quiet num">' + sel.length + ' من 12</span><span class="sp"></span><input id="mq" placeholder="بحث بالاسم" value="' + esc(S.edit._mq || '') + '" style="border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--paper);max-width:160px"><button class="ib" type="button" id="mqgo">بحث</button></div>' +
+      '<div class="days">' + M.cats.map(function (c) { return '<button type="button" data-mcat="' + c.id + '" aria-pressed="' + (!q && c.id === cat) + '">' + esc(c.n) + '</button>'; }).join('') + '</div>' +
+      '<div class="lib" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));max-height:320px;overflow:auto">' + ids.map(function (id) {
+        var x = M.items[id], on = sel.indexOf(id) >= 0;
+        return '<button type="button" class="mc" data-mitem="' + id + '" aria-pressed="' + on + '"><div class="th one"><div style="background-image:url(\'' + esc(x.i || '') + '\')"></div></div>' +
+          '<div class="cap"><b>' + (on ? '✓ ' : '') + esc(x.n) + '</b><span class="quiet num">' + (x.p ? Number(x.p).toFixed(3) + ' د.ك' : 'بدون سعر') + (x.k ? ' · ' + x.k + ' سعرة' : '') + '</span></div></button>';
+      }).join('') + (ids.length ? '' : '<p class="quiet">ما في نتائج.</p>') + '</div>' +
+      (sel.length ? '<p class="quiet">الترتيب على الشاشة: ' + sel.map(function (id, k) { return (k + 1) + '. ' + esc(M.items[id] ? M.items[id].n : '؟'); }).join('، ') + '</p>' : '') +
+      '<p class="quiet">الأسعار والسعرات من Foodics (آخر تحديث ' + esc(M.synced || '') + '). أطباق البروتين بسعر ١٠٠ جرام.</p></div>';
+  }
+  function pickHtml(layout, sel, tag) {
+    var L = S.media.filter(function (m) { return m.layout === layout; });
+    return '<div class="pick" data-ptag="' + tag + '">' + uploadsHtml(layout === 'wide' ? ['wide-img', 'wide-vid'] : ['single']) +
+      (L.length ? '<div class="lib' + (layout === 'wide' ? ' wide' : '') + '">' + L.map(function (m) { return mediaCard(m, true, sel); }).join('') + '</div>' : '<p class="quiet">المكتبة فاضية، ارفع من فوق.</p>') + '</div>';
+  }
+  function readEdit() {
+    var e = S.edit, c = e.content, v = function (id) { var x = $(id); return x ? x.value : null; };
+    e.title = (v('e-t') || '').trim();
+    if ($('e-h')) c.h = $('e-h').value.trim();
+    if ($('e-s')) c.s = $('e-s').value.trim();
+    if ($('e-d')) e.duration_s = Math.round(Number($('e-d').value) || 12);
+    if ($('e-all')) e._allday = $('e-all').checked;
+    if ($('e-tf')) e.time_from = $('e-tf').value || null;
+    if ($('e-tt')) e.time_to = $('e-tt').value || null;
+    e.date_from = v('e-df') || null; e.date_to = v('e-dt') || null;
+    if ($('e-on')) e.active = $('e-on').checked;
+    if ($('mt') && e._menuFor) { var mp = c.parts[e._menuFor - 1]; if (mp && mp.menu) { mp.menu.title = $('mt').value.trim(); mp.menu.sub = $('ms').value.trim(); } }
+    if ($('mq')) e._mq = $('mq').value;
+    var d = []; document.querySelectorAll('#e-days [data-day]').forEach(function (b) { if (b.getAttribute('aria-pressed') === 'true') d.push(Number(b.dataset.day)); });
+    e.days = d.length === 7 ? null : d;
+  }
+  async function saveEdit() {
+    readEdit();
+    var e = S.edit, c = e.content, err = $('err'); err.textContent = '';
+    var content;
+    if (e.kind === 'wide') {
+      if (c.t === 'anim') { if (!c.h) { err.textContent = 'اكتب الجملة الكبيرة.'; return; } content = { t: 'anim', tpl: c.tpl || 'car', h: c.h, s: c.s || '', bg: c.bg || '' }; }
+      else { if (!c.media || !mediaById(c.media)) { err.textContent = 'اختار صورة أو فيديو عريض.'; return; } content = { t: 'media', media: c.media }; }
+    } else {
+      var parts = []; for (var i = 0; i < maxN(); i++) {
+        var cp = c.parts[i];
+        if (cp && cp.menu && cp.menu.items && cp.menu.items.length) parts.push({ menu: { title: cp.menu.title || '', sub: cp.menu.sub || '', items: cp.menu.items.slice(0, 12) } });
+        else parts.push(cp && cp.media ? { media: cp.media } : null);
+      }
+      if (!parts.some(Boolean)) { err.textContent = 'اختار محتوى لشاشة وحدة على الأقل.'; return; }
+      content = { parts: parts };
+    }
+    if (!(e.duration_s >= 3 && e.duration_s <= 3600)) { err.textContent = 'المدة لازم تكون بين 3 ثواني وساعة.'; return; }
+    if (e.days && !e.days.length) { err.textContent = 'اختار يوم واحد على الأقل.'; return; }
+    if (!e._allday && (!e.time_from || !e.time_to || e.time_from === e.time_to)) { err.textContent = 'حدد ساعة البداية والنهاية.'; return; }
+    if (e.is_promo && (!e.date_from || !e.date_to)) { err.textContent = 'العرض يحتاج تاريخ بداية ونهاية.'; return; }
+    if (e.date_from && e.date_to && e.date_to < e.date_from) { err.textContent = 'تاريخ النهاية قبل البداية.'; return; }
+    if (e.walls && !e.walls.length) { err.textContent = 'اختار فرع واحد على الأقل، أو "كل الفروع".'; return; }
+    var row = { wall_id: e.wall_id || S.wall.id, walls: e.walls && e.walls.length ? e.walls : null, title: e.title || (e.is_promo ? 'عرض' : 'شريحة'), kind: e.kind, content: content, duration_s: e.duration_s,
+      active: e.active, is_promo: e.is_promo, date_from: e.date_from, date_to: e.date_to, days: e.days,
+      time_from: e._allday ? null : e.time_from, time_to: e._allday ? null : e.time_to };
+    var b = $('save'); b.disabled = true; b.textContent = 'جاري الحفظ…';
+    var r;
+    if (e.id) r = await sb.from('screen_slides').update(row).eq('id', e.id);
+    else {
+      var mx = S.slides.reduce(function (a, s) { return Math.max(a, s.sort); }, 0);
+      row.sort = e.is_promo ? Math.min(0, S.slides.reduce(function (a, s) { return Math.min(a, s.sort); }, 100)) - 10 : mx + 10;
+      r = await sb.from('screen_slides').insert(row);
+    }
+    if (r.error) { err.textContent = 'ما انحفظ: ' + r.error.message; b.disabled = false; b.textContent = 'حفظ'; return; }
+    $('dlg').close(); await reload(); toast('انحفظ، ويطلع على الشاشات خلال ٣٥ ثانية');
+  }
+
+  /* ---------- uploads ---------- */
+  function pickFiles(accept, multiple) {
+    return new Promise(function (ok) {
+      var i = $('fileIn') || document.createElement('input');
+      i.type = 'file'; i.accept = accept; i.multiple = !!multiple; i.value = '';
+      i.onchange = function () { ok([].slice.call(i.files || [])); };
+      i.click();
+    });
+  }
+  function loadImg(file) { return new Promise(function (ok, bad) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { bad(new Error('الصورة ما انقرت')); }; im.src = URL.createObjectURL(file); }); }
+  function blobOf(cv, q) { return new Promise(function (ok, bad) { cv.toBlob(function (b) { b ? ok(b) : bad(new Error('img')); }, 'image/jpeg', q || 0.9); }); }
+  function vidMeta(file) {
+    return new Promise(function (ok, bad) {
+      var v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.playsInline = true;
+      v.onloadedmetadata = function () { var d = v.duration; v.currentTime = Math.min(1, d / 3); v.onseeked = function () {
+        var cv = document.createElement('canvas'), k = Math.min(1, 640 / (v.videoWidth || 640)); cv.width = Math.round((v.videoWidth || 640) * k); cv.height = Math.round((v.videoHeight || 360) * k);
+        try { cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); } catch (e) {}
+        blobOf(cv, 0.8).then(function (b) { ok({ d: Math.round(d * 1000), w: v.videoWidth, h: v.videoHeight, thumb: b }); }, function () { ok({ d: Math.round(d * 1000), w: v.videoWidth, h: v.videoHeight }); });
+      }; };
+      v.onerror = function () { bad(new Error('الفيديو ما ينقرا. لازم يكون MP4 (H.264).')); };
+      v.src = URL.createObjectURL(file);
+    });
+  }
+  async function putFile(path, blob, type) {
+    var r = await sb.storage.from('screens').upload(path, blob, { contentType: type, upsert: false, cacheControl: '31536000' });
+    if (r.error) throw new Error('الرفع ما تم: ' + r.error.message);
+    return path;
+  }
+  function baseName(f) { return f.name.replace(/\.[^.]+$/, '').slice(0, 60); }
+  async function doUpload(kind) {
+    var w = S.wall.id, id = uid(), files, row;
+    if (kind === 'single') {
+      files = await pickFiles('image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime');
+      if (!files.length) return null;
+      var f = files[0];
+      if (/^video\//.test(f.type)) {
+        if (f.size > MAXB) throw new Error('الفيديو أكبر من 50 ميجا (' + (f.size / 1048576).toFixed(0) + ' ميجا). صغّره وارفعه مرة ثانية.');
+        busy('جاري قراءة الفيديو…'); var vm = await vidMeta(f);
+        busy('جاري رفع الفيديو…');
+        var vp = await putFile(w + '/single/' + id + '.mp4', f, f.type || 'video/mp4');
+        var tp = vm.thumb ? await putFile(w + '/thumbs/' + id + '.jpg', vm.thumb, 'image/jpeg') : null;
+        row = { layout: 'single', kind: 'video', title: baseName(f), paths: [vp], duration_ms: vm.d, bytes: f.size, thumb: tp };
+      } else {
+        busy('جاري تجهيز الصورة…');
+        var im = await loadImg(f), k = Math.min(1, 3840 / Math.max(im.width, im.height * 16 / 9));
+        var cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+        var x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height);
+        var b = await blobOf(cv, 0.9); busy('جاري رفع الصورة…');
+        row = { layout: 'single', kind: 'image', title: baseName(f), paths: [await putFile(w + '/single/' + id + '.jpg', b, 'image/jpeg')], bytes: b.size };
+      }
+    } else if (kind === 'wide-img') {
+      files = await pickFiles('image/jpeg,image/png,image/webp');
+      if (!files.length) return null;
+      busy('جاري تقطيع الصورة على ' + n() + ' شاشات…');
+      var img = await loadImg(files[0]), N = n(), T = tall(), target = T ? 9 * N / 16 : 16 * N / 9;
+      var sw = img.width, sh = img.height, sx = 0, sy = 0;
+      if (sw / sh > target) { sw = sh * target; sx = (img.width - sw) / 2; } else { sh = sw / target; sy = (img.height - sh) / 2; }
+      var cut = Math.abs(img.width / img.height - target) / target > 0.04;
+      var outW = Math.round(Math.min(T ? 2160 : 3840, sw / N)), outH = Math.round(T ? outW * 16 / 9 : outW * 9 / 16), paths = [], bytes = 0;
+      for (var i = 0; i < N; i++) {
+        var c2 = document.createElement('canvas'); c2.width = outW; c2.height = outH;
+        c2.getContext('2d').drawImage(img, sx + i * sw / N, sy, sw / N, sh, 0, 0, outW, outH);
+        var bb = await blobOf(c2, 0.9); bytes += bb.size;
+        busy('جاري رفع الجزء ' + (i + 1) + ' من ' + N + '…');
+        paths.push(await putFile(w + '/wide/' + id + '-' + (i + 1) + '.jpg', bb, 'image/jpeg'));
+      }
+      row = { layout: 'wide', kind: 'image', title: baseName(files[0]), paths: paths, bytes: bytes };
+      if (cut) setTimeout(function () { toast('الصورة مو بمقاس ' + (T ? (2160 * N) + '×3840' : (3840 * N) + '×2160') + '، فانقصّت من الأطراف علشان تركب.'); }, 400);
+    } else {
+      var N2 = n();
+      toast('اختار ' + N2 + ' ملفات فيديو مع بعض، وسمّيهم 1 و 2 و 3 (1 = يسار)');
+      files = await pickFiles('video/mp4,video/webm,video/quicktime', true);
+      if (!files.length) return null;
+      if (files.length !== N2) throw new Error('لازم ' + N2 + ' ملفات بالضبط، اخترت ' + files.length + '.');
+      files.sort(function (a, b) { return a.name.localeCompare(b.name, 'en', { numeric: true }); });
+      if (files.some(function (f) { return f.size > MAXB; })) throw new Error('في ملف أكبر من 50 ميجا. صغّره وارفعه مرة ثانية.');
+      busy('جاري قراءة الفيديوهات…');
+      var metas = []; for (var j = 0; j < N2; j++) metas.push(await vidMeta(files[j]));
+      var ds = metas.map(function (m) { return m.d; });
+      if (Math.max.apply(null, ds) - Math.min.apply(null, ds) > 500) throw new Error('مدة الفيديوهات مو نفس الشي (' + ds.map(function (d) { return (d / 1000).toFixed(1); }).join(' / ') + ' ث). لازم تكون متساوية علشان يمشون مع بعض.');
+      var vps = [], tot = 0;
+      for (var q = 0; q < N2; q++) { busy('جاري رفع الفيديو ' + (q + 1) + ' من ' + N2 + '…'); vps.push(await putFile(w + '/wide/' + id + '-' + (q + 1) + '.mp4', files[q], files[q].type || 'video/mp4')); tot += files[q].size; }
+      var tp2 = metas[0].thumb ? await putFile(w + '/thumbs/' + id + '.jpg', metas[0].thumb, 'image/jpeg') : null;
+      row = { layout: 'wide', kind: 'video', title: baseName(files[0]).replace(/[-_ ]*1$/, ''), paths: vps, duration_ms: Math.min.apply(null, ds), bytes: tot, thumb: tp2 };
+    }
+    row.wall_id = w; row.id = id;
+    var r = await sb.from('screen_media').insert(row).select().single();
+    if (r.error) throw new Error('ما انحفظ: ' + r.error.message);
+    S.media.unshift(r.data);
+    return r.data;
+  }
+  async function upload(kind, tag) {
+    try {
+      var m = await doUpload(kind); busy(null);
+      if (!m) return;
+      toast('انرفع ✓');
+      if (tag && S.edit) { // chosen straight away inside the editor
+        readEdit();
+        if (tag === 'w') S.edit.content = { t: 'media', media: m.id, parts: [] };
+        else { var i = Number(tag.slice(1)); S.edit.content.parts[i - 1] = { media: m.id }; S.edit._pickFor = null; }
+        paintEdit();
+      } else { bump(); render(); }
+    } catch (x) { busy(null); toast(x.message || 'صار خطأ', true); }
+  }
+  async function delMedia(id) {
+    var m = mediaById(id); if (!m || !confirm('تمسح "' + (m.title || 'الملف') + '"؟')) return;
+    var files = m.paths.concat(m.thumb ? [m.thumb] : []);
+    var r = await sb.from('screen_media').delete().eq('id', id);
+    if (r.error) return toast(r.error.message, true);
+    await sb.storage.from('screens').remove(files);
+    S.media = S.media.filter(function (x) { return x.id !== id; }); bump(); render(); toast('انمسح');
+  }
+
+  /* ---------- branches: each branch is a "wall" with its own screens ---------- */
+  async function openAddWall() {
+    S.addWall = !S.addWall; S.aw = S.aw || { n: 1, b: '' };
+    if (S.addWall && !S.branches) {
+      var r = await sb.from('branches').select('id,name,is_central_kitchen,active').eq('active', true).order('created_at');
+      S.branches = r.error ? [] : r.data.filter(function (b) { return !b.is_central_kitchen; });
+    }
+    render();
+  }
+  function addWallHtml() {
+    var used = S.walls.map(function (w) { return w.branch_id; });
+    var free = (S.branches || []).filter(function (b) { return used.indexOf(b.id) < 0; });
+    return '<div class="box"><h2>إضافة فرع للشاشات</h2>' +
+      '<div class="f"><label for="aw-b">الفرع</label><select id="aw-b"><option value="">— اختار —</option>' +
+      free.map(function (b) { return '<option value="' + b.id + '"' + (S.aw.b === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>'; }).join('') +
+      '<option value="new"' + (S.aw.b === 'new' ? ' selected' : '') + '>فرع جديد (اكتب الاسم)</option></select></div>' +
+      '<div class="f"><label for="aw-n">الاسم اللي يطلع في اللوحة</label><input id="aw-n" maxlength="40" value="' + esc(S.aw.name || '') + '" placeholder="مثلاً: فرع المهبولة"></div>' +
+      '<div class="f"><span class="lbl">كم شاشة في الفرع؟</span><div class="days">' + [1, 2, 3, 4].map(function (k) { return '<button type="button" data-awn="' + k + '" aria-pressed="' + (S.aw.n === k) + '">' + k + '</button>'; }).join('') + '</div></div>' +
+      '<p class="quiet">الفرع الجديد ياخذ لحاله كل الشرائح اللي "لكل الفروع". بعدها اربط شاشاته بالأكواد مثل العادة.</p>' +
+      '<p class="err" id="aw-err"></p><div class="row"><button class="btn" type="button" id="aw-go">أضف الفرع</button><button class="pill" type="button" id="addwall">إلغاء</button></div></div>';
+  }
+  async function addWall() {
+    var sel = $('aw-b').value, name = ($('aw-n').value || '').trim(), err = $('aw-err');
+    if (!name && sel && sel !== 'new') name = 'فرع ' + (S.branches.filter(function (b) { return b.id === sel; })[0] || {}).name;
+    if (!name) { err.textContent = 'اختار الفرع أو اكتب اسمه.'; return; }
+    var r = await sb.from('screen_walls').insert({ name: name, screens: S.aw.n, branch_id: sel && sel !== 'new' ? sel : null }).select().single();
+    if (r.error) { err.textContent = 'ما انضاف: ' + r.error.message; return; }
+    var devs = []; for (var k = 1; k <= S.aw.n; k++) devs.push({ wall_id: r.data.id, position: k });
+    var d = await sb.from('screen_devices').insert(devs);
+    if (d.error) { err.textContent = 'انضاف الفرع بس الشاشات ما انضافت: ' + d.error.message; return; }
+    S.addWall = false; S.aw = null; S.wall = r.data; await reload(); toast('انضاف ' + name + ' بـ ' + devs.length + ' شاشات. اربطها من تحت.');
+  }
+
+  /* ---------- screen commands + pairing ---------- */
+  async function sendCmd(ids, c, msg) {
+    var r = await sb.from('screen_devices').update({ cmd: c, cmd_at: new Date(now()).toISOString() }).in('id', ids);
+    if (r.error) return toast(r.error.message, true);
+    toast(msg);
+  }
+  async function pairScreen(b) {
+    var code = ($('pc').value || '').replace(/\D/g, ''), sel = document.querySelector('[data-pp][aria-pressed="true"]'), err = $('perr');
+    err.textContent = '';
+    if (code.length !== 4) { err.textContent = 'اكتب الرقم اللي طالع على الشاشة (٤ أرقام).'; return; }
+    if (!sel) { err.textContent = 'اختار هالشاشة رقم كم.'; return; }
+    b.disabled = true;
+    var r = await sb.rpc('screens_pair_claim', { p_code: code, p_device_id: sel.dataset.pp });
+    b.disabled = false;
+    if (r.error) { err.textContent = /bad_code/.test(r.error.message) ? 'الرقم غلط أو انتهى. شوف الرقم اللي على الشاشة مرة ثانية.' : 'ما انربطت: ' + r.error.message; return; }
+    $('pc').value = ''; toast('تمام، الشاشة ' + r.data + ' انربطت. تشتغل خلال ثواني.');
+    setTimeout(refreshDevs, 8000);
+  }
+
+  async function setFit(id, v) {
+    var r = await sb.from('screen_media').update({ fit: v }).eq('id', id);
+    if (r.error) return toast(r.error.message, true);
+    var m = mediaById(id); if (m) m.fit = v;
+    bump(); paintPane(); toast(v === 'cover' ? 'الصورة تملى الشاشة (ممكن ينقص من الأطراف)' : 'الصورة تطلع كاملة، والأطراف تتعبّى بنسخة مغبّشة');
+  }
+
+  /* ---------- actions ---------- */
+  async function reload() { await load(); bump(); render(); }
+  async function setOrient(o) {
+    var st = Object.assign({}, S.wall.settings || {}, o);
+    var r = await sb.from('screen_walls').update({ settings: st }).eq('id', S.wall.id).select().single();
+    if (r.error) return toast(r.error.message, true);
+    S.wall = r.data; S.walls = S.walls.map(function (w) { return w.id === r.data.id ? r.data : w; }); bump(); render();
+    toast('تمام، الشاشات تتعدّل خلال ٣٥ ثانية');
+  }
+  async function setMode(m) {
+    var r = await sb.from('screen_walls').update({ mode: m }).eq('id', S.wall.id).select().single();
+    if (r.error) return toast(r.error.message, true);
+    S.wall = r.data; S.walls = S.walls.map(function (w) { return w.id === r.data.id ? r.data : w; }); bump(); render();
+    toast('تمام، يتطبق على الشاشات خلال ٣٥ ثانية');
+  }
+  async function toggle(id) {
+    var s = S.slides.filter(function (x) { return x.id === id; })[0]; if (!s) return;
+    var r = await sb.from('screen_slides').update({ active: !s.active }).eq('id', id);
+    if (r.error) return toast(r.error.message, true);
+    await reload(); toast(s.active ? 'وقّفناها' : 'رجعت تشتغل');
+  }
+  async function move(id, d) {
+    var s = S.slides.filter(function (x) { return x.id === id; })[0];
+    var L = S.slides.filter(function (x) { return !!x.is_promo === !!s.is_promo; });
+    var i = L.indexOf(s), j = i + d; if (j < 0 || j >= L.length) return;
+    var a = L[i], b = L[j], sa = a.sort, sbb = b.sort;
+    if (sa === sbb) { sbb = sa + d; }
+    var r1 = await sb.from('screen_slides').update({ sort: sbb }).eq('id', a.id);
+    var r2 = await sb.from('screen_slides').update({ sort: sa }).eq('id', b.id);
+    if (r1.error || r2.error) return toast((r1.error || r2.error).message, true);
+    await reload();
+  }
+
+  V.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.tab) { S.tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); paintPane(); }
+    else if (b.dataset.wall) { S.wall = S.walls.filter(function (w) { return w.id === b.dataset.wall; })[0]; reload(); }
+    else if (b.id === 'addwall') openAddWall();
+    else if (b.dataset.awn) { S.aw.n = Number(b.dataset.awn); S.aw.b = $('aw-b').value; S.aw.name = $('aw-n').value; render(); }
+    else if (b.id === 'aw-go') addWall();
+    else if (b.dataset.or) { if ((b.dataset.or === 'portrait') !== tall()) setOrient({ orient: b.dataset.or }); }
+    else if (b.dataset.rot) setOrient({ rot: Number(b.dataset.rot) });
+    else if (b.dataset.mode) { if (b.dataset.mode !== S.wall.mode) setMode(b.dataset.mode); }
+    else if (b.dataset.copy) {
+      var d = S.devs.filter(function (x) { return String(x.position) === b.dataset.copy; })[0], u = 'https://' + tvUrl(d);
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('انتسخ: ' + u); }, function () { prompt('انسخ الرابط:', u); });
+    }
+    else if (b.id === 'rf') refreshDevs();
+    else if (b.id === 'who') sendCmd(S.devs.map(function (d) { return d.id; }), 'identify', 'يطلع الرقم على الشاشات خلال ١٥ ثانية');
+    else if (b.dataset.reload) { b.disabled = true; sendCmd([b.dataset.reload], 'reload', 'الشاشة تعيد التشغيل خلال ١٥ ثانية'); }
+    else if (b.dataset.pp) { document.querySelectorAll('[data-pp]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }
+    else if (b.id === 'pgo') pairScreen(b);
+    else if (b.dataset.add) openEdit(null, b.dataset.add === '1');
+    else if (b.dataset.edit) openEdit(S.slides.filter(function (s) { return s.id === b.dataset.edit; })[0]);
+    else if (b.dataset.toggle) { b.disabled = true; toggle(b.dataset.toggle); }
+    else if (b.dataset.move) { b.disabled = true; move(b.dataset.move, Number(b.dataset.d)); }
+    else if (b.dataset.up) upload(b.dataset.up);
+    else if (b.dataset.delm) delMedia(b.dataset.delm);
+    else if (b.dataset.fit) setFit(b.dataset.fit, b.dataset.v);
+    else if (b.id === 'fsync') {
+      var tx = 'حدّث منيو الشاشات من Foodics';
+      (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () {}, function () {});
+      toast('انتسخت الجملة: "' + tx + '". ابعتها لـ Claude في مشروع Locarb Websites وهو يسحب الأسعار والأصناف الجديدة.');
+    }
+  });
+  $('form').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var e = S.edit, c = e.content;
+    if (b.hasAttribute('data-close')) { $('dlg').close(); return; }
+    if (b.type === 'submit') return;
+    readEdit();
+    if (b.dataset.kind) { if (e.kind !== b.dataset.kind) { e.kind = b.dataset.kind; e.content = b.dataset.kind === 'wide' ? { t: 'anim', tpl: 'car', h: c.h || '', s: c.s || '', parts: [] } : { parts: [] }; } }
+    else if (b.dataset.src) { e.content = b.dataset.src === 'anim' ? { t: 'anim', tpl: c.tpl || 'car', h: c.h || '', s: c.s || '', bg: c.bg || '', parts: [] } : { t: 'media', media: c.media || null, parts: [] }; }
+    else if (b.dataset.tpl) c.tpl = b.dataset.tpl;
+    else if (b.dataset.bg != null && b.classList.contains('chip')) c.bg = b.dataset.bg;
+    else if (b.dataset.day) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); readEdit(); }
+    else if (b.dataset.pfor) { var i = Number(b.dataset.pfor); e._pickFor = e._pickFor === i ? null : i; e._menuFor = null; }
+    else if (b.dataset.mfor) {
+      var mi = Number(b.dataset.mfor); e._pickFor = null; e._mq = ''; e._mcat = null;
+      e._menuFor = e._menuFor === mi ? null : mi;
+      if (e._menuFor && !(c.parts[mi - 1] && c.parts[mi - 1].menu)) c.parts[mi - 1] = { menu: { title: '', sub: '', items: [] } };
+      if (!window.LcMenu) E.loadMenu('menu.json').then(function () { if (S.edit) paintEdit(); });
+    }
+    else if (b.dataset.mcat) { e._mcat = b.dataset.mcat; e._mq = ''; }
+    else if (b.dataset.wt) {
+      if (b.dataset.wt === 'all') e.walls = e.walls ? null : [S.wall.id];
+      else { e.walls = e.walls ? e.walls.slice() : []; var wi = e.walls.indexOf(b.dataset.wt); if (wi >= 0) e.walls.splice(wi, 1); else e.walls.push(b.dataset.wt); }
+    }
+    else if (b.id === 'mqgo') { /* search text read above */ }
+    else if (b.dataset.mitem) {
+      var mm2 = c.parts[e._menuFor - 1].menu, id2 = b.dataset.mitem, at = mm2.items.indexOf(id2);
+      if (at >= 0) mm2.items.splice(at, 1); else if (mm2.items.length < 12) mm2.items.push(id2); else { $('err').textContent = 'أقصى شي ١٢ صنف في الشاشة.'; return; }
+    }
+    else if (b.dataset.pick) {
+      var tag = b.closest('[data-ptag]').dataset.ptag;
+      if (tag === 'w') c.media = b.dataset.pick;
+      else { c.parts[Number(tag.slice(1)) - 1] = { media: b.dataset.pick }; e._pickFor = null; }
+    }
+    else if (b.id === 'same') { for (var k = 1; k < maxN(); k++) c.parts[k] = { media: c.parts[0].media }; }
+    else if (b.dataset.up) { upload(b.dataset.up, b.closest('[data-ptag]').dataset.ptag); return; }
+    else if (b.id === 'e-del') {
+      if (!confirm('تمسح ' + (e.is_promo ? 'العرض' : 'الشريحة') + '؟')) return;
+      sb.from('screen_slides').delete().eq('id', e.id).then(function (r) { if (r.error) return toast(r.error.message, true); $('dlg').close(); reload(); toast('انمسحت'); });
+      return;
+    }
+    else return;
+    paintEdit();
+  });
+  $('form').addEventListener('change', function (ev) { if (ev.target.id === 'e-all') { readEdit(); paintEdit(); } });
+  $('form').addEventListener('submit', function (ev) { ev.preventDefault(); saveEdit(); });
+  $('form').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id === 'mq') { ev.preventDefault(); readEdit(); paintEdit(); var q = $('mq'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } });
+
+  (async function boot() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="box" style="max-width:380px"><h2>سجّل دخول أول</h2><p class="quiet">ادخل البوابة بالموبايل والباسورد، وافتح "الشاشات" من هناك.</p><a class="btn" href="/my/">فتح البوابة</a></div></div>'; return; }
+    try { await load(); }
+    catch (x) { V.innerHTML = '<div class="gate"><div class="box" style="max-width:420px"><p>ما قدرنا نجيب البيانات: ' + esc(x.message) + '</p><a class="btn" href="/my/">رجوع للبوابة</a></div></div>'; return; }
+    if (!S.wall && !S.walls.length) {
+      V.innerHTML = '<div class="gate"><div class="box" style="max-width:420px"><h2>ما عندك صلاحية</h2><p class="quiet">هالشاشة تحتاج صلاحية "الشاشات". المالك يعطيها من شاشة الصلاحيات في البوابة.</p><a class="btn" href="/my/">رجوع للبوابة</a></div></div>'; return;
+    }
+    // align the preview with the server clock (same clock the screens use)
+    try { var t0 = Date.now(), r = await sb.rpc('screens_now'); if (!r.error) S.off = r.data - (t0 + Date.now()) / 2; } catch (e) {}
+    render(); requestAnimationFrame(loop);
+    E.loadMenu('menu.json').then(function () { bump(); });
+    setInterval(refreshDevs, 20000);
+    setInterval(function () { if (S.tab === 'promo' || S.tab === 'prog') { /* keep "on screen now" fresh */ var y = window.scrollY; paintPane(); window.scrollTo(0, y); } }, 30000);
+  })();
+})();
+</script>
+</body>
+</html>

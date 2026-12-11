@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="description" content="اطلب من لو كارب، اشترك بالباقات، وتعرف على فروعنا في الكويت">
+<meta property="og:title" content="LoCarb · لو كارب">
+<meta property="og:description" content="وجبات صحية، توصل لحد بابك">
+<meta property="og:image" content="https://locarbkw.com/images/lor.png">
+<meta property="og:url" content="https://locarbkw.com/links">
+<link rel="icon" type="image/png" href="/images/lor.png">
+<title>LoCarb Links</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  /* Layout: dark brand header card, then a single column of order channels, socials, and a branch finder with map at the foot. Single brand theme by choice. */
+  :root {
+    --ink: #16190F; --ink-2: #2A2F22; --paper: #F4F6EE; --surface: #FFFFFF;
+    --orange: #FF7700; --orange-deep: #E86A00; --leaf: #3E8E41; --leaf-soft: #DDEBD3;
+    --muted: #5C6352; --line: rgba(22,25,15,.10); --on-ink: #FFFFFF; --on-ink-soft: rgba(255,255,255,.72);
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    --ease: cubic-bezier(.2,.8,.2,1);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 12px; }
+  svg { display: block; flex: none; }
+  html[lang="ar"] [data-l="en"], html[lang="en"] [data-l="ar"] { display: none !important; }
+  html[lang="en"] .flip { transform: scaleX(-1); }
+
+  .page { max-width: 520px; margin: 0 auto; padding-inline: 16px; padding-block: 16px 40px; display: grid; gap: 28px; }
+
+  /* header */
+  .hero {
+    position: relative; overflow: hidden; background: var(--ink); color: var(--on-ink);
+    border-radius: 28px; padding: 22px 22px 26px; isolation: isolate;
+  }
+  .hero::before { content: ""; position: absolute; z-index: -1; width: 340px; height: 340px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,119,0,.42), transparent 65%); top: -170px; inset-inline-end: -120px; }
+  .hero::after { content: ""; position: absolute; z-index: -1; width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(62,142,65,.40), transparent 65%); bottom: -170px; inset-inline-start: -110px; }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .lang { border: 1px solid rgba(255,255,255,.22); color: var(--on-ink); border-radius: 999px; padding: 6px 14px; font-size: .82rem; font-weight: 600; }
+  .lang:hover { background: rgba(255,255,255,.08); }
+  .since { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink-soft); font-weight: 600; }
+  .hero { padding-inline-end: 140px; min-height: 248px; }
+  .id { display: grid; gap: 2px; margin-top: 18px; }
+  .hero-top { margin-inline-end: -110px; }
+  .man { position: absolute; z-index: 0; bottom: -70px; inset-inline-end: -4px; width: 160px; height: auto; transform-origin: 50% 100%; cursor: pointer; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+  .hero .id, .hero .facts { position: relative; z-index: 1; }
+  .logo { width: 72px; height: 72px; border-radius: 22px; background: var(--surface); display: grid; place-items: center; flex: none;
+    box-shadow: 0 0 0 4px rgba(255,119,0,.9); overflow: hidden; }
+  .logo img { width: 58px; height: 58px; object-fit: contain; }
+  .logo b { font-family: var(--display); color: var(--leaf); font-size: 1.7rem; font-weight: 400; line-height: 1; }
+  .name { font-family: var(--display); font-weight: 400; font-size: 2.7rem; line-height: 1; margin: 0; letter-spacing: .01em; }
+  .tag { margin: 6px 0 0; color: var(--on-ink-soft); font-size: .95rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding: 0; list-style: none; }
+  .facts li { font-size: .8rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
+  .facts li strong { color: var(--orange); font-variant-numeric: tabular-nums; margin-inline-end: 4px; }
+
+  /* sections */
+  .sec { display: grid; gap: 12px; }
+  .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-inline: 4px; }
+  .sec-h h2 { font-family: var(--display); font-weight: 400; font-size: 1.5rem; line-height: 1.1; margin: 0; }
+  .sec-h span { font-size: .8rem; color: var(--muted); }
+
+  /* primary order button */
+  .primary {
+    display: flex; align-items: center; gap: 14px; padding: 18px 18px; border-radius: 22px;
+    background: var(--orange); color: #fff; box-shadow: 0 14px 30px -14px rgba(232,106,0,.7);
+    transition: transform .25s var(--ease), background .25s;
+  }
+  .primary:hover { background: var(--orange-deep); }
+  .primary:active { transform: scale(.98); }
+  .primary .ico { width: 48px; height: 48px; border-radius: 15px; background: rgba(255,255,255,.18); display: grid; place-items: center; }
+  .primary .t { flex: 1; min-width: 0; }
+  .primary b { display: block; font-size: 1.12rem; line-height: 1.3; }
+  .primary small { display: block; opacity: .88; font-size: .84rem; }
+
+  .stack { display: grid; gap: 10px; }
+  .link {
+    display: flex; align-items: center; gap: 14px; padding: 13px 14px; border-radius: 18px;
+    background: var(--surface); border: 1px solid var(--line); transition: transform .25s var(--ease), border-color .25s, box-shadow .25s;
+  }
+  .link:hover { border-color: rgba(255,119,0,.5); box-shadow: 0 10px 24px -18px rgba(22,25,15,.5); }
+  .link:active { transform: scale(.985); }
+  .link .ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--leaf-soft); color: var(--leaf); }
+  .link .t { flex: 1; min-width: 0; }
+  .link b { display: block; font-size: 1rem; line-height: 1.35; }
+  .link small { display: block; color: var(--muted); font-size: .82rem; }
+  .go { color: var(--muted); }
+  .ico.wa { background: #DCF8E6; color: #128C4A; }
+  .ico.tb { background: #FFE6D2; color: var(--orange-deep); }
+  .ico.ink { background: var(--ink); color: #fff; }
+
+  .stores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .store { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--ink); color: #fff; transition: transform .25s var(--ease); }
+  .store:active { transform: scale(.97); }
+  .store small { display: block; font-size: .68rem; opacity: .72; line-height: 1.2; }
+  .store b { display: block; font-size: .95rem; line-height: 1.25; }
+  .store .t { min-width: 0; }
+
+  .socials { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .soc { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; transition: transform .25s var(--ease), border-color .25s; }
+  .soc:hover { border-color: rgba(255,119,0,.5); }
+  .soc span { direction: ltr; font-size: .92rem; }
+  .soc.ig svg { color: #D62976; }
+
+  /* branches */
+  .map-stage { position: relative; margin-top: 112px; }
+  .woman { position: absolute; z-index: 0; top: -150px; inset-inline-end: 26px; width: 96px; height: auto; transform-origin: 50% 100%; cursor: pointer; }
+  .map-wrap { z-index: 1; position: relative; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); background: var(--leaf-soft); }
+  #map { height: 340px; width: 100%; background: var(--leaf-soft); }
+  .leaflet-container { font-family: var(--body); }
+  .pin { width: 50px; height: 58px; position: relative; }
+  .pin .disc { position: absolute; top: 0; left: 0; width: 50px; height: 50px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 3px var(--orange), 0 8px 18px -6px rgba(22,25,15,.55); overflow: hidden; }
+  .pin .disc img { width: 38px; height: 38px; object-fit: contain; }
+  .pin .disc b { font-family: var(--display); color: var(--leaf); font-weight: 400; font-size: 1.05rem; }
+  .pin::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 12px; height: 12px; background: var(--orange); transform: translateX(-50%) rotate(45deg); border-radius: 2px; z-index: -1; }
+  .pin.on .disc { box-shadow: 0 0 0 4px var(--leaf), 0 10px 22px -6px rgba(22,25,15,.6); }
+  .leaflet-popup-content-wrapper { border-radius: 16px; }
+  .leaflet-popup-content { margin: 12px 14px; font-size: .9rem; line-height: 1.5; }
+  .leaflet-popup-content b { display: block; font-size: 1rem; }
+
+  .branches { display: grid; gap: 8px; }
+  .br { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); transition: border-color .25s, box-shadow .25s; }
+  .br.on { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+  .br-sel { display: flex; align-items: center; gap: 12px; min-width: 0; text-align: start; padding: 0; }
+  .br .num { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--leaf-soft); color: var(--leaf); }
+  .br.on .num { background: var(--orange); color: #fff; }
+  .br .t { min-width: 0; text-align: start; }
+  .br b { display: block; font-size: 1rem; line-height: 1.3; }
+  .br small { display: block; color: var(--muted); font-size: .84rem; direction: ltr; text-align: start; font-variant-numeric: tabular-nums; user-select: all; }
+  html[lang="ar"] .br small { text-align: right; }
+  .br-acts { display: flex; gap: 6px; }
+  .mini { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--paper); border: 1px solid var(--line); color: var(--ink); }
+  .mini:hover { border-color: var(--orange); color: var(--orange-deep); }
+  .mini.dir { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .sec-note { margin: 0; padding-inline: 4px; color: var(--muted); font-size: .84rem; }
+  .foot { text-align: center; color: var(--muted); font-size: .8rem; display: grid; gap: 4px; padding-top: 4px; }
+  .foot a { color: var(--leaf); font-weight: 600; }
+
+  /* entrance: content is visible at rest; only a short lift plays */
+  @keyframes pop { 0% { transform: translateY(0); } 35% { transform: translateY(70%); } 70% { transform: translateY(-6%); } 100% { transform: translateY(0); } }
+  @keyframes wave { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(5deg); } }
+  .man.play, .woman.play { animation: pop 1.1s var(--ease) both; }
+  .man.hi, .woman.hi { animation: wave .6s ease-in-out both; }
+  @keyframes lift { from { transform: translateY(10px); } to { transform: none; } }
+  .rise { animation: lift .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  @media (prefers-reduced-motion: reduce) { .rise, .man, .woman { animation: none !important; } * { transition: none !important; } }
+  @media (max-width: 380px) { .name { font-size: 2.3rem; } .hero { padding-inline-end: 112px; } .man { width: 132px; } .stores { grid-template-columns: 1fr; } }
+  /* vacuum promo banner (top) + vacuum order button */
+  .promo { position: relative; display: grid; grid-template-columns: minmax(0,1fr) 128px; align-items: end; min-height: 200px; border-radius: 26px; overflow: hidden; isolation: isolate;
+    background: var(--orange); color: var(--ink); box-shadow: 0 18px 34px -18px rgba(232,106,0,.8); transition: transform .25s var(--ease); }
+  .promo:active { transform: scale(.985); }
+  .promo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 15% 15%, #FFB15C, transparent 55%), repeating-linear-gradient(135deg, rgba(255,255,255,.08) 0 16px, transparent 16px 32px); }
+  .promo-t { padding: 18px 18px 18px; display: grid; gap: 6px; align-self: center; }
+  .promo-k { width: max-content; background: var(--ink); color: var(--orange); font-weight: 700; font-size: .78rem; border-radius: 999px; padding: 3px 12px; }
+  .promo h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1.05; }
+  .promo h3 em { font-style: normal; color: #fff; text-shadow: 0 2px 0 rgba(22,25,15,.25); }
+  .promo p { margin: 0; font-weight: 600; font-size: .86rem; line-height: 1.45; }
+  .promo-cta { width: max-content; margin-top: 4px; background: var(--ink); color: #fff; font-weight: 700; border-radius: 14px; padding: 8px 16px; font-size: .92rem; }
+  .promo-man { width: 150px; height: auto; align-self: end; margin-inline-start: -22px; margin-bottom: -4px; filter: drop-shadow(0 8px 12px rgba(0,0,0,.25)); }
+  html[dir="rtl"] .promo-man { transform: scaleX(-1); }
+  .promo-tag { position: absolute; top: 12px; inset-inline-end: 12px; background: #fff; color: var(--orange-deep); font-weight: 800; font-size: .8rem; border-radius: 999px; padding: 4px 10px; transform: rotate(-6deg); box-shadow: 0 0 0 3px var(--ink); }
+  .primary.vac { background: var(--ink); box-shadow: 0 14px 30px -14px rgba(22,25,15,.6); }
+  .primary.vac:hover { background: var(--ink-2); }
+  .primary.vac .ico { background: var(--orange); }
+  .primary.vac .new { display: inline-block; margin-inline-start: 6px; background: var(--orange); color: #fff; font-size: .68rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+  @media (max-width: 380px) { .promo { grid-template-columns: minmax(0,1fr) 104px; } .promo h3 { font-size: 1.7rem; } .promo-man { width: 124px; } }
+</style>
+
+</head>
+<body>
+<main class="page">
+  <header class="hero rise">
+    <div class="hero-top">
+      <span class="since">Est. 2015 · Kuwait</span>
+      <button class="lang" id="lang" type="button">English</button>
+    </div>
+    <img class="man" id="man" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 239 335'%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M105.2 124.5C107 125 108.5 125.9 111 125.6C112.7 124.1 113.3 121.9 115 120.5C112.2 120.9 109.8 121.7 107 122C105 122 105.1 119.6 103 119.9C103.2 122 104.9 122.5 105.2 124.5M100.1 106.7C98.4 107.4 96.2 107.7 95 108.9C95.7 112.1 97.2 114.4 101.1 113.8C102.9 122.6 117.9 119.9 119.8 113C116.2 112 109.5 112.3 104.8 112.1C103.3 112 99.2 114.1 99.9 110.5C107.5 110.3 115.7 107.9 121.6 112.4C121.7 113.5 121.8 114.6 121.9 115.7C124 114.8 124.3 112.2 124.8 109.8C122 107.9 117.8 107.5 113.2 107.7C113.5 106.4 115.7 106.6 114.8 104.2C111.2 105.9 104.9 111.2 102.4 105.1C103.4 103.5 106.2 100.4 103.9 98.7C103.3 101.9 100.3 104.4 100.1 106.7M103.3 96.4C105.1 95.7 105.6 89.4 103.3 89.2C103.6 91.9 102.7 93.5 103.3 96.4M119.2 91.4C121.5 91.3 121.7 89.4 123.9 89.2C123.3 90.9 124.3 91.7 123.6 92.6C122.2 92.9 122.3 91 121.2 92.3C123.3 97.4 135.1 94.4 135.9 90.3C134.2 84.7 120.5 85.8 119.2 91.4M87 89.3C89.5 92.5 95.5 94.3 100.6 92.7C101.2 90.7 98.2 92.8 98.1 91.5C99.1 91.3 99 90.1 100 89.9C100.9 90 100.9 91.2 102.4 90.7C102.3 84.1 88.1 82.6 87 89.3M114.7 88.4C116.7 90.7 118.2 88.1 120.9 87C126.2 84.9 134.4 85.6 139.3 82.9C131.4 80.9 118.9 83.1 114.7 88.4M87 83.1C93.8 83.8 100.2 84.8 104.6 88.1C103.4 81.8 91.7 78.9 87 83.1M87.8 59.6C92.4 59.2 99 57.6 101.4 61.5C102.9 61.4 103.7 60.5 105.6 60.7C114.6 64.3 129.1 61.9 139.3 61.8C135.4 63.8 137.5 71 136.9 75.9C142.8 77 143.2 85.2 139.2 88.6C139.4 92.7 139.6 96.8 140.9 99.6C145.8 97.1 146.2 90.8 149.1 86.5C150.1 87.1 150.2 88.7 151.7 88.7C151.8 95.3 150.9 101 146.9 103.9C145.7 104.8 143.8 102.6 142 102.4C140.7 116.6 129.7 126.3 114.7 130.1C111.6 128.2 105.7 127.5 103.2 130.4C99 129.4 97.4 124.1 93.9 120.5C91.1 117.6 86.3 115.5 85.1 111.5C83.7 106.4 85.6 99.6 85.8 93.7C86 89.1 84.8 84.5 84.9 79.9C84.9 72 88.2 64.8 87.8 59.6'/%3E%3Cpath fill='%23fdd6c0' fill-rule='evenodd' d='M112.9 111.2C109.7 110.6 100.5 109.8 101.3 115.3C101.7 117.5 102.4 120 104.3 121.3C105.9 122.4 108.2 123.1 110.1 122.5C113.8 121.2 117.3 117.9 119 114.3C119.7 112.8 119.6 112.1 117.7 111.8C116.2 111.5 114.5 111.4 112.9 111.2'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M100.5 92.4C101.5 91.9 102.2 90.9 101.6 89.8C100.6 87.9 98.3 88 97.1 89.7C95.5 91.9 98.6 93.5 100.5 92.4'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M122.2 92.8C123.9 94.5 126.6 93.1 126.5 90.7C126.3 88.7 123.3 88.6 121.9 89.3C119.9 90.2 120.9 91.6 122.2 92.8'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M94.6 319.5C94 318.8 93.4 313.7 93.4 315.7C93 318.2 94.7 320 93.8 321.4C84.5 318.1 77.6 321.4 73 325.8C71.2 327.4 68.2 328.8 69.5 330.3C79.2 328.9 90.4 327 99.4 326.3C98.6 324.9 98.2 322.9 98 320.7C96.6 320.6 95.1 320.6 94.6 319.5M179.9 312.2C179.6 313.4 177 312.6 177.2 314.3C177.3 315.9 177.4 317.5 177.5 319.1C186.9 318.1 196.2 317.1 206.1 316.6C202 310.4 188.8 312.2 181.3 311.6C180.2 310.7 181.6 306.9 179.6 306.9C179.7 308.7 179.8 310.4 179.9 312.2M109.4 234.1C107.5 237.5 104.7 240.2 103.8 244.5C91 259.3 87.1 285.2 92.2 312.9C94 312.6 95.3 312.8 96.1 313.6C96.5 315.4 95.6 318.7 97.9 318.3C99.3 288.9 113.1 270.3 129.9 254.2C126 253.5 122.4 249.5 121.7 246.6C125.7 246.6 127.2 249.3 128.8 251.9C141.6 252.5 151 259.9 158.2 268.6C167.2 279.4 175.3 294.4 177.5 310.9C177.3 309.2 177.2 307.4 177.1 305.7C177.3 304.2 180.5 305.3 180.3 303.5C180.3 278.3 171.5 263.2 166.2 244.1C164.6 243.5 162.8 243.1 163 240.5C161.2 241 159.2 241.3 156.9 241.4C155.1 239.2 153.6 236.9 150.3 236.5C149.8 234.6 151.1 234.2 151 232.6C137.3 234.5 121.3 236.7 109.4 234.1M82.3 181.7C83.2 183.8 83 187.1 84.2 188.8C86.5 185.8 90.9 180.8 85.8 177.7C85.2 179.5 82.7 179.7 82.3 181.7M161.3 208.9C165 210.1 168.7 211.1 173 211.5C178.7 201.3 187.8 194.1 199.3 189.1C194.1 182.8 186.9 174.5 178.8 169.8C178.2 187.4 166.6 195.4 161.3 208.9M63.1 167.2C67.2 165.5 69.3 159.5 70 156.2C68.2 160.4 63.4 161.8 63.1 167.2M38.6 146.8C37.5 148.3 37 151.5 38.1 153.6C39.9 152.9 41.3 151.9 42.2 150.4C45.1 153.3 48.9 157.8 54.1 154.9C52.6 148.3 46.1 144.9 38.6 146.8M45.6 144C52 144.8 53.5 151.1 59.6 152.1C60.1 144.8 50.6 134.7 45.6 144M53.4 137.7C57.5 139.9 60.5 149 66.1 142.1C66.3 135 54.7 132.6 53.4 137.7M92.1 135.5C94.4 134.7 97.6 134.7 100.6 134.4C99.7 132.8 98.9 130.9 97.4 129.9C96.1 132.1 93.3 133.2 92.1 135.5M58.8 132.5C63.1 134.6 68 135.9 69 141.9C74.8 136.1 65.5 130.8 60 130C60 131.2 58.4 131 58.8 132.5M133.9 123.5C126.2 127.7 119.3 136.7 107.6 137.8C105.7 138 104.1 137.2 102.2 137.2C88.2 137.2 82.7 143.5 76.7 150C75.1 151.8 72.9 153.2 71.9 155.6C71.8 157.1 73.1 154.3 73.3 156C70.3 161 68.8 167.3 63.8 170.5C65.5 180.8 70.6 193.6 70.5 206C70.5 210.7 70.5 219.6 64.7 219.4C70.9 204.3 63.2 183 60.2 167.4C58.8 170.2 56.2 172 55 175C56.9 181.7 57.9 194.4 56.8 201.2C54 194.9 54.5 185 53.6 176.5C49.2 179.6 45 186.6 39.7 190.4C39.2 198.9 35.2 205.8 37.1 214.6C39 223.7 46.1 228.3 50 234.8C56.8 234.1 60.1 227.4 63.6 223.8C67.7 219.5 73.4 217.7 76.8 213.8C81.3 208.6 82.8 199.9 82 191.3C81.3 183.9 77 179.3 77.3 171.5C79.7 173.5 80.4 177.5 82.2 180.3C81.1 177.3 84.7 176.4 85.1 173.9C85.5 171.2 82.7 167.4 84.9 164.3C87.1 171.8 88.1 177 91.8 181.1C97.1 186.9 106 189.8 109.1 195.2C105.5 194.9 102.6 191.1 99.7 191.6C103 201.9 109 211.8 112.7 219.9C108.9 218.7 107.4 214.7 105 211.8C104.7 221.1 108 226.2 111.1 231.5C114.3 231.8 117 232.7 120.8 232.3C121.6 230 120.4 225.7 122.1 224.1C124.7 224.7 123.8 230.3 123.7 232.6C131.3 232.1 138.9 231.6 146.6 231C149.3 227.6 151.6 223.8 155 220.9C154.6 219.7 154.1 218.7 154.2 217.1C160.2 199.4 173.5 188.1 177.8 169C171.7 167.8 169.8 172.1 166.2 175C163.7 177 160.9 178.4 158.4 179.9C152.9 183.2 148.7 187.6 143.2 189.1C147.4 178.2 164.7 176.5 169 167.2C172.2 167.3 171.6 164 174.6 163.9C176.1 164.5 173.7 166.7 175.7 166.2C181.6 167.6 188.1 164.1 191.8 163.7C190.7 167.2 184.9 166.6 182.1 168.7C189.8 173.8 195.8 181 202.1 187.9C203.9 187.8 206.3 187.2 206.9 188.5C195.1 193.9 183.3 199.4 176.7 209.3C175.4 211.2 175.8 213.8 173.3 214.8C168.8 213.8 164.9 212.1 160.1 211.4C158.7 213.2 156.7 216.9 157.2 218.8C158.2 216.9 162.6 214.2 164.3 216.9C163.9 218.4 161.6 218.4 160.1 219.1C158.1 220.9 156.7 223 154.8 225.2C153.3 226.9 150.5 228.4 151.7 229.7C155.8 229.3 159 224 162.5 226.1C161.5 231 153.6 230 152.6 234.9C157.9 235.6 161 228.5 164.3 231.7C162.9 234.8 156 234.5 157.1 238.5C164.6 240.1 167.4 231.6 173 231.6C172.6 236.8 165 235.7 165 241.3C172 239.7 175.7 231.5 180.3 226.3C181.2 226.7 181.6 227.6 183.2 227.1C196.4 220.2 210.8 214.4 216.9 201.3C217.3 199.5 214.8 201 214.9 199.5C216.9 196.4 221.9 196 223 192.2C221.2 192.6 222.3 189.6 221.8 188.5C220.1 186.6 215.3 183 217.8 179.6C219.9 180.2 219.5 183.5 221.5 184.2C219.6 169.2 211.3 161.5 202.2 154.8C202.5 158 202.9 161.3 201.4 163C198 156.7 199.3 150.2 198.2 144.5C196.5 135.7 188.5 129 179.8 128.5C168.7 127.9 158.8 134.5 150.7 138.2C147.4 139.7 143.5 141.6 140.6 144.2C136.1 148.2 134.6 152.9 127.7 152.2C123.5 149.5 124.5 139 128.1 136.4C128.3 141.2 125.3 146.8 128.6 150.3C138.4 147 141.5 138 152 135.2C146.1 135.3 140.9 134.5 137.8 131.4C138.1 132.9 136.7 133.2 136 132.5C134.8 130.1 135.1 126.1 135.3 123.4C134.9 123.5 134.4 123.5 133.9 123.5M71.8 133.5C72.4 135.4 73.5 136.8 74 138.7C73.2 144.7 65.4 144.6 61.8 148.1C63 149 63.2 151.8 62.6 153.4C58.3 154.5 54.1 159.7 49.1 159.1C46 158.7 45.3 155.8 42.5 154.3C32.3 162.1 19.9 168 9.5 175.7C5.4 181.6 5 195.6 13.3 197.5C19.9 196.6 22.7 190.1 28.2 189.8C27.4 193.6 23.6 194.7 21.5 197.4C39.7 191.9 49.1 176 59.9 163.6C71.1 150.8 82.8 139 95.8 127.6C94 124.2 91 122.1 88.6 119.4C83.5 124.6 77.2 128.7 71.8 133.5M84.9 79.9C84.8 84.5 86 89.1 85.8 93.7C85.6 99.6 83.7 106.4 85.1 111.5C86.3 115.5 91.1 117.6 93.9 120.5C97.4 124.1 99 129.4 103.2 130.4C105.7 127.5 111.6 128.2 114.7 130.1C129.7 126.3 140.7 116.6 142 102.4C143.8 102.6 145.7 104.8 146.9 103.9C150.9 101 151.8 95.3 151.7 88.7C150.2 88.7 150.1 87.1 149.1 86.5C146.2 90.8 145.8 97.1 140.9 99.6C139.6 96.8 139.4 92.7 139.2 88.6C143.2 85.2 142.8 77 136.9 75.9C137.5 71 135.4 63.8 139.3 61.8C129.1 61.9 114.6 64.3 105.6 60.7C103.7 60.5 102.9 61.4 101.4 61.5C99 57.6 92.4 59.2 87.8 59.6C88.2 64.8 84.9 72 84.9 79.9M95.8 36C93.7 34.3 96.7 30.9 95.3 29.8C92.5 32.2 87.3 34 86.3 38.1C85.1 43.4 87 45.9 84.6 47.8C81 50.7 83.9 59.5 84.4 65.6C85.6 63.3 85.1 59.6 87.2 58.2C85.7 56.7 82.9 50.7 85.6 49.2C86.8 51.3 87.5 53.9 88.1 56.7C90.2 56.6 94.2 57.8 95.2 55.7C97.4 57 99.2 58.7 101.7 59.6C102.9 59.1 104.2 58.8 106 58.8C110.9 61.3 129.5 61.6 136.7 60C142.6 58.8 145.1 53.5 150.1 52.4C148.8 55.9 145.3 57.4 142.5 59.6C142.4 63.4 141.1 63.7 139.1 66.1C139.6 69.4 139 71.8 139.2 74.7C149.4 77.7 138.2 88.7 142.9 94.1C143.7 91.3 145.8 89.8 145.7 86.3C147.8 85.8 148.4 84.1 151.4 84.5C152.5 81.1 154.6 77 155.4 72.7C157.3 61.5 157.7 51.5 153.6 40.7C152.2 36.8 149.3 33.6 147.2 31C146.3 32.6 145.6 34.4 143.7 35.1C141 32 139.7 27.3 137.2 24C136.3 25.7 136.3 28.1 133.1 27.7C131.9 26.8 131.3 25.3 131.3 23C124 22.9 120.8 26.4 117.4 29.7C115.5 28.2 117 25.8 116.5 23.1C107.3 25.4 99.7 29.1 95.8 36M159.7 52.7C159.5 60.8 159.7 70.3 157.6 77.8C156.4 81.9 151.9 84.8 154.1 89.1C158.2 87.3 161.3 82.6 167 81.5C175.1 79.9 181.2 82.5 187 79.1C196.1 73.8 204.3 63.4 210.8 55.9C219.7 45.6 231.2 34.3 234.3 21.7C226.6 33.5 215.5 46.3 205.1 56.3C201.5 59.8 197.5 64.6 193.8 66.7C192.5 67.4 187.1 69.8 186.1 66.2C185.2 63.1 194 55.6 195.8 53.6C206.7 41.3 220.2 30 227.8 17.8C212 31.9 199.9 49.1 182.4 61.7C180.7 60.6 178.4 60.1 178.3 57.2C190.7 42.5 205.6 29.9 217.5 14.7C203.1 27.2 191.5 42.3 175.6 53.5C174.4 52.6 172.5 52.3 172 50.4C183.6 34 203.4 22.4 213.6 6.3C195.6 21.7 178.8 38.2 159.7 52.7M97.3 30.6C101.9 27.4 110.2 21.2 118.8 21.5C120 22.8 117.4 23.9 118.1 26.3C119.5 23.7 125.7 21.3 131.7 21.1C132.6 22.2 133.5 23.5 133.4 25.7C136.1 25.4 135.1 21.8 136.9 20.7C140.5 22.6 140.8 28.2 143.4 31.3C145.1 32.7 145.9 27.6 147.6 29.1C153.6 33.2 156.2 41.1 158.1 49.9C173 37.8 187.6 24.2 202.5 11.4C206.9 7.6 211.7 1 218.6 1.7C216.8 8.5 211.6 13.9 207.3 18.8C197.5 30 184.8 38.7 175.4 50.2C184.5 42.9 193.5 34.4 202.5 25.3C205.2 22.5 207.6 18.5 210.5 16.1C214 13.2 218.3 10.4 223.4 9.5C212.8 28.6 195.3 41.8 181.2 57.9C184.1 58.6 186.4 55.3 188.1 53.6C193.8 48.1 199.8 42.2 205.6 36.1C213.2 28.2 220.2 19 230.9 14.3C228.8 26 219 33.8 211.7 41.5C204.2 49.4 196.8 57.5 189.4 65.5C192.9 66.7 194.2 62.5 195.8 60.8C208.8 46.9 224.3 32.9 235.4 16.8C238 20.7 236.8 27.3 235 31.2C232.8 36.1 227.8 41.7 224 46.4C216.3 56.1 209.3 64.5 199 73.5C194.1 77.9 188.5 83 183.5 84.2C177.3 85.6 171.3 83.5 166.3 84.9C160.5 86.4 159.3 91 153.9 93.9C153.8 100 150.3 107.2 143.8 107.5C142.5 115.2 135.7 120.5 138.7 130.4C144.1 131.5 151.7 133.6 158.5 132.4C165.8 131.1 171.9 126 179.1 125.7C190.7 125.2 202.8 135.8 202 151.9C212 156.7 223.3 167.9 224.7 182.5C224.9 184.2 224.4 185.7 224.6 187.3C224.8 188.9 226.1 190.7 225.9 192.5C225.5 196 221.7 198.4 218.3 199.7C218.3 204.8 216 208.7 212.8 211.6C205.5 218.5 192.8 225.9 181.9 228.6C177.3 233.7 173.8 239.8 167.6 243.5C176.2 261.5 184.7 283 183.1 309.6C195.3 308.4 206.2 308.8 209.1 318.3C200.1 319.4 185.5 321.2 175.3 321.1C174.3 303.8 169.5 292.3 162.4 280.3C155.5 268.5 147.2 260 134.4 255.8C125.8 260.4 118.3 270.2 112.9 278.9C107.9 286.9 105.6 296.4 102.2 305C102.5 306.6 100.9 306.5 100.5 307.6C99.3 314.6 101.7 319.9 100.3 325.8C100 327.7 102.5 326.4 101.9 328.6C89.9 330.1 75.3 334 63.9 333.1C67.3 323.6 77.3 314.3 91.2 318.3C92.2 316.7 89.6 314.9 88.9 313.6C89.3 313.1 90.7 313.4 90.3 312.1C81.7 278.3 92 250.2 107.8 232.3C98.9 219.3 104.2 190 90 183.1C90.1 186.2 86.7 189.7 84.4 192.1C87 209.4 78.5 215.7 68.3 222.5C61.6 226.9 60 236.5 48.7 237.3C43.2 230.8 34.6 223.4 33.5 211.9C32.9 205.9 35 200.2 36.6 194.5C29.4 198.8 12.1 207.1 5.1 196.6C1 190.4 2.5 180.1 6.5 174C17.1 166.4 26.7 160.4 37.3 154.6C34 153.8 34.9 147.7 36.2 145.6C37.8 144.6 39.4 143.6 42.3 143.7C44.2 140.8 46.7 138.3 50.9 137.4C51.7 134.6 54.1 132.5 56.7 130.3C61.7 126 64 128.4 69.3 131.8C75.4 127.5 80.8 122.4 87 118.1C80.8 112.7 83.8 95.7 81.9 84.9C81.3 81.6 82.9 76.5 82.9 71.9C82.9 63.4 80.4 55.3 81 50.9C81.6 46 87 42.7 84.4 37.7C87 32.2 93.2 27.5 100 27.1C99.8 28.9 98.1 29.4 97.3 30.6'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M116.5 23.1C117 25.8 115.5 28.2 117.4 29.7C120.8 26.4 124 22.9 131.3 23C131.3 25.3 131.9 26.8 133.1 27.7C136.3 28.1 136.3 25.7 137.2 24C139.7 27.3 141 32 143.7 35.1C145.6 34.4 146.3 32.6 147.2 31C149.3 33.6 152.2 36.8 153.6 40.7C157.7 51.5 157.3 61.5 155.4 72.7C154.6 77 152.5 81.1 151.4 84.4C148.4 84.1 147.8 85.8 145.7 86.3C145.8 89.8 143.7 91.3 142.9 94.1C138.2 88.7 149.4 77.7 139.2 74.7C139 71.8 139.6 69.4 139.1 66.1C141.1 63.7 142.4 63.4 142.5 59.6C145.3 57.4 148.8 55.9 150.1 52.4C145.1 53.5 142.6 58.8 136.7 60C129.5 61.6 110.9 61.3 106 58.8C104.2 58.8 102.9 59.1 101.7 59.6C99.2 58.7 97.4 57 95.2 55.7C94.2 57.8 90.2 56.6 88.1 56.7C87.5 53.9 86.7 51.3 85.6 49.2C82.9 50.7 85.7 56.7 87.2 58.2C85.1 59.6 85.6 63.3 84.4 65.5C83.9 59.5 81 50.7 84.6 47.8C87 45.9 85.1 43.4 86.3 38.1C87.3 34 92.5 32.2 95.4 29.8C96.7 30.9 93.7 34.3 95.8 36C99.7 29.1 107.3 25.4 116.5 23.1'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M104.6 88.1C100.2 84.8 93.8 83.8 87 83.1C91.7 78.9 103.4 81.8 104.6 88.1'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M139.3 82.9C134.4 85.6 126.2 84.9 120.9 87C118.2 88.1 116.7 90.7 114.7 88.4C118.9 83.1 131.4 80.9 139.3 82.9'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M98.4 88.6C96.6 88.6 96.1 87.1 94 87.4C93.4 91.1 98.1 91.5 98.4 88.6M90.3 88.6C91.5 89.1 91.2 91.3 93.3 90.8C93.1 89.7 92.4 89.1 92.6 87.5C91.4 87.5 90.3 87.6 90.3 88.6M102.4 90.7C100.9 91.2 100.9 90 100 89.9C99 90.1 99.1 91.3 98.1 91.5C98.2 92.8 101.2 90.7 100.6 92.7C95.5 94.3 89.5 92.5 87 89.3C88.1 82.6 102.3 84.1 102.4 90.7'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M92.6 87.5C92.4 89.1 93.1 89.7 93.3 90.8C91.2 91.3 91.5 89.1 90.3 88.6C90.3 87.6 91.4 87.5 92.6 87.5'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M94 87.4C96.1 87.1 96.6 88.6 98.4 88.6C98.1 91.5 93.4 91.1 94 87.4'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M131.7 91.6C133.1 91.4 133.7 90.6 133.5 89C132.8 89.1 132.2 89.1 131.6 89.2C131.6 90 131.7 90.8 131.7 91.6M125.5 91.5C126.5 91.8 127.2 92.6 128.9 92.2C129.5 91.4 130 90.5 129.6 88.8C127.6 88 124.4 88.4 125.5 91.5M135.9 90.3C135.1 94.4 123.3 97.4 121.2 92.3C122.3 91 122.2 92.9 123.6 92.6C124.3 91.7 123.3 90.9 123.9 89.2C121.7 89.4 121.5 91.3 119.2 91.4C120.5 85.8 134.2 84.7 135.9 90.3'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M103.3 89.2C105.6 89.4 105.1 95.7 103.3 96.4C102.7 93.5 103.6 91.9 103.3 89.2'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M129.6 88.8C130 90.5 129.5 91.4 128.9 92.2C127.2 92.6 126.5 91.8 125.5 91.5C124.4 88.4 127.6 88 129.6 88.8'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M131.6 89.2C132.2 89.1 132.8 89.1 133.5 89C133.7 90.6 133.1 91.4 131.7 91.6C131.7 90.8 131.6 90 131.6 89.2'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M107.1 117.7C111.8 117.5 116 117.1 117.4 114.1C112.1 115.1 106.4 113.7 103.1 114.1C104.5 115.2 105.5 116.8 107.1 117.7M103.9 98.7C106.2 100.4 103.4 103.5 102.4 105.1C104.9 111.2 111.2 105.9 114.8 104.2C115.7 106.6 113.5 106.4 113.2 107.7C117.8 107.5 122 107.9 124.8 109.8C124.3 112.2 124 114.8 121.9 115.7C121.8 114.6 121.7 113.5 121.6 112.4C115.7 107.9 107.5 110.3 99.9 110.5C99.2 114.1 103.3 112 104.8 112.1C109.5 112.3 116.2 112 119.8 113C117.9 119.9 102.9 122.6 101.1 113.8C97.2 114.4 95.7 112.1 95 108.9C96.2 107.7 98.4 107.4 100.1 106.7C100.3 104.4 103.3 101.9 103.9 98.7'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M103.1 114.1C106.4 113.7 112.1 115.1 117.4 114.1C116 117.1 111.8 117.5 107.1 117.7C105.5 116.8 104.5 115.2 103.1 114.1'/%3E%3Cpath fill='%23d5d7d8' fill-rule='evenodd' d='M88.6 119.4C91 122.1 94 124.2 95.8 127.6C82.8 139 71.1 150.8 59.9 163.6C49.1 176 39.7 191.9 21.5 197.4C23.6 194.7 27.4 193.6 28.2 189.8C22.7 190.1 19.9 196.6 13.3 197.5C5 195.6 5.4 181.6 9.5 175.7C19.9 168 32.3 162.1 42.5 154.3C45.3 155.8 46 158.7 49.1 159.1C54.1 159.7 58.3 154.5 62.6 153.4C63.2 151.8 63 149 61.8 148.1C65.4 144.6 73.2 144.7 74 138.7C73.5 136.8 72.4 135.4 71.8 133.5C77.2 128.7 83.5 124.6 88.6 119.4'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M103 119.9C105.1 119.6 105 122 107 122C109.8 121.7 112.2 120.9 115 120.5C113.3 121.9 112.7 124.1 111 125.6C108.5 125.9 107 125 105.2 124.5C104.9 122.5 103.2 122 103 119.9'/%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M60 130C65.5 130.8 74.8 136.1 69 141.9C68 135.9 63.1 134.6 58.8 132.5C58.4 131 60 131.2 60 130'/%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M66.1 142.1C60.5 149 57.5 139.9 53.4 137.7C54.7 132.6 66.3 135 66.1 142.1'/%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M59.6 152.1C53.5 151.1 52 144.8 45.6 144C50.6 134.7 60.1 144.8 59.6 152.1'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M115 148.8C111.2 154.4 107.4 148 102.3 145.4C97.4 142.8 92.6 143.4 89.1 141.9C100.6 136.9 105.3 148.4 115 148.8'/%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M54.1 154.9C48.9 157.8 45.1 153.3 42.2 150.4C41.3 151.9 39.9 152.9 38.1 153.6C37 151.5 37.5 148.3 38.6 146.8C46.1 144.9 52.6 148.3 54.1 154.9'/%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M85.8 177.7C90.9 180.8 86.5 185.8 84.2 188.8C83 187.1 83.2 183.8 82.3 181.7C82.7 179.7 85.2 179.5 85.8 177.7'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M119.3 176.3C122.4 180.2 121.1 189.1 123.4 193.8C118 192.3 118.6 181.9 119.3 176.3'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M141.7 194.4C140.1 197.9 131.5 203.2 128.1 199.2C132.6 197.6 136.9 195.8 141.7 194.4'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M121.3 205.4C117.2 205.9 114.5 204.7 112.5 202.7C112.4 202.1 112.5 201.8 112.9 201.7C115 201.8 120 202.7 121.3 205.4'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M147.2 205.6C145.7 210.1 139.7 213.1 134.8 213.1C137.5 209.7 142.9 206.2 147.2 205.6'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M207.5 203.8C201.7 208 196.8 213.1 188.6 215.2C193.8 210.7 200 207.2 205.5 203C206.6 202.8 207.3 203 207.5 203.8'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M122.1 216.4C119.7 216.5 117.9 216 117.6 213.8C119.3 212.6 122 214.1 122.1 216.4'/%3E%3Cpath fill='%2300a650' fill-rule='evenodd' d='M151 232.6C151.1 234.2 149.8 234.6 150.3 236.5C153.6 236.9 155.1 239.2 156.9 241.4C159.2 241.3 161.2 241 163 240.5C162.8 243.1 164.6 243.5 166.2 244.1C171.5 263.2 180.3 278.3 180.3 303.5C180.5 305.3 177.3 304.2 177.1 305.7C177.2 307.4 177.3 309.2 177.5 310.9C175.3 294.4 167.2 279.4 158.2 268.6C151 259.9 141.6 252.5 128.8 251.9C127.2 249.3 125.7 246.6 121.7 246.6C122.4 249.5 126 253.5 129.9 254.2C113.1 270.3 99.3 288.9 97.9 318.3C95.6 318.7 96.5 315.4 96.1 313.6C95.3 312.8 94 312.6 92.2 312.9C87.1 285.2 91 259.3 103.8 244.5C104.7 240.2 107.5 237.5 109.4 234.1C121.3 236.7 137.3 234.5 151 232.6'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M179.6 306.9C181.6 306.9 180.2 310.7 181.3 311.6C188.8 312.2 202 310.4 206.1 316.6C196.2 317.1 186.9 318.1 177.5 319.1C177.4 317.5 177.3 315.9 177.2 314.3C177 312.6 179.6 313.4 179.9 312.2C179.8 310.4 179.7 308.7 179.6 306.9'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M98 320.7C98.2 322.9 98.6 324.9 99.4 326.3C90.4 327 79.2 328.9 69.5 330.3C68.2 328.8 71.2 327.4 73 325.8C77.6 321.4 84.5 318.1 93.8 321.4C94.7 320 93 318.2 93.4 315.7C93.4 313.7 94 318.8 94.6 319.5C95.1 320.6 96.6 320.6 98 320.7'/%3E%3Cpath fill='%23d5d7d8' fill-rule='evenodd' d='M213.6 6.3C203.4 22.4 183.6 34 172 50.4C172.5 52.3 174.4 52.6 175.6 53.5C191.5 42.3 203.1 27.2 217.5 14.7C205.6 29.9 190.7 42.5 178.3 57.2C178.4 60.1 180.7 60.6 182.4 61.7C199.9 49.1 212 31.9 227.8 17.8C220.2 30 206.7 41.3 195.8 53.6C194 55.6 185.2 63.1 186.1 66.2C187.1 69.8 192.5 67.4 193.8 66.7C197.5 64.6 201.5 59.8 205.1 56.3C215.5 46.3 226.6 33.5 234.3 21.7C231.2 34.3 219.7 45.6 210.8 55.9C204.3 63.4 196.1 73.8 187 79.1C181.2 82.5 175.1 79.9 167 81.5C161.3 82.6 158.2 87.3 154.1 89.1C151.9 84.8 156.4 81.9 157.6 77.8C159.7 70.3 159.5 60.8 159.7 52.7C178.8 38.2 195.6 21.7 213.6 6.3'/%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M117.6 213.8C117.9 216 119.7 216.5 122.1 216.4C122 214.1 119.3 212.6 117.6 213.8M205.5 203C200 207.2 193.8 210.7 188.6 215.2C196.8 213.1 201.7 208 207.5 203.8C207.3 203 206.6 202.8 205.5 203M134.8 213.1C139.7 213.1 145.7 210.1 147.2 205.6C142.9 206.2 137.5 209.7 134.8 213.1M112.9 201.7C112.5 201.8 112.4 202.1 112.5 202.7C114.5 204.7 117.2 205.9 121.3 205.4C120 202.7 115 201.8 112.9 201.7M128.1 199.2C131.5 203.2 140.1 197.9 141.7 194.4C136.9 195.8 132.6 197.6 128.1 199.2M123.4 193.8C121.1 189.1 122.4 180.2 119.3 176.3C118.6 181.9 118 192.3 123.4 193.8M89.1 141.9C92.6 143.4 97.4 142.8 102.3 145.4C107.4 148 111.2 154.4 115 148.8C105.3 148.4 100.6 136.9 89.1 141.9M135.3 123.4C135.1 126.1 134.8 130.1 136 132.5C136.7 133.2 138.1 132.9 137.8 131.4C140.9 134.5 146.1 135.3 152 135.2C141.5 138 138.4 147 128.5 150.3C125.3 146.8 128.3 141.2 128.1 136.4C124.5 139 123.5 149.5 127.7 152.2C134.6 152.9 136.1 148.2 140.6 144.2C143.5 141.6 147.4 139.7 150.7 138.2C158.8 134.5 168.7 127.9 179.8 128.5C188.5 129 196.5 135.7 198.2 144.5C199.3 150.2 198 156.7 201.4 163C202.9 161.3 202.5 158 202.2 154.8C211.3 161.5 219.6 169.2 221.5 184.2C219.5 183.5 219.9 180.2 217.8 179.6C215.3 183 220.1 186.6 221.8 188.5C222.3 189.6 221.2 192.6 223 192.2C221.9 196 216.9 196.4 214.9 199.5C214.8 201 217.3 199.5 216.9 201.3C210.8 214.4 196.4 220.2 183.2 227.1C181.6 227.6 181.2 226.7 180.3 226.3C175.7 231.5 172 239.7 165 241.3C165 235.7 172.6 236.8 173 231.6C167.4 231.6 164.6 240.1 157.1 238.5C156 234.5 162.9 234.8 164.3 231.7C161 228.5 157.9 235.6 152.6 234.9C153.6 230 161.5 231 162.5 226.1C159 224 155.8 229.3 151.7 229.7C150.5 228.4 153.3 226.9 154.8 225.2C156.7 223 158.1 220.9 160.1 219.1C161.6 218.4 163.9 218.4 164.3 216.9C162.6 214.2 158.2 216.9 157.2 218.8C156.7 216.9 158.7 213.2 160.1 211.4C164.9 212.1 168.8 213.8 173.3 214.8C175.8 213.8 175.4 211.2 176.7 209.3C183.3 199.4 195.1 193.9 206.9 188.5C206.3 187.2 203.9 187.8 202.1 187.9C195.8 181 189.8 173.8 182.1 168.7C184.9 166.6 190.7 167.2 191.8 163.7C188.1 164.1 181.6 167.6 175.7 166.2C173.7 166.7 176.1 164.5 174.6 163.9C171.6 164 172.2 167.3 169 167.2C164.7 176.5 147.4 178.2 143.2 189.1C148.7 187.6 152.9 183.2 158.4 179.9C160.9 178.4 163.7 177 166.2 175C169.8 172.1 171.7 167.8 177.8 169C173.5 188.1 160.2 199.4 154.2 217.1C154.1 218.7 154.6 219.7 155 220.9C151.6 223.8 149.3 227.6 146.6 231C138.9 231.6 131.3 232.1 123.7 232.6C123.8 230.3 124.7 224.7 122.1 224.1C120.4 225.7 121.6 230 120.8 232.3C117 232.7 114.3 231.8 111.1 231.5C108 226.2 104.7 221.1 105 211.8C107.4 214.7 108.9 218.7 112.7 219.9C109 211.8 103 201.9 99.7 191.6C102.6 191.1 105.5 194.9 109.1 195.2C106 189.8 97.1 186.9 91.8 181.1C88.1 177 87.1 171.8 84.9 164.3C82.7 167.4 85.5 171.2 85.1 173.9C84.7 176.4 81.1 177.3 82.2 180.3C80.4 177.5 79.7 173.5 77.3 171.5C77 179.3 81.3 183.9 82 191.3C82.8 199.9 81.3 208.6 76.8 213.8C73.4 217.7 67.7 219.5 63.6 223.8C60.1 227.4 56.8 234.1 50 234.8C46.1 228.3 39 223.7 37.1 214.6C35.2 205.8 39.2 198.9 39.7 190.4C45 186.6 49.2 179.6 53.6 176.5C54.5 185 54 194.9 56.8 201.2C57.9 194.4 56.9 181.7 55 175C56.2 172 58.8 170.2 60.2 167.4C63.2 183 70.9 204.3 64.7 219.4C70.5 219.6 70.5 210.7 70.5 206C70.6 193.6 65.5 180.8 63.8 170.5C68.8 167.3 70.3 161 73.3 156C73.1 154.3 71.8 157.1 71.9 155.6C72.9 153.2 75.1 151.8 76.7 150C82.7 143.5 88.2 137.2 102.2 137.2C104.1 137.2 105.7 138 107.6 137.8C119.3 136.7 126.2 127.7 133.9 123.5C134.4 123.5 134.9 123.5 135.3 123.4'/%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M115.5 143.5C118.4 142.4 123.1 133.4 126 139.4C126.5 138.1 127.2 137 128.1 136.4C128.3 141.2 125.3 146.8 128.6 150.3C138.4 147 141.5 138 152 135.2C146.1 135.3 140.9 134.5 137.8 131.4C138.1 132.9 136.7 133.2 136 132.5C134.8 130.1 135.1 126.1 135.3 123.4C134.9 123.5 134.4 123.5 133.9 123.5C126.4 127.6 119.4 136.5 108 137.8C109.5 141.2 109.8 145.8 115.5 143.5'/%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M149.7 138.7C148.3 139.3 146.8 140.1 145.4 140.8C146.8 140.1 148.3 139.4 149.7 138.7'/%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M155 220.9C154.6 219.7 154.1 218.7 154.2 217.1C160.2 199.4 173.5 188.1 177.8 169C171.7 167.8 169.8 172.1 166.2 175C163.7 177 160.9 178.4 158.4 179.9C155 181.9 152.1 184.4 149.1 186.3C151.1 186 153.2 185.9 154 186.5C156.8 188.6 154.2 194.9 153.4 197.1C150.1 207.6 144.6 216.6 135.5 222.7C132.6 224.6 127.3 226.5 123.9 229.3C123.9 230.6 123.7 231.8 123.7 232.6C131.3 232.1 138.9 231.6 146.6 231C149.3 227.6 151.6 223.8 155 220.9'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M102.9 184.1C100.6 183.7 99.4 181.3 97.7 180C96.3 178.9 94.4 181 95.8 182.2C98 183.9 99.3 186.4 102.3 186.9C104.1 187.1 104.7 184.3 102.9 184.1'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M105 186L104.5 186C103.7 186.1 103.1 186.8 103.2 187.6C103.3 188.3 103.9 188.9 104.7 188.9L105.2 188.9C106 188.8 106.6 188.1 106.5 187.3C106.5 186.6 105.8 186 105 186'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M188.6 133.1C184.9 130.7 180.8 129.7 176.4 130C174.6 130.1 174.8 132.9 176.6 132.8C180.5 132.6 184.1 133.6 187.3 135.7C188.9 136.7 190.1 134.1 188.6 133.1'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M190.9 135.9L190.7 135.9C189.9 136 189.3 136.7 189.4 137.4C189.4 138.2 190.1 138.8 190.9 138.8L191.1 138.8C191.9 138.7 192.5 138 192.5 137.2C192.4 136.4 191.7 135.8 190.9 135.9'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M190.4 197.8C187.8 199.3 185.7 201.4 183.4 203.3C182 204.4 183.5 206.8 185 205.7C187.3 203.8 189.4 201.6 192 200.2C193.6 199.2 192 196.9 190.4 197.8'/%3E%3Cpath fill='%2300813e' fill-rule='evenodd' d='M129.9 254.2C126.6 253.6 123.6 250.7 122.3 248.1C118.6 248.6 119.2 253.9 118.7 256.8C118.1 260.4 114.7 262.4 112.3 265.2C105.2 273.9 99.6 283.5 98.9 294.9C98.8 297.1 98.2 302.8 99.1 307.2C103 284 115.4 268.1 129.9 254.2'/%3E%3Cpath fill='%23fbc6ae' fill-rule='evenodd' d='M85.8 177.7C90.9 180.8 86.5 185.8 84.2 188.8C83 187.1 83.2 183.8 82.3 181.7C82.7 179.7 85.2 179.5 85.8 177.7'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M23.3 169.5C19.2 172.7 14.7 175.3 11 179C8.3 181.5 12.6 185.3 15.3 182.7C18.7 179.4 22.8 177.1 26.5 174.3C29.5 172.1 26.3 167.3 23.3 169.5'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M32.9 162.8C29.2 163 29.6 168.7 33.3 168.5C37 168.2 36.6 162.5 32.9 162.8'/%3E%3Cpath fill='%23d5d7d8' fill-rule='evenodd' d='M12.3 197.1C12.6 197.3 13 197.4 13.3 197.5C14.2 197.4 15 197.2 15.7 196.9C14.6 197 13.4 197.1 12.3 197.1'/%3E%3Cpath fill='%23d5d7d8' fill-rule='evenodd' d='M59.9 163.6C71.1 150.8 82.8 139 95.8 127.6C95.5 127 95.1 126.4 94.7 125.9C90.6 129.3 87.4 133.4 83.6 137.2C78.9 141.9 73.4 145.7 68.8 150.6C59.4 160.6 50.7 171.4 40.5 181C35.4 185.7 30.3 191.2 24.5 194.7C24.4 194.8 24.4 194.8 24.3 194.8C23.3 195.6 22.3 196.4 21.5 197.4C39.7 191.9 49.1 176 59.9 163.6'/%3E%3Cpath fill='%23d5d7d8' fill-rule='evenodd' d='M222.8 41C216 48.2 209.3 55.8 202 62.5C198.3 65.9 195.3 70.1 191.5 73.4C186.5 77.6 181.6 77.8 175.4 78.9C170.3 79.7 164.3 79.6 160.2 82.7C158.2 84.3 156 86.3 153.7 88.3C153.8 88.5 153.9 88.8 154.1 89.1C158.2 87.3 161.3 82.6 167 81.5C175.1 79.9 181.2 82.5 187 79.1C196.1 73.8 204.3 63.4 210.8 55.9C217.1 48.7 224.7 40.9 229.7 32.4C227.4 35.3 225.3 38.2 222.8 41'/%3E%3C/svg%3E" alt="" width="362" height="506">
+    <div class="id">
+      <h1 class="name">LoCarb</h1>
+      <p class="tag"><span data-l="ar">وجبات صحية، توصل لحد بابك</span><span data-l="en">Healthy meals, delivered your way</span></p>
+    </div>
+    <ul class="facts">
+      <li><strong>5</strong><span data-l="ar">فروع</span><span data-l="en">branches</span></li>
+      <li><strong>20</strong><span data-l="ar">سيارة مبردة</span><span data-l="en">refrigerated cars</span></li>
+      <li><span data-l="ar">سعرات وماكروز محسوبة</span><span data-l="en">Counted calories &amp; macros</span></li>
+    </ul>
+  </header>
+
+  <a class="promo rise" style="--i:1" href="/vacuum/?utm_source=links&amp;utm_medium=banner" aria-label="عرض الفاكيوم">
+    <span class="promo-t">
+      <span class="promo-k"><span data-l="ar">عرض الفاكيوم 🔥</span><span data-l="en">Vacuum meals deal 🔥</span></span>
+      <h3><span data-l="ar">خذ ١٥ وجبة<br><em>وادفع حق ١٠ بس!</em></span><span data-l="en">Take 15 meals,<br><em>pay for 10!</em></span></h3>
+      <p><span data-l="ar">وجبات صحية جاهزة بدقيقة، والتوصيل ببلاش من ١٠ د.ك</span><span data-l="en">Healthy meals ready in a minute. Free delivery from 10 KD</span></p>
+      <span class="promo-cta"><span data-l="ar">اطلب الحين ←</span><span data-l="en">Order now →</span></span>
+    </span>
+    <img class="promo-man" src="/images/mascots/vac-man-pouch-b.webp" alt="" width="300" height="460">
+  </a>
+
+  <section class="sec">
+    <div class="sec-h rise" style="--i:1"><h2><span data-l="ar">اطلب الحين</span><span data-l="en">Order now</span></h2></div>
+
+    <a class="primary vac rise" style="--i:2" href="/vacuum/?utm_source=links&amp;utm_medium=button">
+      <span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="t"><b><span data-l="ar">اطلب وجبات الفاكيوم</span><span data-l="en">Order vacuum meals</span><span class="new"><span data-l="ar">جديد</span><span data-l="en">New</span></span></b><small><span data-l="ar">جاهزة بدقيقة · كل ما تطلب أكثر تاخذ ببلاش أكثر</span><span data-l="en">Ready in a minute · order more, get more free</span></small></span>
+      <svg class="flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+
+    <a class="primary rise" style="--i:2" href="https://order.locarbkw.com/" target="_blank" rel="noopener">
+      <span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+      <span class="t"><b><span data-l="ar">اطلب من المطعم</span><span data-l="en">Order from the restaurant</span></b><small><span data-l="ar">طلب مباشر من لو كارب</span><span data-l="en">Order directly from LoCarb</span></small></span>
+      <svg class="flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+
+    <div class="stack">
+      <a class="link rise" style="--i:3" href="https://www.talabat.com/kuwait/locarb" target="_blank" rel="noopener">
+        <span class="ico tb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8 17.5h7.5l-2-7H10M13.5 10.5 15 6h3M5.5 15l2.5-4.5h3"/></svg></span>
+        <span class="t"><b><span data-l="ar">اطلب من طلبات</span><span data-l="en">Order on Talabat</span></b><small>talabat.com</small></span>
+        <svg class="go flip" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+      <a class="link rise" style="--i:4" href="https://wa.me/96598908087" target="_blank" rel="noopener">
+        <span class="ico wa"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16.75 13.96c.25.13.41.2.46.3.06.11.04.61-.21 1.18-.2.56-1.24 1.1-1.7 1.12-.46.02-.47.36-2.96-.73-2.49-1.09-3.99-3.75-4.11-3.92-.12-.17-.96-1.38-.92-2.61.05-1.22.69-1.8.95-2.04.24-.26.51-.29.68-.26h.47c.15 0 .36-.06.55.45l.69 1.87c.06.13.1.28.01.44l-.27.41-.39.42c-.12.12-.26.25-.12.5.12.26.62 1.09 1.32 1.78.91.88 1.71 1.17 1.95 1.3.24.14.39.12.54-.04l.81-.94c.19-.25.35-.19.58-.11l1.67.88M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10c-1.97 0-3.8-.57-5.35-1.55L2 22l1.55-4.65A9.969 9.969 0 0 1 2 12 10 10 0 0 1 12 2m0 2a8 8 0 0 0-8 8c0 1.72.54 3.31 1.46 4.61L4.5 19.5l2.89-.96A7.95 7.95 0 0 0 12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8z"/></svg></span>
+        <span class="t"><b><span data-l="ar">واتساب خدمة العملاء</span><span data-l="en">WhatsApp customer service</span></b><small dir="ltr" style="text-align:start">+965 9890 8087</small></span>
+        <svg class="go flip" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h rise" style="--i:5"><h2><span data-l="ar">اشترك بالباقات</span><span data-l="en">Meal plan subscriptions</span></h2><span><span data-l="ar">من التطبيق</span><span data-l="en">via the app</span></span></div>
+    <div class="stores rise" style="--i:6">
+      <a class="store" href="https://apps.apple.com/app/id1640467099" target="_blank" rel="noopener">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        <span class="t"><small>Download on the</small><b>App Store</b></span>
+      </a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=com.locarb.kwt" target="_blank" rel="noopener">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-17c0-.59.34-1.11.84-1.35L13.69 12l-9.85 9.85c-.5-.25-.84-.76-.84-1.35m13.81-5.38L6.05 21.34l8.49-8.49 2.27 2.27m3.35-4.31c.34.27.59.69.59 1.19s-.22.9-.57 1.18l-2.29 1.32-2.5-2.5 2.5-2.5 2.27 1.31M6.05 2.66l10.76 6.22-2.27 2.27-8.49-8.49z"/></svg>
+        <span class="t"><small>Get it on</small><b>Google Play</b></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h rise" style="--i:7"><h2><span data-l="ar">تابعنا</span><span data-l="en">Follow us</span></h2></div>
+    <div class="socials rise" style="--i:8">
+      <a class="soc ig" href="https://instagram.com/locarbkw" target="_blank" rel="noopener">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>
+        <span>@locarbkw</span>
+      </a>
+      <a class="soc" href="https://www.tiktok.com/@locarbkwt" target="_blank" rel="noopener">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>
+        <span>@locarbkwt</span>
+      </a>
+    </div>
+    <a class="link rise" style="--i:9" href="https://locarbkw.com/" target="_blank" rel="noopener">
+      <span class="ico ink"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span>
+      <span class="t"><b><span data-l="ar">الموقع الرسمي</span><span data-l="en">Official website</span></b><small>locarbkw.com</small></span>
+      <svg class="go flip" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+  </section>
+
+  <section class="sec" id="branches">
+    <div class="sec-h"><h2><span data-l="ar">فروعنا</span><span data-l="en">Our branches</span></h2></div>
+    <div class="map-stage">
+      <img class="woman" id="woman" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88.2 278'%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M63.8 156.6C65.3 156.7 66.9 156.9 66.6 155.2C65.6 155.6 64.1 155.5 63.8 156.6M21.8 126.3C24.1 129.5 33.3 133.2 35.4 127.2C45.2 137 52.8 149 68 153.4C67.5 156 67.5 159 67.6 162.2C55.6 162.1 44.2 162.5 33.5 163.6C36.3 149.1 29 140.8 22.7 133.8C22.5 131.2 21.5 129.4 21.8 126.3'/%3E%3Cpath fill='%23fcd2be' fill-rule='evenodd' d='M66.6 82.4C62.6 81.6 52.8 83.5 48.9 80.1C49.4 85.8 63.3 85.4 66.6 82.4M57.3 76.3C59.2 76.1 60.5 75.1 61.5 74C59.6 72.5 56 74.6 57.3 76.3M65.7 74.5C64.4 76.1 62 75.4 60.6 75.9C66.6 83.2 70 68.2 66.6 63.2C65.4 66.1 65.7 70.4 65.7 74.5M36.8 59C36.7 61 37.6 62 37.2 64.2C37.8 64.8 39.3 64.6 40.5 64.6C41.7 63.4 39.3 63.1 39.1 61.8C40.2 61.3 41.1 60.4 42.4 60C39.6 64.9 46.5 68.1 49.4 64.6C49.6 63.5 48.8 61.3 49.8 60.9C52.1 60.9 52 63.1 54 63.2C54.6 57.1 41.7 55.7 36.8 59M38.6 53.4C47.6 54 53.2 56.3 57.8 60C56.4 53.3 45.3 48.9 38.6 53.4M58.2 35.2C55.2 39.4 47 42.4 42.8 46.9C56.9 48.4 68.4 36.7 77.8 32C78.6 39 78.3 46.8 77.8 53.9C74.8 54.2 68.9 54.6 67.6 58.1C70.8 59.2 72.9 55.4 77.4 56.2L77.4 59.5C73.9 59.3 70.8 59.5 69 60.9C68.9 65.2 73.8 70.4 76.4 65.1C77.6 73.6 75.8 80.9 70.4 86.6C66.7 90.4 61.3 96.8 55 95.9C53.2 95.7 52 94.4 49.8 93.6C44.9 91.7 37.9 89.8 34 87.1C27.4 82.4 25.2 73.8 24.6 66.5C23.9 65.4 22.9 64.5 22.3 63.2C21.1 63.4 22.9 64 22.3 65.1C15.8 64.4 17.1 53.9 20.4 50.6C22.5 50.7 24 51.4 25.1 52.5C24.9 56.4 25 60 27 61.8C30.3 57.7 30.5 53.1 33.5 49.2C39.2 41.8 49.2 39.6 58.2 35.2'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M53.2 62.5C52.8 60.5 48.7 59.6 47 59.1C45 58.4 41.5 58.2 39.6 59.5C38.3 60.4 38 63.1 39.5 64.1C41.1 65.2 44.9 66.1 46.9 66C48.6 65.9 53.6 65.2 53.2 62.5'/%3E%3Cpath fill='%238d4735' fill-rule='evenodd' d='M25.5 12.8C16.7 19.9 7.3 37.8 9.7 54.4C10.6 60.6 16.3 65.4 22.7 67.4C23.2 73.1 24.4 77.9 26.5 81.9C24.4 83.1 24 78.5 21.8 78.2C19.2 79.1 22.2 80.4 21.3 83.3C18.1 80.6 15.4 75.5 16.2 70.2C11.9 72.5 13.5 80.6 12.9 86.6C7.9 82.6 11.1 70.5 11.5 65.6C9.4 64.7 8.8 68.9 8.3 71.2C7 60.8 3.4 47.1 4.5 34.8C5.7 22.3 12.6 10.1 25.5 12.8'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M57.8 60C53.2 56.3 47.6 54 38.6 53.4C45.3 48.9 56.4 53.3 57.8 60'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M44.7 64.2C45.8 64.2 46.9 64.2 47.5 63.7L47.5 61.4C46.5 61.1 46.2 60.2 44.7 60.4C44.4 61.5 43.8 63.3 44.7 64.2M54 63.2C52 63.1 52.1 60.9 49.8 60.9C48.8 61.3 49.6 63.5 49.4 64.6C46.5 68.1 39.6 64.9 42.4 60C41.1 60.4 40.2 61.3 39.1 61.8C39.3 63.1 41.7 63.4 40.5 64.6C39.3 64.6 37.8 64.8 37.2 64.2C37.6 62 36.7 61 36.8 59C41.7 55.7 54.6 57.1 54 63.2'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M44.7 60.4C46.2 60.2 46.5 61.1 47.5 61.4L47.5 63.7C46.9 64.2 45.8 64.2 44.7 64.2C43.8 63.3 44.4 61.5 44.7 60.4'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M75 61.4C76.5 61.7 77.4 62.4 77.4 64.2C75.7 64.1 74.1 62.5 75 61.4'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M72.2 61.8C73.8 61.8 74.5 65.9 72.2 65.6L72.2 61.8'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M66.6 63.2C70 68.2 66.6 83.2 60.6 75.9C62 75.4 64.4 76.1 65.7 74.5C65.7 70.4 65.4 66.1 66.6 63.2'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M61.5 74C60.5 75.1 59.2 76.1 57.3 76.3C56 74.6 59.6 72.5 61.5 74'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M48.9 80.1C52.8 83.5 62.6 81.6 66.6 82.4C63.3 85.4 49.4 85.8 48.9 80.1'/%3E%3Cpath fill='%23fcd2be' fill-rule='evenodd' d='M36.3 90.8C41 92.6 45.1 95.1 49.8 96.9C50.2 101.8 52.2 108.6 56.8 110.9C53.7 112.3 50.9 109.4 48 109C46.2 102.2 41.9 98 35.8 95.5C36 93.9 36.6 92.8 36.3 90.8'/%3E%3Cpath fill='%23fcd2be' fill-rule='evenodd' d='M47 119.3C48.6 120.3 49.8 117.6 49.4 115.1C60.4 122.2 61 139.9 74.6 144.5C71.2 139.8 66.6 136.3 63.8 130.9C69.3 132.5 75.1 133.7 79.7 136.1C81.4 140.3 77.6 143.2 78.3 146.4C73.7 152.9 63.8 151.8 58.2 146.8L58.2 145C51.9 140.7 46.1 136 42.4 129.1C43.9 128.9 46.4 129.7 46.6 128.1C34 125.6 25.6 118.9 18.5 110.9C17.4 117.4 28.5 122.3 34 126.3C23.2 133.9 19 115.9 15.7 109C14.7 103.1 17.5 101.1 19.5 98.3C32.3 92.3 45.7 101 45.6 112.3C45.9 113.2 47 113.3 47.5 114.1C47.5 116.1 47.6 118 47 119.3'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M49.4 111.8C52.4 114.1 56.1 112.7 59.6 113.7C62.3 114.4 65.6 117 68.5 118.3C71.5 119.7 75.6 121.2 75.5 124.4C72 126.2 66 122.4 60.1 123.5C56.4 119.7 52.9 115.7 49.4 111.8'/%3E%3Cpath fill='%23fcd2be' fill-rule='evenodd' d='M61 126.3C66.4 125.3 74 126.1 74.6 131.4C70.6 130.5 67.5 128.8 62.4 129.1C62.7 127.4 62 126.7 61 126.3'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M63.8 156.6C65.3 156.7 66.9 156.9 66.6 155.2C65.6 155.6 64.1 155.5 63.8 156.6M21.8 126.3C24.1 129.5 33.3 133.2 35.4 127.2C45.2 137 52.8 149 68 153.4C67.5 156 67.5 159 67.6 162.2C55.6 162.1 44.2 162.5 33.5 163.6C36.3 149.1 29 140.8 22.7 133.8C22.5 131.2 21.5 129.4 21.8 126.3'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M66.6 155.2C66.9 156.9 65.3 156.7 63.8 156.6C64.1 155.5 65.6 155.6 66.6 155.2'/%3E%3Cpath fill='%2300a650' fill-rule='evenodd' d='M67.1 164.1C75 181.4 78.3 203.4 80.2 226.7C70.8 234.1 64.5 244.6 55 251.9C48 243.4 65.6 231.1 67.6 222.9C69.5 222.8 68.3 225.6 70.4 225.3C70.5 217.1 61.7 211.1 61 203.3C60.6 198.8 63.2 192.9 64.3 187.9C65.4 183.2 67.4 178.3 66.6 173C57.6 201.1 51.1 232.7 44.7 262.2C37.9 263.8 40.8 249 39.6 243.9C39.2 241.6 41.1 243.7 41.4 241.6C40.1 235.4 38.2 230.1 37.7 223.4C37.1 215.4 39.3 203.8 35.8 197.7C32.4 191.8 23.7 182.4 28.8 171.1C29.6 169.3 32.4 168.1 33 166C43.7 164.7 56.8 165.7 67.1 164.1'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M50.8 250.5C54.1 255.2 59.5 258 61 264.5C53.4 265.9 44.7 257.3 50.8 250.5'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M41.9 265C51 266.8 60.7 265.3 63.8 273.4C57.1 274.4 48.4 273.5 41 273.8C40.3 269.9 42.4 268.7 41.9 265'/%3E%3Cpath fill='%238d4735' fill-rule='evenodd' d='M79.7 28.7C69.1 33.6 61.4 41.5 49.4 45C53.8 40.1 63 36 67.6 29.6C65.2 29.3 63 31.3 60.6 32.4C47.6 38.3 31 41.7 27.4 57.6C28.5 43.7 13 47.2 15.3 60C13.6 58.3 12.8 56.2 12.5 54.4C8.9 32 24.5 9.5 44.7 9.1C60.1 8.8 72.5 16 80.6 25.4C80.1 27.8 79.7 28.2 80.2 31C79.2 31.1 80 29.4 79.7 28.7'/%3E%3Cpath fill='%23231f20' fill-rule='evenodd' d='M41 273.8C48.4 273.5 57.1 274.4 63.8 273.4C60.7 265.3 51 266.8 41.9 265C42.4 268.7 40.3 269.9 41 273.8M47.5 263.6C48.5 263.3 50.6 264.1 50.8 263.1C49.2 262.6 49.1 260.7 47.5 260.3L47.5 263.6M61 264.5C59.5 258 54.1 255.2 50.8 250.5C44.7 257.3 53.4 265.9 61 264.5M52.6 241.6C56.7 234 62.2 227.8 67.6 221.5C64.5 217.4 62.5 212.3 60.1 207.5C57.4 218.3 54.2 231.2 52.6 241.6M33 166C32.4 168.1 29.6 169.3 28.8 171.1C23.7 182.4 32.4 191.8 35.8 197.7C39.3 203.8 37.1 215.4 37.7 223.4C38.2 230.1 40.1 235.4 41.4 241.6C41.1 243.7 39.2 241.6 39.6 243.9C40.8 249 37.9 263.8 44.7 262.2C51.1 232.7 57.6 201.1 66.6 173C67.4 178.3 65.4 183.2 64.3 187.9C63.2 192.9 60.6 198.8 61 203.3C61.7 211.1 70.5 217.1 70.4 225.3C68.3 225.6 69.5 222.8 67.6 222.9C65.6 231.1 48 243.4 55 251.9C64.5 244.6 70.8 234.1 80.2 226.7C78.3 203.4 75 181.4 67.1 164.1C56.8 165.7 43.7 164.7 33 166M83 140.8C83.4 139.9 84 139.3 84.9 138.9C82.6 135.4 80.4 131.8 77.8 128.6C76.1 134.4 84.3 133.9 83 140.8M22.7 133.8C29 140.8 36.3 149.1 33.5 163.6C44.2 162.5 55.6 162.1 67.6 162.2C67.5 159 67.5 156 68 153.4C52.8 149 45.2 137 35.4 127.2C33.3 133.2 24.1 129.5 21.8 126.3C21.5 129.4 22.5 131.2 22.7 133.8M62.4 129.1C67.5 128.8 70.6 130.5 74.6 131.4C74 126.1 66.4 125.3 61 126.3C62 126.7 62.7 127.4 62.4 129.1M60.1 123.5C66 122.4 72 126.2 75.5 124.4C75.6 121.2 71.5 119.7 68.5 118.3C65.6 117 62.3 114.4 59.6 113.7C56.1 112.7 52.4 114.1 49.4 111.8C52.9 115.7 56.4 119.7 60.1 123.5M47.5 114.1C47.1 113.3 45.9 113.2 45.6 112.3C45.7 101 32.3 92.3 19.5 98.3C17.5 101.1 14.7 103.1 15.7 109C19 115.9 23.2 133.9 34 126.3C28.5 122.3 17.4 117.4 18.5 110.9C25.6 118.9 34 125.6 46.6 128.1C46.4 129.7 43.9 128.9 42.4 129.1C46.1 136 51.9 140.7 58.2 145L58.2 146.8C63.8 151.8 73.7 152.9 78.3 146.4C77.6 143.2 81.4 140.3 79.7 136.1C75.1 133.7 69.3 132.5 63.8 131C66.6 136.3 71.2 139.8 74.6 144.5C61 139.9 60.4 122.2 49.4 115.1C49.8 117.6 48.6 120.3 47 119.3C47.6 118 47.5 116.1 47.5 114.1M35.8 95.5C41.9 98 46.2 102.2 48 109C50.9 109.4 53.7 112.3 56.8 110.9C52.2 108.6 50.2 101.8 49.8 96.9C45.1 95.1 41 92.6 36.3 90.8C36.6 92.8 36 93.9 35.8 95.5M72.2 65.6C74.5 65.9 73.8 61.8 72.2 61.8L72.2 65.6M77.4 64.2C77.4 62.4 76.5 61.7 75 61.4C74.1 62.5 75.7 64.1 77.4 64.2M4.5 34.8C3.4 47.1 7 60.8 8.3 71.2C8.8 68.9 9.4 64.7 11.5 65.6C11.1 70.5 7.9 82.6 12.9 86.6C13.5 80.6 11.9 72.5 16.2 70.2C15.4 75.5 18.1 80.6 21.3 83.3C22.2 80.4 19.2 79.1 21.8 78.2C24 78.5 24.4 83.1 26.5 81.9C24.4 77.9 23.2 73.1 22.7 67.4C16.3 65.4 10.6 60.6 9.7 54.4C7.3 37.8 16.7 19.9 25.6 12.8C12.6 10.1 5.7 22.3 4.5 34.8M80.2 31C79.7 28.2 80.1 27.8 80.6 25.4C72.5 16 60.1 8.8 44.7 9.1C24.5 9.5 8.9 32 12.5 54.4C12.8 56.2 13.6 58.3 15.3 60C13 47.2 28.5 43.7 27.4 57.6C31 41.7 47.6 38.3 60.6 32.4C63 31.3 65.2 29.3 67.6 29.6C63 36 53.8 40.1 49.4 45C61.4 41.5 69.1 33.6 79.7 28.7C80 29.4 79.2 31.1 80.2 31M33.5 49.2C30.5 53.1 30.3 57.7 27 61.8C25 60 24.9 56.4 25.1 52.5C24 51.4 22.5 50.7 20.4 50.6C17.1 53.9 15.8 64.4 22.3 65.1C22.9 64 21.1 63.4 22.3 63.2C22.9 64.5 23.9 65.4 24.6 66.5C25.2 73.8 27.4 82.4 34 87.1C37.9 89.8 44.9 91.7 49.8 93.6C52 94.4 53.2 95.7 55 95.9C61.3 96.8 66.7 90.4 70.4 86.6C75.8 80.9 77.6 73.6 76.4 65.1C73.8 70.4 68.9 65.2 69 60.9C70.8 59.5 73.9 59.3 77.4 59.5L77.4 56.2C72.9 55.4 70.8 59.2 67.6 58.1C68.9 54.6 74.8 54.2 77.8 53.9C78.3 46.8 78.6 39 77.8 32C68.4 36.7 56.9 48.4 42.8 46.9C47 42.4 55.2 39.4 58.2 35.2C49.2 39.6 39.2 41.8 33.5 49.2M53.1 98.7C52.6 103.8 54 106.3 57.3 109C59.4 110.7 62.3 112.8 64.3 114.1C68.4 116.8 73.9 117.2 76.4 120.2C77.3 121.3 77.5 123.3 78.3 124.9C79.3 126.9 81.4 129.1 83 131.4C84.2 133.2 87.2 136.8 87.2 138.4C87.2 141 79.1 148.9 76.9 150.6C75.1 152 73 152.9 70.4 153.4C69.5 158.1 69.6 163.9 72.2 166.4C72.7 167.9 71 167.4 70.8 168.3C76.4 180.2 79.2 194.2 81.1 211.3C81.6 215.7 83.5 223.2 82.5 227.1C81.6 230.6 76.9 232.9 73.6 236C68.3 241.3 63.4 248.2 57.8 253.3C58.6 257.5 64.2 259.2 63.4 266.4C64.7 269.3 67.7 270.4 67.1 275.2C59.3 276.8 47.8 277 39.1 276.2C39.1 266.3 37.3 259 36.8 247.7C36.6 243.4 37.1 239.3 36.8 235.1C36.1 227.1 34.4 220 34.9 212.7C35.1 210.1 35.8 204.6 34.9 201.5C33.4 196.2 27 191.1 25.6 184.2C23.7 175 27.8 167.9 32.1 161.8C35.6 145.8 21.5 144.2 19.9 131C19.7 128.9 20.4 126.6 19.9 124.4C18.6 117.8 8 107.1 16.2 98.3C19.8 94.5 26.2 94.5 34.4 94.5C35.5 85.6 26.7 86.7 23.2 82.4C22.9 83.7 23.8 86.1 22.7 86.6C19.5 84.7 17.3 81.8 15.3 78.7C14.7 82.3 13.3 90.9 18.1 90.8C15.1 92.2 17.6 92.7 18.1 95.5C13 91.7 8.6 87.2 8.3 78.7C7.2 80.7 7.7 84.3 4.5 84.3C8.1 70.9 1 51.5 2.2 35.7C3.1 23.3 13.1 4.5 27 12.3C40.4 1 65.6 8.4 76.4 17C78.8 18.9 83.1 23.5 83.5 25.9C84.2 30.5 81.2 36.1 80.6 41.8C78.8 60.8 82.8 78.9 72.2 89.4C67.8 93.8 62.2 97 55.9 100.1C54.2 100.4 54.8 98.5 53.1 98.7'/%3E%3Cpath fill='%23fcd2be' fill-rule='evenodd' d='M77.8 128.6C80.4 131.8 82.6 135.4 84.9 138.9C84 139.3 83.4 139.9 83 140.8C84.3 133.9 76.1 134.4 77.8 128.6'/%3E%3Cpath fill='%23e0e1e2' fill-rule='evenodd' d='M67.6 162.2C67.5 161 67.5 159.8 67.6 158.6C61.6 157.3 55.4 156.4 50 153.1C44.3 149.6 42.7 140.8 41.7 134.7C41.7 134.4 41.6 134.1 41.6 133.8C39.6 131.6 37.5 129.3 35.4 127.2C33.3 133.2 24.1 129.5 21.8 126.3C21.5 129.4 22.5 131.2 22.7 133.8C29 140.8 36.3 149.1 33.5 163.6C44.2 162.5 55.6 162.1 67.6 162.2'/%3E%3Cpath fill='%23008842' fill-rule='evenodd' d='M67.3 216.1C66 206.4 65.1 196.6 64.6 186.7C64.5 187.1 64.4 187.5 64.3 187.9C63.2 192.9 60.6 198.8 61 203.3C61.4 207.9 64.7 211.9 67.3 216.1'/%3E%3Cpath fill='%23008842' fill-rule='evenodd' d='M64.8 231.6C67.2 228.3 68 226.1 68 223C67.9 222.9 67.7 222.9 67.6 222.9C66.2 228.3 58.1 235.6 54.8 242.3C59.7 242.2 62.3 235.1 64.8 231.6'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M37.8 101.2C36.5 99.9 34.8 99 33 98.5C31.3 98.1 30.5 100.8 32.3 101.3C33.6 101.6 34.8 102.2 35.8 103.2C37.1 104.5 39.1 102.5 37.8 101.2'/%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M39.6 104.6C37.8 104.6 37.8 107.4 39.6 107.4C41.4 107.4 41.4 104.6 39.6 104.6'/%3E%3Cpath fill='%23fcd2be' fill-rule='evenodd' d='M42.8 46.9C47 42.4 55.2 39.4 58.2 35.2C52.6 38 46.5 39.9 41.3 42.7C42.5 42.5 43.6 42.3 44.6 42.2C42.5 44.5 40.2 47.2 38.2 49.4C51.2 51.2 65.3 42.9 75.1 36C76.3 38 77 40.2 78.3 41.9C78.3 38.5 78.2 35.2 77.8 32C68.4 36.7 56.9 48.4 42.8 46.9'/%3E%3C/svg%3E" alt="" width="137" height="421">
+      <div class="map-wrap"><div id="map" role="region" aria-label="Branches map"></div></div>
+    </div>
+    <p class="sec-note"><span data-l="ar">اضغط على الفرع يطلع لك بالخريطة</span><span data-l="en">Tap a branch to see it on the map</span></p>
+    <div class="branches" id="branchList"></div>
+  </section>
+
+  <footer class="foot">
+    <span>© <span id="yr">2026</span> <span data-l="ar">شركة لو كارب للوجبات الصحية</span><span data-l="en">LoCarb Healthy Meals Company</span></span>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var LOGO = '/images/lor.png';
+  var branches = [
+    { ar: 'صباح السالم', en: 'Sabah Al-Salem', lat: 29.2632054, lng: 48.0824747, phone: '65558200' },
+    { ar: 'الجابرية', en: 'Jabriya', lat: 29.3205426, lng: 48.0163998, phone: '65558202' },
+    { ar: 'المهبولة', en: 'Mahboula', lat: 29.1463688, lng: 48.1253259, phone: '65558017' },
+    { ar: 'الجهراء', en: 'Jahra', lat: 29.3409673, lng: 47.6720134, phone: '67086083' },
+    { ar: 'العارضية', en: 'Ardiya', lat: 29.2968295, lng: 47.9124648, phone: '60976125' }
+  ];
+  var T = {
+    ar: { btn: 'English', dir: 'الاتجاهات', call: 'اتصال', open: 'افتح في خرائط جوجل' },
+    en: { btn: 'العربية', dir: 'Directions', call: 'Call', open: 'Open in Google Maps' }
+  };
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var map = null, markers = [];
+  function lang() { return root.lang === 'en' ? 'en' : 'ar'; }
+  function fmt(p) { return p.slice(0, 4) + ' ' + p.slice(4); }
+  function dirUrl(b) { return 'https://www.google.com/maps/dir/?api=1&destination=' + b.lat + ',' + b.lng; }
+  function logoHtml() { return '<img src="' + LOGO + '" alt="">'; }
+  function popup(b) {
+    var l = lang();
+    return '<b>LoCarb · ' + b[l] + '</b><span dir="ltr">+965 ' + fmt(b.phone) + '</span><br><a href="' + dirUrl(b) + '" target="_blank" rel="noopener" style="color:#E86A00;font-weight:600">' + T[l].open + '</a>';
+  }
+  function select(i, fly) {
+    document.querySelectorAll('.br').forEach(function (el, j) { el.classList.toggle('on', i === j); });
+    markers.forEach(function (m, j) { var el = m.getElement(); if (el) el.querySelector('.pin').classList.toggle('on', i === j); });
+    if (map && fly) {
+      map.flyTo([branches[i].lat, branches[i].lng], 14, { duration: reduce ? 0 : 1 });
+      markers[i].openPopup();
+    }
+  }
+  var pinSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  var navSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>';
+  var telSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+  function render() {
+    var l = lang();
+    var list = document.getElementById('branchList');
+    list.innerHTML = branches.map(function (b, i) {
+      return '<div class="br" data-i="' + i + '">' +
+        '<button type="button" class="br-sel" data-i="' + i + '"><span class="num">' + pinSvg + '</span>' +
+        '<span class="t"><b>LoCarb · ' + b[l] + '</b><small>+965 ' + fmt(b.phone) + '</small></span></button>' +
+        '<span class="br-acts"><a class="mini" href="tel:+965' + b.phone + '" aria-label="' + T[l].call + ' ' + b[l] + '">' + telSvg + '</a>' +
+        '<a class="mini dir" href="' + dirUrl(b) + '" target="_blank" rel="noopener" aria-label="' + T[l].dir + ' ' + b[l] + '">' + navSvg + '</a></span></div>';
+    }).join('');
+    list.querySelectorAll('.br-sel').forEach(function (el) {
+      el.addEventListener('click', function () {
+        select(+el.dataset.i, true);
+        document.querySelector('.map-wrap').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      });
+    });
+    markers.forEach(function (m, i) { m.setPopupContent(popup(branches[i])); });
+  }
+  function initMap() {
+    if (typeof L === 'undefined') return;
+    map = L.map('map', { scrollWheelZoom: false, tap: true, attributionControl: true }).setView([29.28, 47.95], 10);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
+    }).addTo(map);
+    var bounds = [];
+    branches.forEach(function (b, i) {
+      var icon = L.divIcon({ className: '', html: '<div class="pin"><span class="disc">' + logoHtml() + '</span></div>', iconSize: [50, 58], iconAnchor: [25, 58], popupAnchor: [0, -54] });
+      var m = L.marker([b.lat, b.lng], { icon: icon, title: b.en }).addTo(map).bindPopup(popup(b));
+      m.on('click', function () { select(i, false); });
+      markers.push(m); bounds.push([b.lat, b.lng]);
+    });
+    map.fitBounds(bounds, { padding: [36, 36] });
+  }
+  function setLang(l) {
+    root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('lang').textContent = T[l].btn;
+    render();
+    try { localStorage.setItem('locarb-links-lang', l); } catch (e) {}
+  }
+  document.getElementById('lang').addEventListener('click', function () { setLang(lang() === 'ar' ? 'en' : 'ar'); });
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  initMap();
+  function play(el, cls) { el.classList.remove('play', 'hi'); void el.offsetWidth; el.classList.add(cls); }
+  ['man', 'woman'].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener('click', function () { play(el, 'hi'); });
+    el.addEventListener('animationend', function () { el.classList.remove('play', 'hi'); });
+    if (reduce) return;
+    if ('IntersectionObserver' in window) {
+      var seen = false;
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting && !seen) { seen = true; setTimeout(function () { play(el, 'play'); }, id === 'man' ? 350 : 150); } });
+      }, { threshold: 0.6 }).observe(el.parentElement);
+    }
+  });
+  var saved = 'ar';
+  try { saved = localStorage.getItem('locarb-links-lang') || 'ar'; } catch (e) {}
+  setLang(saved === 'en' ? 'en' : 'ar');
+})();
+</script>
+
+<script src="/mascots.js" defer></script></body>
+</html>

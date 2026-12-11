@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LoCarb Screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+  /* Full-screen player: two stacked layers cross-fade; nothing else is ever drawn on the screen. */
+  html, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  [hidden] { display: none !important; } #box { position: fixed; inset: 0; background: #000; }
+  /* portrait screens whose TV still reports landscape: turn the picture a quarter turn */
+  body.r90 #box, body.r270 #box { inset: auto; top: 50%; left: 50%; width: 100vh; height: 100vw; }
+  body.r90 #box { transform: translate(-50%, -50%) rotate(90deg); }
+  body.r270 #box { transform: translate(-50%, -50%) rotate(-90deg); }
+  .lyr { position: absolute; inset: 0; opacity: 0; transition: opacity .6s linear; }
+  .lyr.on { opacity: 1; }
+  .lyr img, .lyr video, .lyr canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .idle { position: absolute; inset: 0; display: grid; place-items: center; background: #0f2017; z-index: 0; }
+  .idle img { width: 18vw; max-width: 360px; opacity: .9; }
+  .lyr { z-index: 1; }
+  #setup { position: fixed; bottom: 2vh; left: 0; right: 0; text-align: center; color: #9fc9ad; font: 600 1.6vw 'IBM Plex Sans Arabic', sans-serif; z-index: 3; }
+  /* pairing: a new screen shows a code the manager types in the control panel */
+  #pair { position: fixed; inset: 0; z-index: 5; background: radial-gradient(circle at 70% 20%, #1f6b3d, #0b1f14 70%); color: #fff; display: grid; place-items: center; text-align: center; font-family: 'IBM Plex Sans Arabic', sans-serif; cursor: none; }
+  #pair img { width: 9vw; background: #fff; border-radius: 2vw; padding: 1vw; }
+  #pair h1 { font: 700 3.2vw 'Readex Pro', sans-serif; margin: 2vw 0 1vw; }
+  #pair .code { font: 700 13vw/1 'Readex Pro', sans-serif; letter-spacing: 3vw; direction: ltr; color: #8ee0a6; margin: 1vw 0 2vw; padding-left: 3vw; }
+  #pair p { font-size: 1.9vw; margin: .4vw 0; color: #cdebd6; }
+  #pair small { display: block; margin-top: 2.5vw; font-size: 1.2vw; color: #6fa883; }
+  /* "who am I": big screen number for 10 seconds */
+  #who { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(255,119,0,.92); color: #fff; font: 700 38vw/1 'Readex Pro', sans-serif; }
+  #who span { display: block; font: 600 3vw 'IBM Plex Sans Arabic', sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<div id="box"><div class="idle"><img src="https://locarbkw.com/images/lor.png" alt=""></div></div>
+<div id="setup" hidden></div>
+<div id="pair" hidden><div><img src="https://locarbkw.com/images/lor.png" alt=""><h1>ربط الشاشة</h1><div class="code" id="pcode">····</div>
+  <p>افتح البوابة من موبايلك ← <b>الشاشات</b> ← <b>ربط شاشة</b></p><p>واكتب الرقم اللي فوق واختار رقم الشاشة</p><small id="pnote">الرقم صالح ٣٠ دقيقة</small></div></div>
+<div id="who" hidden><div><div id="whon">1</div><span id="whot"></span></div></div>
+<span aria-hidden="true" style="position:absolute;opacity:0;font:700 10px 'Readex Pro'">لوكارب</span><span aria-hidden="true" style="position:absolute;opacity:0;font:400 10px 'IBM Plex Sans Arabic'">لوكارب</span>
+<script src="../engine.js?v=6"></script>
+<script src="../player.js?v=4"></script>
+<script>
+(function () {
+  var VER = 'tv-4';
+  var SB = 'https://kuvccaqlyyskuvwoykbs.supabase.co', KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var K = (new URLSearchParams(location.search).get('k') || '').toLowerCase().trim();
+  // remember the screen's key, so the page still knows which screen it is if opened again without it (e.g. offline)
+  try { if (K) localStorage.setItem('lcscr:last', K); else K = localStorage.getItem('lcscr:last') || ''; } catch (e) {}
+  var LS = 'lcscr:' + K, MC = 'lc-screens-media-v1';
+  var boot = Date.now(), errs = [], blobs = {}, loading = {};
+  var off = 0, samples = [], cur = null, next = null, badKey = false;
+
+  function note(e) { errs.push(String(e && e.message || e).slice(0, 140)); if (errs.length > 6) errs.shift(); }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  try { cur = JSON.parse(get(LS) || 'null'); } catch (e) {}
+  off = Number(get(LS + ':off')) || 0;
+  function now() { return Date.now() + off; }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(note);
+
+  /* ---------- offline media: every file is saved on the screen, then played from the saved copy ---------- */
+  var hasCache = typeof caches !== 'undefined';
+  function src(u) { return blobs[u] || u; }
+  function want(f) { return f ? LcScreens.urlsFor(f, SB, f.pos) : []; }
+  async function keep(u) {
+    if (blobs[u] || loading[u] || !hasCache) return;
+    loading[u] = 1;
+    try {
+      var c = await caches.open(MC), r = await c.match(u);
+      if (!r) {
+        var n = await fetch(u, { mode: 'cors' });
+        if (!n.ok) throw new Error('get ' + n.status + ' ' + u.split('/').pop());
+        await c.put(u, n.clone()); r = n;
+      }
+      blobs[u] = URL.createObjectURL(await r.blob());
+    } catch (e) { note(e); }
+    delete loading[u];
+  }
+  async function prefetch() {
+    var list = want(cur).concat(want(next));
+    for (var i = 0; i < list.length; i++) await keep(list[i]);
+  }
+  async function tidy() { // drop saved files no longer used
+    if (!hasCache) return;
+    var keepSet = {}; want(cur).concat(want(next)).forEach(function (u) { keepSet[u] = 1; });
+    Object.keys(blobs).forEach(function (u) { if (!keepSet[u]) { URL.revokeObjectURL(blobs[u]); delete blobs[u]; } });
+    try { var c = await caches.open(MC), ks = await c.keys(); ks.forEach(function (r) { if (!keepSet[r.url]) c.delete(r); }); } catch (e) {}
+  }
+
+  /* ---------- feed + shared clock + heartbeat ---------- */
+  async function pull() {
+    if (!K) { badKey = true; return; }
+    var t0 = Date.now();
+    try {
+      var r = await fetch(SB + '/rest/v1/rpc/screens_feed', { method: 'POST', cache: 'no-store',
+        headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_key: K, p_info: { v: VER, up: Math.round((Date.now() - boot) / 60000), saved: Object.keys(blobs).length,
+          w: innerWidth, h: innerHeight, online: navigator.onLine, errs: errs, ua: ((navigator.userAgent.match(/LoCarbTV\/[\d.]+/) || [''])[0] + ' ' + navigator.userAgent).trim().slice(0, 140) } }) });
+      var t1 = Date.now();
+      if (!r.ok) { var tx = await r.text(); if (tx.indexOf('bad_key') >= 0) badKey = true; throw new Error('feed ' + r.status); }
+      badKey = false;
+      var f = await r.json();
+      command(f.cmd, f.pos);
+      if (t1 - t0 < 4000) {
+        samples.push({ o: f.now - (t0 + t1) / 2, r: t1 - t0 }); if (samples.length > 7) samples.shift();
+        off = samples.slice().sort(function (a, b) { return a.r - b.r; })[0].o; put(LS + ':off', String(off));
+      }
+      if (!cur || f.wall.rev === cur.wall.rev || f.wall.rev <= now()) { cur = f; next = null; }
+      else next = f; // new content starts at the same moment on all screens
+      put(LS, JSON.stringify(f));
+      prefetch();
+    } catch (e) { note(e); }
+  }
+
+  /* ---------- commands from the control panel ---------- */
+  function command(c, pos) {
+    if (!c || !c.at) return;
+    var done = Number(get(LS + ':cmd')) || 0;
+    if (c.at <= done) return;
+    put(LS + ':cmd', String(c.at));
+    if (c.c === 'identify') {
+      var w = document.getElementById('who');
+      document.getElementById('whon').textContent = pos;
+      document.getElementById('whot').textContent = pos === 1 ? 'يسار' : (cur && pos === cur.wall.screens) ? 'يمين' : 'النص';
+      w.hidden = false; clearTimeout(command.t); command.t = setTimeout(function () { w.hidden = true; }, 10000);
+    } else if (c.c === 'reload') {
+      if (window.LocarbTV && LocarbTV.restart) LocarbTV.restart(); else location.reload();
+    }
+  }
+
+  /* ---------- pairing (screen has no key yet, or its key was removed) ---------- */
+  var pairing = false;
+  function devId() {
+    var d = get('lcscr:dev');
+    if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2))); put('lcscr:dev', d); }
+    return d;
+  }
+  async function rpc(name, body) {
+    var r = await fetch(SB + '/rest/v1/rpc/' + name, { method: 'POST', cache: 'no-store', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(name + ' ' + r.status);
+    return r.json();
+  }
+  async function startPairing() {
+    if (pairing) return; pairing = true;
+    try { localStorage.removeItem('lcscr:last'); } catch (e) {}
+    document.getElementById('pair').hidden = false;
+    var dev = devId(), shown = 0;
+    async function code() {
+      try { document.getElementById('pcode').textContent = await rpc('screens_pair_start', { p_device: dev }); shown = Date.now(); document.getElementById('pnote').textContent = 'الرقم صالح ٣٠ دقيقة'; }
+      catch (e) { document.getElementById('pnote').textContent = 'ما في إنترنت… نحاول مرة ثانية'; }
+    }
+    await code();
+    setInterval(async function () {
+      if (Date.now() - shown > 25 * 60e3) await code();
+      try { var k = await rpc('screens_pair_poll', { p_device: dev }); if (k) { put('lcscr:last', k); location.replace(location.pathname + '?k=' + encodeURIComponent(k)); } }
+      catch (e) {}
+    }, 3000);
+  }
+
+  var P = new LcPlayer(document.getElementById('box'), {
+    base: SB, pos: function () { return cur ? cur.pos : 1; }, n: function () { return cur ? cur.wall.screens : 3; },
+    now: now, feed: function () { return cur; }, src: src, onError: note });
+
+  // wall set to portrait ("بالطول"): if the TV itself is still landscape, rotate the page (90 or 270 per the panel)
+  var lastRot = '';
+  function orient() {
+    var st = (cur && cur.wall && cur.wall.settings) || {}, r = '';
+    if (st.orient === 'portrait' && innerWidth > innerHeight) r = st.rot === 270 ? 'r270' : 'r90';
+    if (r !== lastRot) { document.body.classList.remove('r90', 'r270'); if (r) document.body.classList.add(r); lastRot = r; P.key = null; }
+  }
+  var lastMin = -1;
+  function frame() {
+    try {
+      if (next && now() >= next.wall.rev) { cur = next; next = null; tidy(); }
+      orient();
+      P.tick();
+      var s = document.getElementById('setup');
+      if (badKey && !pairing) startPairing(); // no key, or a wrong one: show the pairing code
+      s.hidden = true;
+      var k = LcScreens.kw(now());
+      if (k.min !== lastMin) { // once a day at 4:00 Kuwait, restart fresh (only when online)
+        lastMin = k.min;
+        if (k.min === 240 && Date.now() - boot > 3600e3 && navigator.onLine) location.reload();
+      }
+    } catch (e) { note(e); }
+    requestAnimationFrame(frame);
+  }
+  pull(); setInterval(pull, 15000);
+  LcScreens.loadMenu('../menu.json'); setInterval(function () { LcScreens.loadMenu('../menu.json'); }, 10 * 60e3); // dishes + prices from Foodics
+  addEventListener('online', pull);
+  prefetch();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(frame); }, function () { requestAnimationFrame(frame); });
+})();
+</script>
+</body>
+</html>

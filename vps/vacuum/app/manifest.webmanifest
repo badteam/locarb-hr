@@ -1,0 +1,23 @@
+{
+  "id": "/vacuum/",
+  "name": "LoCarb – لوكارب",
+  "short_name": "لوكارب",
+  "description": "اطلب وجبات لوكارب الصحية، وتابع طلباتك وبيزاتك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/vacuum/?src=app",
+  "scope": "/vacuum/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8EE",
+  "theme_color": "#16190F",
+  "categories": ["food", "health", "shopping"],
+  "icons": [
+    { "src": "/vacuum/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/vacuum/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/vacuum/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "طلباتي", "url": "/vacuum/me/?src=app", "icons": [{ "src": "/vacuum/app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

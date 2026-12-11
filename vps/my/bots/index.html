@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>البوتات · LoCarb</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Owners-only bots control room. Same dark brand look as the portal (locarbkw.com/my). Phone first. */
+  :root { --ink:#16190F; --ink-2:#20251A; --orange:#FF7700; --orange-deep:#E86A00; --fg:#F4F6EE; --fg-soft:rgba(244,246,238,.68); --fg-faint:rgba(244,246,238,.42);
+    --line:rgba(244,246,238,.12); --glass:rgba(32,37,26,.78); --ok:#57C46B; --warn:#FFB547; --bad:#FF6B5B;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; color-scheme:dark; }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  body { margin:0; background:var(--ink); color:var(--fg); font-family:var(--body); font-size:15px; line-height:1.55; }
+  button, input, textarea { font:inherit; color:inherit; } button { background:none; border:0; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--orange); outline-offset:2px; border-radius:10px; }
+  main { max-width:860px; margin:0 auto; padding:max(18px, env(safe-area-inset-top)) 14px 40px; display:grid; gap:16px; }
+  .gate { min-height:80vh; display:grid; place-items:center; }
+  .card { background:var(--glass); border:1px solid var(--line); border-radius:22px; padding:18px; display:grid; gap:12px; }
+  .gate .card { width:100%; max-width:380px; padding:24px; }
+  h1, h2 { margin:0; font-family:var(--display); font-weight:400; } h1 { font-size:1.9rem; } h2 { font-size:1.35rem; }
+  p { margin:0; } .soft { color:var(--fg-soft); font-size:.9rem; } .faint { color:var(--fg-faint); font-size:.8rem; }
+  .input { width:100%; padding:12px 14px; border-radius:14px; background:var(--ink); border:1px solid var(--line); }
+  .ltr { direction:ltr; text-align:left; } .code { letter-spacing:.4em; font-size:1.4rem; text-align:center; direction:ltr; }
+  .btn { padding:13px 16px; border-radius:14px; background:var(--orange); color:#fff; font-weight:700; text-align:center; }
+  .btn:disabled { opacity:.6; } .ghost { padding:10px 14px; border-radius:12px; border:1px solid var(--line); font-weight:600; }
+  .err { color:var(--bad); font-size:.88rem; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .top img { width:42px; height:42px; border-radius:12px; background:#fff; padding:4px; }
+  .brand { display:flex; gap:10px; align-items:center; }
+  .panic { width:100%; padding:16px; border-radius:18px; background:var(--bad); color:#fff; font-weight:700; font-size:1.05rem; }
+  .sw { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+  .sw:first-of-type { border-top:0; }
+  .sw b { display:block; } .sw small { color:var(--fg-faint); font-size:.8rem; }
+  .tog { width:58px; height:32px; border-radius:99px; background:var(--ink); border:1px solid var(--line); position:relative; flex:none; transition:background .2s; }
+  .tog::after { content:""; position:absolute; top:3px; inset-inline-start:3px; width:24px; height:24px; border-radius:50%; background:var(--fg-soft); transition:inset-inline-start .2s, background .2s; }
+  .tog[aria-checked="true"] { background:var(--ok); } .tog[aria-checked="true"]::after { inset-inline-start:29px; background:#fff; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:12px; overflow:hidden; flex:none; }
+  .seg button { padding:7px 12px; font-size:.85rem; font-weight:600; } .seg button[aria-pressed="true"] { background:var(--orange); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:560px) { .grid { grid-template-columns:1fr 1fr; } }
+  .stat { background:var(--ink); border:1px solid var(--line); border-radius:14px; padding:10px 12px; }
+  .stat b { display:block; font-size:1.05rem; } .stat small { color:var(--fg-faint); font-size:.78rem; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-inline-end:6px; }
+  .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; }
+  .tabs button { padding:8px 14px; border-radius:99px; border:1px solid var(--line); white-space:nowrap; font-weight:600; font-size:.88rem; }
+  .tabs button[aria-selected="true"] { background:var(--fg); color:var(--ink); }
+  .item { padding:10px 0; border-top:1px solid var(--line); display:grid; gap:4px; } .item:first-child { border-top:0; }
+  .item pre { margin:0; white-space:pre-wrap; font-family:inherit; font-size:.88rem; color:var(--fg-soft); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .pill { font-size:.72rem; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--fg-soft); }
+  a { color:var(--orange); }
+  .toast { position:fixed; bottom:max(18px, env(safe-area-inset-bottom)); inset-inline:16px; margin:0 auto; max-width:340px; padding:12px; border-radius:14px; background:var(--fg); color:var(--ink); font-weight:600; text-align:center; z-index:9; }
+  .toast.bad { background:var(--bad); color:#fff; }
+  .qr { background:#fff; border-radius:14px; padding:10px; width:200px; height:200px; margin:0 auto; } .qr img { width:100%; height:100%; }
+  /* customer notes: small sticky-note icon per customer (grey = new/empty, red = has notes) + big yellow lined note */
+  .nic { width:34px; height:34px; flex:none; border-radius:6px 6px 6px 14px; position:relative; display:grid; place-items:center; font-size:.72rem; font-weight:700;
+    background:repeating-linear-gradient(#e9e9e2 0 7px, #c9c9c0 7px 8px); color:#555; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+  .nic.has { background:repeating-linear-gradient(#FFE27A 0 7px, #E9C85A 7px 8px); color:#5a4300; }
+  .nic.has::after { content:""; position:absolute; top:-4px; inset-inline-end:-4px; width:12px; height:12px; border-radius:50%; background:var(--bad); border:2px solid var(--ink); }
+  .cust { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); width:100%; text-align:start; }
+  .cust:first-of-type { border-top:0; } .cust .who { flex:1; min-width:0; } .cust .who b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .nwrap { position:fixed; inset:0; background:rgba(0,0,0,.6); display:grid; place-items:center; padding:16px; z-index:8; }
+  .paper { width:100%; max-width:440px; max-height:86vh; overflow:auto; border-radius:6px 6px 6px 26px; color:#2b2410; padding:18px 18px 20px; position:relative;
+    background:linear-gradient(270deg, transparent 34px, rgba(214,80,60,.45) 34px 36px, transparent 36px), repeating-linear-gradient(#FFF0A0 0 29px, #E8D06A 29px 30px);
+    box-shadow:0 18px 40px rgba(0,0,0,.5); animation:pop .18s ease-out; }
+  @keyframes pop { from { transform:scale(.6) rotate(-3deg); opacity:0 } to { transform:none; opacity:1 } }
+  .paper h2 { color:#2b2410; font-size:1.25rem; line-height:30px; } .paper .meta { font-size:.78rem; color:#6b5a1e; line-height:30px; }
+  .paper .n { line-height:30px; padding-inline-start:30px; } .paper .n p { white-space:pre-wrap; } .paper .n small { color:#6b5a1e; font-size:.74rem; }
+  .paper textarea { width:100%; min-height:90px; background:rgba(255,255,255,.55); border:1px dashed #b89a2c; border-radius:10px; padding:8px 10px; color:#2b2410; line-height:1.6; }
+  .paper .x { position:absolute; top:8px; inset-inline-end:10px; font-size:1.4rem; color:#6b5a1e; width:34px; height:34px; }
+  .paper .btn { width:100%; margin-top:8px; }
+  .role { font-size:.7rem; padding:1px 7px; border-radius:99px; background:rgba(43,36,16,.12); }
+</style>
+</head>
+<body>
+<main>
+  <section class="gate" id="s-load"><p class="soft">جاري التحميل…</p></section>
+
+  <section class="gate" id="s-login" hidden>
+    <form class="card" id="f-login" novalidate>
+      <h1>البوتات</h1>
+      <p class="soft">للملاك بس. ادخل برقم تليفونك وكلمة السر بتوع البوابة.</p>
+      <input id="phone" class="input ltr" inputmode="tel" autocomplete="username" placeholder="رقم التليفون" aria-label="رقم التليفون">
+      <input id="pw" class="input ltr" type="password" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر">
+      <p class="err" id="login-err" hidden></p>
+      <button class="btn" id="login-btn" type="submit">دخول</button>
+    </form>
+  </section>
+
+  <section class="gate" id="s-mfa" hidden>
+    <form class="card" id="f-mfa" novalidate>
+      <h1>خطوة الأمان</h1>
+      <div id="mfa-enroll" hidden>
+        <p class="soft">أول مرة بس: افتح تطبيق <b>Google Authenticator</b> على موبايلك، اضغط +، وصوّر الكود ده.</p>
+        <div class="qr" id="mfa-qr"></div>
+        <p class="faint ltr" id="mfa-secret" style="text-align:center;word-break:break-all"></p>
+      </div>
+      <p class="soft" id="mfa-ask">اكتب الأرقام الستة اللي ظاهرة في تطبيق Google Authenticator.</p>
+      <input id="mfa-code" class="input code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="الكود">
+      <p class="err" id="mfa-err" hidden></p>
+      <button class="btn" id="mfa-btn" type="submit">تأكيد</button>
+      <button class="ghost" id="mfa-out" type="button">خروج</button>
+    </form>
+  </section>
+
+  <section class="gate" id="s-denied" hidden>
+    <div class="card"><h1>للملاك بس</h1><p class="soft" id="denied-text">الصفحة دي للملاك بس.</p><button class="btn" id="denied-out" type="button">خروج</button></div>
+  </section>
+
+  <div id="s-app" hidden style="display:grid;gap:16px">
+    <div class="top">
+      <div class="brand"><img src="https://locarbkw.com/images/lor.png" alt=""><div><h1>البوتات</h1><p class="faint" id="who"></p></div></div>
+      <div class="row"><a class="ghost" href="/my/">البوابة</a><button class="ghost" id="refresh" type="button">تحديث</button><button class="ghost" id="out" type="button">خروج</button></div>
+    </div>
+
+    <button class="panic" id="panic" type="button">⛔ إيقاف كل البوتات حالًا</button>
+
+    <div class="card">
+      <h2>التشغيل</h2>
+      <div class="sw"><div><b>كل البوتات</b><small>المفتاح الرئيسي</small></div><button class="tog" role="switch" data-what="all" aria-label="كل البوتات"></button></div>
+      <div class="sw"><div><b>واتساب</b><small id="wa-sub"></small></div><div class="row"><span class="seg" data-mode="wa_mode"><button data-v="test">تجربة</button><button data-v="all">للكل</button></span><button class="tog" role="switch" data-what="wa" aria-label="واتساب"></button></div></div>
+      <div class="sw"><div><b>إنستجرام</b><small id="ig-sub"></small></div><div class="row"><span class="seg" data-mode="ig_mode"><button data-v="test">تجربة</button><button data-v="all">للكل</button></span><button class="tog" role="switch" data-what="ig" aria-label="إنستجرام"></button></div></div>
+      <p class="faint">من الشات كمان (من رقمك أو حساب الإنستجرام بتاعك): <b>وقف البوت</b> · <b>شغل البوت</b> · <b>وقف الانستجرام</b> · <b>شغل الواتساب</b> · <b>حالة البوت</b></p>
+    </div>
+
+    <div class="grid" id="health"></div>
+
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="alerts" aria-selected="true">الطلبات والشكاوي</button>
+      <button role="tab" data-tab="customers">ملفات العملاء</button>
+      <button role="tab" data-tab="findings">ملاحظات المحادثات</button>
+      <button role="tab" data-tab="lessons">الدروس</button>
+      <button role="tab" data-tab="teach">شلون نعلّم البوت</button>
+      <button role="tab" data-tab="keys">المفاتيح والروابط</button>
+      <button role="tab" data-tab="log">السجل</button>
+    </div>
+    <div class="card" id="panel"></div>
+  </div>
+</main>
+<div class="toast" id="toast" hidden></div>
+<div class="nwrap" id="note" hidden role="dialog" aria-modal="true" aria-labelledby="note-title"><div class="paper" id="note-paper"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var SB_URL = 'https://kuvccaqlyyskuvwoykbs.supabase.co', SB_KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var API = 'https://ismnxzvywbhboxgiiuqh.supabase.co/functions/v1/bots-admin';
+  // same storage key as the portal: one login for both pages
+  var sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = ['s-load', 's-login', 's-mfa', 's-denied', 's-app'];
+  function show(id) { screens.forEach(function (s) { $(s).hidden = s !== id; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2800); }
+  function when(iso) { if (!iso) return 'ولا مرة'; var m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? 'الحين' : m < 60 ? 'من ' + m + ' دقيقة' : m < 1440 ? 'من ' + Math.round(m / 60) + ' ساعة' : 'من ' + Math.round(m / 1440) + ' يوم'; }
+  function stamp(iso) { var d = new Date(iso); return d.toLocaleDateString('ar-KW', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('ar-KW', { hour: '2-digit', minute: '2-digit' }); }
+  var S = null, tab = 'alerts', mfa = { factorId: null }, CUST = null, CQ = '';
+  var ROLE = { bot: 'البوت', owner: 'المالك', nutritionist: 'أخصائية التغذية', staff: 'موظف' };
+
+  async function boot() {
+    show('s-load');
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) return show('s-login');
+    var me = await sb.rpc('my_portal');
+    if (me.error || !me.data) { await sb.auth.signOut(); return show('s-login'); }
+    if (!me.data.is_owner) { $('denied-text').textContent = 'الصفحة دي للملاك بس.'; return show('s-denied'); }
+    $('who').textContent = me.data.full_name || '';
+    var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal.data && aal.data.currentLevel !== 'aal2') return startMfa();
+    load();
+  }
+
+  async function startMfa() {
+    $('mfa-err').hidden = true; $('mfa-code').value = '';
+    var f = await sb.auth.mfa.listFactors();
+    var totp = (f.data && f.data.totp || []).filter(function (x) { return x.status === 'verified'; })[0];
+    if (totp) { mfa.factorId = totp.id; $('mfa-enroll').hidden = true; }
+    else {
+      // clean half-finished enrollments, then enroll a new authenticator
+      var all = (f.data && f.data.all) || [];
+      for (var i = 0; i < all.length; i++) if (all[i].factor_type === 'totp' && all[i].status !== 'verified') await sb.auth.mfa.unenroll({ factorId: all[i].id });
+      var e = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'LoCarb ' + new Date().toISOString().slice(0, 10) });
+      if (e.error) { $('mfa-err').textContent = 'ما قدرت أجهّز خطوة الأمان: ' + e.error.message; $('mfa-err').hidden = false; show('s-mfa'); return; }
+      mfa.factorId = e.data.id;
+      $('mfa-qr').innerHTML = '<img alt="كود Google Authenticator" src="' + esc(e.data.totp.qr_code) + '">';
+      $('mfa-secret').textContent = e.data.totp.secret;
+      $('mfa-enroll').hidden = false;
+    }
+    show('s-mfa'); $('mfa-code').focus();
+  }
+  $('f-mfa').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var code = $('mfa-code').value.replace(/\D/g, '');
+    if (code.length !== 6) { $('mfa-err').textContent = 'الكود 6 أرقام.'; $('mfa-err').hidden = false; return; }
+    $('mfa-btn').disabled = true;
+    var r = await sb.auth.mfa.challengeAndVerify({ factorId: mfa.factorId, code: code });
+    $('mfa-btn').disabled = false;
+    if (r.error) { $('mfa-err').textContent = 'الكود غلط أو خلص وقته، جرّب اللي بعده.'; $('mfa-err').hidden = false; return; }
+    load();
+  });
+
+  async function api(body) {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { show('s-login'); return null; }
+    var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify(body) });
+    var j = await r.json().catch(function () { return { error: 'server' }; });
+    if (j.error === 'mfa') { startMfa(); return null; }
+    if (j.error === 'owners_only' || j.error === 'login') { show('s-denied'); return null; }
+    if (j.error) { toast('ما نفعش: ' + j.error, true); return null; }
+    return j;
+  }
+  async function load() { var j = await api({ action: 'status' }); if (j) { S = j; render(); show('s-app'); } }
+
+  function render() {
+    var w = S.switches;
+    document.querySelectorAll('.tog').forEach(function (t) { t.setAttribute('aria-checked', String(!!w[t.dataset.what])); });
+    document.querySelectorAll('.seg').forEach(function (g) { var cur = w[g.dataset.mode]; g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === cur)); }); });
+    $('wa-sub').textContent = (w.all && w.wa ? 'شغال' : 'واقف') + ' · ' + (w.wa_mode === 'all' ? 'بيرد على كل العملاء' : 'بيرد على أرقام التجربة بس');
+    $('ig-sub').textContent = (w.all && w.ig ? 'شغال' : 'واقف') + ' · ' + (w.ig_mode === 'all' ? 'بيرد على الكل' : 'بيرد على حسابات التجربة بس');
+    var h = S.health, stale = function (iso, hrs) { return !iso || Date.now() - Date.parse(iso) > hrs * 3600e3; };
+    $('health').innerHTML =
+      '<div class="stat"><small>آخر رسالة واتساب</small><b><span class="dot" style="background:' + (stale(h.wa_last_in, 6) ? 'var(--bad)' : 'var(--ok)') + '"></span>' + when(h.wa_last_in) + '</b></div>' +
+      '<div class="stat"><small>آخر رسالة إنستجرام</small><b><span class="dot" style="background:' + (stale(h.ig_last_in, 24) ? 'var(--warn)' : 'var(--ok)') + '"></span>' + when(h.ig_last_in) + '</b></div>' +
+      '<div class="stat"><small>ردود البوت آخر 24 ساعة</small><b>' + h.bot_replies_24h + '</b></div>';
+    renderTab();
+  }
+
+  function renderTab() {
+    document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
+    var p = $('panel'), html = '';
+    if (tab === 'alerts') {
+      html = '<p class="faint">كل اللي البوت بعته لكم: طلبات اشتراك، شكاوي، عملاء مستنيين موظف.</p>' + (S.alerts.length ? S.alerts.map(function (a) {
+        return '<div class="item"><span class="faint">' + stamp(a.at) + '</span><pre>' + esc(a.body) + '</pre></div>'; }).join('') : '<p class="soft">مفيش لسه.</p>');
+    } else if (tab === 'customers') {
+      if (!CUST) { html = '<p class="soft">جاري التحميل…</p>'; loadCust(); }
+      else {
+        var q = CQ.trim().toLowerCase(), list = CUST.filter(function (c) { return !q || String(c.name || '').toLowerCase().indexOf(q) > -1 || String(c.phone).indexOf(q) > -1; });
+        html = '<p class="faint">كل عميل كلّم البوت آخر 30 يوم. الورقة <b>الرمادي</b> = عميل جديد ما عليه شي، و<b>الصفرا بنقطة حمرا</b> = عليه ملاحظات. اضغط عليها تكبر.</p>' +
+          '<input class="input" id="cust-q" placeholder="دوّر بالاسم أو الرقم…" value="' + esc(CQ) + '">' +
+          (list.length ? list.map(function (c) {
+            var label = c.name && c.name !== c.phone ? c.name : (String(c.phone).indexOf('ig_') === 0 ? 'إنستجرام' : 'واتساب');
+            return '<button class="cust" type="button" data-ph="' + esc(c.phone) + '" data-nm="' + esc(label) + '"><span class="nic' + (c.notes ? ' has' : '') + '" aria-hidden="true">' + (c.notes || '') + '</span>' +
+              '<span class="who"><b>' + esc(label) + '</b><span class="faint ltr" style="display:block;text-align:start">' + esc(c.phone) + '</span></span>' +
+              '<span class="faint">' + (c.notes ? c.notes + ' ملاحظة' : 'جديد') + '<br>' + when(c.last_at || c.last_note) + '</span></button>'; }).join('') : '<p class="soft">مفيش.</p>');
+      }
+    } else if (tab === 'findings') {
+      var col = { red: 'var(--bad)', orange: 'var(--warn)', green: 'var(--ok)' };
+      html = S.findings.length ? S.findings.map(function (f) {
+        return '<div class="item"><div class="row"><span class="dot" style="background:' + (col[f.level] || 'var(--fg-faint)') + '"></span><b>' + esc(f.summary) + '</b>' + (f.is_test ? '<span class="pill">تجربة</span>' : '') + '</div>' +
+          '<span class="faint">' + esc(f.category || '') + ' · ' + esc(f.contact_name || f.phone || '') + ' · ' + stamp(f.at) + '</span>' +
+          (f.phone ? '<div class="row"><button class="ghost" type="button" data-ph="' + esc(f.phone) + '" data-nm="' + esc(f.contact_name || f.phone) + '">📝 ملف العميل</button></div>' : '') +
+          (f.quote ? '<pre>"' + esc(f.quote) + '"</pre>' : '') + (f.suggestion ? '<pre>المقترح: ' + esc(f.suggestion) + '</pre>' : '') + '</div>'; }).join('') : '<p class="soft">مفيش لسه.</p>';
+    } else if (tab === 'lessons') {
+      var on = S.lessons.filter(function (l) { return l.status === 'active'; }), wait = S.lessons.filter(function (l) { return l.status === 'pending'; });
+      html = '<p class="faint">الدرس يشتغل في الواتساب والإنستجرام مع بعض. تقدر تكتب كمان في الشات: <b>تعلّم: …</b></p>' +
+        '<form class="row" id="f-lesson"><input class="input" id="lesson-new" placeholder="درس جديد للبوت…" style="flex:1;min-width:200px"><button class="btn" type="submit">أضف</button></form>' +
+        '<h2 style="margin-top:8px">مستنية موافقتك (' + wait.length + ')</h2>' + (wait.map(function (l) {
+          return '<div class="item"><b>#' + l.id + ' ' + esc(l.body) + '</b>' + (l.evidence ? '<span class="faint">' + esc(l.evidence) + '</span>' : '') +
+            '<div class="row"><button class="ghost" data-l="approve" data-id="' + l.id + '">✅ اعتمد</button><button class="ghost" data-l="off" data-id="' + l.id + '">✖ ارفض</button></div></div>'; }).join('') || '<p class="soft">مفيش.</p>') +
+        '<h2 style="margin-top:8px">شغالة (' + on.length + ')</h2>' + (on.map(function (l) {
+          return '<div class="item"><b>#' + l.id + ' ' + esc(l.body) + '</b><div class="row"><button class="ghost" data-l="off" data-id="' + l.id + '">وقف الدرس</button></div></div>'; }).join('') || '<p class="soft">مفيش.</p>');
+    } else if (tab === 'teach') {
+      html = '<h2>شلون نعلّم البوت</h2>' +
+        '<p class="soft">البوت واحد: اللي تعلّمه له من الواتساب أو الإنستجرام يشتغل في الاتنين على طول.</p>' +
+        '<div class="item"><b>1) من الشات</b><pre>من رقمك أو حساب الإنستجرام بتاعك (لازم تكون مسجّل مالك) اكتب:\n/تعلم المعلومة\nمثال: /تعلم لو أحد سأل عن التوصيل يوم الجمعة قول له …\n\n/دروسي ← كل الدروس الشغالة والمقترحة\n/اعتمد 5 ← تشغّل درس مقترح\n/انسى 5 ← توقف درس</pre></div>' +
+        '<div class="item"><b>2) من الصفحة دي</b><pre>تبويب "الدروس": اكتب الدرس واضغط أضف، أو اعتمد/ارفض المقترح.</pre></div>' +
+        '<div class="item"><b>3) إيقاف وتشغيل</b><pre>وقف البوت · شغل البوت · وقف الانستجرام · شغل الواتساب · حالة البوت\nتشتغل من الشات حتى لو البوت واقف.</pre></div>' +
+        '<div class="item"><b>4) حد جديد يجرّب</b><pre>نعمل له كلمة دخول (مرة وحدة). يبعتها لحساب لوكارب على الإنستجرام، والبوت يرحب فيه ويعلّمه الأوامر. اطلبها من Claude.</pre></div>' +
+        '<div class="item"><b>⚠️ ممنوع تعلّم البوت أسرار</b><pre>أي درس ممكن البوت يقوله للعملاء. لا تكتب له تكاليف، أرباح، أرقام خاصة، كلمات سر، أو معلومات عن الموظفين.\nأي شي سري بلغوا فيه بعض مباشرة (بدر وعبدالله)، مو البوت.</pre></div>' +
+        '<div class="item"><b>نصيحة</b><pre>اكتب الدرس كأمر واضح وقصير: "لو العميل سأل عن … قول …". درس واحد لكل معلومة أسهل في الإلغاء.</pre></div>';
+    } else if (tab === 'keys') {
+      html = '<p class="faint">قيم المفاتيح نفسها ما بتظهرش هنا أبدًا. بس مكانها وهل هي محطوطة.</p>' + S.keys.map(function (k) {
+          return '<div class="item"><div class="row"><span class="dot" style="background:' + (k.set ? 'var(--ok)' : 'var(--bad)') + '"></span><b>' + esc(k.name) + '</b></div><span class="faint">' + esc(k.where) + '</span><a href="' + esc(k.link) + '" target="_blank" rel="noopener">افتح المكان ↗</a></div>'; }).join('') +
+        S.bots.map(function (b) { return '<h2 style="margin-top:8px">' + esc(b.name) + '</h2><p class="faint">العقل: ' + esc(b.brain) + '</p>' + b.links.map(function (l) {
+          return '<div class="item"><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + ' ↗</a></div>'; }).join(''); }).join('');
+    } else if (tab === 'log') {
+      html = '<p class="faint">مين شغّل أو وقف إيه، ومنين.</p>' + (S.log.map(function (l) { return '<div class="item"><b>' + esc(l.action) + '</b><span class="faint">' + esc(l.actor) + ' · ' + stamp(l.at) + '</span></div>'; }).join('') || '<p class="soft">مفيش لسه.</p>');
+    }
+    p.innerHTML = html;
+    var fl = $('f-lesson');
+    if (fl) fl.addEventListener('submit', async function (e) { e.preventDefault(); var t = $('lesson-new').value.trim(); if (!t) return; var j = await api({ action: 'lesson', op: 'add', body: t }); if (j) { S = j; toast('اتضاف'); render(); } });
+    var cq = $('cust-q');
+    if (cq) cq.addEventListener('input', function () { CQ = cq.value; var pos = cq.selectionStart; renderTab(); var n = $('cust-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} });
+    p.querySelectorAll('[data-ph]').forEach(function (b) { b.addEventListener('click', function () { openNote(b.dataset.ph, b.dataset.nm); }); });
+    p.querySelectorAll('[data-l]').forEach(function (b) { b.addEventListener('click', async function () { b.disabled = true; var j = await api({ action: 'lesson', op: b.dataset.l, id: Number(b.dataset.id) }); if (j) { S = j; toast('تمام'); render(); } else b.disabled = false; }); });
+  }
+
+  async function loadCust() { var j = await api({ action: 'notes_list', days: 30 }); CUST = j ? (j.customers || []) : []; if (tab === 'customers') renderTab(); }
+  var NOTE = { phone: null, name: '', notes: [] };
+  function drawNote() {
+    var n = NOTE.notes;
+    $('note-paper').innerHTML = '<button class="x" type="button" id="note-x" aria-label="إغلاق">✕</button>' +
+      '<h2 id="note-title">📝 ' + esc(NOTE.name) + '</h2><p class="meta ltr" style="text-align:start">' + esc(NOTE.phone) + '</p>' +
+      (NOTE.loading ? '<p class="n">جاري التحميل…</p>' : n.length ? n.map(function (x) {
+        return '<div class="n"><p>' + esc(x.body) + '</p><small><span class="role">' + esc(ROLE[x.role] || x.role) + '</span> ' + esc(x.name || '') + ' · ' + stamp(x.at) + '</small></div>'; }).join('')
+        : '<p class="n">ورقة فاضية — عميل جديد. اكتب أول ملاحظة.</p>') +
+      '<form id="note-f"><textarea id="note-t" maxlength="2000" placeholder="اكتب ملاحظة عن العميل (أكله، طلباته، أي شي)…" aria-label="ملاحظة جديدة"></textarea><button class="btn" type="submit" id="note-b">حفظ الملاحظة</button></form>';
+    $('note-x').addEventListener('click', closeNote);
+    $('note-f').addEventListener('submit', async function (e) {
+      e.preventDefault(); var t = $('note-t').value.trim(); if (t.length < 2) return;
+      $('note-b').disabled = true; var j = await api({ action: 'notes_add', phone: NOTE.phone, body: t }); $('note-b').disabled = false;
+      if (j) { NOTE.notes = j.notes || []; drawNote(); toast('اتحفظت'); if (CUST) CUST.forEach(function (c) { if (c.phone === NOTE.phone) c.notes = NOTE.notes.length; }); if (CUST && !CUST.some(function (c) { return c.phone === NOTE.phone; })) CUST = null; }
+    });
+  }
+  async function openNote(phone, name) {
+    NOTE = { phone: phone, name: name || phone, notes: [], loading: true }; $('note').hidden = false; drawNote();
+    var j = await api({ action: 'notes_get', phone: phone }); NOTE.loading = false;
+    if (!j) return closeNote(); NOTE.notes = j.notes || []; drawNote();
+  }
+  function closeNote() { $('note').hidden = true; if (tab === 'customers') renderTab(); }
+  $('note').addEventListener('click', function (e) { if (e.target === $('note')) closeNote(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('note').hidden) closeNote(); });
+
+  document.querySelectorAll('.tog').forEach(function (t) { t.addEventListener('click', async function () {
+    var on = t.getAttribute('aria-checked') !== 'true'; t.disabled = true;
+    var j = await api({ action: 'switch', what: t.dataset.what, on: on }); t.disabled = false;
+    if (j) { S = j; render(); toast(on ? 'اشتغل ✅' : 'وقف ⛔'); } }); });
+  document.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', async function () {
+    var mode = b.dataset.v;
+    if (mode === 'all' && !confirm('كده البوت هيرد على كل العملاء الحقيقيين. متأكد؟')) return;
+    var j = await api({ action: 'switch', what: b.parentNode.dataset.mode, mode: mode }); if (j) { S = j; render(); toast('اتغيّر'); } }); });
+  $('panic').addEventListener('click', async function () {
+    if (!confirm('إيقاف كل البوتات على كل القنوات حالًا؟')) return;
+    var j = await api({ action: 'panic' }); if (j) { S = j; render(); toast('كل البوتات وقفت ⛔'); } });
+  document.querySelectorAll('#tabs button').forEach(function (b) { b.addEventListener('click', function () { tab = b.dataset.tab; renderTab(); }); });
+  $('refresh').addEventListener('click', function () { CUST = null; load(); });
+
+  $('f-login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var phone = $('phone').value.trim(), pw = $('pw').value; $('login-err').hidden = true;
+    if (!phone || !pw) { $('login-err').textContent = 'اكتب رقم التليفون وكلمة السر.'; $('login-err').hidden = false; return; }
+    $('login-btn').disabled = true;
+    var r = await sb.auth.signInWithPassword({ email: phone.indexOf('@') > -1 ? phone : phone.replace(/\D/g, '') + '@staff.locarb.local', password: pw });
+    $('login-btn').disabled = false;
+    if (r.error) { $('login-err').textContent = 'رقم التليفون أو كلمة السر غلط.'; $('login-err').hidden = false; return; }
+    $('pw').value = ''; boot();
+  });
+  async function logout() { await sb.auth.signOut(); show('s-login'); }
+  $('out').addEventListener('click', logout); $('mfa-out').addEventListener('click', logout); $('denied-out').addEventListener('click', logout);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('s-app').hidden) load(); });
+  boot();
+})();
+</script>
+<script src="/my/pw-eye.js" defer></script>
+<script src="https://ismnxzvywbhboxgiiuqh.supabase.co/functions/v1/bots-spend?js=1" defer></script>
+</body>
+</html>

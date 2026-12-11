@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>طريقة الطبخ</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #16190F; --ink-2: #20251A; --ink-3: #2C3224;
+    --orange: #FF7700; --orange-deep: #E86A00; --leaf: #3E8E41;
+    --fg: #F4F6EE; --fg-soft: rgba(244,246,238,.68); --fg-faint: rgba(244,246,238,.42);
+    --line: rgba(244,246,238,.12); --glass: rgba(32,37,26,.82);
+    --ok: #57C46B; --warn: #FFB547; --bad: #FF6B5B;
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--ink); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; overflow-x: hidden; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 10px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 14px 70px; }
+  .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .top .mark { width: 40px; height: 40px; border-radius: 12px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--orange); overflow: hidden; flex: none; }
+  .top .mark img { width: 80%; }
+  .top h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.55rem; line-height: 1.1; }
+  .top .sp { flex: 1; }
+  .chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); font-size: .84rem; font-weight: 600; background: var(--glass); text-decoration: none; white-space: nowrap; }
+  .chip.on, .chip:hover { border-color: var(--orange); }
+  .chip.on { background: var(--ink-3); }
+  .card { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .grid { display: grid; gap: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .input, select.input, textarea.input { width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--ink); border: 1px solid var(--line); min-width: 0; font-size: 16px; }
+  .input:focus { border-color: var(--orange); outline: none; }
+  .btn { padding: 10px 18px; border-radius: 12px; background: var(--orange); color: #fff; font-weight: 700; text-decoration: none; display: inline-block; text-align: center; }
+  .btn:hover { background: var(--orange-deep); }
+  .btn:disabled, .ghost:disabled { opacity: .55; cursor: default; }
+  .ghost { padding: 9px 14px; border-radius: 12px; border: 1px solid var(--line); font-weight: 600; text-decoration: none; display: inline-block; }
+  .ghost:hover { border-color: var(--orange); }
+  .muted { color: var(--fg-soft); }
+  .faint { color: var(--fg-faint); font-size: .82rem; }
+  .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .ltr { direction: ltr; text-align: left; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0; }
+  h3 { margin: 0; font-size: 1.02rem; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .74rem; font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
+  .tag.ok { color: var(--ok); border-color: rgba(87,196,107,.4); }
+  .tag.warn { color: var(--warn); border-color: rgba(255,181,71,.4); }
+  .tag.bad { color: var(--bad); border-color: rgba(255,107,91,.45); }
+  .tag.or { color: var(--orange); border-color: rgba(255,119,0,.45); }
+  .empty { padding: 26px; text-align: center; color: var(--fg-soft); border: 1px dashed var(--line); border-radius: 16px; }
+  .toast { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); inset-inline: 16px; margin: 0 auto; max-width: 380px; z-index: 50; padding: 12px 16px; border-radius: 14px; background: var(--fg); color: var(--ink); font-weight: 600; text-align: center; }
+  .toast.bad { background: var(--bad); color: #fff; }
+  .gate { min-height: 60vh; display: grid; place-items: center; text-align: center; }
+  .tbl-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: 8px 10px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .76rem; color: var(--fg-soft); font-weight: 600; background: rgba(244,246,238,.04); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+</style>
+</head>
+<body>
+<style>
+  .list { display: grid; gap: 8px; }
+  .item { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); text-align: start; width: 100%; }
+  .item:hover { border-color: var(--orange); }
+  .item img, .item .ph { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: var(--ink-3); flex: none; display: grid; place-items: center; font-size: 1.3rem; }
+  .item .t { flex: 1; min-width: 0; }
+  .item .t b { display: block; }
+  .need { display: grid; gap: 8px; }
+  .need .q { padding: 10px 12px; border-radius: 12px; background: var(--ink-2); border: 1px solid var(--line); }
+  .need .q b { color: var(--orange); }
+  .need .q .ex { display: block; font-size: .84rem; color: var(--fg-soft); margin-top: 2px; }
+  .mic { width: 84px; height: 84px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 2rem; display: grid; place-items: center; box-shadow: 0 10px 30px -10px rgba(255,119,0,.8); flex: none; }
+  .mic.rec { background: var(--bad); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,107,91,.6); } 70% { box-shadow: 0 0 0 18px rgba(255,107,91,0); } 100% { box-shadow: 0 0 0 0 rgba(255,107,91,0); } }
+  .steps { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .kv div { background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  .kv small { display: block; color: var(--fg-soft); font-size: .76rem; }
+  .ings { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ings span { padding: 3px 9px; border-radius: 999px; background: var(--ink-2); border: 1px solid var(--line); font-size: .8rem; }
+  .warnbox { border-inline-start: 3px solid var(--warn); padding: 8px 12px; background: rgba(255,181,71,.07); border-radius: 8px; }
+  .badbox { border-inline-start: 3px solid var(--bad); padding: 8px 12px; background: rgba(255,107,91,.07); border-radius: 8px; }
+  .okbox { border-inline-start: 3px solid var(--ok); padding: 8px 12px; background: rgba(87,196,107,.07); border-radius: 8px; }
+  .field { display: grid; gap: 5px; }
+  .field label { font-size: .8rem; color: var(--fg-soft); font-weight: 600; }
+</style>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/my/" title="البوابة"><img src="https://locarbkw.com/images/lor.png" alt=""></a>
+    <h1 data-t="title">طريقة الطبخ</h1>
+    <span class="sp"></span>
+    <select class="chip" id="lang" aria-label="Language"><option value="ar">عربي</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="ne">नेपाली</option></select>
+    <a class="chip" href="/my/">البوابة</a>
+  </header>
+  <main id="view"><div class="gate"><p class="muted">…</p></div></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var V = $('view');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3500); }
+  function errMsg(e) { var m = (e && e.message) || String(e); return /not allowed|row-level|permission/.test(m) ? L('noPerm') : m; }
+
+  /* ---------- language (Arabic UI; English/Hindi/Nepali for the chef's own labels; the book itself is Arabic + English) ---------- */
+  var LANG = 'ar'; try { LANG = localStorage.getItem('locarb-chef-lang') || 'ar'; } catch (e) {}
+  var T = {
+    ar: { title: 'طريقة الطبخ', todo: 'ناقص', pending: 'مستني الاعتماد', done: 'خلص', review: 'للاعتماد', rejected: 'محتاج تعديل', subs: 'الوصفات الفرعية (ابدأ بيها)', dishes: 'الأطباق', search: 'بحث…',
+      need: 'المطلوب منك في الوصفة دي', allDone: 'كل المطلوب اتقال. راجع النتيجة وابعتها.', talk: 'اضغط واتكلم', stop: 'اضغط عشان توقف', orType: 'أو اكتب هنا…',
+      organize: 'رتّبها بالذكاء الصناعي', send: 'ابعتها للاعتماد', back: '→ رجوع', ing: 'المكونات في النظام', result: 'اللي فهمناه منك', addMore: 'لو فيه حاجة ناقصة، سجّل تاني أو اكتب، ودوس "رتّبها" تاني.',
+      noMic: 'المايك مش شغال في المتصفح ده. استخدم مايك الكيبورد في الموبايل، أو اكتب.', sent: 'اتبعتت للاعتماد', noPerm: 'ما عندك صلاحية للخطوة دي.', empty: 'مفيش حاجة هنا.',
+      approved: 'معتمدة', ownerNote: 'ملاحظة المالك', waiting: 'اتبعتت ومستنية اعتماد المالك. تقدر تبعت نسخة أحسن وهتحل محلها.', conflicts: 'حاجات محتاجة تتراجع', working: 'بيترتب…' },
+    en: { title: 'Cooking method', todo: 'Missing', pending: 'Waiting approval', done: 'Done', review: 'To approve', rejected: 'Needs changes', subs: 'Sub-recipes (start here)', dishes: 'Dishes', search: 'Search…',
+      need: 'What we need from you for this recipe', allDone: 'Everything needed is there. Check the result and send it.', talk: 'Tap and speak', stop: 'Tap to stop', orType: 'Or type here…',
+      organize: 'Organize with AI', send: 'Send for approval', back: '← Back', ing: 'Ingredients in the system', result: 'What we understood', addMore: 'If something is missing, record or type more, then tap Organize again.',
+      noMic: 'The mic does not work in this browser. Use your keyboard mic or type.', sent: 'Sent for approval', noPerm: 'You do not have permission for this.', empty: 'Nothing here.',
+      approved: 'Approved', ownerNote: 'Owner note', waiting: 'Sent — waiting for the owner. You can send a better version and it will replace it.', conflicts: 'To check', working: 'Organizing…' },
+    hi: { title: 'पकाने का तरीका', todo: 'बाकी', pending: 'मंज़ूरी बाकी', done: 'पूरा', review: 'मंज़ूरी', rejected: 'बदलाव चाहिए', subs: 'सब-रेसिपी (पहले ये)', dishes: 'डिश', search: 'खोजें…',
+      need: 'इस रेसिपी के लिए हमें यह चाहिए', allDone: 'सब कुछ मिल गया। देखें और भेजें।', talk: 'दबाएँ और बोलें', stop: 'रोकने के लिए दबाएँ', orType: 'या यहाँ लिखें…',
+      organize: 'AI से सजाएँ', send: 'मंज़ूरी के लिए भेजें', back: '← वापस', ing: 'सिस्टम में सामग्री', result: 'हमने यह समझा', addMore: 'कुछ बाकी हो तो फिर बोलें या लिखें, फिर "सजाएँ" दबाएँ।',
+      noMic: 'इस ब्राउज़र में माइक नहीं चलता। कीबोर्ड माइक इस्तेमाल करें या लिखें।', sent: 'भेज दिया', noPerm: 'आपको अनुमति नहीं है।', empty: 'कुछ नहीं।',
+      approved: 'मंज़ूर', ownerNote: 'मालिक की टिप्पणी', waiting: 'भेज दिया — मालिक की मंज़ूरी बाकी।', conflicts: 'जाँचें', working: 'हो रहा है…' },
+    ne: { title: 'पकाउने तरिका', todo: 'बाँकी', pending: 'स्वीकृति बाँकी', done: 'सकियो', review: 'स्वीकृति', rejected: 'सुधार चाहिन्छ', subs: 'सब-रेसिपी (पहिले यी)', dishes: 'परिकार', search: 'खोज्नुहोस्…',
+      need: 'यो रेसिपीका लागि चाहिने कुरा', allDone: 'सबै आयो। हेरेर पठाउनुहोस्।', talk: 'थिच्नुहोस् र बोल्नुहोस्', stop: 'रोक्न थिच्नुहोस्', orType: 'वा यहाँ लेख्नुहोस्…',
+      organize: 'AI ले मिलाउनुहोस्', send: 'स्वीकृतिका लागि पठाउनुहोस्', back: '← फर्कनुहोस्', ing: 'सिस्टममा सामग्री', result: 'हामीले बुझेको', addMore: 'केही बाँकी भए फेरि बोल्नुहोस् वा लेख्नुहोस्।',
+      noMic: 'यो ब्राउजरमा माइक चल्दैन। किबोर्ड माइक प्रयोग गर्नुहोस् वा लेख्नुहोस्।', sent: 'पठाइयो', noPerm: 'अनुमति छैन।', empty: 'केही छैन।',
+      approved: 'स्वीकृत', ownerNote: 'मालिकको टिप्पणी', waiting: 'पठाइयो — मालिकको स्वीकृति बाँकी।', conflicts: 'जाँच्नुहोस्', working: 'हुँदैछ…' }
+  };
+  function L(k) { return (T[LANG] || T.ar)[k] || T.ar[k] || k; }
+  var SR_LANG = { ar: 'ar-KW', en: 'en-US', hi: 'hi-IN', ne: 'ne-NP' };
+  $('lang').value = LANG;
+  $('lang').addEventListener('change', function () { LANG = this.value; try { localStorage.setItem('locarb-chef-lang', LANG); } catch (e) {} document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; route(); });
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+
+  /* ---------- what each recipe needs, with an example line for the chef ---------- */
+  var NEED = {
+    steps: { ar: 'الخطوات بالترتيب', ex: '«بنتبّل الدجاج بالتتبيلة ونسيبه ساعتين في الثلاجة، وبعدين…»', en: 'Steps in order', exen: '"We marinate the chicken for 2 hours in the fridge, then…"' },
+    temp: { ar: 'حرارة الفرن أو الجريل', ex: '«الفرن على 200 درجة»', en: 'Oven / grill temperature', exen: '"Oven at 200°C"' },
+    time: { ar: 'وقت الطبخ', ex: '«15 دقيقة، ونقلبه في النص»', en: 'Cooking time', exen: '"15 minutes, flip halfway"' },
+    yield: { ar: 'وزن الطبخة كلها بعد ما تستوي', ex: '«الطبخة بعد الطبخ بتوزن 4 كيلو»', en: 'Whole batch weight after cooking', exen: '"After cooking the batch weighs 4 kg"' },
+    assembly: { ar: 'ترتيب الطبق في العلبة', ex: '«الرز تحت، الدجاج فوقه، والصوص في كوب لوحده»', en: 'How it goes in the box', exen: '"Rice at the bottom, chicken on top, sauce in a cup"' },
+    storage: { ar: 'التخزين وكام يوم', ex: '«في الثلاجة في علبة مقفولة، 3 أيام»', en: 'Storage and how many days', exen: '"In the fridge, closed box, 3 days"' }
+  };
+  function required(f) { return f.kind === 'sub' ? ['steps', 'temp', 'time', 'yield', 'storage'] : ['steps', 'temp', 'time', 'assembly']; }
+  function captured(m) {
+    var got = {}; if (!m) return got;
+    if ((m.steps_ar || []).length) got.steps = 1;
+    var noHeat = m.cook_method === 'no_heat';
+    if (m.temp_c || noHeat) got.temp = 1;
+    if (m.time_min || noHeat) got.time = 1;
+    if (m.yield_g) got.yield = 1;
+    if (m.assembly_ar) got.assembly = 1;
+    if (m.storage_ar) got.storage = 1;
+    return got;
+  }
+  function missingOf(f, m) { var g = captured(m); return required(f).filter(function (k) { return !g[k]; }); }
+  function stateOf(f) {
+    if (f.method && (!f.draft || f.draft.status !== 'pending')) return 'done';
+    if (f.draft && f.draft.status === 'pending') return 'pending';
+    if (f.draft && f.draft.status === 'rejected') return 'rejected';
+    return 'todo';
+  }
+
+  var C = null, F = { tab: 'todo', q: '', menu: 'all' };
+  async function load() { var r = await sb.rpc('chef_overview'); if (r.error) throw r.error; C = r.data; return C; }
+  function fam(id) { return (C.families || []).filter(function (f) { return f.id === id; })[0]; }
+  var MENU = { restaurant: 'المطعم', subscription: 'المطبخ', vacuum: 'الفاكيوم' };
+
+  async function route() {
+    var p = (location.hash || '#/').replace(/^#\//, '').split('/');
+    stopRec();
+    try {
+      if (!C) await load();
+      if (p[0] === 'r' && p[1]) return viewRecipe(p[1]);
+      if (p[0] === 'review' && C.is_owner) return viewReview();
+      return viewList();
+    } catch (e) { V.innerHTML = '<div class="empty">' + esc(errMsg(e)) + '</div>'; }
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- list ---------- */
+  function viewList() {
+    var fs = C.families || [];
+    var menus = C.menus || [];
+    var counts = { todo: 0, pending: 0, done: 0 };
+    fs.forEach(function (f) { var s = stateOf(f); counts[s === 'rejected' ? 'todo' : s]++; });
+    var q = F.q.trim().toLowerCase();
+    var rows = fs.filter(function (f) {
+      var s = stateOf(f); if (s === 'rejected') s = 'todo';
+      if (s !== F.tab) return false;
+      if (F.menu !== 'all' && (f.menus || []).indexOf(F.menu) < 0 && !(F.menu === 'subscription' && (f.menus || []).indexOf('vacuum') > -1)) return false;
+      if (q && ((f.name_ar || '') + ' ' + (f.name_en || '')).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var subs = rows.filter(function (f) { return f.kind === 'sub'; }), dishes = rows.filter(function (f) { return f.kind !== 'sub'; });
+    function card(f) {
+      var s = stateOf(f), miss = missingOf(f, f.draft && f.draft.status === 'pending' ? f.draft.ai : f.method);
+      var tag = s === 'done' ? '<span class="tag ok">' + L('approved') + '</span>' : s === 'pending' ? '<span class="tag warn">' + L('pending') + '</span>' :
+        s === 'rejected' ? '<span class="tag bad">' + L('rejected') + '</span>' : '<span class="tag or">' + miss.length + ' ' + L('todo') + '</span>';
+      var img = f.image ? '<img loading="lazy" alt="" src="https://kuvccaqlyyskuvwoykbs.supabase.co/storage/v1/object/public/dish-photos/' + esc(f.image) + '">' : '<span class="ph">' + (f.kind === 'sub' ? '🍲' : '🍽️') + '</span>';
+      return '<a class="item" href="#/r/' + f.id + '">' + img + '<span class="t"><b>' + esc(LANG === 'ar' ? (f.name_ar || f.name_en) : (f.name_en || f.name_ar)) + '</b><span class="faint">' +
+        (f.menus || []).map(function (m) { return MENU[m] || m; }).join(' · ') + ((f.sizes || []).length > 1 ? ' · ' + f.sizes.join(' / ') : '') + '</span></span>' + tag + '</a>';
+    }
+    V.innerHTML = '<div class="grid">' +
+      '<div class="row">' + ['todo', 'pending', 'done'].map(function (t) { return '<button class="chip' + (F.tab === t ? ' on' : '') + '" data-tab="' + t + '">' + L(t) + ' <span class="num">' + counts[t] + '</span></button>'; }).join('') +
+        (C.is_owner ? '<a class="chip" href="#/review" style="margin-inline-start:auto">' + L('review') + ' <span class="tag warn num">' + (C.pending || 0) + '</span></a>' : '') + '</div>' +
+      (menus.length > 1 ? '<div class="row"><button class="chip' + (F.menu === 'all' ? ' on' : '') + '" data-m="all">الكل</button>' +
+        (menus.indexOf('restaurant') > -1 ? '<button class="chip' + (F.menu === 'restaurant' ? ' on' : '') + '" data-m="restaurant">' + MENU.restaurant + '</button>' : '') +
+        (menus.indexOf('subscription') > -1 ? '<button class="chip' + (F.menu === 'subscription' ? ' on' : '') + '" data-m="subscription">المطبخ والفاكيوم</button>' : '') + '</div>' : '') +
+      '<input class="input" id="q" placeholder="' + L('search') + '" value="' + esc(F.q) + '">' +
+      (subs.length ? '<h3>' + L('subs') + '</h3><div class="list">' + subs.map(card).join('') + '</div>' : '') +
+      (dishes.length ? '<h3>' + L('dishes') + '</h3><div class="list">' + dishes.map(card).join('') + '</div>' : '') +
+      (!rows.length ? '<div class="empty">' + L('empty') + '</div>' : '') + '</div>';
+    V.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { F.tab = b.dataset.tab; viewList(); }); });
+    V.querySelectorAll('[data-m]').forEach(function (b) { b.addEventListener('click', function () { F.menu = b.dataset.m; viewList(); }); });
+    $('q').addEventListener('input', function () { F.q = this.value; clearTimeout(viewList.t); viewList.t = setTimeout(function () { viewList(); var i = $('q'); i.focus(); var n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} }, 250); });
+  }
+
+  /* ---------- recipe: record / type / organize / send ---------- */
+  var W = null; // working state for the open recipe
+  function viewRecipe(id) {
+    var f = fam(id);
+    if (!f) { V.innerHTML = '<div class="empty">' + L('empty') + ' <a href="#/">' + L('back') + '</a></div>'; return; }
+    var base = f.draft && (f.draft.status === 'pending' || f.draft.status === 'rejected') ? f.draft : null;
+    W = { f: f, text: base ? (base.raw_text || '') : '', ai: base ? base.ai : (f.method || null), busy: false };
+    drawRecipe();
+  }
+  function drawRecipe() {
+    var f = W.f, s = stateOf(f), miss = missingOf(f, W.ai), en = LANG !== 'ar';
+    var m = W.ai;
+    var html = '<div class="grid"><div class="row"><a class="ghost" href="#/">' + L('back') + '</a></div>' +
+      '<div class="card grid"><div><h2>' + esc(f.name_ar || f.name_en) + '</h2><div class="faint ltr">' + esc(f.name_en) + '</div>' +
+      '<div class="faint">' + (f.kind === 'sub' ? 'وصفة فرعية / Sub-recipe' : 'طبق / Dish') + ' · ' + (f.menus || []).map(function (x) { return MENU[x] || x; }).join(' · ') + ((f.sizes || []).length ? ' · ' + esc(f.sizes.join(' / ')) : '') + '</div></div>' +
+      ((f.ingredients || []).length ? '<div><div class="faint" style="margin-bottom:4px">' + L('ing') + '</div><div class="ings">' + f.ingredients.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div></div>' : '') +
+      (s === 'pending' ? '<div class="warnbox">' + L('waiting') + '</div>' : '') +
+      (s === 'rejected' && f.draft.owner_note ? '<div class="badbox"><b>' + L('ownerNote') + ':</b> ' + esc(f.draft.owner_note) + '</div>' : '') +
+      (s === 'done' ? '<div class="okbox">' + L('approved') + '</div>' : '') +
+      '</div>';
+    // what's still needed — each line disappears once the chef has said it
+    html += '<div class="card grid"><h3>' + L('need') + '</h3>' + (miss.length ? '<div class="need">' + miss.map(function (k) {
+        var n = NEED[k], qs = (m && m.questions_ar) || [];
+        return '<div class="q"><b>' + (en ? n.en : n.ar) + '</b><span class="ex">' + (en ? n.exen : n.ex) + '</span></div>';
+      }).join('') + (m && (m.questions_ar || []).length ? '<div class="faint">' + m.questions_ar.map(esc).join(' · ') + '</div>' : '') + '</div>' : '<div class="okbox">' + L('allDone') + '</div>') +
+      '<div class="row" style="justify-content:center;gap:16px"><button class="mic" id="mic" type="button" aria-label="' + L('talk') + '">🎙️</button><span class="muted" id="mic-l">' + L('talk') + '</span></div>' +
+      '<textarea class="input" id="txt" rows="5" placeholder="' + L('orType') + '">' + esc(W.text) + '</textarea>' +
+      '<div class="row"><button class="btn" id="org"' + (W.busy ? ' disabled' : '') + '>' + (W.busy ? L('working') : L('organize')) + '</button>' +
+      (m && m !== f.method ? '<button class="ghost" id="send">' + L('send') + '</button>' : '') + '</div></div>';
+    if (m) {
+      html += '<div class="card grid"><h3>' + L('result') + '</h3>' +
+        ((m.conflicts_ar || []).length ? '<div class="badbox"><b>' + L('conflicts') + ':</b><ul style="margin:4px 0 0">' + m.conflicts_ar.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
+        '<ol class="steps">' + ((en ? m.steps_en : m.steps_ar) || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
+        '<div class="kv">' + kv('الحرارة / Temp', m.temp_c ? m.temp_c + ' °C' : (m.cook_method === 'no_heat' ? 'بدون طبخ' : '')) + kv('الوقت / Time', m.time_min ? m.time_min + ' min' : '') +
+          kv('الوزن بعد الطبخ / Yield', m.yield_g ? m.yield_g + ' g' : '') + kv('عدد الحصص / Portions', m.portions) + kv('الحرارة الداخلية / Core', m.core_temp_c ? m.core_temp_c + ' °C' : '') +
+          kv('الأجهزة / Equipment', (m.equipment || []).join('، ')) + '</div>' +
+        (m.assembly_ar ? '<div><b>الترتيب في العلبة:</b> ' + esc(m.assembly_ar) + '</div>' : '') +
+        (m.storage_ar ? '<div><b>التخزين:</b> ' + esc(m.storage_ar) + '</div>' : '') +
+        (m.tips_ar ? '<div><b>ملاحظات:</b> ' + esc(m.tips_ar) + '</div>' : '') +
+        '<p class="faint" style="margin:0">' + L('addMore') + '</p></div>';
+    }
+    html += '</div>';
+    V.innerHTML = html;
+    $('txt').addEventListener('input', function () { W.text = this.value; });
+    $('mic').addEventListener('click', toggleRec);
+    $('org').addEventListener('click', organize);
+    if ($('send')) $('send').addEventListener('click', send);
+  }
+  function kv(k, v) { return v ? '<div><small>' + esc(k) + '</small><b dir="auto">' + esc(v) + '</b></div>' : ''; }
+
+  /* speech to text in the browser (Chrome / Safari / Samsung); falls back to the keyboard mic */
+  var REC = null, recBase = '';
+  function stopRec() { if (REC) { try { REC.onend = null; REC.stop(); } catch (e) {} REC = null; } var b = $('mic'); if (b) { b.classList.remove('rec'); $('mic-l').textContent = L('talk'); } }
+  function toggleRec() {
+    if (REC) return stopRec();
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast(L('noMic'), true); $('txt').focus(); return; }
+    REC = new SR(); REC.lang = SR_LANG[LANG] || 'ar-KW'; REC.continuous = true; REC.interimResults = true;
+    recBase = $('txt').value ? $('txt').value.replace(/\s*$/, '') + '\n' : '';
+    var finals = '';
+    REC.onresult = function (e) {
+      var interim = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) { var t = e.results[i][0].transcript; if (e.results[i].isFinal) finals += t + ' '; else interim += t; }
+      W.text = recBase + finals + interim; $('txt').value = W.text;
+    };
+    REC.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast(L('noMic'), true); stopRec(); };
+    REC.onend = function () { // some phones stop after a pause: keep listening until the chef taps stop
+      if (REC) { try { recBase = W.text.replace(/\s*$/, '') + ' '; finals = ''; REC.start(); } catch (e) { stopRec(); } }
+    };
+    try { REC.start(); $('mic').classList.add('rec'); $('mic-l').textContent = L('stop'); } catch (e) { toast(L('noMic'), true); REC = null; }
+  }
+
+  async function organize() {
+    stopRec();
+    W.text = $('txt').value.trim();
+    if (!W.text) { $('txt').focus(); return; }
+    W.busy = true; drawRecipe();
+    try {
+      var r = await sb.functions.invoke('chef-method', { body: { recipe_id: W.f.id, text: W.text, previous: W.ai && W.ai !== W.f.method ? W.ai : null } });
+      var d = r.data;
+      if (r.error || !d || !d.ok) throw new Error(d && d.error === 'no_credit' ? 'رصيد الذكاء الصناعي خلص — بلّغ المالك' : (d && d.error) || (r.error && r.error.message) || 'error');
+      W.ai = d.method;
+    } catch (e) { toast(errMsg(e), true); }
+    W.busy = false; drawRecipe();
+  }
+  async function send() {
+    if (!W.ai) return;
+    var b = $('send'); b.disabled = true;
+    var r = await sb.rpc('chef_submit', { p_recipe: W.f.id, p_text: W.text, p_ai: W.ai });
+    if (r.error) { b.disabled = false; return toast(errMsg(r.error), true); }
+    toast(L('sent'));
+    await load(); location.hash = '#/';
+  }
+
+  /* ---------- owner: approve / send back ---------- */
+  function viewReview() {
+    var fs = (C.families || []).filter(function (f) { return f.draft && f.draft.status === 'pending'; });
+    V.innerHTML = '<div class="grid"><div class="row"><a class="ghost" href="#/">' + L('back') + '</a><h2 style="flex:1">' + L('review') + '</h2></div>' +
+      (fs.length ? fs.map(function (f) {
+        var m = f.draft.ai || {}, miss = missingOf(f, m);
+        return '<div class="card grid" data-d="' + f.draft.id + '"><div><h3>' + esc(f.name_ar || f.name_en) + '</h3><div class="faint">' + esc(f.draft.by || '') + ' · ' + new Date(f.draft.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) +
+          ((f.sizes || []).length > 1 ? ' · بتتطبق على الأحجام: ' + esc(f.sizes.join(' / ')) : '') + '</div></div>' +
+          (miss.length ? '<div class="warnbox">لسه ناقص: ' + miss.map(function (k) { return NEED[k].ar; }).join('، ') + '</div>' : '') +
+          ((m.conflicts_ar || []).length ? '<div class="badbox"><b>راجع:</b> ' + m.conflicts_ar.map(esc).join(' · ') + '</div>' : '') +
+          '<details><summary class="faint">كلام الشيف زي ما قاله</summary><p class="muted" style="white-space:pre-line">' + esc(f.draft.raw_text) + '</p></details>' +
+          '<div class="field"><label>الخطوات بالعربي (كل سطر خطوة)</label><textarea class="input" rows="6" data-f="steps_ar">' + esc((m.steps_ar || []).join('\n')) + '</textarea></div>' +
+          '<div class="field"><label>Steps in English</label><textarea class="input ltr" rows="5" data-f="steps_en">' + esc((m.steps_en || []).join('\n')) + '</textarea></div>' +
+          '<div class="kv">' + ['temp_c:الحرارة °C', 'time_min:الوقت (دقيقة)', 'yield_g:الوزن بعد الطبخ (جم)', 'portions:عدد الحصص'].map(function (x) { var p = x.split(':'); return '<div class="field"><label>' + p[1] + '</label><input class="input ltr" data-f="' + p[0] + '" value="' + esc(m[p[0]]) + '"></div>'; }).join('') + '</div>' +
+          '<div class="field"><label>الترتيب في العلبة</label><input class="input" data-f="assembly_ar" value="' + esc(m.assembly_ar) + '"></div>' +
+          '<div class="field"><label>التخزين</label><input class="input" data-f="storage_ar" value="' + esc(m.storage_ar) + '"></div>' +
+          (f.kind === 'sub' ? '<label class="row" style="gap:6px"><input type="checkbox" data-y' + (m.yield_g && !f.yield_g ? ' checked' : '') + '> حط الوزن بعد الطبخ على الوصفة' + (f.yield_g ? ' (الحالي ' + esc(f.yield_g) + ' جم — هيتغير)' : '') + ' — ده بيغيّر السعرات والتكلفة</label>' : '') +
+          '<input class="input" data-note placeholder="ملاحظة للشيف (لو هترجعها)">' +
+          '<div class="row"><button class="btn" data-act="approve">اعتماد</button><button class="ghost" data-act="reject">رجّعها للشيف</button></div></div>';
+      }).join('') : '<div class="empty">مفيش حاجة مستنية الاعتماد.</div>') + '</div>';
+    V.querySelectorAll('[data-act]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var card = b.closest('[data-d]'), id = card.dataset.d, f = (C.families || []).filter(function (x) { return x.draft && x.draft.id === id; })[0];
+        var m = Object.assign({}, f.draft.ai || {});
+        card.querySelectorAll('[data-f]').forEach(function (i) { var k = i.dataset.f; m[k] = /^steps_/.test(k) ? i.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean) : i.value.trim(); });
+        m.missing = missingOf(f, m);
+        var note = card.querySelector('[data-note]').value.trim(), y = card.querySelector('[data-y]');
+        if (b.dataset.act === 'reject' && !note) { toast('اكتب للشيف إيه المطلوب يعدّله', true); card.querySelector('[data-note]').focus(); return; }
+        b.disabled = true;
+        var r = await sb.rpc('method_review', { p_draft: id, p_action: b.dataset.act, p_method: m, p_apply_yield: !!(y && y.checked), p_note: note });
+        if (r.error) { b.disabled = false; return toast(errMsg(r.error), true); }
+        toast(b.dataset.act === 'approve' ? 'اتعتمدت' : 'اترجعت للشيف');
+        await load(); viewReview();
+      });
+    });
+  }
+
+  async function boot() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="card grid" style="max-width:360px"><h2>سجّل دخول الأول</h2><a class="btn" href="/my/">فتح البوابة</a></div></div>'; return; }
+    try { await load(); }
+    catch (e) { V.innerHTML = '<div class="gate"><div class="card grid" style="max-width:380px"><h2>ما عندك صلاحية</h2><p class="muted" style="margin:0">الصفحة دي محتاجة صلاحية "شيف المطعم" أو "شيف المطبخ" من شاشة الصلاحيات.</p><a class="btn" href="/my/">رجوع للبوابة</a></div></div>'; return; }
+    if (!(C.menus || []).length) { V.innerHTML = '<div class="empty">ما عندكش منيو متحدد. اطلب من المالك صلاحية "شيف المطعم" أو "شيف المطبخ".</div>'; return; }
+    route();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

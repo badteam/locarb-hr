@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>المرتجعات · Tap</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  :root { --ink:#16190F; --paper:#F4F6EE; --surface:#fff; --sunk:#E9EDE1; --orange:#FF7700; --leaf:#3E8E41; --leaf-soft:#DDEBD3;
+    --muted:#5C6352; --line:rgba(22,25,15,.12); --danger:#B3261E; --warn:#B26A00;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5; padding:0 max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left)); }
+  button, input, textarea { font:inherit; }
+  .wrap { max-width:820px; margin:0 auto; padding-top:16px; display:grid; gap:14px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .brand { display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; }
+  .mark { width:42px; height:42px; border-radius:13px; background:#fff; display:grid; place-items:center; box-shadow:0 0 0 2px var(--orange); overflow:hidden; }
+  .mark img { width:80%; }
+  h1 { margin:0; font-family:var(--display); font-weight:400; font-size:1.6rem; line-height:1.05; }
+  h2 { margin:0 0 8px; font-family:var(--display); font-weight:400; font-size:1.2rem; }
+  header p { margin:2px 0 0; color:var(--muted); font-size:.82rem; }
+  .pill { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 13px; font-weight:600; font-size:.82rem; text-decoration:none; color:inherit; cursor:pointer; }
+  .box { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:14px; }
+  .row2 { display:flex; gap:8px; }
+  input, textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fff; }
+  .btn { border:0; border-radius:12px; padding:10px 16px; font-weight:700; cursor:pointer; background:var(--orange); color:#fff; white-space:nowrap; }
+  .btn.dark { background:var(--ink); } .btn.ghost { background:var(--sunk); color:var(--ink); } .btn.red { background:var(--danger); }
+  .btn:disabled { opacity:.5; cursor:wait; }
+  .res, .req { border:1px solid var(--line); border-radius:14px; padding:10px 12px; display:grid; gap:6px; margin-top:8px; }
+  .res.sel { border-color:var(--orange); box-shadow:0 0 0 2px rgba(255,119,0,.25); }
+  .kv { display:flex; justify-content:space-between; gap:8px; font-size:.85rem; } .kv span:first-child { color:var(--muted); }
+  .num { font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; }
+  .tag { font-size:.72rem; border-radius:999px; padding:2px 9px; font-weight:700; background:var(--sunk); color:var(--muted); }
+  .t-pending { background:#FFE6CF; color:#8A3F00; } .t-done { background:var(--leaf-soft); color:#24572a; } .t-failed, .t-rejected { background:#F9DEDC; color:var(--danger); } .t-processing { background:#E3E8F7; color:#2A3F86; }
+  .quiet { color:var(--muted); font-size:.85rem; } .err { color:var(--danger); font-size:.85rem; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; }
+  .note { font-size:.8rem; color:var(--muted); background:var(--sunk); border-radius:12px; padding:10px 12px; }
+  .gate { min-height:60vh; display:grid; place-items:center; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span>
+      <span><h1>المرتجعات</h1><p>Tap · خدمة العملاء تطلب، والمالك يوافق</p></span></a>
+    <a class="pill" href="/my/">البوابة</a>
+  </header>
+  <main id="view"><p class="quiet">ثانية بنحمّل...</p></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var FN = 'https://kuvccaqlyyskuvwoykbs.supabase.co/functions/v1/tap-refunds';
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var V = document.getElementById('view');
+  var S = { data: null, results: [], history: [], sel: null, msg: '', busy: false, filter: '' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function kd(x) { return Number(x || 0).toFixed(3) + ' د.ك'; }
+  function dt(t) { return t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Kuwait', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; }
+  var ST = { pending: 'بانتظار موافقة', processing: 'جاري التنفيذ', done: 'تم الإرجاع', failed: 'فشل', rejected: 'مرفوض' };
+  async function call(body) {
+    var s = (await sb.auth.getSession()).data.session;
+    var r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_' }, body: JSON.stringify(body) });
+    var j = await r.json().catch(function () { return { error: 'رد غير مفهوم' }; });
+    if (!r.ok && !j.error) j.error = 'خطأ ' + r.status;
+    return j;
+  }
+  function render() {
+    var d = S.data; if (!d) return;
+    var keysOn = (d.keys || []).filter(function (k) { return k.active; }).length;
+    var pend = d.rows.filter(function (r) { return r.status === 'pending'; });
+    var rest = d.rows.filter(function (r) { return r.status !== 'pending'; });
+    var res = S.results.map(function (c, i) {
+      return '<div class="res' + (S.sel === i ? ' sel' : '') + '" data-pick="' + i + '">' +
+        '<div class="kv"><b>' + esc(c.name || 'بدون اسم') + '</b><b class="num">' + kd(c.amount) + '</b></div>' +
+        '<div class="kv"><span>التلفون</span><span class="num">' + esc(c.phone || '—') + '</span></div>' +
+        '<div class="kv"><span>التاريخ</span><span class="num">' + dt(c.at) + '</span></div>' +
+        (c.description ? '<div class="kv"><span>الوصف</span><span>' + esc(c.description) + '</span></div>' : '') +
+        (Number(c.refunded) > 0 ? '<div class="kv"><span>انرجع منها قبل</span><span class="num">' + kd(c.refunded) + '</span></div>' : '') +
+        (c.method || c.card ? '<div class="kv"><span>طريقة الدفع</span><span class="num">' + esc([c.method, c.card].filter(Boolean).join(' · ')) + '</span></div>' : '') +
+        (c.order_ref ? '<div class="kv"><span>رقم الطلب</span><span class="num">' + esc(c.order_ref) + '</span></div>' : '') +
+        (c.receipt ? '<div class="kv"><span>رقم الإيصال</span><span class="num">' + esc(c.receipt) + '</span></div>' : '') +
+        (c.email ? '<div class="kv"><span>الإيميل</span><span class="num">' + esc(c.email) + '</span></div>' : '') +
+        '<div class="kv"><span>الحساب</span><span>' + esc(c.account || c.slot) + ' · ' + esc(c.status) + '</span></div>' +
+        (/deema/i.test(c.method || '') ? '<div class="note" style="padding:6px 10px">💳 مدفوعة بديمة: انتبه لعمولة ديمة (مصروفات بنكية وإدارية) قبل تحديد المبلغ.</div>' : '') +
+        '<div class="kv"><span>العملية</span><span class="num" style="font-size:.75rem">' + esc(c.charge_id) + '</span></div>' +
+        histOf(c.charge_id) + '</div>';
+    }).join('');
+    var c = S.sel != null ? S.results[S.sel] : null;
+    var form = c ? '<div class="box" style="border-color:var(--orange)"><h2>طلب مرتجع</h2>' +
+      '<div class="row2"><input id="amt" inputmode="decimal" class="num" placeholder="المبلغ" value="' + Number(c.amount - (c.refunded || 0)).toFixed(3) + '"></div>' +
+      '<div style="margin-top:8px"><textarea id="why" rows="2" placeholder="السبب (يوصل للمالك اللي يوافق)"></textarea></div>' +
+      '<div class="acts" style="margin-top:8px"><button class="btn" data-act="request">' + (S.data && S.data.owner ? 'رجّع المبلغ' : 'أرسل للموافقة') + '</button><button class="btn ghost" data-act="cancel">إلغاء</button></div>' +
+      '<p class="note" style="margin:8px 0 0">' + (S.data && S.data.owner ? 'إنت مالك: بعد التأكيد المبلغ يرجع للزبون على طول.' : 'الفلوس ما ترجع الحين. الطلب يروح للملاك، ويرجع المبلغ للزبون أول ما واحد منهم يوافق.') + '</p></div>' : '';
+    function histOf(cid) {
+      var h = (S.history || []).filter(function (x) { return x.charge_id === cid; });
+      if (!h.length) return '<div class="quiet" style="font-size:.78rem">✓ ما في أي طلب مرتجع على هذي الدفعة عندنا.</div>';
+      return '<div class="note" style="padding:8px 10px"><b>⚠️ في طلبات مرتجع على هذي الدفعة:</b>' + h.map(function (x) {
+        return '<div class="kv" style="margin-top:4px"><span>' + esc(x.requested_by_name) + ' · ' + dt(x.requested_at) + '</span><span><b class="num">' + kd(x.amount) + '</b> <span class="tag t-' + x.status + '">' + (ST[x.status] || x.status) + '</span></span></div>' +
+          '<div style="font-size:.78rem">السبب: ' + esc(x.reason) + (x.decided_by_name ? ' · ' + (x.status === 'rejected' ? 'رفضه ' : 'وافق ') + esc(x.decided_by_name) : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    function reqCard(r) {
+      return '<div class="req"><div class="kv"><b>' + esc(r.customer_name || r.customer_phone || 'زبون') + '</b><span class="tag t-' + r.status + '">' + (ST[r.status] || r.status) + '</span></div>' +
+        '<div class="kv"><span>المرتجع</span><b class="num">' + kd(r.amount) + ' <small class="quiet">من ' + kd(r.charge_amount) + '</small></b></div>' +
+        '<div class="kv"><span>التلفون</span><span class="num">' + esc(r.customer_phone || '—') + '</span></div>' +
+        '<div class="kv"><span>تاريخ الدفع</span><span class="num">' + dt(r.charge_at) + '</span></div>' +
+        (r.description ? '<div class="kv"><span>الوصف</span><span>' + esc(r.description) + '</span></div>' : '') +
+        '<div class="kv"><span>السبب</span><span>' + esc(r.reason) + '</span></div>' +
+        (r.decision_note ? '<div class="kv"><span>ملاحظة الرفض</span><span>' + esc(r.decision_note) + '</span></div>' : '') +
+        (r.tap_refund_id ? '<div class="kv"><span>رقم المرتجع في Tap</span><span class="num" style="font-size:.75rem">' + esc(r.tap_refund_id) + '</span></div>' : '') +
+        '<div class="kv"><span>طلبه</span><span>' + esc(r.requested_by_name) + ' · ' + dt(r.requested_at) + '</span></div>' +
+        (r.decided_by_name ? '<div class="kv"><span>' + (r.status === 'rejected' ? 'رفضه' : 'وافق') + '</span><span>' + esc(r.decided_by_name) + ' · ' + dt(r.decided_at) + '</span></div>' : '') +
+        (r.error ? '<div class="err">' + esc(r.error) + '</div>' : '') +
+        (r.status === 'pending' ? (!d.owner ? '<p class="quiet" style="margin:0">بانتظار موافقة المالك.</p>' :
+          '<div class="acts"><button class="btn dark" data-approve="' + r.id + '">وافق ورجّع ' + kd(r.amount) + '</button><button class="btn ghost" data-reject="' + r.id + '">ارفض</button></div>') : '') +
+        '</div>';
+    }
+    V.innerHTML =
+      (keysOn ? '' : '<p class="note">' + (d.owner ? 'مفاتيح Tap للحين ما انحطت. حطها من <a href="/my/keys/">صفحة المفاتيح</a> وبعدها البحث يشتغل.' : 'الصفحة للحين مو جاهزة، كلّم الإدارة.') + '</p>') +
+      (pend.length ? '<section class="box"><h2>' + (d.owner ? 'تحتاج موافقتك' : 'طلباتك المفتوحة') + ' (' + pend.length + ')</h2>' + pend.map(reqCard).join('') + '</section>' : '') +
+      '<section class="box"><h2>مرتجع جديد</h2><div class="row2"><input id="q" placeholder="رقم تلفون الزبون أو رقم العملية chg_..." value="' + esc(S.q || '') + '"><button class="btn" data-act="lookup">دوّر</button></div>' +
+        (S.msg ? '<p class="' + (S.msgErr ? 'err' : 'quiet') + '">' + esc(S.msg) + '</p>' : '') + res +
+        (S.next && /^[0-9+ ]+$/.test(S.q || '') ? '<div class="acts" style="margin-top:8px"><button class="btn ghost" data-act="older">دوّر أقدم من ' + dt(S.next) + '</button></div>' : '') +
+        (S.results.length && S.history.length ? '<p class="quiet" style="margin-top:10px">كل طلبات المرتجع لهذا الزبون: <b>' + S.history.length + '</b> · اللي انرجعت فعلاً: <b class="num">' + kd(S.history.filter(function (x) { return x.status === 'done'; }).reduce(function (a, x) { return a + Number(x.amount); }, 0)) + '</b></p>' : '') +
+        '</section>' + form +
+      '<section class="box"><h2>السجل (كل الطلبات)</h2><input id="flt" placeholder="فلتر بالاسم أو التلفون أو اسم الموظف" value="' + esc(S.filter) + '" style="margin-bottom:6px">' +
+        (rest.filter(function (r) { var f = S.filter.trim().toLowerCase(); return !f || [r.customer_name, r.customer_phone, r.requested_by_name, r.decided_by_name, r.reason, r.charge_id].join(' ').toLowerCase().indexOf(f) >= 0; }).map(reqCard).join('') || '<p class="quiet">ما في مرتجعات.</p>') + '</section>';
+  }
+  async function load() {
+    var j = await call({ action: 'list' });
+    if (j.error) { V.innerHTML = '<div class="gate"><div class="box"><h2>' + esc(j.error) + '</h2><a class="pill" href="/my/">فتح البوابة</a></div></div>'; return; }
+    S.data = j; render();
+  }
+  V.addEventListener('click', async function (e) {
+    var t = e.target.closest('[data-pick],[data-act],[data-approve],[data-reject]'); if (!t || S.busy) return;
+    if (t.hasAttribute('data-pick')) { S.sel = Number(t.getAttribute('data-pick')); render(); return; }
+    var act = t.getAttribute('data-act');
+    if (act === 'cancel') { S.sel = null; render(); return; }
+    S.busy = true; t.disabled = true;
+    try {
+      if (act === 'lookup') {
+        S.q = document.getElementById('q').value.trim(); S.msg = 'ثانية بندوّر في Tap شهر شهر لين نلقاه...'; S.msgErr = false; S.results = []; S.sel = null; S.next = null; render();
+        var j = await call({ action: 'lookup', q: S.q });
+        S.results = j.results || []; S.history = j.history || []; S.next = j.next_before || null;
+        S.msg = j.error || ((S.results.length ? 'لقيت ' + S.results.length + ' دفعة. ' : 'ما لقيت دفعات. ') + (j.searched_from ? 'دوّرت من ' + dt(j.searched_from) + ' لين اليوم.' : '')); S.msgErr = !!j.error;
+      } else if (act === 'older') {
+        S.msg = 'ثانية بندوّر أقدم...'; render();
+        var jo = await call({ action: 'lookup', q: S.q, before: S.next });
+        var more = jo.results || [];
+        S.results = S.results.concat(more); S.history = S.history.concat((jo.history || []).filter(function (h) { return !S.history.some(function (x) { return x.id === h.id; }); }));
+        S.next = jo.next_before || null; S.msgErr = !!jo.error;
+        S.msg = jo.error || ((more.length ? 'لقيت ' + more.length + ' دفعة أقدم. ' : 'ما لقيت أقدم. ') + (jo.searched_from ? 'دوّرت لين ' + dt(jo.searched_from) + '.' : ''));
+      } else if (act === 'request') {
+        var c = S.results[S.sel];
+        var amtv = Number(document.getElementById('amt').value || 0).toFixed(3);
+        if (/deema|ديم/i.test((c.method || '') + ' ' + (c.description || '')) && !confirm('هذي الدفعة بديمة 💳\nهل قمت بحساب عمولة ديمة (المصروفات البنكية والإدارية) قبل لا تحدد المبلغ؟')) return;
+        if (!S.data.owner && !confirm('هل انت متأكد من المبلغ؟\n' + amtv + ' د.ك\nهذا المبلغ الذي سوف يتم ايداعه في حساب العميل.')) return;
+        var j2 = await call({ action: 'request', charge_id: c.charge_id, amount: document.getElementById('amt').value, reason: document.getElementById('why').value });
+        if (j2.error) { alert(j2.error); }
+        else if (S.data.owner) {
+          var go = confirm('إنت مالك: المبلغ ' + Number(document.getElementById('amt').value).toFixed(3) + ' د.ك بيرجع للزبون الحين وما ينلغى. أكمل؟');
+          if (go) { var jx = await call({ action: 'approve', id: j2.id }); alert(jx.ok ? 'تم ✓ المبلغ انرجع' : ('ما تم: ' + (jx.error || jx.tap_status || ''))); }
+          S.results = []; S.sel = null; S.msg = go ? '' : 'الطلب انحفظ وينتظر موافقتك فوق.'; await load();
+        } else { S.results = []; S.sel = null; S.msg = 'انرسل الطلب ✓ ينتظر موافقة المالك.'; S.msgErr = false; await load(); }
+      } else if (t.hasAttribute('data-approve')) {
+        if (!confirm('متأكد؟ المبلغ بيرجع للزبون على طول، وما ينلغى.')) return;
+        var j3 = await call({ action: 'approve', id: t.getAttribute('data-approve') });
+        alert(j3.ok ? 'تم ✓ المبلغ انرجع' : ('ما تم: ' + (j3.error || j3.tap_status || ''))); await load();
+      } else if (t.hasAttribute('data-reject')) {
+        var note = prompt('سبب الرفض (اختياري):', '') ;
+        if (note === null) return;
+        var j4 = await call({ action: 'reject', id: t.getAttribute('data-reject'), note: note });
+        if (j4.error) alert(j4.error); await load();
+      }
+    } finally { S.busy = false; t.disabled = false; render(); }
+  });
+  V.addEventListener('input', function (e) {
+    if (e.target.id !== 'flt') return; S.filter = e.target.value; var pos = e.target.selectionStart; render();
+    var f = document.getElementById('flt'); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch (x) {} }
+  });
+  (async function boot() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="box"><h2>سجّل دخول أول</h2><a class="pill" href="/my/">فتح البوابة</a></div></div>'; return; }
+    load();
+  })();
+})();
+</script>
+</body>
+</html>

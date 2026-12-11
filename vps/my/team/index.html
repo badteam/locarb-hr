@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>أداء خدمة العملاء</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#16190F; --paper:#F4F6EE; --surface:#fff; --sunk:#E9EDE1; --orange:#FF7700; --leaf:#3E8E41; --leaf-soft:#DDEBD3; --muted:#5C6352; --line:rgba(22,25,15,.12); --danger:#B3261E; --warn:#B26A00;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5; padding:env(safe-area-inset-top,0) max(16px,env(safe-area-inset-right,0)) env(safe-area-inset-bottom,0) max(16px,env(safe-area-inset-left,0)); }
+  button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; }
+  :focus-visible { outline:3px solid var(--orange); outline-offset:2px; border-radius:8px; }
+  .num { font-variant-numeric:tabular-nums; }
+  .wrap { max-width:1100px; margin:0 auto; padding-block:16px 48px; display:grid; gap:16px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:12px; color:inherit; text-decoration:none; }
+  .mark { width:46px; height:46px; border-radius:14px; background:#fff; display:grid; place-items:center; box-shadow:0 0 0 2px var(--orange); }
+  .mark img { width:80%; }
+  h1 { margin:0; font-family:var(--display); font-weight:400; font-size:1.7rem; line-height:1.05; }
+  h2 { margin:0; font-family:var(--display); font-weight:400; font-size:1.3rem; }
+  header p, .quiet { margin:0; color:var(--muted); font-size:.85rem; }
+  .pill, .chip { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 14px; font-size:.88rem; font-weight:600; color:inherit; text-decoration:none; }
+  .chip[aria-pressed="true"] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .box { background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:16px; display:grid; gap:12px; min-width:0; }
+  .warn { background:rgba(255,119,0,.10); border-radius:12px; padding:8px 12px; font-size:.85rem; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+  .emp { display:grid; gap:10px; }
+  .emp h3 { margin:0; font-size:1.1rem; }
+  .kp { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .kp div { background:var(--sunk); border-radius:12px; padding:7px 9px; display:grid; }
+  .kp span { font-size:.72rem; color:var(--muted); font-weight:600; }
+  .kp b { font-size:1.05rem; }
+  .kp .good { background:var(--leaf-soft); } .kp .bad { background:#FBE3E1; }
+  .bars { display:flex; align-items:flex-end; gap:3px; height:60px; }
+  .bars i { flex:1; background:var(--orange); border-radius:3px 3px 0 0; min-height:2px; }
+  .bars i.z { background:var(--sunk); }
+  .score { display:flex; align-items:center; gap:10px; }
+  .ring { width:58px; height:58px; border-radius:50%; display:grid; place-items:center; font-family:var(--display); font-size:1.5rem; color:#fff; flex:none; }
+  .ring.hi { background:var(--leaf); } .ring.mid { background:var(--warn); } .ring.lo { background:var(--danger); } .ring.none { background:var(--sunk); color:var(--muted); font-size:.8rem; }
+  ul { margin:0; padding-inline-start:18px; font-size:.86rem; } li { margin:2px 0; }
+  .btn { background:var(--orange); color:#fff; font-weight:700; padding:9px 14px; border-radius:12px; font-size:.88rem; }
+  .btn:disabled { opacity:.6; }
+  .gate { min-height:60vh; display:grid; place-items:center; text-align:center; }
+  @media (max-width:420px) { .cards { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/"><div class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></div>
+      <div><h1>أداء خدمة العملاء</h1><p>مين يشتغل بضمير ومين يمشّي حاله · للملاك بس</p></div></a>
+    <div class="row">
+      <button class="chip" type="button" data-days="7">٧ أيام</button>
+      <button class="chip" type="button" data-days="14" aria-pressed="true">١٤ يوم</button>
+      <button class="chip" type="button" data-days="30">٣٠ يوم</button>
+      <a class="pill" href="/my/inbox/">المحادثات</a>
+      <a class="pill" href="/my/">البوابة</a>
+    </div>
+  </header>
+  <main id="view"><div class="gate"><p class="quiet">جاري التحميل…</p></div></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_', { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var API = 'https://ismnxzvywbhboxgiiuqh.supabase.co/functions/v1/inbox-mute';
+  var V = document.getElementById('view'), DAYS = 14, D = null;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var kd = function (n) { return Number(n || 0).toFixed(3); };
+  var MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var fmtD = function (s) { var d = new Date(s); return d.getDate() + ' ' + MON[d.getMonth()]; };
+  function gate(h) { V.innerHTML = '<div class="gate"><div class="box" style="max-width:400px">' + h + '<a class="btn" href="/my/">البوابة</a></div></div>'; }
+
+  async function call(body) {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { gate('<h2>سجّل دخول أول</h2><p class="quiet">ادخل البوابة وافتح الصفحة من هناك.</p>'); return null; }
+    try {
+      var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify(body) });
+      var j = await r.json().catch(function () { return { error: 'server' }; });
+      if (j.error === 'owners_only') { gate('<h2>الصفحة دي للملاك بس</h2>'); return null; }
+      if (j.error) { alert(j.error); return null; }
+      return j;
+    } catch (e) { alert('مفيش إنترنت؟'); return null; }
+  }
+
+  function days(n) {   // last n days in Kuwait time, oldest first
+    var out = [], t = Date.now() + 3 * 3600e3;
+    for (var i = n - 1; i >= 0; i--) out.push(new Date(t - i * 864e5).toISOString().slice(0, 10));
+    return out;
+  }
+  function ringOf(rv) {
+    if (!rv || rv.score == null) return '<div class="ring none">ما اتقيّم</div>';
+    var s = Number(rv.score); return '<div class="ring ' + (s >= 7 ? 'hi' : s >= 5 ? 'mid' : 'lo') + ' num">' + s + '</div>';
+  }
+  function card(e, rv) {
+    var ds = days(Math.min(D.days, 30)), daily = e.daily || {}, mx = Math.max.apply(null, ds.map(function (d) { return daily[d] || 0; }).concat([1]));
+    return '<section class="box emp">' +
+      '<div class="score">' + ringOf(rv) + '<div><h3>' + esc(e.who) + '</h3><p class="quiet">' + (rv ? 'الضمير: <b>' + esc(rv.conscience || '—') + '</b> · قيّمته على ' + rv.n + ' رد · ' + fmtD(rv.at) : 'دوس "قيّم ردوده" تحت') + '</p></div></div>' +
+      '<div class="kp">' +
+        '<div><span>ردود</span><b class="num">' + e.replies + '</b></div>' +
+        '<div><span>محادثات</span><b class="num">' + e.chats + '</b></div>' +
+        '<div class="' + (e.median_min != null && e.median_min <= 5 ? 'good' : e.median_min > 30 ? 'bad' : '') + '"><span>سرعة الرد (النص)</span><b class="num">' + (e.median_min == null ? '—' : e.median_min + ' د') + '</b></div>' +
+        '<div class="' + (e.fast_pct >= 70 ? 'good' : '') + '"><span>رد خلال ٥ د</span><b class="num">' + (e.fast_pct == null ? '—' : e.fast_pct + '%') + '</b></div>' +
+        '<div class="' + (e.hanging ? 'bad' : '') + '"><span>ساب العميل مستني</span><b class="num">' + e.hanging + '</b></div>' +
+        '<div class="' + (e.subs ? 'good' : '') + '"><span>اشتركوا بعده</span><b class="num">' + e.subs + (e.subs ? ' · ' + kd(e.kd) : '') + '</b></div>' +
+      '</div>' +
+      '<div class="bars" title="ردوده يوم بيوم">' + ds.map(function (d) { var n = daily[d] || 0; return '<i class="' + (n ? '' : 'z') + '" style="height:' + Math.max(3, n / mx * 100) + '%" title="' + d + ': ' + n + '"></i>'; }).join('') + '</div>' +
+      (rv ? '<p style="margin:0;font-size:.9rem">' + esc(rv.summary || '') + '</p>' +
+        ((rv.good || []).length ? '<div><b style="color:var(--leaf)">👍 الحلو</b><ul>' + rv.good.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+        ((rv.bad || []).length ? '<div><b style="color:var(--danger)">⚠️ اللي يحتاج يتصلح</b><ul>' + rv.bad.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') : '') +
+      '<div class="row"><button class="btn" type="button" data-review="' + esc(e.who) + '">🔍 قيّم ردوده (آخر ' + D.days + ' يوم)</button></div>' +
+    '</section>';
+  }
+  function render() {
+    var rv = {}; (D.reviews || []).forEach(function (r) { rv[r.who] = r; });
+    var staff = D.staff || [];
+    V.innerHTML =
+      '<div class="warn">الأرقام دي للردود اللي اتبعتت من <b>تطبيق المحادثات</b> بس، لأنها بتتسجّل باسم الموظف. ' +
+        (D.unsigned_team_replies ? 'فيه <b class="num">' + D.unsigned_team_replies + '</b> رد من الفريق اتبعت من برّه التطبيق (من ربط أو الموبايل) ومش معروف مين بعته. خلّي الكل يرد من التطبيق.' : '') +
+        ' البوت رد <b class="num">' + (D.bot_replies || 0) + '</b> مرة في نفس الفترة.</div>' +
+      (staff.length ? '<div class="cards">' + staff.map(function (e) { return card(e, rv[e.who]); }).join('') + '</div>'
+        : '<section class="box"><p class="quiet">لسه محدش رد من تطبيق المحادثات في الفترة دي.</p></section>') +
+      '<p class="quiet">التقييم بالذكاء الاصطناعي من الردود نفسها، ومعاه أمثلة. اعتبره مؤشر تراجعه بنفسك، مش حكم نهائي. "ساب العميل مستني" = محادثات آخر كلمة فيها للعميل من أكتر من ٣٠ دقيقة والموظف ده آخر واحد رد فيها. "اشتركوا بعده" = عملاء واتساب اشتركوا خلال ٣ أيام بعد ما رد عليهم.</p>';
+  }
+  async function load() { var j = await call({ action: 'perf', days: DAYS }); if (j) { D = j; render(); } }
+
+  V.addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-review]'); if (!b) return;
+    b.disabled = true; b.textContent = '⏳ بيقرا الردود…';
+    var j = await call({ action: 'perf_review', who: b.dataset.review, days: DAYS });
+    if (j && j.review) { D.reviews = (D.reviews || []).filter(function (r) { return r.who !== j.review.who; }).concat([j.review]); render(); }
+    else { b.disabled = false; b.textContent = '🔍 قيّم ردوده'; }
+  });
+  document.querySelectorAll('[data-days]').forEach(function (c) { c.addEventListener('click', function () {
+    DAYS = Number(c.dataset.days); document.querySelectorAll('[data-days]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); }); load(); }); });
+  load();
+})();
+</script>
+</body>
+</html>

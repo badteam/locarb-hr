@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ادفع طلبك · لو كارب برودكتس آند فاكيوم</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16190F">
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #16190F; --paper: #F4F6EE; --surface: #fff; --line: #DCE0D2; --muted: #5E6455; --orange: #FF7700; --leaf: #3E8E41; --danger: #B3261E; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #F4F6EE; --paper: #12140D; --surface: #1C1F16; --line: #333829; --muted: #A8AE9C; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; min-height: 100vh; display: grid; place-items: start center; padding: 28px 16px 40px; }
+  .wrap { width: 100%; max-width: 420px; display: grid; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; justify-content: center; }
+  .brand img { width: 46px; height: 46px; border-radius: 12px; background: #fff; object-fit: contain; padding: 4px; }
+  .brand b { font-size: 1.05rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 20px; display: grid; gap: 12px; }
+  .no { font-family: 'Archivo Narrow', sans-serif; font-size: 2rem; font-weight: 700; direction: ltr; text-align: center; letter-spacing: 1px; }
+  .amt { text-align: center; font-size: 1.05rem; color: var(--muted); }
+  .amt b { font-family: 'Archivo Narrow', sans-serif; font-size: 2.3rem; color: var(--ink); display: block; direction: ltr; }
+  h1 { font-size: 1.15rem; margin: 0; text-align: center; }
+  .pm { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 14px; padding: 15px; font: inherit; font-weight: 700; font-size: 1.02rem; cursor: pointer; background: var(--ink); color: var(--paper); }
+  .pm.knet { background: var(--orange); color: #fff; }
+  .pm:disabled { opacity: .55; cursor: default; }
+  .msg { text-align: center; margin: 0; line-height: 1.6; }
+  .ok { color: var(--leaf); font-weight: 700; font-size: 1.2rem; }
+  .bad { color: var(--danger); font-weight: 600; }
+  .quiet { color: var(--muted); font-size: .88rem; text-align: center; margin: 0; }
+  a.back { color: inherit; text-align: center; display: block; font-size: .92rem; }
+  .lang { justify-self: center; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; font: inherit; color: inherit; cursor: pointer; }
+  [data-l="en"] { display: none; } html[lang="en"] [data-l="en"] { display: inline; } html[lang="en"] [data-l="ar"] { display: none; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><img src="https://locarbkw.com/images/lor.png" alt=""><b><span data-l="ar">لو كارب برودكتس آند فاكيوم</span><span data-l="en">LoCarb Products &amp; Vacuum</span></b></div>
+  <section class="card" id="box"><p class="msg"><span data-l="ar">لحظة…</span><span data-l="en">One moment…</span></p></section>
+  <button class="lang" type="button" id="lang">English</button>
+  <a class="back" href="/vacuum/"><span data-l="ar">رجوع للمتجر</span><span data-l="en">Back to the shop</span></a>
+</main>
+<script>
+(function () {
+  var SB = 'https://kuvccaqlyyskuvwoykbs.supabase.co', KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var q = new URLSearchParams(location.search), NO = q.get('no') || '', TK = q.get('t') || '', BACK = q.get('back') === '1';
+  var LANG = 'ar'; try { if (localStorage.getItem('lcv-lang') === 'en') LANG = 'en'; } catch (e) {}
+  var box = document.getElementById('box'), O = null, METHODS = [], busy = false, state = 'load', err = '';
+  function T(a, b) { return LANG === 'ar' ? a : b; }
+  function kd(n) { return Number(n || 0).toFixed(3); }
+  function hdr() { return { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }; }
+  async function rpc(fn, args) { var r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: hdr(), body: JSON.stringify(args || {}) }); if (!r.ok) throw new Error(fn); return r.json(); }
+  async function fn(body) { var r = await fetch(SB + '/functions/v1/vacuum-paylink', { method: 'POST', headers: hdr(), body: JSON.stringify(body) }); return r.json().catch(function () { return {}; }); }
+  var PM = { knet: ['كي نت', 'KNET'], card: ['بطاقة (فيزا / ماستر)', 'Card (Visa / Master)'], apple_pay: ['Apple Pay', 'Apple Pay'] };
+
+  function paint() {
+    document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('lang').textContent = LANG === 'ar' ? 'English' : 'عربي';
+    if (state === 'load') { box.innerHTML = '<p class="msg">' + T('لحظة…', 'One moment…') + '</p>'; return; }
+    if (state === 'missing') { box.innerHTML = '<p class="msg bad">' + T('هالرابط مو صحيح. تواصل ويانا على الواتساب.', 'This link is not valid. Please contact us on WhatsApp.') + '</p>'; return; }
+    var top = '<div class="no">' + O.no + '</div><div class="amt">' + T('المبلغ', 'Amount') + '<b>' + kd(O.total) + ' KD</b></div>';
+    if (O.pay_status === 'paid') { box.innerHTML = top + '<p class="msg ok">✓ ' + T('تم الدفع، شكراً لك!', 'Paid, thank you!') + '</p><p class="quiet">' + T('طلبك بالطريق لك.', 'Your order is on its way.') + '</p>'; return; }
+    if (O.status === 'cancel') { box.innerHTML = top + '<p class="msg bad">' + T('هالطلب انلغى.', 'This order was cancelled.') + '</p>'; return; }
+    if (state === 'checking') { box.innerHTML = top + '<p class="msg">' + T('جاري التأكد من الدفع…', 'Checking your payment…') + '</p>'; return; }
+    var btns = METHODS.map(function (m) {
+      return '<button class="pm ' + m + '" type="button" data-m="' + m + '"' + (busy ? ' disabled' : '') + '>' + T('ادفع بـ ', 'Pay with ') + T(PM[m][0], PM[m][1]) + '</button>';
+    }).join('');
+    box.innerHTML = top + '<h1>' + T('اختار طريقة الدفع', 'Choose how to pay') + '</h1>' +
+      (err ? '<p class="msg bad">' + err + '</p>' : '') +
+      (btns || '<p class="msg bad">' + T('الدفع أونلاين مو متوفر الحين. تقدر تدفع عند الاستلام.', 'Online payment is not available right now. You can pay on delivery.') + '</p>') +
+      (busy ? '<p class="quiet">' + T('جاري فتح صفحة الدفع…', 'Opening the payment page…') + '</p>' : '<p class="quiet">' + T('الدفع آمن عن طريق Tap', 'Secure payment by Tap') + '</p>');
+  }
+
+  box.addEventListener('click', async function (e) {
+    var b = e.target.closest('button[data-m]'); if (!b || busy) return;
+    busy = true; err = ''; paint();
+    var r = await fn({ action: 'create', no: NO, token: TK, method: b.dataset.m, lang: LANG });
+    if (r && r.url) { location.href = r.url; return; }
+    busy = false;
+    err = r && r.error === 'already_paid' ? T('هالطلب مدفوع من قبل.', 'This order is already paid.') : T('صفحة الدفع ما انفتحت، حاول مرة ثانية أو اختار طريقة ثانية.', 'The payment page did not open. Try again or pick another method.');
+    if (r && r.error === 'already_paid') O.pay_status = 'paid';
+    paint();
+  });
+  document.getElementById('lang').addEventListener('click', function () { LANG = LANG === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('lcv-lang', LANG); } catch (e) {} paint(); });
+
+  async function load() {
+    if (!/^[A-Za-z0-9-]{1,20}$/.test(NO) || !/^[0-9a-f-]{36}$/i.test(TK)) { state = 'missing'; paint(); return; }
+    try {
+      var res = await Promise.all([rpc('vacuum_order_status', { p_no: NO, p_token: TK }), rpc('vacuum_public_config')]);
+      O = res[0];
+      var cfg = res[1] || {};
+      if (!O) { state = 'missing'; paint(); return; }
+      METHODS = cfg.tap ? (cfg.methods || []).filter(function (m) { return PM[m] && (m !== 'apple_pay' || window.ApplePaySession); }) : [];
+    } catch (e) { state = 'missing'; paint(); return; }
+    if (BACK && O.pay_status !== 'paid') {
+      state = 'checking'; paint();
+      var v = await fn({ action: 'verify', no: NO, token: TK });
+      if (v && v.pay_status) O.pay_status = v.pay_status;
+      if (O.pay_status !== 'paid') err = T('الدفع ما تم. تقدر تحاول مرة ثانية.', 'Payment did not go through. You can try again.');
+      history.replaceState(null, '', location.pathname + '?no=' + encodeURIComponent(NO) + '&t=' + encodeURIComponent(TK));
+    }
+    state = 'ready'; paint();
+  }
+  paint(); load();
+})();
+</script>
+<script src="/vacuum/tracking.js?v=3" defer></script>
+</body>
+</html>

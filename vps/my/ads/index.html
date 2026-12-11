@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>الحملات الإعلانية</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #16190F; --paper: #F4F6EE; --surface: #FFFFFF; --sunk: #E9EDE1;
+    --orange: #FF7700; --leaf: #3E8E41; --leaf-soft: #DDEBD3;
+    --muted: #5C6352; --line: rgba(22,25,15,.12); --grid: rgba(22,25,15,.07); --danger: #B3261E;
+    --ig: #C13584; --snap: #E6C800;
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+    padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px)); }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 8px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding-block: 16px 48px; display: grid; gap: 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+  .mark { width: 46px; height: 46px; border-radius: 14px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--orange); overflow: hidden; }
+  .mark img { width: 80%; }
+  h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1.05; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; font-size: .88rem; font-weight: 600; color: inherit; text-decoration: none; }
+  h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+  .quiet { color: var(--muted); font-size: .85rem; margin: 0; }
+  .hrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .tile { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+  .tile.hl { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .tile .lbl { font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .tile.hl .lbl, .tile.hl .sub { color: rgba(244,246,238,.72); }
+  .tile .big { overflow-wrap: anywhere; font-family: var(--display); font-size: 2rem; line-height: 1.05; }
+  .tile .big small { font-family: var(--body); font-size: .85rem; font-weight: 600; margin-inline-start: 4px; }
+  .tile .sub { font-size: .82rem; color: var(--muted); }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: .88rem; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+  .thumb { position: relative; aspect-ratio: 16 / 10; background: var(--sunk); display: block; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+  .thumb .play { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(to top, rgba(0,0,0,.45), transparent 55%); }
+  .thumb .play span { background: rgba(255,255,255,.92); color: var(--ink); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: .88rem; }
+  .badges { position: absolute; top: 10px; inset-inline-start: 10px; display: flex; gap: 6px; }
+  .bdg { border-radius: 999px; padding: 3px 10px; font-size: .75rem; font-weight: 700; background: #fff; color: var(--ink); }
+  .bdg.ig { background: var(--ig); color: #fff; } .bdg.snap { background: var(--snap); color: #000; }
+  .bdg.active { background: var(--leaf); color: #fff; } .bdg.review { background: var(--orange); color: #fff; }
+  .bdg.paused, .bdg.ended, .bdg.draft { background: #555; color: #fff; }
+  .cbody { overflow-wrap: anywhere; padding: 14px 16px 16px; display: grid; gap: 10px; align-content: start; }
+  .cbody h3 { margin: 0; font-size: 1.05rem; }
+  .meta { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: .83rem; }
+  .meta dt { color: var(--muted); } .meta dd { margin: 0; }
+  .kp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .kp div { background: var(--sunk); border-radius: 12px; padding: 7px 9px; display: grid; }
+  .kp span { font-size: .72rem; color: var(--muted); font-weight: 600; }
+  .kp b { font-size: 1rem; }
+  .kp .good { background: var(--leaf-soft); }
+  .adtext { font-size: .85rem; background: var(--paper); border-radius: 12px; padding: 8px 10px; margin: 0; }
+  .note { font-size: .8rem; color: var(--muted); margin: 0; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { background: var(--orange); color: #fff; font-weight: 700; padding: 9px 14px; border-radius: 12px; text-decoration: none; display: inline-block; font-size: .88rem; }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: start; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: .78rem; white-space: nowrap; }
+  td.n, th.n { text-align: end; }
+  .tblwrap { overflow-x: auto; }
+  .warn { background: rgba(255,119,0,.10); border-radius: 12px; padding: 8px 12px; font-size: .85rem; }
+  .share { border: 2px dashed var(--orange); }
+  .share input[type=text] { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; min-width: 0; flex: 1 1 200px; background: var(--surface); }
+  .linkbox { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--leaf-soft); border-radius: 12px; padding: 10px; }
+  .linkbox code { direction: ltr; font-size: .8rem; word-break: break-all; flex: 1 1 260px; }
+  .btn.red { background: var(--danger); }
+  .sharedbar { background: var(--ink); color: var(--paper); border-radius: 14px; padding: 10px 14px; font-size: .88rem; }
+  .gate { min-height: 60vh; display: grid; place-items: center; text-align: center; }
+  .empty { color: var(--muted); font-size: .88rem; padding: 10px 0; }
+
+  @media (max-width: 860px) { .tiles { grid-template-columns: 1fr 1fr; } .tile .big { font-size: 1.6rem; } }
+  @media (max-width: 420px) { .cards { grid-template-columns: 1fr; } }
+  @media (max-width: 380px) { .tile .big { font-size: 1.3rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/" title="البوابة">
+      <div class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></div>
+      <div><h1>الحملات الإعلانية</h1><p>كل إعلان: فين نزل، امتى، صرف كام، وجاب كام مبيعات</p></div>
+    </a>
+    <div class="tools">
+      <button class="pill" id="refresh" type="button">تحديث</button>
+      <button class="pill owner-only" id="shareBtn" type="button" hidden>🔗 رابط للفريق</button>
+      <a class="pill owner-only" href="/my/vacuum-sales/" hidden>مبيعات الفاكيوم</a>
+      <a class="pill owner-only" href="/my/" hidden>البوابة</a>
+    </div>
+  </header>
+  <main id="view"><div class="gate"><p class="quiet">جاري التحميل…</p></div></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var USD_KD = 0.307; // سعر تقريبي للتحويل، للمقارنة بس
+  var $ = function (id) { return document.getElementById(id); };
+  var V = $('view');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var safeUrl = function (u) { u = String(u || ''); return /^https:\/\//i.test(u) ? esc(u) : ''; };
+  var kd = function (n) { return Number(n || 0).toFixed(3); };
+  var usd = function (n) { return '$' + Number(n || 0).toFixed(2); };
+  var int = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var fmtD = function (s) { if (!s) return '—'; var d = new Date(String(s).slice(0, 10) + 'T00:00:00Z'); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
+  var PLAT = { instagram: ['انستقرام', 'ig'], snapchat: ['سناب شات', 'snap'], facebook: ['فيسبوك', ''], tiktok: ['تيك توك', ''], google: ['جوجل', ''], other: ['أخرى', ''] };
+  var FMT = { video: 'فيديو', carousel: 'كاروسيل صور', story: 'ستوري', image: 'صورة' };
+  var STS = { active: 'شغّال', review: 'في المراجعة', paused: 'موقوف', ended: 'خلص', draft: 'مسودة' };
+  var S = { plat: 'all', state: 'all', data: null, label: '', polled: false, timer: null, share: false, links: [], newLink: null, hours: 24 };
+  var KEY = (function () { var m = /(?:^|[#&])k=([0-9a-f-]{36})/i.exec(location.hash || ''); return m ? m[1].toLowerCase() : null; })();
+  var SHARED = !!KEY;
+  var fmtDT = function (s) { if (!s) return '—'; var d = new Date(new Date(s).getTime() + 3 * 3600 * 1000); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
+  try { var sv = JSON.parse(localStorage.getItem('ads-ui') || '{}'); if (sv.plat) S.plat = sv.plat; if (sv.state) S.state = sv.state; } catch (e) {}
+  function keep() { try { localStorage.setItem('ads-ui', JSON.stringify({ plat: S.plat, state: S.state })); } catch (e) {} }
+  function kwToday() { return new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10); }
+  function stateOf(c) { if (c.status === 'active' && c.end_on && c.end_on < kwToday()) return 'ended'; return c.status; }
+
+  function card(c) {
+    var p = PLAT[c.platform] || PLAT.other, st = stateOf(c);
+    var spendKd = Number(c.spend) * USD_KD, roas = spendKd ? Number(c.sales_kd) / spendKd : 0;
+    var drive = safeUrl(c.creative_drive_url), thumb = safeUrl(c.creative_thumb_url);
+    var thumbHtml = '<div class="badges"><span class="bdg ' + p[1] + '">' + p[0] + '</span><span class="bdg ' + esc(st) + '">' + (STS[st] || esc(st)) + '</span></div>' +
+      (thumb ? '<img src="' + thumb + '" alt="" loading="lazy">' : '') +
+      (drive ? '<div class="play"><span>▶ افتح على الدرايف</span></div>' : '');
+    var traffic = c.platform === 'snapchat'
+      ? '<div><span>ضغطات (سوايب)</span><b class="num">' + int(c.clk) + '</b></div>'
+      : '<div><span>زيارات الصفحة</span><b class="num">' + int(c.lpv) + '</b></div>';
+    return '<article class="card">' +
+      (drive ? '<a class="thumb" href="' + drive + '" target="_blank" rel="noopener noreferrer">' + thumbHtml + '</a>' : '<div class="thumb">' + thumbHtml + '</div>') +
+      '<div class="cbody"><h3>' + esc(c.name) + '</h3>' +
+      '<dl class="meta">' +
+        '<dt>النوع</dt><dd>' + (FMT[c.ad_format] || esc(c.ad_format)) + (c.placements ? ' · ' + esc(c.placements) : '') + '</dd>' +
+        '<dt>اتعمل</dt><dd class="num">' + fmtD(c.created_on) + '</dd>' +
+        '<dt>المدة</dt><dd class="num">من ' + fmtD(c.start_on) + ' إلى ' + fmtD(c.end_on) + '</dd>' +
+        '<dt>الميزانية</dt><dd class="num">' + usd(c.daily_budget_usd) + ' في اليوم</dd>' +
+        '<dt>الجمهور</dt><dd>' + esc(c.audience || '—') + '</dd>' +
+        (c.creative_title ? '<dt>الإعلان</dt><dd>' + esc(c.creative_title) + '</dd>' : '') +
+      '</dl>' +
+      '<div class="kp">' +
+        '<div><span>الصرف</span><b class="num">' + usd(c.spend) + '</b></div>' +
+        '<div><span>الظهور</span><b class="num">' + int(c.imp) + '</b></div>' + traffic +
+        '<div class="' + (Number(c.orders) ? 'good' : '') + '"><span>طلبات منه</span><b class="num">' + int(c.orders) + '</b></div>' +
+        '<div class="' + (Number(c.sales_kd) ? 'good' : '') + '"><span>مبيعات منه</span><b class="num">' + kd(c.sales_kd) + '</b></div>' +
+        '<div><span>كل دينار صرفناه جاب</span><b class="num">' + (spendKd && Number(c.sales_kd) ? roas.toFixed(1) + ' د.ك' : '—') + '</b></div>' +
+      '</div>' +
+      (c.ad_text ? '<p class="adtext">' + esc(c.ad_text) + '</p>' : '') +
+      (c.notes ? '<p class="note">📝 ' + esc(c.notes) + '</p>' : '') +
+      '<p class="note">' + (c.stats_updated ? 'أرقام الصرف اتحدثت ' + fmtD(c.stats_updated) : 'لسه مفيش أرقام صرف') + ' · الرابط: utm ' + esc(c.utm_source) + ' / ' + esc(c.utm_campaign) + '</p>' +
+      (drive ? '<div class="actions"><a class="btn" href="' + drive + '" target="_blank" rel="noopener noreferrer">افتح الإعلان على الدرايف</a></div>' : '') +
+      '</div></article>';
+  }
+
+  function render() {
+    var D = S.data; D.days = D.days || []; D.unattributed = D.unattributed || { orders: 0, kd: 0 }; var all = D.campaigns || [];
+    var list = all.filter(function (c) {
+      if (S.plat !== 'all' && c.platform !== S.plat) return false;
+      var st = stateOf(c);
+      if (S.state === 'live' && !(st === 'active' || st === 'review')) return false;
+      if (S.state === 'ended' && !(st === 'ended' || st === 'paused')) return false;
+      return true;
+    });
+    var tot = all.reduce(function (a, c) { a.spend += Number(c.spend); a.orders += Number(c.orders); a.kd += Number(c.sales_kd); a.live += (stateOf(c) === 'active' ? 1 : 0); a.budget += (stateOf(c) === 'active' ? Number(c.daily_budget_usd) : 0); return a; }, { spend: 0, orders: 0, kd: 0, live: 0, budget: 0 });
+    var allKd = D.days.reduce(function (a, d) { return a + Number(d.sales_kd); }, 0);
+    var allOrders = D.days.reduce(function (a, d) { return a + Number(d.orders); }, 0);
+
+    if (SHARED) { V.innerHTML = sharedHtml(D, all, list, tot); return; }
+    V.innerHTML = shareHtml() +
+      '<div class="tiles">' +
+        '<div class="tile hl"><span class="lbl">صرفنا على الإعلانات</span><div class="big num">' + usd(tot.spend) + '</div><span class="sub num">≈ ' + kd(tot.spend * USD_KD) + ' د.ك · ' + tot.live + ' حملة شغّالة بـ ' + usd(tot.budget) + ' يومياً</span></div>' +
+        '<div class="tile"><span class="lbl">مبيعات جاية من الإعلانات (مؤكدة)</span><div class="big num">' + kd(tot.kd) + '<small>د.ك</small></div><span class="sub num">' + int(tot.orders) + ' طلب اتعرف مصدرهم</span></div>' +
+        '<div class="tile"><span class="lbl">مبيعات مصدرها مش معروف</span><div class="big num">' + kd(D.unattributed.kd) + '<small>د.ك</small></div><span class="sub num">' + int(D.unattributed.orders) + ' طلب (قبل التتبع، أو دخلوا مباشرة)</span></div>' +
+        '<div class="tile"><span class="lbl">كل مبيعات الفاكيوم في نفس الفترة</span><div class="big num">' + kd(allKd) + '<small>د.ك</small></div><span class="sub num">' + int(allOrders) + ' طلب · من ' + fmtD(D.days.length ? D.days[0].dt : D.from) + '</span></div>' +
+      '</div>' +
+      '<div class="warn">التتبع (البكسل) بدأ يوم ١١ نوفمبر. الطلبات اللي قبله بتظهر "مصدرها مش معروف". الصرف بالدولار من ميتا وسناب، والمبيعات بالدينار؛ التحويل تقريبي (١$ ≈ ' + USD_KD + ' د.ك).</div>' +
+
+      '<section class="box"><div class="hrow"><h2>الحملات</h2><div class="chips">' +
+        [['all', 'الكل'], ['instagram', 'انستقرام'], ['snapchat', 'سناب']].map(function (x) { return '<button type="button" class="chip" data-plat="' + x[0] + '" aria-pressed="' + (S.plat === x[0]) + '">' + x[1] + '</button>'; }).join('') +
+        [['all', 'كل الحالات'], ['live', 'شغّالة'], ['ended', 'خلصت']].map(function (x) { return '<button type="button" class="chip" data-state="' + x[0] + '" aria-pressed="' + (S.state === x[0]) + '">' + x[1] + '</button>'; }).join('') +
+      '</div></div>' +
+      (list.length ? '<div class="cards">' + list.map(card).join('') + '</div>' : '<p class="empty">ما في حملات بهالفلتر.</p>') +
+      '</section>' +
+
+      '<section class="box"><h2>يوم بيوم: الصرف قدام المبيعات</h2><div class="tblwrap"><table><thead><tr><th>اليوم</th><th class="n">صرف الإعلانات</th><th class="n">≈ بالدينار</th><th class="n">طلبات الفاكيوم</th><th class="n">مبيعات الفاكيوم</th></tr></thead><tbody>' +
+        D.days.slice().reverse().map(function (d) {
+          return '<tr><td class="num">' + fmtD(d.dt) + '</td><td class="n num">' + (Number(d.spend_usd) ? usd(d.spend_usd) : '—') + '</td><td class="n num">' + (Number(d.spend_usd) ? kd(d.spend_usd * USD_KD) : '—') + '</td><td class="n num">' + int(d.orders) + '</td><td class="n num">' + kd(d.sales_kd) + '</td></tr>';
+        }).join('') +
+      '</tbody></table></div><p class="quiet">الأيام اللي قبل الإعلانات موجودة عشان نقارن: المبيعات كانت كام قبل، وبقت كام بعد.</p></section>';
+  }
+
+  function filters() {
+    return '<div class="chips">' +
+      [['all', 'الكل'], ['instagram', 'انستقرام'], ['snapchat', 'سناب']].map(function (x) { return '<button type="button" class="chip" data-plat="' + x[0] + '" aria-pressed="' + (S.plat === x[0]) + '">' + x[1] + '</button>'; }).join('') +
+      [['all', 'كل الحالات'], ['live', 'شغّالة'], ['ended', 'خلصت']].map(function (x) { return '<button type="button" class="chip" data-state="' + x[0] + '" aria-pressed="' + (S.state === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  }
+
+  function sharedHtml(D, all, list, tot) {
+    var clicks = all.reduce(function (a, c) { return a + Number(c.platform === 'snapchat' ? c.clk : c.lpv); }, 0);
+    var imp = all.reduce(function (a, c) { return a + Number(c.imp); }, 0);
+    return '<div class="sharedbar">👀 رابط مشاهدة بس، للفريق' + (D.label ? ' (' + esc(D.label) + ')' : '') + '. بينتهي ' + fmtDT(D.expires_at) + ' بتوقيت الكويت.</div>' +
+      '<div class="tiles">' +
+        '<div class="tile hl"><span class="lbl">الصرف على الإعلانات</span><div class="big num">' + usd(tot.spend) + '</div><span class="sub num">' + tot.live + ' حملة شغّالة</span></div>' +
+        '<div class="tile"><span class="lbl">الظهور</span><div class="big num">' + int(imp) + '</div></div>' +
+        '<div class="tile"><span class="lbl">زيارات وضغطات</span><div class="big num">' + int(clicks) + '</div></div>' +
+        '<div class="tile"><span class="lbl">طلبات جاية من الإعلانات</span><div class="big num">' + int(tot.orders) + '</div><span class="sub num">' + kd(tot.kd) + ' د.ك</span></div>' +
+      '</div>' +
+      '<section class="box"><div class="hrow"><h2>الحملات</h2>' + filters() + '</div>' +
+      (list.length ? '<div class="cards">' + list.map(card).join('') + '</div>' : '<p class="empty">ما في حملات بهالفلتر.</p>') + '</section>' +
+      '<section class="box"><h2>الصرف يوم بيوم</h2><div class="tblwrap"><table><thead><tr><th>اليوم</th><th class="n">الصرف</th></tr></thead><tbody>' +
+        D.days.slice().reverse().filter(function (d) { return Number(d.spend_usd); }).map(function (d) { return '<tr><td class="num">' + fmtD(d.dt) + '</td><td class="n num">' + usd(d.spend_usd) + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="quiet">الطلبات بتتحسب من التتبع اللي بدأ ١١ نوفمبر.</p></section>';
+  }
+
+  function shareHtml() {
+    if (!S.share) return '';
+    var base = location.origin + location.pathname;
+    return '<section class="box share"><div class="hrow"><h2>🔗 رابط مؤقت لفريق الميديا</h2><button type="button" class="pill" data-act="close">إغلاق</button></div>' +
+      '<p class="quiet">اللي معاه الرابط يشوف الحملات والصرف والنتائج بس، من غير دخول البوابة ومن غير ما يقدر يعدّل حاجة. ما بيشوفش إجمالي مبيعاتك ولا ملاحظاتك. الرابط بيقفل لوحده لما المدة تخلص، وتقدر تقفله قبلها.</p>' +
+      '<div class="chips"><input type="text" id="lbl" maxlength="60" value="' + esc(S.label) + '" placeholder="اسم الشخص أو الفريق (اختياري)">' +
+        [[24, '٢٤ ساعة'], [72, '٣ أيام'], [168, 'أسبوع']].map(function (h) { return '<button type="button" class="chip" data-hours="' + h[0] + '" aria-pressed="' + (S.hours === h[0]) + '">' + h[1] + '</button>'; }).join('') +
+        '<button type="button" class="btn" data-act="create">اعمل الرابط</button></div>' +
+      (S.newLink ? '<div class="linkbox"><code id="newlink">' + esc(base + '#k=' + S.newLink.token) + '</code><button type="button" class="btn" data-act="copy">انسخ</button>' +
+        '<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent('تقرير إعلانات لوكارب (ينتهي ' + fmtDT(S.newLink.expires_at) + '): ' + base + '#k=' + S.newLink.token) + '">ابعته واتساب</a></div>' : '') +
+      '<h3 style="margin:4px 0 0;font-size:1rem">الروابط الشغّالة</h3>' +
+      (S.links.length ? '<div class="tblwrap"><table><thead><tr><th>لمين</th><th>ينتهي</th><th class="n">مرات الفتح</th><th></th></tr></thead><tbody>' +
+        S.links.map(function (l) { return '<tr><td>' + (esc(l.label) || '—') + '</td><td class="num">' + fmtDT(l.expires_at) + '</td><td class="n num">' + int(l.views) + '</td><td class="n"><button type="button" class="btn red" data-revoke="' + esc(l.token) + '">اقفله الحين</button></td></tr>'; }).join('') +
+        '</tbody></table></div>' : '<p class="empty">ما في روابط شغّالة.</p>') + '</section>';
+  }
+
+  async function loadLinks() { var r = await sb.rpc('ads_share_list'); S.links = r.error ? [] : (r.data || []); }
+
+  async function load() {
+    if (SHARED) {
+      var q = await sb.rpc('ads_report_shared', { p_token: KEY, p_count: !S.polled });
+      if (q.error) {
+        if (!/link_expired/.test(q.error.message || '')) { if (!S.data) V.innerHTML = '<div class="gate"><div class="box" style="max-width:380px"><h2>في مشكلة في الاتصال</h2><p class="quiet">جرّب تحدّث الصفحة بعد شوي.</p></div></div>'; return; }
+        clearInterval(S.timer); V.innerHTML = '<div class="gate"><div class="box" style="max-width:380px"><h2>الرابط انتهى</h2><p class="quiet">الرابط ده خلصت مدته أو اتقفل. اطلب رابط جديد من الإدارة.</p></div></div>'; return; }
+      S.polled = true; S.data = q.data; render(); return;
+    }
+    var r = await sb.rpc('ads_report', {});
+    if (r.error) {
+      var m = (r.error.message || '').trim();
+      V.innerHTML = '<div class="gate"><div class="box" style="max-width:420px">' + (m === 'forbidden'
+        ? '<h2>الصفحة دي للمالك بس</h2><p class="quiet">الحملات والصرف بتظهر لصاحب الحساب.</p>'
+        : '<p>الصفحة ما تحمّلت: ' + esc(m) + '</p>') + '<a class="btn" href="/my/">رجوع للبوابة</a></div></div>';
+      return;
+    }
+    S.data = r.data;
+    document.querySelectorAll('.owner-only').forEach(function (el) { el.hidden = false; });
+    render();
+  }
+
+  V.addEventListener('click', async function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.plat) { S.plat = b.dataset.plat; keep(); render(); }
+    else if (b.dataset.state) { S.state = b.dataset.state; keep(); render(); }
+    else if (b.dataset.hours) { S.hours = Number(b.dataset.hours); render(); }
+    else if (b.dataset.act === 'close') { S.share = false; S.newLink = null; render(); }
+    else if (b.dataset.act === 'create') {
+      b.disabled = true;
+      var r = await sb.rpc('ads_share_create', { p_hours: S.hours, p_label: S.label });
+      if (r.error) { alertBox('الرابط ما اتعملش: ' + r.error.message); b.disabled = false; return; }
+      S.newLink = r.data; S.label = ''; await loadLinks(); render();
+    }
+    else if (b.dataset.act === 'copy') {
+      var t = $('newlink').textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'اتنسخ ✓'; } catch (x) { var rg = document.createRange(); rg.selectNodeContents($('newlink')); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); b.textContent = 'اضغط نسخ'; }
+    }
+    else if (b.dataset.revoke) {
+      if (!confirm('تقفل الرابط ده؟ اللي معاه مش هيقدر يفتحه تاني.')) return;
+      b.disabled = true;
+      var rv = await sb.rpc('ads_share_revoke', { p_token: b.dataset.revoke });
+      if (rv.error) { alertBox('ما قدرت أقفل الرابط: ' + rv.error.message); b.disabled = false; return; }
+      if (S.newLink && S.newLink.token === b.dataset.revoke) S.newLink = null;
+      await loadLinks(); render();
+    }
+  });
+  V.addEventListener('input', function (e) { if (e.target.id === 'lbl') S.label = e.target.value; });
+  function alertBox(m) { var w = document.createElement('div'); w.className = 'warn'; w.textContent = m; V.prepend(w); }
+  $('refresh').addEventListener('click', load);
+  $('shareBtn').addEventListener('click', async function () { S.share = !S.share; if (S.share) await loadLinks(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  window.addEventListener('hashchange', function () { location.reload(); });
+
+  (async function boot() {
+    if (SHARED) { document.title = 'تقرير الإعلانات · لوكارب'; history.replaceState(null, '', location.pathname + location.hash); load(); S.timer = setInterval(load, 5 * 60 * 1000); return; }
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="box" style="max-width:380px"><h2>سجّل دخول أول</h2><p class="quiet">ادخل البوابة بالموبايل والباسورد، وافتح "الحملات الإعلانية" من هناك.</p><a class="btn" href="/my/">فتح البوابة</a></div></div>'; return; }
+    load();
+  })();
+})();
+</script>
+</body>
+</html>

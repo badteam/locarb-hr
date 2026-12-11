@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حسابي · لو كارب</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16190F">
+<link rel="manifest" href="/vacuum/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/vacuum/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="لوكارب">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="preconnect" href="https://kuvccaqlyyskuvwoykbs.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* LoCarb vacuum shop: the customer's own page. Same look as /vacuum/ (paper, ink, orange, leaf). */
+  :root {
+    --ink: #16190F; --ink-2: #2A2F22; --paper: #F4F6EE; --surface: #FFFFFF; --sunk: #E9EDE1;
+    --orange: #FF7700; --orange-deep: #E86A00; --leaf: #3E8E41; --leaf-soft: #DDEBD3;
+    --muted: #5C6352; --line: rgba(22,25,15,.12); --danger: #B3261E; --shadow: 0 18px 40px -24px rgba(22,25,15,.45);
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root {
+    --ink: #EEF1E6; --ink-2: #D5DACB; --paper: #12140E; --surface: #1C2017; --sunk: #252A1E;
+    --muted: #A9B09C; --line: rgba(238,241,230,.12); --leaf-soft: #23331F; --shadow: 0 18px 40px -24px rgba(0,0,0,.8);
+  } }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); line-height: 1.5; padding-bottom: env(safe-area-inset-bottom, 0); }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: inherit; }
+  .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .top { position: sticky; top: 0; z-index: 5; background: #16190F; color: #F4F6EE; padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px; display: flex; align-items: center; gap: 10px; }
+  .top a.back { text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .top .mk { width: 34px; height: 34px; border-radius: 10px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+  .top .mk img { width: 80%; }
+  .top .sp { flex: 1; }
+  .pill { border: 1px solid rgba(244,246,238,.3); background: transparent; color: #F4F6EE; border-radius: 999px; padding: 6px 12px; font-size: .85rem; cursor: pointer; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px; display: grid; gap: 14px; }
+  .card { background: var(--surface); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .card h2 { margin: 0 0 10px; font-family: var(--display); font-weight: 400; font-size: 1.35rem; display: flex; align-items: center; gap: 8px; }
+  .card h2 .act { margin-inline-start: auto; font-family: var(--body); font-size: .85rem; }
+  .muted { color: var(--muted); }
+  .small { font-size: .85rem; }
+  .btn { border: 0; border-radius: 14px; padding: 11px 16px; font-weight: 700; cursor: pointer; background: var(--sunk); color: var(--ink); }
+  .btn.or { background: var(--orange); color: #fff; }
+  .btn.lf { background: var(--leaf); color: #fff; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .linkbtn { background: none; border: 0; color: var(--orange-deep); font-weight: 700; cursor: pointer; padding: 4px; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #16190F 0%, #2A3320 100%); color: #F4F6EE; border: 0; }
+  .hero::after { content: ''; position: absolute; inset: auto -60px -80px auto; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255,119,0,.35), transparent 70%); }
+  .hrow { display: flex; gap: 14px; align-items: center; position: relative; z-index: 1; }
+  .av { width: 82px; height: 82px; border-radius: 50%; flex: none; position: relative; background: var(--orange); display: grid; place-items: center; font-family: var(--display); font-size: 2.2rem; color: #fff; border: 3px solid rgba(255,255,255,.85); overflow: visible; }
+  .av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .av .cam { position: absolute; bottom: -2px; inset-inline-end: -4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #16190F; border: 0; display: grid; place-items: center; cursor: pointer; font-size: .95rem; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+  .hi { font-family: var(--display); font-size: 1.7rem; line-height: 1.1; margin: 0; }
+  .sub { opacity: .8; font-size: .9rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; position: relative; z-index: 1; }
+  .stat { background: rgba(255,255,255,.08); border-radius: 14px; padding: 10px 8px; text-align: center; }
+  .stat b { display: block; font-size: 1.35rem; font-family: var(--display); font-weight: 400; color: #FFB36B; }
+  .stat span { font-size: .75rem; opacity: .85; }
+
+  /* bezat */
+  .bz { background: linear-gradient(135deg, #FF7700, #E85D00); color: #fff; border: 0; position: relative; overflow: hidden; }
+  .bz::before { content: '🪙'; position: absolute; font-size: 7rem; opacity: .14; inset-inline-end: -10px; top: -18px; transform: rotate(-12deg); }
+  .bz h2 { color: #fff; }
+  .bal { display: flex; align-items: baseline; gap: 8px; position: relative; }
+  .bal b { font-family: var(--display); font-weight: 400; font-size: 3rem; line-height: 1; }
+  .bal span { font-weight: 600; }
+  .bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.25); overflow: hidden; margin: 10px 0 4px; }
+  .bar i { display: block; height: 100%; background: #fff; border-radius: 999px; }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .how div { background: rgba(255,255,255,.14); border-radius: 12px; padding: 8px; font-size: .78rem; text-align: center; }
+  .how b { display: block; font-size: 1rem; }
+  .wal { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .wal button { flex: 1 1 150px; border: 0; border-radius: 12px; padding: 10px; font-weight: 700; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+  .wal button.g { background: #fff; color: #1f1f1f; }
+  .soon { font-size: .7rem; background: rgba(255,255,255,.25); border-radius: 999px; padding: 1px 7px; }
+  .wal button.g .soon { background: #eee; }
+  .hist { margin-top: 10px; display: grid; gap: 6px; }
+  .hist .row { display: flex; justify-content: space-between; gap: 8px; background: rgba(0,0,0,.12); padding: 7px 10px; border-radius: 10px; font-size: .85rem; }
+
+  /* favourites */
+  .favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .fav { background: var(--sunk); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .fav .ph { aspect-ratio: 1; background: var(--leaf-soft) center/cover no-repeat; position: relative; }
+  .fav .badge { position: absolute; top: 8px; inset-inline-start: 8px; background: rgba(22,25,15,.8); color: #fff; font-size: .72rem; border-radius: 999px; padding: 2px 8px; }
+  .fav .tx { padding: 8px 10px 10px; display: grid; gap: 6px; flex: 1; }
+  .fav .tx b { font-size: .9rem; line-height: 1.3; }
+  .fav .add { margin-top: auto; border: 0; border-radius: 10px; padding: 7px; background: var(--orange); color: #fff; font-weight: 700; cursor: pointer; font-size: .85rem; }
+  .fav .add.on { background: var(--leaf); }
+  .cartbar { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); z-index: 4; }
+  .cartbar a { display: flex; justify-content: center; text-decoration: none; }
+
+  /* orders */
+  .ord { border-top: 1px solid var(--line); padding: 10px 0; display: grid; gap: 4px; }
+  .ord:first-of-type { border-top: 0; }
+  .ord .h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ord .no { font-weight: 700; }
+  .st { font-size: .72rem; border-radius: 999px; padding: 2px 8px; background: var(--sunk); font-weight: 700; }
+  .st.done { background: var(--leaf-soft); color: var(--leaf); }
+  .st.cancel { background: #F6DCDA; color: var(--danger); }
+  .st.new, .st.prep { background: #FFE6CF; color: #A34A00; }
+  .ord .it { font-size: .85rem; color: var(--muted); }
+  .ord .ft { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  /* addresses + forms */
+  .addr { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+  .addr .ic { font-size: 1.3rem; }
+  .addr .tx { flex: 1; font-size: .9rem; }
+  .addr .main { font-size: .7rem; background: var(--leaf-soft); color: var(--leaf); border-radius: 999px; padding: 1px 8px; font-weight: 700; margin-inline-start: 6px; }
+  .f { display: grid; gap: 4px; margin-bottom: 10px; }
+  .f label { font-size: .82rem; font-weight: 600; color: var(--muted); }
+  .f input, .f select { border: 1px solid var(--line); background: var(--paper); border-radius: 12px; padding: 10px 12px; width: 100%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .err { color: var(--danger); font-size: .85rem; min-height: 1.2em; }
+  .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .empty { text-align: center; padding: 14px; color: var(--muted); }
+  .center { text-align: center; }
+  .gate { text-align: center; padding: 30px 16px; }
+  .gate h1 { font-family: var(--display); font-weight: 400; font-size: 2rem; margin: 0 0 6px; }
+  .gbtn { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #ddd; border-radius: 14px; padding: 12px 20px; font-weight: 700; cursor: pointer; margin-top: 14px; }
+  .toast { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); left: 50%; transform: translateX(-50%); background: #16190F; color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 20; font-weight: 600; box-shadow: var(--shadow); }
+  .toast.bad { background: var(--danger); }
+  dialog { border: 0; border-radius: 20px; padding: 18px; width: min(520px, 94vw); background: var(--surface); color: var(--ink); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h3 { margin: 0 0 12px; font-family: var(--display); font-weight: 400; font-size: 1.4rem; }
+  .skel { height: 120px; border-radius: 20px; background: linear-gradient(90deg, var(--sunk), var(--surface), var(--sunk)); background-size: 200% 100%; animation: sk 1.2s infinite; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  @media (max-width: 420px) { .hi { font-size: 1.45rem; } .av { width: 70px; height: 70px; } .bal b { font-size: 2.5rem; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="/vacuum/"><span class="mk"><img src="https://locarbkw.com/images/lor.png" alt=""></span><span id="tBack">رجوع للمتجر</span></a>
+  <span class="sp"></span>
+  <button class="pill" type="button" id="langBtn">EN</button>
+</header>
+<main id="app"><div class="skel"></div><div class="skel"></div></main>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<dialog id="dlg"></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/vacuum/wa-login.js?v=1"></script>
+<script src="/vacuum/ref.js?v=3"></script>
+<script>
+(function () {
+  var SB_URL = 'https://kuvccaqlyyskuvwoykbs.supabase.co', KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  // same session as the shop (same storage key on the same site): signing in on /vacuum/ signs in here too
+  var au = window.supabase.createClient(SB_URL, KEY, { auth: { persistSession: true, storageKey: 'lcv-auth', detectSessionInUrl: true, flowType: 'pkce', autoRefreshToken: true } });
+  var sb = window.supabase.createClient(SB_URL, KEY, { auth: { persistSession: false } });
+  var LANG = 'ar'; try { LANG = localStorage.getItem('lcv-lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
+  var ME = null, ORD = null, MENU = {}, AVURL = null, CART = {};
+  try { CART = JSON.parse(localStorage.getItem('lcv-cart-live') || '{}') || {}; } catch (e) { CART = {}; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var T = function (ar, en) { return LANG === 'ar' ? ar : en; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var kd = function (n) { return Number(n || 0).toFixed(3); };
+  var fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2800); }
+  function firstName(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
+  function dt(iso, withTime) {
+    if (!iso) return ''; var d = new Date(new Date(iso).getTime() + 3 * 3600 * 1000), two = function (n) { return String(n).padStart(2, '0'); };
+    return d.getUTCDate() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCFullYear() + (withTime ? ' ' + two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()) : '');
+  }
+  function monthYear(iso) {
+    if (!iso) return ''; var d = new Date(iso);
+    try { return d.toLocaleDateString(LANG === 'ar' ? 'ar-KW-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric' }); } catch (e) { return dt(iso); }
+  }
+  function saveCart() { try { localStorage.setItem('lcv-cart-live', JSON.stringify(CART)); } catch (e) {} }
+  function cartCount() { var n = 0; for (var k in CART) n += Number(CART[k]) || 0; return n; }
+  function dishImg(p) { if (!p) return ''; if (/^https?:\/\//.test(p)) return p; return SB_URL + '/storage/v1/render/image/public/dish-photos/' + p.split('/').map(encodeURIComponent).join('/') + '?width=360&height=360&resize=cover&quality=70'; }
+  function place(ar, en) { return LANG === 'en' && en ? en : ar; }
+
+  // Kuwait governorates and areas, same list as the shop's checkout
+  var KW = [
+    ['العاصمة', 'Capital', 'مدينة الكويت|Kuwait City;دسمان|Dasman;شرق|Sharq;المرقاب|Mirqab;الصالحية|Salhiya;القبلة|Qibla;بنيد القار|Bneid Al-Qar;الدسمة|Dasma;الدعية|Daiya;الشامية|Shamiya;الشويخ|Shuwaikh;ضاحية عبدالله السالم|Abdullah Al-Salem;النزهة|Nuzha;الفيحاء|Faiha;كيفان|Kaifan;الروضة|Rawda;العديلية|Adailiya;الخالدية|Khaldiya;القادسية|Qadsiya;المنصورية|Mansouriya;السرة|Surra;اليرموك|Yarmouk;قرطبة|Qurtuba;غرناطة|Granada;الصليبيخات|Sulaibikhat;الدوحة|Doha;القيروان|Qairawan;مدينة جابر الأحمد|Jaber Al-Ahmad City;شمال غرب الصليبيخات|North West Sulaibikhat'],
+    ['حولي', 'Hawalli', 'حولي|Hawalli;السالمية|Salmiya;الرميثية|Rumaithiya;الجابرية|Jabriya;مشرف|Mishref;بيان|Bayan;سلوى|Salwa;الشعب|Shaab;الشهداء|Shuhada;حطين|Hateen;الزهراء|Zahra;الصديق|Siddiq;السلام|Salam;البدع|Bidaa;ميدان حولي|Maidan Hawalli;مبارك العبدالله|Mubarak Al-Abdullah'],
+    ['الفروانية', 'Farwaniya', 'الفروانية|Farwaniya;خيطان|Khaitan;جليب الشيوخ|Jleeb Al-Shuyoukh;العارضية|Ardiya;الرابية|Rabiya;الرحاب|Rehab;العمرية|Omariya;الأندلس|Andalous;الرقعي|Riggae;الفردوس|Firdous;الضجيج|Dhajeej;صباح الناصر|Sabah Al-Nasser;عبدالله المبارك|Abdullah Al-Mubarak;غرب عبدالله المبارك|West Abdullah Al-Mubarak;اشبيلية|Ishbiliya;الشدادية|Shadadiya;الري|Rai'],
+    ['الأحمدي', 'Ahmadi', 'الأحمدي|Ahmadi;الفحيحيل|Fahaheel;المنقف|Mangaf;أبو حليفة|Abu Halifa;الفنطاس|Fintas;المهبولة|Mahboula;الصباحية|Sabahiya;الرقة|Riqqa;هدية|Hadiya;العقيلة|Egaila;الظهر|Dhaher;جابر العلي|Jaber Al-Ali;فهد الأحمد|Fahad Al-Ahmad;علي صباح السالم|Ali Sabah Al-Salem;مدينة صباح الأحمد|Sabah Al-Ahmad City;الخيران|Khairan;الوفرة|Wafra;الزور|Zour;ميناء عبدالله|Mina Abdullah'],
+    ['الجهراء', 'Jahra', 'الجهراء|Jahra;القصر|Qasr;النعيم|Naeem;الواحة|Waha;تيماء|Taima;العيون|Oyoun;النسيم|Naseem;سعد العبدالله|Saad Al-Abdullah;الصليبية|Sulaibiya;أمغرة|Amghara;كبد|Kabd;الصبية|Subiya;المطلاع|Mutlaa'],
+    ['مبارك الكبير', 'Mubarak Al-Kabeer', 'مبارك الكبير|Mubarak Al-Kabeer;القرين|Qurain;القصور|Qusour;العدان|Adan;صباح السالم|Sabah Al-Salem;المسيلة|Messila;أبو فطيرة|Abu Fatira;الفنيطيس|Funaitees;أبو الحصانية|Abu Al-Hasaniya;المسايل|Masayel;الوسطى|Wista;صبحان|Sabhan']
+  ].map(function (g) { return { ar: g[0], en: g[1], areas: g[2].split(';').map(function (x) { return x.split('|'); }) }; });
+
+  /* ---------- loading ---------- */
+  async function boot() {
+    document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    $('langBtn').textContent = LANG === 'ar' ? 'EN' : 'عربي'; $('tBack').textContent = T('رجوع للمتجر', 'Back to shop');
+    var s = null; try { s = (await au.auth.getSession()).data.session; } catch (e) {}
+    if (!s) { gate(); return; }
+    var r = await au.rpc('vacuum_profile');
+    if (r.error) { $('app').innerHTML = '<div class="card empty">' + T('صار خطأ، جرّب تحدّث الصفحة.', 'Something went wrong. Refresh the page.') + '</div>'; return; }
+    ME = r.data;
+    if (!ME || !ME.linked) { linkGate(); return; }
+    render();
+    loadMenu(); loadOrders(); loadAvatar();
+  }
+  function loadMenu() {
+    sb.rpc('vacuum_menu').then(function (r) {
+      (Array.isArray(r.data) ? r.data : []).forEach(function (x) { MENU[x.id] = { img: dishImg(x.image_path), price: Number(x.price), ar: x.name_ar, en: x.name_en, size: x.size_label }; });
+      renderFavs();
+    }, function () {});
+  }
+  function loadOrders() {
+    au.rpc('vacuum_my_orders').then(function (r) { ORD = r.data && r.data.orders || []; renderOrders(); }, function () { ORD = []; renderOrders(); });
+  }
+  async function loadAvatar() {
+    AVURL = null;
+    if (ME.avatar_path) {
+      try { var r = await au.storage.from('customer-avatars').createSignedUrl(ME.avatar_path, 3600); AVURL = r.data && r.data.signedUrl; } catch (e) {}
+    }
+    if (!AVURL && ME.google_photo) AVURL = ME.google_photo;
+    renderAvatar();
+  }
+
+  /* ---------- not signed in / not linked ---------- */
+  function gate() {
+    $('app').innerHTML = '<div class="card gate"><h1>' + T('صفحتك في لو كارب', 'Your LoCarb page') + '</h1>' +
+      '<p class="muted">' + T('سجّل دخولك وتشوف طلباتك، وعناوينك، وبيزاتك، وأكثر شي تحبه.', 'Sign in to see your orders, addresses, Bezat points and favourites.') + '</p>' +
+      '<div id="waBox"></div><div class="wlg-or">' + T('أو', 'or') + '</div>' + '<button class="gbtn" type="button" id="gIn"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>' + T('الدخول بحساب Google', 'Sign in with Google') + '</button></div>';
+    if (window.LCVWA) LCVWA.mount($('waBox'), au, { lang: LANG, onDone: boot });
+    $('gIn').onclick = async function () {
+      this.disabled = true;
+      var r = await au.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: 'https://locarbkw.com/vacuum/me/', queryParams: { prompt: 'select_account' } } });
+      if (r.error) { this.disabled = false; toast(T('ما قدرنا نفتح تسجيل الدخول.', 'Could not start sign in.'), true); }
+    };
+  }
+  var LINK = { need: false, msg: '' };
+  function linkGate() {
+    var nm = firstName(ME && ME.name);
+    $('app').innerHTML = '<div class="card"><h2>👋 ' + T('أهلاً ', 'Welcome ') + esc(nm) + '</h2>' +
+      '<p class="muted">' + T('اكتب رقم موبايلك. لو طلبت منا قبل بنفس الرقم، نجيب طلباتك وعناوينك وبيزاتك على حسابك.', 'Enter your mobile number. If you ordered from us before with it, we bring your orders, addresses and Bezat points to your account.') + '</p>' +
+      '<div class="f"><label for="lp">' + T('رقم الموبايل', 'Mobile number') + '</label><input id="lp" inputmode="tel" dir="ltr" placeholder="9xxxxxxx" autocomplete="tel"></div>' +
+      '<div class="f" id="lnoBox"' + (LINK.need ? '' : ' hidden') + '><label for="lno">' + T('رقم أي طلب قديم (عشان نتأكد إن الرقم لك)', 'The number of any past order (to confirm the number is yours)') + '</label><input id="lno" dir="ltr" placeholder="V1234" autocomplete="off"></div>' +
+      '<div class="err" id="lerr" role="alert"></div>' +
+      '<div class="row-btns"><button class="btn or" type="button" id="lgo">' + T('متابعة', 'Continue') + '</button><button class="btn ghost" type="button" id="lout">' + T('خروج', 'Sign out') + '</button></div></div>';
+    $('lout').onclick = signOut;
+    $('lgo').onclick = async function () {
+      var ph = String($('lp').value || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\D/g, '').replace(/^(00965|965)/, '');
+      var no = String($('lno').value || '').trim();
+      if (ph.length !== 8) { $('lerr').textContent = T('الرقم لازم يكون ٨ أرقام.', 'The number must be 8 digits.'); return; }
+      this.disabled = true;
+      var r = await au.rpc('vacuum_link_confirm', { p_phone: ph, p_name: (ME && ME.name) || null, p_order_no: no || null });
+      this.disabled = false;
+      var d = r.data || {};
+      if (d.ok) { boot(); return; }
+      var e = d.error || 'x';
+      if (e === 'need_order_no') { $('lnoBox').hidden = false; $('lerr').textContent = no ? T('رقم الطلب ما يطابق هالموبايل.', 'That order number does not match this mobile.') : T('هالرقم عليه طلبات قبل. اكتب رقم أي طلب قديم.', 'This number has past orders. Enter any past order number.'); }
+      else if (e === 'taken') $('lerr').textContent = T('هالرقم مربوط بحساب ثاني. كلّمنا على الواتساب.', 'This number is linked to another account. Contact us on WhatsApp.');
+      else if (e === 'too_many') $('lerr').textContent = T('محاولات كثيرة. جرّب بعد شوي.', 'Too many tries. Try again later.');
+      else if (e === 'already_linked') $('lerr').textContent = T('حسابك مربوط برقم ثاني.', 'Your account is linked to another number.');
+      else $('lerr').textContent = T('ما قدرنا نربط الرقم.', 'Could not link the number.');
+    };
+  }
+
+  /* ---------- page ---------- */
+  function render() {
+    var st = ME.stats || {}, bz = ME.bezat || {};
+    $('app').innerHTML =
+      '<section class="card hero"><div class="hrow"><div class="av" id="av">' + esc(firstName(ME.name).charAt(0) || '🙂') + '<button class="cam" type="button" id="camBtn" aria-label="' + T('غيّر الصورة', 'Change photo') + '">📷</button></div>' +
+        '<div><p class="hi">' + T('هلا ', 'Hi ') + esc(firstName(ME.name)) + '</p><div class="sub num">+965 ' + esc(String(ME.phone || '').replace(/^(\d{4})(\d{4})$/, '$1 $2')) + '</div>' +
+        (ME.member_since ? '<div class="sub">' + T('معانا من ', 'With us since ') + esc(monthYear(ME.member_since)) + '</div>' : '') + '</div></div>' +
+        '<div class="stats"><div class="stat"><b class="num">' + fmt(st.orders) + '</b><span>' + T('طلب', 'orders') + '</span></div>' +
+        '<div class="stat"><b class="num">' + fmt(st.meals) + '</b><span>' + T('وجبة', 'meals') + '</span></div>' +
+        '<div class="stat"><b class="num">' + fmt(bz.balance) + '</b><span>' + T('بيزة', 'Bezat') + '</span></div></div></section>' +
+      (bz.on ? bezatHtml(bz) : '') +
+      '<section class="card"><h2>❤️ ' + T('أكثر شي تحبه', 'Your favourites') + '</h2><div id="favs"></div></section>' +
+      '<div class="cartbar" id="cartbar" hidden></div>' +
+      '<section class="card"><h2>🧾 ' + T('طلباتي', 'My orders') + '</h2><div id="ords"><div class="empty">…</div></div></section>' +
+      '<section class="card"><h2>📍 ' + T('عناويني', 'My addresses') + '<button class="linkbtn act" type="button" id="addAddr">+ ' + T('عنوان جديد', 'New address') + '</button></h2><div id="addrs"></div></section>' +
+      '<section class="card"><h2>👤 ' + T('بياناتي', 'My details') + '</h2>' +
+        '<div class="f"><label for="pName">' + T('الاسم', 'Name') + '</label><input id="pName" maxlength="80" value="' + esc(ME.name) + '"></div>' +
+        '<div class="two"><div class="f"><label>' + T('الموبايل', 'Mobile') + '</label><input dir="ltr" value="' + esc(ME.phone) + '" disabled></div>' +
+        '<div class="f"><label>' + T('الإيميل', 'Email') + '</label><input dir="ltr" value="' + esc(ME.email) + '" disabled></div></div>' +
+        '<div class="f"><label for="pBd">' + T('تاريخ الميلاد (اختياري)', 'Birthday (optional)') + '</label><input id="pBd" type="date" dir="ltr" value="' + esc(ME.birthday || '') + '" max="' + new Date().toISOString().slice(0, 10) + '"></div>' +
+        '<div class="err" id="pErr" role="alert"></div>' +
+        '<div class="row-btns"><button class="btn or" type="button" id="pSave">' + T('حفظ', 'Save') + '</button><button class="btn ghost" type="button" id="pOut">' + T('تسجيل خروج', 'Sign out') + '</button></div></section>';
+    $('camBtn').onclick = function () { $('photoIn').click(); };
+    $('addAddr').onclick = function () { addrDialog(null); };
+    $('pSave').onclick = saveProfile;
+    $('pOut').onclick = signOut;
+    renderAvatar(); renderFavs(); renderOrders(); renderAddrs(); renderCartbar();
+    if (bz.on) bindBezat();
+    if (window.LCVREF) LCVREF.render(au, LANG);
+  }
+  function renderAvatar() {
+    var a = $('av'); if (!a) return;
+    var cam = $('camBtn'), ini = firstName(ME.name).charAt(0) || '🙂';
+    a.textContent = '';
+    if (AVURL) {
+      var im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = AVURL;
+      im.onerror = function () { im.remove(); a.insertBefore(document.createTextNode(ini), a.firstChild); };
+      a.appendChild(im);
+    } else a.appendChild(document.createTextNode(ini));
+    if (cam) a.appendChild(cam);
+  }
+
+  function pendHtml(list) {
+    list = list || []; if (!list.length) return '';
+    var tot = list.reduce(function (a, x) { return a + Number(x.points || 0); }, 0);
+    var last = list.map(function (x) { return x.ready_at; }).sort().pop();
+    return '<div class="small" style="margin-top:6px">⏳ ' + T('عندك ', 'You have ') + '<b class="num">' + fmt(tot) + '</b>' + T(' بيزة من اشتراكك تنزل في رصيدك يوم ', ' Bezat from your subscription, added on ') + '<span class="num">' + dt(last) + '</span></div>';
+  }
+  function bezatHtml(bz) {
+    var bal = Number(bz.balance || 0), min = Number(bz.min_redeem || 500), pct = Math.min(100, Math.round(bal / min * 100));
+    var hist = (bz.history || []).slice(0, 6).map(function (h) {
+      var lbl = (/^R/.test(h.ref || '') && h.note) ? h.note : h.cat === 'gift' ? T('هدية أول طلب 🎁', 'First order gift 🎁') : h.points < 0 ? T('استخدمتها في طلب ', 'Used on order ') + (h.ref || '') : h.cat === 'earn' ? T('طلب ', 'Order ') + (h.ref || '') : (h.note || h.cat);
+      return '<div class="row"><span>' + esc(lbl) + ' · <span class="num">' + dt(h.at) + '</span></span><b class="num">' + (h.points > 0 ? '+' : '') + fmt(h.points) + '</b></div>';
+    }).join('');
+    return '<section class="card bz"><h2>🪙 ' + T('بيزات لوكارب', 'LoCarb Bezat') + '</h2>' +
+      '<div class="bal"><b class="num">' + fmt(bal) + '</b><span>' + T('بيزة', 'Bezat') + ' = <span class="num">' + kd(bz.balance_kd) + '</span> ' + T('د.ك', 'KD') + '</span></div>' +
+      pendHtml(bz.pending) +
+      (bal < min ? '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="small">' + T('باقي لك ', 'Only ') + '<b class="num">' + fmt(min - bal) + '</b>' + T(' بيزة وتقدر تستخدمها في طلبك', ' Bezat to go before you can use them') + '</div>'
+                 : '<div class="small" style="margin-top:6px">✅ ' + T('رصيدك جاهز. استخدمه في طلبك الجاي من صفحة الدفع.', 'Ready to use. Apply it at checkout on your next order.') + '</div>') +
+      '<div class="how"><div><b class="num">' + fmt(bz.per_kd) + '</b>' + T('بيزة لكل دينار', 'Bezat per KD') + '</div>' +
+        '<div><b class="num">' + fmt(Math.round(1 / (Number(bz.point_value) || 0.001))) + '</b>' + T('بيزة = ١ دينار', 'Bezat = 1 KD') + '</div>' +
+        '<div><b class="num">' + fmt(min) + '</b>' + T('أقل رصيد للاستخدام', 'to start using') + '</div></div>' +
+      '<div class="wal"><button type="button" data-wal="apple"> ' + T('أضف لـ Apple Wallet', 'Add to Apple Wallet') + '</button>' +
+        '<button type="button" class="g" data-wal="google">' + T('أضف لـ Google Wallet', 'Add to Google Wallet') + '</button></div>' +
+      (hist ? '<div class="hist">' + hist + '</div>' : '') + '</section>';
+  }
+  function bindBezat() {
+    document.querySelectorAll('[data-wal]').forEach(function (b) {
+      b.onclick = async function () {
+        var fn = b.dataset.wal === 'google' ? 'bezat-gwallet' : 'bezat-pass';
+        if (fn === 'bezat-pass' && !/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) { toast(T('كارت Apple Wallet يشتغل على الآيفون. افتح الصفحة من الآيفون واضغط الزر.', 'Apple Wallet works on iPhone. Open this page on your iPhone.')); return; }
+        b.disabled = true;
+        try {
+          var r = await au.rpc('bezat_pass_ticket');
+          if (r.error || !r.data) throw r.error || new Error('x');
+          location.href = SB_URL + '/functions/v1/' + fn + '?t=' + encodeURIComponent(r.data);
+        } catch (e) { toast(T('ما قدرنا نجهّز الكارت الحين، جرّب مرة ثانية.', 'Could not prepare the card right now, please try again.')); }
+        setTimeout(function () { b.disabled = false; }, 3000);
+      };
+    });
+  }
+
+  function renderFavs() {
+    var box = $('favs'); if (!box || !ME) return;
+    var f = (ME.favorites || []).filter(function (x) { return MENU[x.recipe_id] || !Object.keys(MENU).length; });
+    if (!f.length) { box.innerHTML = '<div class="empty">' + T('اطلب أول مرة ونحفظ لك أكثر وجباتك هني.', 'Order once and your favourite meals show up here.') + '</div>'; return; }
+    box.innerHTML = '<div class="favs">' + f.map(function (x) {
+      var m = MENU[x.recipe_id] || {}, on = CART[x.recipe_id] > 0, name = LANG === 'en' ? (m.en || x.en || m.ar || x.ar) : (m.ar || x.ar);
+      name = String(name || '').replace(/^\s*فاكيوم\s+/, '').replace(/\s+vacuum\s*$/i, '');
+      return '<div class="fav"><div class="ph" style="background-image:url(\'' + esc(m.img || '') + '\')"><span class="badge num">×' + fmt(x.qty) + '</span></div>' +
+        '<div class="tx"><b>' + esc(name) + '</b><span class="small muted">' + (m.size ? '<span class="num">' + esc(m.size) + '</span> ' + T('جم', 'g') + ' · ' : '') + (m.price ? '<span class="num">' + kd(m.price) + '</span> ' + T('د.ك', 'KD') : '') + '</span>' +
+        (MENU[x.recipe_id] ? '<button class="add' + (on ? ' on' : '') + '" type="button" data-add="' + esc(x.recipe_id) + '">' + (on ? '✓ ' + T('في السلة', 'In cart') + ' (' + CART[x.recipe_id] + ')' : '+ ' + T('أضف للسلة', 'Add to cart')) + '</button>' : '') + '</div></div>';
+    }).join('') + '</div>';
+    box.querySelectorAll('[data-add]').forEach(function (b) {
+      b.onclick = function () { var k = b.dataset.add; CART[k] = Math.min(100, (Number(CART[k]) || 0) + 1); saveCart(); renderFavs(); renderCartbar(); };
+    });
+  }
+  function renderCartbar() {
+    var b = $('cartbar'); if (!b) return; var n = cartCount();
+    b.hidden = !n;
+    b.innerHTML = n ? '<a class="btn or" href="/vacuum/#cart">🛒 ' + T('كمّل الطلب', 'Go to checkout') + ' · <span class="num">' + n + '</span> ' + T('وجبة', 'meals') + '</a>' : '';
+  }
+
+  function stWord(o) {
+    var m = { 'new': ['استلمنا طلبك', 'Received'], prep: ['قاعدين نجهّزه', 'Being prepared'], done: ['تم التسليم', 'Delivered'], cancel: ['ملغي', 'Cancelled'] }[o.status] || [o.status, o.status];
+    return T(m[0], m[1]);
+  }
+  var SHOW_ALL = false;
+  function renderOrders() {
+    var box = $('ords'); if (!box) return;
+    if (ORD === null) return;
+    if (!ORD.length) { box.innerHTML = '<div class="empty">' + T('ما عندك طلبات للحين.', 'No orders yet.') + ' <a href="/vacuum/" class="linkbtn">' + T('اطلب الحين', 'Order now') + '</a></div>'; return; }
+    var list = SHOW_ALL ? ORD : ORD.slice(0, 5);
+    box.innerHTML = list.map(function (o, i) {
+      var items = (o.items || []).map(function (x) { return x.qty + '× ' + String(LANG === 'en' ? (x.en || x.ar) : (x.ar || x.en)).replace(/^\s*فاكيوم\s+/, '').replace(/\s+vacuum\s*$/i, '') + (x.gift ? ' 🎁' : ''); }).join('، ');
+      return '<div class="ord"><div class="h"><span class="no num">' + esc(o.no) + '</span><span class="st ' + esc(o.status) + '">' + esc(stWord(o)) + '</span>' +
+        (o.pay_status === 'paid' ? '<span class="st done">' + T('مدفوع', 'Paid') + '</span>' : '') + '<span class="small muted num" style="margin-inline-start:auto">' + dt(o.created_at, true) + '</span></div>' +
+        '<div class="it">' + esc(items) + '</div>' +
+        '<div class="ft"><b><span class="num">' + kd(o.total) + '</span> ' + T('د.ك', 'KD') + '</b>' +
+        '<button class="btn small" type="button" data-again="' + i + '">🔁 ' + T('اطلبه مرة ثانية', 'Order again') + '</button></div></div>';
+    }).join('') + (ORD.length > 5 && !SHOW_ALL ? '<div class="center"><button class="linkbtn" type="button" id="allOrd">' + T('كل الطلبات', 'All orders') + ' (' + ORD.length + ')</button></div>' : '');
+    box.querySelectorAll('[data-again]').forEach(function (b) { b.onclick = function () { orderAgain(list[Number(b.dataset.again)]); }; });
+    if ($('allOrd')) $('allOrd').onclick = function () { SHOW_ALL = true; renderOrders(); };
+  }
+  function orderAgain(o) {
+    // match by name + size against today's menu (order lines keep names, the menu gives today's ids and prices)
+    var byName = {}; Object.keys(MENU).forEach(function (id) { var m = MENU[id]; byName[(m.ar || '') + '|' + m.size] = id; });
+    var n = 0;
+    (o.items || []).forEach(function (x) {
+      if (x.gift) return; var id = byName[(x.ar || '') + '|' + x.size];
+      if (id) { CART[id] = Math.min(100, (Number(CART[id]) || 0) + (Number(x.qty) || 0)); n += Number(x.qty) || 0; }
+    });
+    if (!n) { toast(T('وجبات هالطلب مو متوفرة الحين.', 'The meals in this order are not available now.'), true); return; }
+    saveCart(); renderFavs(); renderCartbar();
+    toast(T('انضافت ', 'Added ') + n + T(' وجبة للسلة', ' meals to your cart'));
+  }
+
+  function addrLine(a) {
+    return '<b>' + esc(place(a.governorate, a.governorate_en)) + ' · ' + esc(place(a.area, a.area_en)) + '</b><br>' +
+      T('ق ', 'Block ') + esc(a.block) + T('، ش ', ', St ') + esc(a.street) + T('، م ', ', House ') + esc(a.house);
+  }
+  function renderAddrs() {
+    var box = $('addrs'); if (!box) return; var list = ME.addresses || [];
+    if (!list.length) { box.innerHTML = '<div class="empty">' + T('ما عندك عنوان محفوظ.', 'No saved address.') + '</div>'; return; }
+    box.innerHTML = list.map(function (a, i) {
+      var ic = /بيت|home|منزل/i.test(a.label || '') ? '🏠' : /دوام|شغل|work|office/i.test(a.label || '') ? '🏢' : '📍';
+      return '<div class="addr"><span class="ic">' + ic + '</span><div class="tx">' + (a.label ? '<b>' + esc(a.label) + '</b>' : '') + (i === 0 ? '<span class="main">' + T('الأساسي', 'Main') + '</span>' : '') +
+        '<div>' + addrLine(a) + '</div></div><button class="linkbtn" type="button" data-ed="' + i + '">' + T('تعديل', 'Edit') + '</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-ed]').forEach(function (b) { b.onclick = function () { addrDialog(list[Number(b.dataset.ed)]); }; });
+  }
+  function addrDialog(a) {
+    var d = $('dlg'), v = a || {}, gv = KW.filter(function (g) { return g.ar === v.governorate; })[0];
+    function areaOpts(g) { return '<option value="">' + T('اختار المنطقة', 'Choose area') + '</option>' + (g ? g.areas.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === v.area ? ' selected' : '') + '>' + esc(T(x[0], x[1])) + '</option>'; }).join('') : ''); }
+    d.innerHTML = '<h3>' + (a ? T('تعديل العنوان', 'Edit address') : T('عنوان جديد', 'New address')) + '</h3>' +
+      '<div class="f"><label for="aLb">' + T('اسم العنوان (اختياري)', 'Label (optional)') + '</label><input id="aLb" maxlength="30" placeholder="' + T('البيت، الدوام…', 'Home, Work…') + '" value="' + esc(v.label || '') + '"></div>' +
+      '<div class="two"><div class="f"><label for="aG">' + T('المحافظة', 'Governorate') + '</label><select id="aG"><option value="">' + T('اختار', 'Choose') + '</option>' +
+        KW.map(function (g) { return '<option value="' + esc(g.ar) + '"' + (g.ar === v.governorate ? ' selected' : '') + '>' + esc(T(g.ar, g.en)) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="f"><label for="aA">' + T('المنطقة', 'Area') + '</label><select id="aA">' + areaOpts(gv) + '</select></div></div>' +
+      '<div class="two"><div class="f"><label for="aB">' + T('القطعة', 'Block') + '</label><input id="aB" inputmode="numeric" maxlength="20" value="' + esc(v.block || '') + '"></div>' +
+      '<div class="f"><label for="aS">' + T('الشارع', 'Street') + '</label><input id="aS" maxlength="80" value="' + esc(v.street || '') + '"></div></div>' +
+      '<div class="f"><label for="aH">' + T('المنزل / الشقة / الدور', 'House / Flat / Floor') + '</label><input id="aH" maxlength="40" value="' + esc(v.house || '') + '"></div>' +
+      (a ? '<label class="small" style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" id="aM"> ' + T('خلّه العنوان الأساسي', 'Make it my main address') + '</label>' : '') +
+      '<div class="err" id="aErr" role="alert"></div>' +
+      '<div class="row-btns"><button class="btn or" type="button" id="aSave">' + T('حفظ', 'Save') + '</button><button class="btn ghost" type="button" id="aX">' + T('إلغاء', 'Cancel') + '</button>' +
+      (a ? '<button class="btn ghost" type="button" id="aDel" style="color:var(--danger);margin-inline-start:auto">' + T('حذف', 'Delete') + '</button>' : '') + '</div>';
+    d.showModal();
+    $('aG').onchange = function () { var g = KW.filter(function (x) { return x.ar === $('aG').value; })[0]; v.area = ''; $('aA').innerHTML = areaOpts(g); };
+    $('aX').onclick = function () { d.close(); };
+    $('aSave').onclick = async function () {
+      var p = { label: $('aLb').value, governorate: $('aG').value, area: $('aA').value, block: $('aB').value, street: $('aS').value, house: $('aH').value };
+      if (a) { p.id = a.id; p.main = !!($('aM') && $('aM').checked); }
+      if (!p.governorate || !p.area || !p.block.trim() || !p.street.trim() || !p.house.trim()) { $('aErr').textContent = T('كمّل كل الخانات.', 'Fill in all the fields.'); return; }
+      this.disabled = true;
+      var r = await au.rpc('vacuum_address_save', { p: p }); this.disabled = false;
+      if (r.data && r.data.ok) { ME = r.data.me; d.close(); renderAddrs(); toast(T('انحفظ ✅', 'Saved ✅')); }
+      else $('aErr').textContent = r.data && r.data.error === 'too_many' ? T('وصلت ١٠ عناوين. احذف واحد قبل.', 'You have 10 addresses. Delete one first.') : T('ما انحفظ. راجع العنوان.', 'Not saved. Check the address.');
+    };
+    if ($('aDel')) $('aDel').onclick = async function () {
+      if (!window.confirm(T('تحذف هالعنوان؟', 'Delete this address?'))) return;
+      var r = await au.rpc('vacuum_address_delete', { p_id: a.id });
+      if (r.data && r.data.ok) { ME = r.data.me; d.close(); renderAddrs(); toast(T('انحذف', 'Deleted')); }
+    };
+  }
+
+  async function saveProfile() {
+    var b = $('pSave'), name = $('pName').value.trim(), bd = $('pBd').value;
+    if (!name) { $('pErr').textContent = T('اكتب اسمك.', 'Enter your name.'); return; }
+    b.disabled = true; $('pErr').textContent = '';
+    var r = await au.rpc('vacuum_profile_update', { p: { name: name, birthday: bd || '' } }); b.disabled = false;
+    if (r.data && r.data.ok) { var av = AVURL; ME = r.data.me; AVURL = av; render(); toast(T('انحفظ ✅', 'Saved ✅')); }
+    else $('pErr').textContent = r.data && r.data.error === 'bad_birthday' ? T('تاريخ الميلاد مو صحيح.', 'The birthday is not valid.') : T('ما انحفظ.', 'Not saved.');
+  }
+
+  // photo: shrunk on the phone to 512px JPEG, then saved in the customer's own private folder
+  $('photoIn').onchange = async function () {
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast(T('اختار صورة.', 'Pick a photo.'), true); return; }
+    toast(T('جاري رفع الصورة…', 'Uploading photo…'));
+    try {
+      var blob = await shrink(f, 512);
+      var uid = (await au.auth.getUser()).data.user.id, path = uid + '/avatar-' + Date.now() + '.jpg';
+      var up = await au.storage.from('customer-avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+      if (up.error) throw up.error;
+      var r = await au.rpc('vacuum_profile_update', { p: { avatar_path: path } });
+      if (!(r.data && r.data.ok)) throw new Error('save');
+      if (ME.avatar_path && ME.avatar_path !== path) au.storage.from('customer-avatars').remove([ME.avatar_path]).catch(function () {});
+      ME = r.data.me; await loadAvatar(); toast(T('تغيّرت الصورة ✅', 'Photo updated ✅'));
+    } catch (e) { toast(T('ما قدرنا نرفع الصورة.', 'Could not upload the photo.'), true); }
+  };
+  function shrink(file, max) {
+    return new Promise(function (ok, bad) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, max / Math.max(im.width, im.height)), w = Math.round(im.width * s), h = Math.round(im.height * s);
+        var side = Math.min(w, h), c = document.createElement('canvas'); c.width = side; c.height = side;
+        c.getContext('2d').drawImage(im, (im.width - im.height > 0 ? (im.width - im.height) / 2 : 0), (im.height - im.width > 0 ? (im.height - im.width) / 2 : 0), Math.min(im.width, im.height), Math.min(im.width, im.height), 0, 0, side, side);
+        URL.revokeObjectURL(url); c.toBlob(function (b) { b ? ok(b) : bad(new Error('blob')); }, 'image/jpeg', 0.85);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); bad(new Error('img')); };
+      im.src = url;
+    });
+  }
+
+  async function signOut() { try { await au.auth.signOut({ scope: 'local' }); } catch (e) {} location.href = '/vacuum/'; }
+  $('langBtn').onclick = function () { LANG = LANG === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('lcv-lang', LANG); } catch (e) {} document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; $('langBtn').textContent = LANG === 'ar' ? 'EN' : 'عربي'; $('tBack').textContent = T('رجوع للمتجر', 'Back to shop'); if (ME && ME.linked) render(); else boot(); };
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { try { CART = JSON.parse(localStorage.getItem('lcv-cart-live') || '{}') || {}; } catch (x) {} renderFavs(); renderCartbar(); } });
+  boot();
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/vacuum/sw.js', { scope: '/vacuum/' }).catch(function () {});</script>
+</body>
+</html>
