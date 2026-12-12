@@ -206,6 +206,15 @@
   .jmsg { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: .9rem; background: #FDECEC; color: #9B1C1C; }
   .jmsg[hidden] { display: none; }
   .jfine { margin: 0; color: var(--muted); font-size: .78rem; }
+  .drop.big { flex-direction: column; text-align: center; justify-content: center; gap: 10px; padding: 26px 16px; border-width: 2px; }
+  .drop.big .ico { width: 56px; height: 56px; border-radius: 16px; }
+  .drop.big #jobFileName { font-size: 1.05rem; }
+  .nocv { border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+  .nocv summary { cursor: pointer; padding: 12px 14px; font-weight: 600; font-size: .9rem; color: var(--ink); list-style: none; }
+  .nocv summary::-webkit-details-marker { display: none; }
+  .nocv summary::after { content: "+"; float: inline-end; color: var(--muted); font-weight: 400; }
+  .nocv[open] summary::after { content: "−"; }
+  .nocv .jf-in { display: grid; gap: 12px; padding: 0 14px 14px; }
   .done { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 18px 6px 8px; }
   .done .ok { width: 64px; height: 64px; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; }
   .done h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.6rem; }
@@ -309,7 +318,7 @@
     <div class="sec-h rise" style="--i:10"><h2><span data-l="ar">انضم لفريقنا</span><span data-l="en">Join our team</span></h2></div>
     <button class="link rise" style="--i:10;width:100%;text-align:start" type="button" id="jobOpen">
       <span class="ico job"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg></span>
-      <span class="t"><b><span data-l="ar">قدّم على وظيفة</span><span data-l="en">Apply for a job</span></b><small><span data-l="ar">أرسل سيرتك الذاتية، ونتواصل معك</span><span data-l="en">Send your CV and we'll get in touch</span></small></span>
+      <span class="t"><b><span data-l="ar">كون من عائلة لوكارب</span><span data-l="en">Join the LoCarb family</span></b><small><span data-l="ar">بس ارفع سيرتك الذاتية، والباقي علينا</span><span data-l="en">Just upload your CV, we'll do the rest</span></small></span>
       <svg class="go flip" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
     </button>
   </section>
@@ -332,36 +341,33 @@
 <dialog class="sheet" id="jobSheet" aria-labelledby="jobTitle">
   <div class="sheet-in">
     <div class="sheet-h">
-      <div><h3 id="jobTitle"><span data-l="ar">قدّم على وظيفة</span><span data-l="en">Apply for a job</span></h3>
-        <p><span data-l="ar">عبّي البيانات وارفع سيرتك الذاتية، وفريق التوظيف يتواصل معك.</span><span data-l="en">Fill in your details and upload your CV. Our hiring team will contact you.</span></p></div>
+      <div><h3 id="jobTitle"><span data-l="ar">كون من عائلة لوكارب</span><span data-l="en">Join the LoCarb family</span></h3>
+        <p><span data-l="ar">بس ارفع سيرتك الذاتية، واحنا نقراها ونتواصل معك.</span><span data-l="en">Just upload your CV. We read it and get in touch.</span></p></div>
       <button class="x" type="button" id="jobClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <form class="jf" id="jobForm" novalidate>
-      <label><span><span data-l="ar">الاسم الكامل</span><span data-l="en">Full name</span></span>
-        <input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
-      <label><span><span data-l="ar">رقم الهاتف (واتساب)</span><span data-l="en">Phone (WhatsApp)</span></span>
-        <input name="phone" class="ltr" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="5xxxxxxx"></label>
-      <label><span><span data-l="ar">الإيميل</span><span data-l="en">Email</span> <i data-l="ar">(اختياري)</i><i data-l="en">(optional)</i></span>
-        <input name="email" class="ltr" type="email" inputmode="email" maxlength="120" autocomplete="email"></label>
-      <label><span><span data-l="ar">الوظيفة اللي تبيها</span><span data-l="en">Job you want</span></span>
-        <select name="role" id="jobRole" required></select></label>
-      <label id="jobOtherWrap" hidden><span><span data-l="ar">اكتب الوظيفة</span><span data-l="en">Which job?</span></span>
-        <input name="role_other" maxlength="60"></label>
-      <label><span><span data-l="ar">وين ساكن؟</span><span data-l="en">Where do you live?</span> <i data-l="ar">(اختياري)</i><i data-l="en">(optional)</i></span>
-        <input name="area" maxlength="80" autocomplete="address-level2"></label>
-      <div>
-        <label class="drop" id="jobDrop">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span>
-          <span class="t"><span id="jobFileName"><span data-l="ar">ارفع السيرة الذاتية</span><span data-l="en">Upload your CV</span></span>
-            <small><span data-l="ar">PDF أو Word أو صورة، لحد 5 ميغا</span><span data-l="en">PDF, Word or a photo, up to 5 MB</span></small></span>
-          <input type="file" name="cv" id="jobFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp">
-        </label>
-      </div>
-      <label><span><span data-l="ar">خبرتك باختصار</span><span data-l="en">Your experience, briefly</span> <i data-l="ar">(لو ما عندك سيرة ذاتية اكتبها هني)</i><i data-l="en">(no CV? write it here)</i></span>
-        <textarea name="message" maxlength="800"></textarea></label>
+      <label class="drop big" id="jobDrop">
+        <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span>
+        <span class="t"><span id="jobFileName"><span data-l="ar">اضغط وارفع سيرتك الذاتية</span><span data-l="en">Tap to upload your CV</span></span>
+          <small><span data-l="ar">PDF أو Word أو صورة، لحد 5 ميغا</span><span data-l="en">PDF, Word or a photo, up to 5 MB</span></small></span>
+        <input type="file" name="cv" id="jobFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp">
+      </label>
+      <details class="nocv" id="jobNoCv">
+        <summary><span data-l="ar">ما عندك سيرة ذاتية؟ اكتب لنا هني</span><span data-l="en">No CV? Write to us here</span></summary>
+        <div class="jf-in">
+          <label><span><span data-l="ar">الاسم</span><span data-l="en">Name</span></span>
+            <input name="name" maxlength="80" autocomplete="name"></label>
+          <label><span><span data-l="ar">رقم الهاتف (واتساب)</span><span data-l="en">Phone (WhatsApp)</span></span>
+            <input name="phone" class="ltr" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="5xxxxxxx"></label>
+          <label><span><span data-l="ar">الوظيفة اللي تبيها</span><span data-l="en">Job you want</span> <i data-l="ar">(اختياري)</i><i data-l="en">(optional)</i></span>
+            <select name="role" id="jobRole"></select></label>
+          <label><span><span data-l="ar">خبرتك باختصار</span><span data-l="en">Your experience, briefly</span></span>
+            <textarea name="message" maxlength="800"></textarea></label>
+        </div>
+      </details>
       <div class="trap" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
       <p class="jmsg" id="jobMsg" role="alert" hidden></p>
-      <button class="send" type="submit" id="jobSend"><span data-l="ar">أرسل الطلب</span><span data-l="en">Send application</span></button>
+      <button class="send" type="submit" id="jobSend" disabled><span data-l="ar">أرسل</span><span data-l="en">Send</span></button>
       <p class="jfine"><span data-l="ar">بياناتك تستخدم للتوظيف في لو كارب فقط.</span><span data-l="en">Your details are used only for hiring at LoCarb.</span></p>
     </form>
     <div class="done" id="jobDone" hidden>
@@ -472,34 +478,35 @@
 </script>
 
 <script>
-// "قدّم على وظيفة": sends the form to the apply-job function; the application lands on the HR CVs page (المتقدمين من برّا).
+// "كون من عائلة لوكارب": one step. A CV alone is enough (the AI reads name, phone and job from it); no CV = name + phone + a few lines. Sends the form to the apply-job function; the application lands on the HR CVs page (المتقدمين من برّا).
 (function () {
   var URL_ = 'https://kuvccaqlyyskuvwoykbs.supabase.co/functions/v1/apply-job';
   var KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
   var MAX = 5 * 1024 * 1024;
   var ROLES = [['شيف / طباخ', 'Chef / Cook'], ['مساعد مطبخ', 'Kitchen helper'], ['حلويات ومخبوزات', 'Pastry & bakery'], ['تغليف وتعبئة', 'Packing'],
-    ['سائق توصيل', 'Delivery driver'], ['كاشير وخدمة عملاء', 'Cashier / customer service'], ['كول سنتر', 'Call center'], ['إداري / مكتبي', 'Office / admin'], ['وظيفة ثانية', 'Other']];
+    ['سائق توصيل', 'Delivery driver'], ['كاشير وخدمة عملاء', 'Cashier / customer service'], ['كول سنتر', 'Call center'], ['إداري / مكتبي', 'Office / admin']];
   var ERR = {
     bad_name: ['اكتب اسمك الكامل.', 'Please write your full name.'],
     bad_phone: ['اكتب رقم هاتف صحيح.', 'Please enter a valid phone number.'],
     bad_email: ['الإيميل مو صحيح.', 'That email doesn\'t look right.'],
     need_role: ['اختار الوظيفة.', 'Please choose a job.'],
     need_cv: ['ارفع سيرتك الذاتية، أو اكتب خبرتك بسطرين على الأقل.', 'Upload your CV, or write a couple of lines about your experience.'],
+    need_name: ['اكتب اسمك.', 'Please write your name.'],
     too_big: ['الملف أكبر من 5 ميغا. صوّره صورة أو صغّره وجرب مرة ثانية.', 'The file is over 5 MB. Try a photo or a smaller file.'],
     bad_file: ['نوع الملف مو مدعوم. ارفع PDF أو Word أو صورة.', 'File type not supported. Upload a PDF, Word file or a photo.'],
-    duplicate: ['وصلنا طلبك من قبل بنفس الرقم، وفريق التوظيف بيتواصل معك.', 'We already have an application with this number. Our team will contact you.'],
+    duplicate: ['وصلنا طلبك من قبل، وفريق التوظيف بيتواصل معك.', 'We already have your application. Our team will contact you.'],
     too_many: ['أرسلت طلبات كثيرة اليوم. جرب بكرة.', 'Too many applications today. Please try tomorrow.'],
     busy: ['الطلبات كثيرة اليوم. جرب بكرة لو سمحت.', 'We are getting a lot of applications today. Please try tomorrow.'],
     net: ['ما قدرنا نرسل الطلب. تأكد من النت وجرب مرة ثانية.', 'We could not send it. Check your connection and try again.']
   };
   var root = document.documentElement, sheet = document.getElementById('jobSheet'), form = document.getElementById('jobForm');
-  var role = document.getElementById('jobRole'), otherWrap = document.getElementById('jobOtherWrap'), file = document.getElementById('jobFile');
+  var role = document.getElementById('jobRole'), noCv = document.getElementById('jobNoCv'), file = document.getElementById('jobFile');
   var drop = document.getElementById('jobDrop'), fname = document.getElementById('jobFileName'), msg = document.getElementById('jobMsg'), send = document.getElementById('jobSend');
   var opened = 0;
   function l() { return root.lang === 'en' ? 1 : 0; }
   function fillRoles() {
     var v = role.value;
-    role.innerHTML = '<option value="">' + (l() ? 'Choose…' : 'اختار…') + '</option>' + ROLES.map(function (r) { return '<option value="' + r[0] + '">' + r[l()] + '</option>'; }).join('');
+    role.innerHTML = '<option value="">' + (l() ? 'Any job' : 'أي وظيفة') + '</option>' + ROLES.map(function (r) { return '<option value="' + r[0] + '">' + r[l()] + '</option>'; }).join('');
     role.value = v;
   }
   function say(code) { msg.textContent = (ERR[code] || ERR.net)[l()]; msg.hidden = false; }
@@ -513,34 +520,37 @@
   document.getElementById('jobDoneClose').addEventListener('click', close);
   sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
   document.getElementById('lang').addEventListener('click', fillRoles);
-  role.addEventListener('change', function () { otherWrap.hidden = role.value !== 'وظيفة ثانية'; });
+  function ready() { send.disabled = !(file.files[0] || noCv.open); }
+  noCv.addEventListener('toggle', ready);
   file.addEventListener('change', function () {
     var f = file.files[0]; msg.hidden = true;
     if (f && f.size > MAX) { file.value = ''; say('too_big'); f = null; }
     drop.classList.toggle('has', !!f);
-    fname.innerHTML = f ? '<bdi>' + f.name.replace(/[<>&"]/g, '') + '</bdi>' : '<span data-l="ar">ارفع السيرة الذاتية</span><span data-l="en">Upload your CV</span>';
+    fname.innerHTML = f ? '<bdi>' + f.name.replace(/[<>&"]/g, '') + '</bdi>' : '<span data-l="ar">اضغط وارفع سيرتك الذاتية</span><span data-l="en">Tap to upload your CV</span>';
+    ready();
   });
   form.addEventListener('submit', async function (e) {
     e.preventDefault(); msg.hidden = true;
-    var fd = new FormData(form), name = (fd.get('name') || '').trim(), phone = (fd.get('phone') || '').trim();
-    var f = file.files[0], text = (fd.get('message') || '').trim();
-    if (name.length < 2) return say('bad_name');
-    if (!/^\+?[\d\s-]{8,20}$/.test(phone)) return say('bad_phone');
-    var email = (fd.get('email') || '').trim();
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say('bad_email');
-    if (!role.value) return say('need_role');
-    if (!f && text.length < 15) return say('need_cv');
-    if (role.value === 'وظيفة ثانية' && (fd.get('role_other') || '').trim()) fd.set('role', 'وظيفة ثانية: ' + fd.get('role_other').trim());
-    fd.delete('role_other');
-    if (!f) fd.delete('cv');
+    var fd = new FormData(form), f = file.files[0];
+    var name = (fd.get('name') || '').trim(), phone = (fd.get('phone') || '').trim(), text = (fd.get('message') || '').trim();
+    if (f) {
+      // the CV is enough; anything typed in the no-CV box is only checked if it was filled
+      if (phone && !/^\+?[\d\s-]{8,20}$/.test(phone)) return say('bad_phone');
+      if (name && name.length < 2) return say('need_name');
+    } else {
+      if (name.length < 2) return say('need_name');
+      if (!/^\+?[\d\s-]{8,20}$/.test(phone)) return say('bad_phone');
+      if (text.length < 15) return say('need_cv');
+      fd.delete('cv');
+    }
     fd.set('t', String(Date.now() - opened));
     send.disabled = true;
     try {
       var r = await fetch(URL_, { method: 'POST', headers: { apikey: KEY }, body: fd });
       var d = await r.json().catch(function () { return {}; });
-      if (!d.ok) { say(d.code); return; }
+      if (!d.ok) { say(d.code === 'bad_name' ? 'need_name' : d.code); return; }
       form.hidden = true; document.getElementById('jobDone').hidden = false;
-    } catch (err) { say('net'); } finally { send.disabled = false; }
+    } catch (err) { say('net'); } finally { ready(); }
   });
   if (location.hash === '#jobs') setTimeout(open, 300);
 })();
