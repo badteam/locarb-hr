@@ -82,14 +82,11 @@
   <section class="gate" id="s-load"><p class="soft">جاري التحميل…</p></section>
 
   <section class="gate" id="s-login" hidden>
-    <form class="card" id="f-login" novalidate>
+    <div class="card">
       <h1>البوتات</h1>
-      <p class="soft">للملاك بس. ادخل برقم تليفونك وكلمة السر مال البوابة.</p>
-      <input id="phone" class="input ltr" inputmode="tel" autocomplete="username" placeholder="رقم التليفون" aria-label="رقم التليفون">
-      <input id="pw" class="input ltr" type="password" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر">
-      <p class="err" id="login-err" hidden></p>
-      <button class="btn" id="login-btn" type="submit">دخول</button>
-    </form>
+      <p class="soft">للملاك بس. ادخل البوابة أول، وبعدها تفتح هذي الصفحة على طول بدون تسجيل ثاني.</p>
+      <a class="btn" href="/my/" style="text-align:center;text-decoration:none">افتح البوابة</a>
+    </div>
   </section>
 
   <section class="gate" id="s-mfa" hidden>
@@ -168,12 +165,10 @@
     var s = (await sb.auth.getSession()).data.session;
     if (!s) return show('s-login');
     var me = await sb.rpc('my_portal');
-    if (me.error || !me.data) { await sb.auth.signOut(); return show('s-login'); }
+    if (me.error || !me.data) return show('s-login');   // no sign-out here: it would sign you out of the whole portal
     if (!me.data.is_owner) { $('denied-text').textContent = 'هذي الصفحة للملاك بس.'; return show('s-denied'); }
     $('who').textContent = me.data.full_name || '';
-    var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal.data && aal.data.currentLevel !== 'aal2') return startMfa();
-    load();
+    load();   // the second step (Google Authenticator) is asked only when the server says so (error 'mfa', wa_config bots_page.mfa)
   }
 
   async function startMfa() {
@@ -381,17 +376,7 @@
   document.querySelectorAll('#tabs button').forEach(function (b) { b.addEventListener('click', function () { tab = b.dataset.tab; renderTab(); }); });
   $('refresh').addEventListener('click', function () { CUST = null; load(); });
 
-  $('f-login').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    var phone = $('phone').value.trim(), pw = $('pw').value; $('login-err').hidden = true;
-    if (!phone || !pw) { $('login-err').textContent = 'اكتب رقم التليفون وكلمة السر.'; $('login-err').hidden = false; return; }
-    $('login-btn').disabled = true;
-    var r = await sb.auth.signInWithPassword({ email: phone.indexOf('@') > -1 ? phone : phone.replace(/\D/g, '') + '@staff.locarb.local', password: pw });
-    $('login-btn').disabled = false;
-    if (r.error) { $('login-err').textContent = 'رقم التليفون أو كلمة السر غلط.'; $('login-err').hidden = false; return; }
-    $('pw').value = ''; boot();
-  });
-  async function logout() { await sb.auth.signOut(); show('s-login'); }
+  async function logout() { await sb.auth.signOut(); location.href = '/my/'; }
   $('out').addEventListener('click', logout); $('mfa-out').addEventListener('click', logout); $('denied-out').addEventListener('click', logout);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('s-app').hidden) load(); });
   boot();
