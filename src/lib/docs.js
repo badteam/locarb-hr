@@ -31,6 +31,7 @@ export const statusPill = (status, daysLeft) => {
   if (status === 'overdue') return { cls: 'red', text: `متأخرة ${Math.abs(daysLeft)} يوم` }
   if (status === 'due') return { cls: 'amber', text: daysLeft === 0 ? 'اليوم' : `بعد ${daysLeft} يوم` }
   if (status === 'unknown') return { cls: 'gray', text: 'حدد آخر مرة' }
+  if (status === 'repair') return { cls: 'gray', text: 'إصلاح (مرة وحدة)' }
   if (status === 'expired') return { cls: 'red', text: daysLeft === 0 ? 'منتهي اليوم' : `منتهي من ${Math.abs(daysLeft)} يوم` }
   if (status === 'expiring') return { cls: 'amber', text: daysLeft === 0 ? 'ينتهي اليوم' : `بعد ${daysLeft} يوم` }
   if (status === 'ok') return { cls: 'ok', text: 'تمام' }

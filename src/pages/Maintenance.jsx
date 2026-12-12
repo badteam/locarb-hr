@@ -6,7 +6,7 @@ import { readFile, readError } from '../lib/ai'
 import Icon from '../components/Icon.jsx'
 
 const money = (n) => Number(n || 0).toFixed(3)
-const every = (m) => (m === 1 ? 'كل شهر' : m === 12 ? 'كل سنة' : m === 6 ? 'كل ٦ شهور' : `كل ${m} شهور`)
+const every = (m) => (m == null ? 'مرة وحدة' : m === 1 ? 'كل شهر' : m === 12 ? 'كل سنة' : m === 6 ? 'كل ٦ شهور' : `كل ${m} شهور`)
 
 function DoneSheet({ item, onClose, onSaved }) {
   const [date, setDate] = useState(todayKuwait())
@@ -69,7 +69,7 @@ function DoneSheet({ item, onClose, onSaved }) {
         </div>
         <div className="field"><label htmlFor="dv">الشركة / الفني</label><input id="dv" className="input" value={vendor} onChange={(e) => setVendor(e.target.value)} /></div>
         <div className="field"><label htmlFor="dn">وش انعمل / ملاحظات</label><input id="dn" className="input" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
-        <div className="sub">الموعد الجاي ينحسب بروحه: {every(item.interval_months)} من هالتاريخ.</div>
+        <div className="sub">{item.interval_months == null ? 'إصلاح مرة وحدة، ما له موعد جاي.' : `الموعد الجاي ينحسب بروحه: ${every(item.interval_months)} من هالتاريخ.`}</div>
         {err && <div className="error">{err}</div>}
         <button className="btn primary block" disabled={!!busy}>{busy === 'save' ? <span className="spinner" /> : null} حفظ</button>
       </form>
@@ -78,13 +78,14 @@ function DoneSheet({ item, onClose, onSaved }) {
 }
 
 function ItemSheet({ item, branches, branchId, onClose, onSaved }) {
-  const [f, setF] = useState({ branch_id: item?.branch_id || branchId || '', name: item?.name || '', interval_months: item?.interval_months || 3,
+  const [f, setF] = useState({ branch_id: item?.branch_id || branchId || '', name: item?.name || '', once: !!item && item.interval_months == null, interval_months: item?.interval_months || 3,
     remind_days_before: item?.remind_days_before || 7, last_done: item?.last_done || '', next_due: item?.next_due || '', notes: item?.notes || '', active: item?.active ?? true })
   const [err, setErr] = useState('')
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   const save = async (e) => {
     e.preventDefault(); setErr('')
-    const row = { ...f, interval_months: Number(f.interval_months), remind_days_before: Number(f.remind_days_before), last_done: f.last_done || null, next_due: f.next_due || null, notes: f.notes || null }
+    const { once, ...rest } = f
+    const row = { ...rest, interval_months: once ? null : Number(f.interval_months), remind_days_before: Number(f.remind_days_before), last_done: f.last_done || null, next_due: f.next_due || null, notes: f.notes || null }
     if (item && row.last_done === item.last_done && row.interval_months === item.interval_months) { /* keep manual next_due */ } else if (row.last_done) delete row.next_due
     const q = item ? supabase.from('maintenance_items').update(row).eq('id', item.id) : supabase.from('maintenance_items').insert(row)
     const { error } = await q
@@ -100,12 +101,14 @@ function ItemSheet({ item, branches, branchId, onClose, onSaved }) {
             <option value="">اختار…</option>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
         <div className="field"><label htmlFor="in">البند</label><input id="in" className="input" value={f.name} onChange={set('name')} required placeholder="مثل: صيانة المولد" /></div>
         <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
-          <div className="field"><label htmlFor="ii">يتكرر كل (شهر)</label><input id="ii" type="number" min="1" max="60" className="input" value={f.interval_months} onChange={set('interval_months')} required /></div>
+          {f.once ? <div className="field"><label>التكرار</label><div className="sub" style={{ paddingTop: 10 }}>مرة وحدة (إصلاح)</div></div>
+            : <div className="field"><label htmlFor="ii">يتكرر كل (شهر)</label><input id="ii" type="number" min="1" max="60" className="input" value={f.interval_months} onChange={set('interval_months')} required /></div>}
           <div className="field"><label htmlFor="ir">التنبيه قبلها بـ (يوم)</label><input id="ir" type="number" min="1" max="90" className="input" value={f.remind_days_before} onChange={set('remind_days_before')} /></div>
           <div className="field"><label htmlFor="il">آخر مرة انعملت</label><input id="il" type="date" className="input" value={f.last_done} onChange={set('last_done')} /></div>
           <div className="field"><label htmlFor="ix">الموعد الجاي</label><input id="ix" type="date" className="input" value={f.next_due} onChange={set('next_due')} />
             <div className="sub">ينحسب بروحه من آخر مرة. غيّره بس لو تبي موعد معيّن.</div></div>
         </div>
+        <label className="check"><input type="checkbox" checked={f.once} onChange={set('once')} /> إصلاح مرة وحدة (ما يتكرر، مثل تصليح جريل خربان)</label>
         <div className="field"><label htmlFor="io">ملاحظات</label><input id="io" className="input" value={f.notes} onChange={set('notes')} /></div>
         {item && <label className="check"><input type="checkbox" checked={f.active} onChange={set('active')} /> البند شغال (شيل العلامة لو ما عاد له داعي)</label>}
         {err && <div className="error">{err}</div>}

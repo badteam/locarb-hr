@@ -23,6 +23,9 @@ function Card({ item, lk, onUpdate, onReview, saveAllTick }) {
   const [branch, setBranch] = useState(m.branch?.id || (cat === 'supplier_invoice' ? lk.kitchen : '') || '')
   const [sup, setSup] = useState(m.supplier?.id || '')
   const [maint, setMaint] = useState('')
+  // «صيانة ثانية»: an item that is not on the list (e.g. a one-off grill repair) — typed by hand, saved as a one-off repair
+  const [newName, setNewName] = useState('')
+  const [maintBranch, setMaintBranch] = useState(m.branch?.id || '')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   useEffect(() => { if (cat === 'supplier_invoice' && !branch) setBranch(lk.kitchen || '') }, [cat, branch, lk.kitchen])
@@ -61,9 +64,23 @@ function Card({ item, lk, onUpdate, onReview, saveAllTick }) {
         onUpdate({ done: 'انحفظت فاتورة المورد، وقاعد يقرا أصنافها', invoiceId: inv.id })
       } else if (cat === 'maintenance_invoice') {
         if (!maint) throw new Error('اختار بند الصيانة')
-        const it = lk.maint.find((x) => x.id === maint)
+        let it = lk.maint.find((x) => x.id === maint)
+        if (maint === 'new') {
+          const name = newName.trim()
+          if (!maintBranch) throw new Error('اختار الفرع')
+          if (!name) throw new Error('اكتب وش الصيانة (مثلاً: صيانة جريل)')
+          const br = lk.branches.find((x) => x.id === maintBranch)
+          // reuse an item with the same name in that branch, so the history stays in one place
+          const same = lk.maint.find((x) => x.branch_id === maintBranch && fold(x.name) === fold(name))
+          if (same) it = same
+          else {
+            const { data: ni, error: e1 } = await supabase.from('maintenance_items').insert({ branch_id: maintBranch, name, interval_months: null }).select('id,name,branch_id').single()
+            if (e1) throw e1
+            it = { ...ni, branch_name: br?.name || '' }
+          }
+        }
         const p = await copyFile('attachments', item.path, 'branch-docs', `${it.branch_id}/maintenance/${crypto.randomUUID()}.${ext(item.path)}`)
-        const { error } = await supabase.from('maintenance_logs').insert({ item_id: maint, done_date: d.date || todayKuwait(), vendor: d.supplier_name || d.holder_name || null,
+        const { error } = await supabase.from('maintenance_logs').insert({ item_id: it.id, done_date: d.date || todayKuwait(), vendor: d.supplier_name || d.holder_name || null,
           cost: d.total != null ? Number(d.total) : null, notes: d.summary_ar || null, invoice_paths: [p] })
         if (error) throw error
         onUpdate({ done: `انسجلت الصيانة: ${it.name} · ${it.branch_name}` })
@@ -86,7 +103,7 @@ function Card({ item, lk, onUpdate, onReview, saveAllTick }) {
   }
 
   // "save all": every paper whose place is already known (supplier invoices open their own page, so they stay manual)
-  const ready = !!item.data && !item.done && ((cat === 'employee_document' && emp) || (cat === 'branch_document' && branch) || (cat === 'maintenance_invoice' && maint) || (cat === 'supplier_invoice' && branch)
+  const ready = !!item.data && !item.done && ((cat === 'employee_document' && emp) || (cat === 'branch_document' && branch) || (cat === 'maintenance_invoice' && maint && (maint !== 'new' || (maintBranch && newName.trim()))) || (cat === 'supplier_invoice' && branch)
     || cat === 'government_receipt' || (cat === 'supplier_document' && sup))
   const seenTick = useRef(saveAllTick) // only a press made while this card is on screen
   useEffect(() => { if (saveAllTick !== seenTick.current) { seenTick.current = saveAllTick; if (ready && !busy) go(true) } }, [saveAllTick]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -114,7 +131,11 @@ function Card({ item, lk, onUpdate, onReview, saveAllTick }) {
             {needs.includes('sup') && <select className="input" value={sup} onChange={(e) => setSup(e.target.value)} aria-label="المورد">
               <option value="">{cat === 'supplier_invoice' ? 'المورد (يقراه النظام)' : 'اختار المورد…'}</option>{lk.suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
             {needs === 'maint' && <select className="input" value={maint} onChange={(e) => setMaint(e.target.value)} aria-label="بند الصيانة">
-              <option value="">اختار بند الصيانة…</option>{lk.maint.map((x) => <option key={x.id} value={x.id}>{x.branch_name} · {x.name}</option>)}</select>}
+              <option value="">اختار بند الصيانة…</option>{lk.maint.map((x) => <option key={x.id} value={x.id}>{x.branch_name} · {x.name}</option>)}
+              <option value="new">+ صيانة ثانية (اكتبها بنفسك)</option></select>}
+            {needs === 'maint' && maint === 'new' && <select className="input" value={maintBranch} onChange={(e) => setMaintBranch(e.target.value)} aria-label="الفرع">
+              <option value="">اختار الفرع…</option>{lk.branches.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
+            {needs === 'maint' && maint === 'new' && <input className="input" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="وش الصيانة؟ مثلاً: صيانة جريل" aria-label="اسم الصيانة" />}
           </div>
           {m.employee && <div className="sub">لقى الموظف: {m.employee.name}{m.employee.by === 'civil_id' ? ' (بالرقم المدني)' : ' (بالاسم)'}</div>}
           {(m.branch_document || m.employee_document) && <div className="sub">عندك مستند بنفس الرقم أو النوع: {(m.branch_document || m.employee_document).type}</div>}
