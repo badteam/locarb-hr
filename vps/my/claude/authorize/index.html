@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ربط Claude · LoCarb</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Consent page of the Supabase OAuth server (Authentication → OAuth Server → Authorization Path = /my/claude/authorize).
+     An employee lands here when they tap Connect on the LoCarb connector in their Claude.
+     Allowed only for: an active employee with at least one Claude department, and a return address on claude.ai / claude.com. */
+  :root { --ink:#16190F; --orange:#FF7700; --fg:#F4F6EE; --fg-soft:rgba(244,246,238,.68); --fg-faint:rgba(244,246,238,.42);
+    --line:rgba(244,246,238,.12); --glass:rgba(32,37,26,.78); --bad:#FF6B5B;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; color-scheme:dark; }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  body { margin:0; background:var(--ink); color:var(--fg); font-family:var(--body); font-size:15px; line-height:1.55; }
+  button, input { font:inherit; color:inherit; } button { background:none; border:0; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--orange); outline-offset:2px; border-radius:10px; }
+  main { min-height:100vh; display:grid; place-items:center; padding:max(18px, env(safe-area-inset-top)) 14px 30px; }
+  .card { width:100%; max-width:400px; background:var(--glass); border:1px solid var(--line); border-radius:22px; padding:24px; display:grid; gap:14px; }
+  .brand { display:flex; gap:10px; align-items:center; } .brand img { width:42px; height:42px; border-radius:12px; background:#fff; padding:4px; }
+  h1 { margin:0; font-family:var(--display); font-weight:400; font-size:1.6rem; }
+  p { margin:0; } .soft { color:var(--fg-soft); font-size:.9rem; } .faint { color:var(--fg-faint); font-size:.8rem; }
+  .input { width:100%; padding:12px 14px; border-radius:14px; background:var(--ink); border:1px solid var(--line); }
+  .ltr { direction:ltr; text-align:left; }
+  label { font-size:.85rem; color:var(--fg-soft); } .field { display:grid; gap:4px; }
+  .btn { padding:13px 16px; border-radius:14px; background:var(--orange); color:#fff; font-weight:700; text-align:center; width:100%; }
+  .btn:disabled { opacity:.6; }
+  .ghost { padding:12px 16px; border-radius:14px; border:1px solid var(--line); font-weight:600; width:100%; }
+  .err { color:var(--bad); font-size:.9rem; }
+  ul { margin:0; padding-inline-start:20px; color:var(--fg-soft); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="brand"><img src="https://locarbkw.com/images/lor.png" alt=""><h1 id="h">ربط Claude بلوكارب</h1></div>
+    <p class="soft" id="msg">لحظة…</p>
+    <form id="f-login" hidden>
+      <div class="field"><label for="phone" id="l-phone">رقم التليفون</label><input id="phone" class="input ltr" inputmode="tel" autocomplete="username" required></div>
+      <div class="field"><label for="pw" id="l-pw">كلمة سر البوابة</label><input id="pw" class="input ltr" type="password" autocomplete="current-password" required></div>
+      <button class="btn" id="login-btn" type="submit">دخول</button>
+    </form>
+    <div id="consent" hidden>
+      <ul id="depts"></ul>
+      <p class="faint" id="ro" style="margin:10px 0">قراءة فقط. تقدر تقفل الربط من إعدادات Claude متى ما تبي.</p>
+      <div style="display:grid;gap:8px"><button class="btn" id="allow" type="button">اسمح</button><button class="ghost" id="deny" type="button">لا</button></div>
+    </div>
+    <p class="err" id="err" hidden></p>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/my/claude/depts.js"></script>
+<script>
+(function () {
+  var SB = 'https://kuvccaqlyyskuvwoykbs.supabase.co', KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  // same storage key as the portal: one login for both
+  var sb = window.supabase.createClient(SB, KEY, { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  var AID = new URLSearchParams(location.search).get('authorization_id') || '';
+  var L = (navigator.language || 'ar').slice(0, 2) === 'en' ? 'en' : 'ar';
+  var EN = { h: 'Connect Claude to LoCarb', phone: 'Phone number', pw: 'Portal password', login: 'Sign in', allow: 'Allow', deny: 'No',
+             ro: 'Read-only. You can disconnect it from Claude settings at any time.' };
+  function lang() {
+    document.documentElement.lang = L; document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
+    if (L !== 'en') return;
+    $('h').textContent = EN.h; $('l-phone').textContent = EN.phone; $('l-pw').textContent = EN.pw; $('login-btn').textContent = EN.login;
+    $('allow').textContent = EN.allow; $('deny').textContent = EN.deny; $('ro').textContent = EN.ro;
+  }
+  function say(ar, en) { $('msg').textContent = L === 'en' ? en : ar; }
+  function fail(ar, en) { $('err').textContent = L === 'en' ? en : ar; $('err').hidden = false; }
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  // only send people back to Claude: anything else is refused
+  function claudeHost(u) {
+    try { var h = new URL(u).hostname; return /(^|\.)claude\.(ai|com)$/.test(h) && new URL(u).protocol === 'https:'; } catch (e) { return false; }
+  }
+  async function api(method, path, body) {
+    var s = (await sb.auth.getSession()).data.session;
+    var r = await fetch(SB + '/auth/v1/oauth/authorizations/' + encodeURIComponent(AID) + path, {
+      method: method, headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(j.msg || j.message || j.error_description || r.statusText);
+    return j;
+  }
+  async function decide(action) {
+    $('allow').disabled = $('deny').disabled = true;
+    try {
+      var j = await api('POST', '/consent', { action: action });
+      if (j.redirect_url && claudeHost(j.redirect_url)) { location.replace(j.redirect_url); return; }
+      if (action === 'deny') { say('تم. ما انربط شي.', 'Done. Nothing was connected.'); $('consent').hidden = true; return; }
+      fail('ما رجع رابط صحيح من Claude.', 'No valid return address.');
+    } catch (e) { fail('صار خطأ: ' + e.message, 'Error: ' + e.message); $('allow').disabled = $('deny').disabled = false; }
+  }
+
+  async function boot() {
+    lang();
+    if (!/^[A-Za-z0-9_-]{8,200}$/.test(AID)) { say('الرابط ناقص. ارجع لـ Claude واضغط Connect من جديد.', 'This link is incomplete. Go back to Claude and tap Connect again.'); return; }
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { say('سجّل دخول برقم تليفونك وكلمة سر البوابة.', 'Sign in with your phone number and portal password.'); $('f-login').hidden = false; $('phone').focus(); return; }
+    $('f-login').hidden = true;
+    var me = (await sb.rpc('mcp_me')).data;
+    var d;
+    try { d = await api('GET', ''); } catch (e) { say('هذا الطلب خلص أو مو صحيح. ارجع لـ Claude واضغط Connect من جديد.', 'This request expired or is not valid. Go back to Claude and tap Connect again.'); return; }
+    if (d.redirect_url) {   // already allowed before
+      if (claudeHost(d.redirect_url)) location.replace(d.redirect_url); else fail('رابط الرجوع مو تبع Claude.', 'The return address is not Claude.');
+      return;
+    }
+    if (!me || !me.scopes || !me.scopes.length) {
+      say('ما عندك أقسام مفتوحة في Claude للحين. اطلب من المالك يفتح لك القسم اللي تحتاجه، وبعدها جرّب مرة ثانية.',
+          'No departments are open for you yet. Ask an owner to open the one you need, then try again.');
+      $('consent').hidden = false; $('allow').hidden = true; $('depts').hidden = true; return;
+    }
+    if (!claudeHost(d.redirect_uri)) {
+      say('هذا الطلب مو جاي من Claude، فما نقدر نسمح له.', 'This request does not come from Claude, so it cannot be allowed.');
+      $('consent').hidden = false; $('allow').hidden = true; $('depts').hidden = true; return;
+    }
+    if (me.language === 'en') { L = 'en'; lang(); }
+    var app = (d.client && (d.client.name || d.client.client_name)) || 'Claude';
+    say((me.name ? me.name + '، ' : '') + app + ' يبي يقرا بيانات لوكارب باسمك. يشوف هذي الأقسام بس:',
+        (me.name ? me.name + ', ' : '') + app + ' wants to read LoCarb data as you. It will see only these departments:');
+    var D = window.LC_DEPTS, ks = me.is_owner ? ['claude_ops'] : me.scopes;
+    $('depts').innerHTML = ks.map(function (k) { return D[k] ? '<li>' + D[k].icon + ' ' + esc(D[k][L]) + '</li>' : ''; }).join('');
+    $('consent').hidden = false;
+  }
+
+  $('f-login').addEventListener('submit', async function (e) {
+    e.preventDefault(); $('err').hidden = true;
+    var phone = $('phone').value.trim(), pw = $('pw').value;
+    var email = phone.indexOf('@') > -1 ? phone : String(phone).replace(/\D/g, '') + '@staff.locarb.local';   // same rule as the portal
+    $('login-btn').disabled = true;
+    var r = await sb.auth.signInWithPassword({ email: email, password: pw });
+    $('login-btn').disabled = false; $('pw').value = '';
+    if (r.error) { fail('رقم التليفون أو كلمة السر غلط.', 'Wrong phone number or password.'); return; }
+    boot();
+  });
+  $('allow').addEventListener('click', function () { decide('approve'); });
+  $('deny').addEventListener('click', function () { decide('deny'); });
+  boot();
+})();
+</script>
+</body>
+</html>

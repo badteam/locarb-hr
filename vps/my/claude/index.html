@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<title>وصولي في Claude · LoCarb</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* «وصولي في Claude»: each employee sees what their own Claude can read about LoCarb and how to connect it.
+     Owners also see everyone's access and open extra departments per person. Same dark brand look as /my. Phone first. */
+  :root { --ink:#16190F; --ink-2:#20251A; --orange:#FF7700; --fg:#F4F6EE; --fg-soft:rgba(244,246,238,.68); --fg-faint:rgba(244,246,238,.42);
+    --line:rgba(244,246,238,.12); --glass:rgba(32,37,26,.78); --ok:#57C46B; --bad:#FF6B5B;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; color-scheme:dark; }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  body { margin:0; background:var(--ink); color:var(--fg); font-family:var(--body); font-size:15px; line-height:1.55; }
+  button, input { font:inherit; color:inherit; } button { background:none; border:0; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--orange); outline-offset:2px; border-radius:10px; }
+  main { max-width:860px; margin:0 auto; padding:max(18px, env(safe-area-inset-top)) 14px 40px; display:grid; gap:16px; }
+  .gate { min-height:80vh; display:grid; place-items:center; }
+  .card { background:var(--glass); border:1px solid var(--line); border-radius:22px; padding:18px; display:grid; gap:12px; min-width:0; }
+  .gate .card { width:100%; max-width:380px; padding:24px; }
+  h1, h2 { margin:0; font-family:var(--display); font-weight:400; } h1 { font-size:1.9rem; } h2 { font-size:1.35rem; }
+  p { margin:0; } .soft { color:var(--fg-soft); font-size:.9rem; } .faint { color:var(--fg-faint); font-size:.8rem; }
+  .btn { display:block; padding:13px 16px; border-radius:14px; background:var(--orange); color:#fff; font-weight:700; text-align:center; text-decoration:none; }
+  .ghost { padding:9px 14px; border-radius:12px; border:1px solid var(--line); font-weight:600; text-decoration:none; color:var(--fg); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .brand { display:flex; gap:10px; align-items:center; } .brand img { width:42px; height:42px; border-radius:12px; background:#fff; padding:4px; }
+  .depts { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px; }
+  .dept { background:var(--ink); border:1px solid var(--line); border-radius:16px; padding:12px; display:grid; gap:6px; align-content:start; }
+  .dept b { font-size:1rem; } .dept ul { margin:0; padding-inline-start:18px; color:var(--fg-soft); font-size:.86rem; }
+  .none { color:var(--fg-soft); background:var(--ink); border:1px dashed var(--line); border-radius:14px; padding:12px; }
+  ol.steps { margin:0; padding-inline-start:22px; display:grid; gap:8px; }
+  .url { display:flex; gap:8px; align-items:center; background:var(--ink); border:1px solid var(--line); border-radius:12px; padding:8px 10px; }
+  .url code { flex:1; direction:ltr; text-align:left; font-size:.8rem; overflow-wrap:anywhere; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .input { width:100%; padding:11px 14px; border-radius:14px; background:var(--ink); border:1px solid var(--line); }
+  .person { padding:12px 0; border-top:1px solid var(--line); display:grid; gap:8px; } .person:first-child { border-top:0; }
+  .chip { font-size:.78rem; padding:4px 10px; border-radius:99px; border:1px solid var(--line); color:var(--fg-soft); }
+  .chip.role { background:rgba(244,246,238,.08); color:var(--fg); }
+  .chip.on { background:var(--orange); border-color:var(--orange); color:#fff; }
+  button.chip:disabled { opacity:.5; }
+  .use { display:flex; justify-content:space-between; gap:8px; font-size:.86rem; padding:6px 0; border-top:1px solid var(--line); } .use:first-child { border-top:0; }
+  .bad { color:var(--bad); }
+  .toast { position:fixed; bottom:max(18px, env(safe-area-inset-bottom)); inset-inline:16px; margin:0 auto; max-width:340px; padding:12px; border-radius:14px; background:var(--fg); color:var(--ink); font-weight:600; text-align:center; z-index:9; }
+  .toast.bad { background:var(--bad); color:#fff; }
+</style>
+</head>
+<body>
+<main id="app">
+  <section class="gate" id="s-load"><p class="soft">لحظة…</p></section>
+  <section class="gate" id="s-login" hidden>
+    <div class="card"><h2 data-t="login_h">سجّل دخول أول</h2><p class="soft" data-t="login_p">ادخل البوابة وافتح الصفحة من هناك.</p>
+      <a class="btn" href="/my/" data-t="portal">افتح البوابة</a></div>
+  </section>
+  <section id="s-app" hidden>
+    <div class="top">
+      <div class="brand"><img src="https://locarbkw.com/images/lor.png" alt=""><div><h1 data-t="title">وصولي في Claude</h1><p class="soft" id="who"></p></div></div>
+      <div class="row"><button class="ghost" id="lang" type="button">English</button><a class="ghost" href="/my/" data-t="portal_short">البوابة</a></div>
+    </div>
+    <div class="card"><h2 data-t="mine_h">وش يقدر Claude حقك يشوف</h2><p class="soft" data-t="mine_p">قراءة فقط. Claude ما يقدر يغيّر أي شي في نظام لوكارب.</p><div id="mine"></div></div>
+    <div class="card"><h2 data-t="setup_h">طريقة الربط (مرة وحدة)</h2><ol class="steps" id="steps"></ol>
+      <div class="url"><code id="mcp-url"></code><button class="ghost" id="copy" type="button" data-t="copy">انسخ</button></div>
+      <p class="faint" data-t="setup_note">لو تركت الشغل، الوصول يقفل لحاله.</p></div>
+    <div class="card"><h2 data-t="use_h">آخر أسئلتك</h2><div id="usage"></div></div>
+    <div class="card" id="owner" hidden>
+      <h2>الوصول لكل الموظفين</h2>
+      <p class="soft">الأقسام الرمادية جاية من دور الموظف (تتغيّر من صفحة الأدوار). اضغط قسم برتقالي أو فاضي عشان تفتح أو تقفل وصول إضافي لهذا الشخص بس.</p>
+      <input class="input" id="q" type="search" placeholder="ابحث بالاسم أو الفرع أو الدور">
+      <div id="people"></div>
+      <h2>آخر الاستخدام</h2><div id="recent"></div>
+    </div>
+  </section>
+  <div class="toast" id="toast" hidden></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/my/claude/depts.js"></script>
+<script>
+(function () {
+  // same storage key as the portal: one login for both pages
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_', { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var D = window.LC_DEPTS, KEYS = Object.keys(D);
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function show(id) { ['s-load', 's-login', 's-app'].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2800); }
+  var L = 'ar', ME = null, ADMIN = null;
+  var T = {
+    en: { login_h: 'Sign in first', login_p: 'Open the portal and come back from there.', portal: 'Open the portal', portal_short: 'Portal',
+      title: 'My Claude access', mine_h: 'What your Claude can see', mine_p: 'Read-only. Claude cannot change anything in the LoCarb system.',
+      setup_h: 'How to connect (once)', copy: 'Copy', setup_note: 'If you leave LoCarb, access closes by itself.', use_h: 'Your recent questions' },
+    steps: {
+      ar: ['افتح تطبيق Claude أو claude.ai، وروح الإعدادات ← Connectors.', 'اضغط «Add custom connector». الاسم: LoCarb. والرابط: انسخه من تحت.',
+           'اضغط Connect، وسجّل دخول برقم تليفونك وكلمة سر البوابة، واضغط «اسمح».', 'خلاص. اسأل Claude عن لوكارب بأي لغة، مثل الأمثلة فوق.'],
+      en: ['Open the Claude app or claude.ai and go to Settings → Connectors.', 'Tap “Add custom connector”. Name: LoCarb. URL: copy it from below.',
+           'Tap Connect, sign in with your phone number and portal password, then tap “Allow”.', 'Done. Ask Claude about LoCarb in any language, like the examples above.'] }
+  };
+  function tr() {
+    document.documentElement.lang = L; document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(function (el) {
+      var k = el.getAttribute('data-t'); if (!el.dataset.ar) el.dataset.ar = el.textContent;
+      el.textContent = L === 'en' && T.en[k] ? T.en[k] : el.dataset.ar;
+    });
+    $('lang').textContent = L === 'ar' ? 'English' : 'العربي';
+  }
+  function when(iso) { var d = new Date(iso); return d.toLocaleDateString(L === 'ar' ? 'ar-KW' : 'en-GB', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString(L === 'ar' ? 'ar-KW' : 'en-GB', { hour: '2-digit', minute: '2-digit' }); }
+
+  function renderMine() {
+    var s = (ME.scopes || []).slice();
+    if (ME.is_owner || s.length >= KEYS.length - 1) s = ['claude_ops'].concat(s);
+    $('who').textContent = (ME.name || '') + (ME.role ? ' · ' + ME.role : '');
+    if (!ME.scopes || !ME.scopes.length) {
+      $('mine').innerHTML = '<div class="none">' + (L === 'ar' ? 'ما عندك أقسام مفتوحة في Claude للحين. اطلب من المالك يفتح لك القسم اللي تحتاجه.' : 'No departments are open for you yet. Ask an owner to open the one you need.') + '</div>';
+    } else {
+      $('mine').innerHTML = '<div class="depts">' + s.map(function (k) {
+        var d = D[k]; if (!d) return '';
+        return '<div class="dept"><b>' + d.icon + ' ' + esc(d[L]) + '</b><p class="soft">' + esc(d.what[L]) + '</p>' +
+          (d.q[L].length ? '<ul>' + d.q[L].map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    $('steps').innerHTML = T.steps[L].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    $('mcp-url').textContent = window.LC_MCP_URL;
+  }
+  async function loadUsage() {
+    var r = await sb.rpc('claude_my_usage');
+    var u = r.data || [];
+    $('usage').innerHTML = u.length ? u.map(function (x) { return '<div class="use"><span>' + esc(x.tool) + (x.ok ? '' : ' <span class="bad">✕</span>') + '</span><span class="faint">' + when(x.at) + '</span></div>'; }).join('')
+      : '<p class="soft">' + (L === 'ar' ? 'ما سألت Claude عن لوكارب للحين.' : 'You have not asked Claude about LoCarb yet.') + '</p>';
+  }
+
+  // ---- owners ----
+  function renderPeople() {
+    if (!ADMIN) return;
+    var q = $('q').value.trim().toLowerCase();
+    var list = ADMIN.people.filter(function (p) { return !q || [p.name, p.branch, p.role].join(' ').toLowerCase().indexOf(q) > -1; });
+    $('people').innerHTML = list.slice(0, 150).map(function (p) {
+      var g = (p.grants || []).map(function (x) { return x.scope; }), rs = p.role_scopes || [];
+      var chips = p.is_owner ? '<span class="chip role">المالك: كل الأقسام</span>' : KEYS.map(function (k) {
+        if (rs.indexOf(k) > -1) return '<span class="chip role" title="من الدور">' + D[k].icon + ' ' + esc(D[k].ar) + '</span>';
+        var on = g.indexOf(k) > -1;
+        return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-e="' + esc(p.employee_id) + '" data-s="' + k + '" aria-pressed="' + on + '">' + D[k].icon + ' ' + esc(D[k].ar) + '</button>';
+      }).join('');
+      var use = p.uses_30d ? p.uses_30d + ' سؤال في 30 يوم' : 'ما استخدمه';
+      return '<div class="person"><div class="top"><b>' + esc(p.name) + '</b><span class="faint">' + esc(p.role || '') + (p.branch ? ' · ' + esc(p.branch) : '') + ' · ' + use + (p.has_login ? '' : ' · ما عنده دخول') + '</span></div><div class="row">' + chips + '</div></div>';
+    }).join('') + (list.length > 150 ? '<p class="faint">فيه ' + (list.length - 150) + ' زيادة، ضيّق البحث.</p>' : '');
+    $('recent').innerHTML = (ADMIN.recent || []).slice(0, 30).map(function (x) {
+      return '<div class="use"><span>' + esc(x.name || '؟') + ' · ' + esc(x.tool) + (x.ok ? '' : ' <span class="bad">✕</span>') + '</span><span class="faint">' + when(x.at) + '</span></div>';
+    }).join('') || '<p class="soft">ما فيه استخدام للحين.</p>';
+  }
+  async function loadAdmin() {
+    var r = await sb.rpc('claude_access_admin');
+    if (r.error) { toast('ما قدرت أجيب قائمة الموظفين', true); return; }
+    ADMIN = r.data; $('owner').hidden = false; renderPeople();
+  }
+  $('people').addEventListener('click', async function (e) {
+    var b = e.target.closest('button[data-s]'); if (!b) return;
+    var on = b.getAttribute('aria-pressed') !== 'true';
+    b.disabled = true;
+    var r = await sb.rpc('claude_grant_set', { p_employee: b.dataset.e, p_scope: b.dataset.s, p_on: on });
+    b.disabled = false;
+    if (r.error) { toast('ما تم: ' + r.error.message, true); return; }
+    ADMIN = r.data; renderPeople(); toast(on ? 'انفتح الوصول' : 'انقفل الوصول');
+  });
+  $('q').addEventListener('input', renderPeople);
+  $('copy').addEventListener('click', function () {
+    navigator.clipboard.writeText(window.LC_MCP_URL).then(function () { toast(L === 'ar' ? 'تم نسخ الرابط' : 'Copied'); }, function () { toast(window.LC_MCP_URL); });
+  });
+  $('lang').addEventListener('click', function () { L = L === 'ar' ? 'en' : 'ar'; tr(); renderMine(); loadUsage(); });
+
+  async function boot() {
+    show('s-load');
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { tr(); return show('s-login'); }
+    var r = await sb.rpc('mcp_me');
+    if (r.error || !r.data) { tr(); return show('s-login'); }   // no sign-out here: it would sign you out of the whole portal
+    ME = r.data; L = ME.language === 'en' ? 'en' : 'ar';
+    tr(); renderMine(); show('s-app'); loadUsage();
+    if (ME.is_owner) loadAdmin();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
