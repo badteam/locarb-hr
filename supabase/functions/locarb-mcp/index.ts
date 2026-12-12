@@ -37,7 +37,7 @@ const unauthorized = () =>
 type Arg = { t: "s" | "d" | "b" | "i"; desc: string; enum?: string[]; to?: string };
 type Tool = { name: string; title: string; desc: string; scopes: string[]; rpc?: string; app?: string; args: Record<string, Arg> };
 
-const ALL = ["claude_media", "claude_inventory", "claude_finance", "claude_kitchen", "claude_staff", "claude_fleet", "claude_subs"];
+const ALL = ["claude_media", "claude_inventory", "claude_finance", "claude_kitchen", "claude_fleet", "claude_subs"];
 const FROM: Arg = { t: "d", desc: "Start date YYYY-MM-DD (Kuwait). Default: 30 days before `to`.", to: "p_from" };
 const TO: Arg = { t: "d", desc: "End date YYYY-MM-DD (Kuwait). Default: today. Max range 366 days.", to: "p_to" };
 const BRANCH: Arg = { t: "s", desc: "Branch name or part of it, Arabic or English (see list_branches). Empty = all branches.", to: "p_branch" };
@@ -80,13 +80,7 @@ const TOOLS: Tool[] = [
     scopes: ["claude_finance"], rpc: "mcp_vacuum_sales", args: { from: FROM, to: TO } },
   { name: "subscriptions", title: "Subscriptions", desc: "Meal subscriptions: counts by status and plan, new per day, deliveries and ratings. Revenue only for finance. No customer data.",
     scopes: ["claude_subs"], app: "subs", args: { days: { t: "i", desc: "Last N days (1–90, default 30)" } } },
-  { name: "staff", title: "Staff", desc: "Active staff: name, job title, role, branch, shift, hire date. No salaries or personal numbers.",
-    scopes: ["claude_staff"], rpc: "mcp_staff", args: { branch: BRANCH, q: { t: "s", desc: "Name or job title", to: "p_q" } } },
-  { name: "attendance", title: "Attendance", desc: "Per person: days present, late days and minutes, missing check-outs, check-ins outside the branch.",
-    scopes: ["claude_staff"], rpc: "mcp_attendance", args: { from: FROM, to: TO, branch: BRANCH } },
-  { name: "leaves", title: "Leaves", desc: "Leaves overlapping a period: who, type, dates, days, status.",
-    scopes: ["claude_staff"], rpc: "mcp_leaves", args: { from: FROM, to: TO } },
-  { name: "fleet", title: "Vehicles", desc: "Company vehicles: driver, last GPS position and speed, ignition, and alerts in the last 7 days.",
+  { name: "fleet", title: "Vehicles", desc: "Company vehicles: last GPS position and speed, ignition, and alerts in the last 7 days.",
     scopes: ["claude_fleet"], rpc: "mcp_fleet", args: {} },
 ];
 

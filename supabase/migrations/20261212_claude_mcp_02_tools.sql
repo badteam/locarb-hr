@@ -260,59 +260,6 @@ begin
        group by 1 order by 2 desc nulls last limit 30) y));
 end $$;
 
--- staff list (no salary, phone, civil id, passport, address, birth date, nationality)
-create or replace function public.mcp_staff(p_branch text default null, p_q text default null) returns json
- language plpgsql stable security definer set search_path to 'public'
-as $$
-declare b uuid := private.mcp_branch(p_branch);
-begin
-  perform private.mcp_need('claude_staff');
-  return (select coalesce(json_agg(row_to_json(x)), '[]'::json) from (
-    select e.full_name as name, e.name_en, e.job_title, r.name as role, br.name as branch, sh.name as shift,
-           e.hire_date, e.work_mode, e.is_branch_manager, e.is_driver
-      from employees e left join roles r on r.id = e.role_id left join branches br on br.id = e.branch_id
-      left join shifts sh on sh.id = e.shift_id
-     where e.active and (b is null or e.branch_id = b)
-       and (p_q is null or e.full_name ilike '%' || p_q || '%' or e.name_en ilike '%' || p_q || '%' or e.job_title ilike '%' || p_q || '%')
-     order by br.name, e.full_name limit 300) x);
-end $$;
-
--- attendance summary per person
-create or replace function public.mcp_attendance(p_from date default null, p_to date default null, p_branch text default null)
- returns json language plpgsql stable security definer set search_path to 'public'
-as $$
-declare d record; b uuid := private.mcp_branch(p_branch);
-begin
-  perform private.mcp_need('claude_staff');
-  select * into d from private.mcp_dates(p_from, p_to);
-  return json_build_object('from', d.d_from, 'to', d.d_to,
-    'people', (select coalesce(json_agg(row_to_json(x)), '[]'::json) from (
-      select e.full_name as name, br.name as branch, count(a.*) as days_present,
-             count(*) filter (where a.late_minutes > 0) as late_days, coalesce(sum(a.late_minutes), 0) as late_minutes,
-             count(*) filter (where a.check_in_at is not null and a.check_out_at is null) as missing_checkout,
-             count(*) filter (where a.inside_geofence is false) as outside_geofence
-        from employees e left join branches br on br.id = e.branch_id
-        left join attendance a on a.employee_id = e.id and a.work_date between d.d_from and d.d_to
-       where e.active and (b is null or e.branch_id = b)
-       group by e.full_name, br.name order by br.name, e.full_name limit 300) x));
-end $$;
-
--- leaves (no reason text)
-create or replace function public.mcp_leaves(p_from date default null, p_to date default null) returns json
- language plpgsql stable security definer set search_path to 'public'
-as $$
-declare d record;
-begin
-  perform private.mcp_need('claude_staff');
-  select * into d from private.mcp_dates(p_from, p_to);
-  return (select coalesce(json_agg(row_to_json(x)), '[]'::json) from (
-    select e.full_name as name, br.name as branch, lt.name as type, l.start_date, l.end_date, l.days, l.status
-      from leave_requests l join employees e on e.id = l.employee_id left join branches br on br.id = e.branch_id
-      left join leave_types lt on lt.id = l.leave_type_id
-     where l.start_date <= d.d_to and l.end_date >= d.d_from
-     order by l.start_date desc limit 300) x);
-end $$;
-
 -- fleet
 create or replace function public.mcp_fleet() returns json
  language plpgsql stable security definer set search_path to 'public'
@@ -321,9 +268,9 @@ begin
   perform private.mcp_need('claude_fleet');
   return json_build_object(
     'vehicles', (select coalesce(json_agg(row_to_json(x)), '[]'::json) from (
-      select v.name, v.plate, e.full_name as driver, br.name as branch, v.last_at, v.last_lat, v.last_lng, v.last_speed,
+      select v.name, v.plate, br.name as branch, v.last_at, v.last_lat, v.last_lng, v.last_speed,
              v.ignition, v.speed_limit, v.last_overspeed_at
-        from fleet_vehicles v left join employees e on e.id = v.driver_id left join branches br on br.id = v.branch_id
+        from fleet_vehicles v left join branches br on br.id = v.branch_id
        order by v.name) x),
     'alerts_7d', (select coalesce(json_agg(row_to_json(y)), '[]'::json) from (
       select v.name as vehicle, f.kind, count(*) as times, max(f.at) as last_at
@@ -337,8 +284,7 @@ declare f text;
 begin
   foreach f in array array['mcp_branches()','mcp_menu(text,text)','mcp_recipe(text)','mcp_popular_dishes(date,date,text)','mcp_ads(text)',
     'mcp_stock(text,text,boolean)','mcp_stock_moves(date,date,text,text)','mcp_purchases(date,date,text)','mcp_suppliers(text)',
-    'mcp_branch_requests(date,date,text)','mcp_sales(date,date,text)','mcp_vacuum_sales(date,date)','mcp_staff(text,text)',
-    'mcp_attendance(date,date,text)','mcp_leaves(date,date)','mcp_fleet()']
+    'mcp_branch_requests(date,date,text)','mcp_sales(date,date,text)','mcp_vacuum_sales(date,date)','mcp_fleet()']
   loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
@@ -349,5 +295,5 @@ end $$;
 -- drop function if exists public.mcp_branches(), public.mcp_menu(text,text), public.mcp_recipe(text), public.mcp_popular_dishes(date,date,text),
 --   public.mcp_ads(text), public.mcp_stock(text,text,boolean), public.mcp_stock_moves(date,date,text,text), public.mcp_purchases(date,date,text),
 --   public.mcp_suppliers(text), public.mcp_branch_requests(date,date,text), public.mcp_sales(date,date,text), public.mcp_vacuum_sales(date,date),
---   public.mcp_staff(text,text), public.mcp_attendance(date,date,text), public.mcp_leaves(date,date), public.mcp_fleet(),
+--   public.mcp_fleet(),
 --   private.mcp_dates(date,date);

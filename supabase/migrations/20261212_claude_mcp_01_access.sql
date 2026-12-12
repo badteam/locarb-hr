@@ -17,7 +17,6 @@ select v.app, v.key, v.label, v.so from (values
   ('claude', 'claude_inventory', 'Claude · المخزون والمشتريات: الأرصدة، الحركات والتالف، فواتير الموردين، طلبات الفروع', 702),
   ('claude', 'claude_finance',   'Claude · المالية والمبيعات: مبيعات الفروع، تكلفة الأكل، تكلفة الأطباق والهامش، مبيعات الفاكيوم، أرصدة الموردين', 703),
   ('claude', 'claude_kitchen',   'Claude · المطبخ: الوصفات والمقادير وطريقة الطبخ والسعرات', 704),
-  ('claude', 'claude_staff',     'Claude · الموظفين: الأسماء والأدوار والفروع والحضور والإجازات (بدون رواتب أو أرقام شخصية)', 705),
   ('claude', 'claude_fleet',     'Claude · السيارات: مكان السيارات وتنبيهات GPS', 706),
   ('claude', 'claude_subs',      'Claude · الاشتراكات: أعداد الاشتراكات والطلبات والتقييمات (بدون بيانات العملاء)', 707)
 ) v(app, key, label, so)
@@ -28,7 +27,7 @@ create table if not exists public.claude_grants (
   id          uuid primary key default gen_random_uuid(),
   employee_id uuid not null references public.employees(id) on delete cascade,
   scope       text not null check (scope in ('claude_ops','claude_media','claude_inventory','claude_finance',
-                                              'claude_kitchen','claude_staff','claude_fleet','claude_subs')),
+                                              'claude_kitchen','claude_fleet','claude_subs')),
   note        text,
   granted_by  uuid references public.employees(id),
   created_at  timestamptz not null default now(),
@@ -63,7 +62,7 @@ revoke all on public.mcp_audit from anon;
 -- 4) helpers -------------------------------------------------------------------------------------------------
 create or replace function private.mcp_all_scopes() returns text[]
  language sql immutable set search_path to 'public'
-as $$ select array['claude_media','claude_inventory','claude_finance','claude_kitchen','claude_staff','claude_fleet','claude_subs']::text[] $$;
+as $$ select array['claude_media','claude_inventory','claude_finance','claude_kitchen','claude_fleet','claude_subs']::text[] $$;
 
 -- effective departments of the signed-in person (owners and claude_ops = all)
 create or replace function private.mcp_scopes() returns text[]
@@ -178,7 +177,7 @@ as $$
 declare me uuid;
 begin
   if not private.is_owner() then raise exception 'owners only' using errcode = '42501'; end if;
-  if p_scope not in ('claude_ops','claude_media','claude_inventory','claude_finance','claude_kitchen','claude_staff','claude_fleet','claude_subs') then
+  if p_scope not in ('claude_ops','claude_media','claude_inventory','claude_finance','claude_kitchen','claude_fleet','claude_subs') then
     raise exception 'bad scope' using errcode = '22023'; end if;
   if not exists (select 1 from employees where id = p_employee and active) then raise exception 'no such employee' using errcode = '22023'; end if;
   select id into me from employees where user_id = auth.uid() and active;
@@ -217,8 +216,6 @@ update public.roles set permissions = permissions || array['claude_inventory']
    and not ('claude_inventory' = any(permissions));
 update public.roles set permissions = permissions || array['claude_kitchen']
  where id = '3d187936-c769-4e52-9222-ef5760b3efe8' and not ('claude_kitchen' = any(permissions));                 -- شيف
-update public.roles set permissions = permissions || array['claude_staff']
- where id = '9485a2cb-8c70-4df5-b6d6-f16d918302f0' and not ('claude_staff' = any(permissions));                   -- مدير HR
 
 -- 8) privileges ------------------------------------------------------------------------------------------------
 revoke all on function public.mcp_me(), public.claude_my_usage(), public.claude_access_admin(),
