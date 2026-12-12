@@ -50,6 +50,8 @@
   .item { padding:10px 0; border-top:1px solid var(--line); display:grid; gap:4px; } .item:first-child { border-top:0; }
   .item pre { margin:0; white-space:pre-wrap; font-family:inherit; font-size:.88rem; color:var(--fg-soft); }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .bar { height:8px; border-radius:99px; background:var(--ink); overflow:hidden; } .bar i { display:block; height:100%; background:var(--orange); }
+  .idea { background:var(--ink); border:1px solid var(--line); border-radius:14px; padding:12px; display:grid; gap:6px; }
   .pill { font-size:.72rem; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--fg-soft); }
   a { color:var(--orange); }
   .toast { position:fixed; bottom:max(18px, env(safe-area-inset-bottom)); inset-inline:16px; margin:0 auto; max-width:340px; padding:12px; border-radius:14px; background:var(--fg); color:var(--ink); font-weight:600; text-align:center; z-index:9; }
@@ -131,6 +133,7 @@
     <div class="tabs" role="tablist" id="tabs">
       <button role="tab" data-tab="alerts" aria-selected="true">الطلبات والشكاوي</button>
       <button role="tab" data-tab="customers">ملفات العملاء</button>
+      <button role="tab" data-tab="voc">صوت العميل</button>
       <button role="tab" data-tab="findings">ملاحظات المحادثات</button>
       <button role="tab" data-tab="lessons">الدروس</button>
       <button role="tab" data-tab="teach">شلون نعلّم البوت</button>
@@ -157,7 +160,7 @@
   function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2800); }
   function when(iso) { if (!iso) return 'ولا مرة'; var m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? 'الحين' : m < 60 ? 'من ' + m + ' دقيقة' : m < 1440 ? 'من ' + Math.round(m / 60) + ' ساعة' : 'من ' + Math.round(m / 1440) + ' يوم'; }
   function stamp(iso) { var d = new Date(iso); return d.toLocaleDateString('ar-KW', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('ar-KW', { hour: '2-digit', minute: '2-digit' }); }
-  var S = null, tab = 'alerts', mfa = { factorId: null }, CUST = null, CQ = '';
+  var S = null, tab = 'alerts', mfa = { factorId: null }, CUST = null, CQ = '', VOC = null, VDAYS = 30, IDEAS = null;
   var ROLE = { bot: 'البوت', owner: 'المالك', nutritionist: 'أخصائية التغذية', staff: 'موظف' };
 
   async function boot() {
@@ -202,14 +205,14 @@
     load();
   });
 
-  async function api(body) {
+  async function api(body, soft) {
     var s = (await sb.auth.getSession()).data.session;
     if (!s) { show('s-login'); return null; }
     var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify(body) });
     var j = await r.json().catch(function () { return { error: 'server' }; });
     if (j.error === 'mfa') { startMfa(); return null; }
     if (j.error === 'owners_only' || j.error === 'login') { show('s-denied'); return null; }
-    if (j.error) { toast('ما صار: ' + j.error, true); return null; }
+    if (j.error) { if (soft) return j; toast('ما صار: ' + j.error, true); return null; }
     return j;
   }
   async function load() { var j = await api({ action: 'status' }); if (j) { S = j; render(); show('s-app'); } }
@@ -246,6 +249,8 @@
               '<span class="who"><b>' + esc(label) + '</b><span class="faint ltr" style="display:block;text-align:start">' + esc(c.phone) + '</span></span>' +
               '<span class="faint">' + (c.notes ? c.notes + ' ملاحظة' : 'جديد') + '<br>' + when(c.last_at || c.last_note) + '</span></button>'; }).join('') : '<p class="soft">ما في شي.</p>');
       }
+    } else if (tab === 'voc') {
+      html = vocHtml();
     } else if (tab === 'findings') {
       var col = { red: 'var(--bad)', orange: 'var(--warn)', green: 'var(--ok)' };
       html = S.findings.length ? S.findings.map(function (f) {
@@ -284,10 +289,58 @@
     if (fl) fl.addEventListener('submit', async function (e) { e.preventDefault(); var t = $('lesson-new').value.trim(); if (!t) return; var j = await api({ action: 'lesson', op: 'add', body: t }); if (j) { S = j; toast('انضاف'); render(); } });
     var cq = $('cust-q');
     if (cq) cq.addEventListener('input', function () { CQ = cq.value; var pos = cq.selectionStart; renderTab(); var n = $('cust-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} });
+    p.querySelectorAll('[data-vd]').forEach(function (b) { b.addEventListener('click', function () { VDAYS = Number(b.dataset.vd); VOC = null; IDEAS = null; renderTab(); }); });
+    var vi = $('voc-ideas');
+    if (vi) vi.addEventListener('click', async function () { vi.disabled = true; IDEAS = 'loading'; renderTab(); var j = await api({ action: 'voc_ideas', days: VDAYS }, true); IDEAS = j || { error: 'server' }; if (tab === 'voc') renderTab(); });
     p.querySelectorAll('[data-ph]').forEach(function (b) { b.addEventListener('click', function () { openNote(b.dataset.ph, b.dataset.nm); }); });
     p.querySelectorAll('[data-l]').forEach(function (b) { b.addEventListener('click', async function () { b.disabled = true; var j = await api({ action: 'lesson', op: b.dataset.l, id: Number(b.dataset.id) }); if (j) { S = j; toast('تمام'); render(); } else b.disabled = false; }); });
   }
 
+  // ---- «صوت العميل»: totals only (by conversation), from bots-admin action voc ----
+  async function loadVoc() { var j = await api({ action: 'voc', days: VDAYS }, true); VOC = j || { error: 'server' }; if (tab === 'voc') renderTab(); }
+  function n0(x) { return Number(x || 0).toLocaleString('en'); }
+  function pc(a, b) { return b ? Math.round(100 * a / b) + '%' : '—'; }
+  function day(iso) { return iso ? new Date(iso).toLocaleDateString('ar-KW-u-nu-latn', { day: 'numeric', month: 'numeric' }) : '—'; }
+  function vocHtml() {
+    var seg = '<div class="row"><span class="faint">الفترة:</span><div class="seg">' + [7, 30, 90].map(function (d) {
+      return '<button type="button" data-vd="' + d + '" aria-pressed="' + (d === VDAYS) + '">' + d + ' يوم</button>'; }).join('') + '</div></div>';
+    if (!VOC) { loadVoc(); return seg + '<p class="soft">جاري التحميل…</p>'; }
+    if (VOC.error) return seg + (VOC.error === 'bad action'
+      ? '<p class="soft">التبويب جاهز، بس الجزء اللي في السيرفر للحين ما انتشر. بعد موافقة بدر ينزل وتطلع الأرقام هنا.</p>'
+      : '<p class="soft">ما قدرت أجيب الأرقام: ' + esc(VOC.error) + '</p>');
+    var v = VOC.voc || {}, sm = v.sample || {}, n = sm.conversations || 0, ob = v.objections || {}, md = v.mood || {};
+    var CH = { wa: 'واتساب', ig: 'إنستجرام' }, LV = { red: 'var(--bad)', orange: 'var(--warn)', green: 'var(--ok)' }, LT = { red: 'عاجل', orange: 'مشكلة', green: 'عادي أو إيجابي' };
+    var h = seg + '<p class="faint">كل رقم = <b>عدد محادثات</b> (العميل يُحسب مرة وحدة مهما كتب)، من كلام العملاء بس بدون ردود البوت. أرقام مجمّعة، ما فيها أسماء ولا أرقام عملاء ولا نص محادثات.</p>';
+    h += '<h2>العينة</h2><div class="grid">' +
+      '<div class="stat"><small>محادثات</small><b>' + n0(n) + '</b></div>' +
+      '<div class="stat"><small>رسائل العملاء</small><b>' + n0(sm.customer_messages) + '</b></div>' +
+      '<div class="stat"><small>غير واضحة (بدون تصنيف)</small><b>' + n0(sm.unclear) + ' · ' + pc(sm.unclear, n) + '</b></div></div>';
+    h += (v.coverage || []).map(function (c) {
+      return '<p class="faint">' + (CH[c.channel] || esc(c.channel)) + ': ' + n0(c.conversations) + ' محادثة من ' + day(c.first) + ' إلى ' + day(c.last) +
+        (c.empty_days ? ' · ' + c.empty_days + ' يوم بدون رسائل' : '') + (c.dup_messages ? ' · ' + c.dup_messages + ' رسالة مكررة' : '') + '</p>'; }).join('');
+    h += '<h2 style="margin-top:8px">المزاج العام</h2><div class="grid">' +
+      '<div class="stat"><small>فيها مدح أو رضا</small><b><span class="dot" style="background:var(--ok)"></span>' + n0(md.praise) + ' · ' + pc(md.praise, n) + '</b></div>' +
+      '<div class="stat"><small>فيها شكوى أو مشكلة</small><b><span class="dot" style="background:var(--warn)"></span>' + n0(md.complaint) + ' · ' + pc(md.complaint, n) + '</b></div></div>' +
+      '<p class="faint">التصنيف آلي من البوت، يعني تقريبي. المحادثة الوحدة ممكن يكون فيها مدح وشكوى مع بعض.</p>';
+    var th = (v.themes || []).slice(0, 10), mx = th.length ? th[0].conversations : 1;
+    h += '<h2 style="margin-top:8px">أكثر المواضيع</h2>' + (th.length ? th.map(function (t) {
+      return '<div class="item"><div class="row"><span class="dot" style="background:' + (LV[t.level] || 'var(--fg-faint)') + '"></span><b>' + esc(t.category) + '</b><span class="pill">' + (LT[t.level] || esc(t.level)) + '</span><span class="faint">' + n0(t.conversations) + ' محادثة · ' + pc(t.conversations, n) + '</span></div>' +
+        '<div class="bar"><i style="width:' + Math.max(3, Math.round(100 * t.conversations / mx)) + '%"></i></div></div>'; }).join('') : '<p class="soft">ما في شي.</p>');
+    var tm = (v.terms || []).slice(0, 10);
+    h += '<h2 style="margin-top:8px">أكثر شي يسألون عنه بالاسم</h2>' + (tm.length ? '<div class="row">' + tm.map(function (t) {
+      return '<span class="pill">' + esc(t.term) + ' · ' + n0(t.conversations) + '</span>'; }).join('') + '</div>' : '<p class="soft">ما في شي.</p>');
+    h += '<h2 style="margin-top:8px">أسئلة وتردد قبل الشراء</h2><div class="grid">' +
+      [['سألوا عن السعر أو العروض', ob.price_questions], ['قالوا غالي', ob.expensive], ['سألوا عن تجربة', ob.trial_questions], ['ملاحظات توصيل', ob.delivery], ['ملاحظات اشتراك ودفع', ob.subscription]].map(function (x) {
+        return '<div class="stat"><small>' + x[0] + '</small><b>' + n0(x[1]) + ' · ' + pc(x[1], n) + '</b></div>'; }).join('') + '</div>';
+    h += '<h2 style="margin-top:8px">فرص تسويق</h2><p class="faint">3 تجارب مقترحة من هذي الأرقام، مع طريقة القياس. اقتراحات بس، ما ينرسل شي لأي عميل.</p>';
+    if (IDEAS === 'loading') h += '<p class="soft">جاري التفكير…</p>';
+    else if (IDEAS && IDEAS.error) h += '<p class="soft">ما قدرت أجيب الاقتراحات: ' + esc(IDEAS.error) + '</p>';
+    else if (IDEAS) h += (IDEAS.ideas || []).map(function (i, k) {
+      return '<div class="idea"><b>' + (k + 1) + ') ' + esc(i.title) + '</b><span class="soft">' + esc(i.why) + '</span><pre>التجربة: ' + esc(i.try) + '\nالقياس: ' + esc(i.measure) + '</pre></div>'; }).join('') +
+      '<p class="faint">' + esc(IDEAS.note || '') + '</p>';
+    h += '<button class="btn" type="button" id="voc-ideas"' + (IDEAS === 'loading' ? ' disabled' : '') + '>💡 ' + (IDEAS && IDEAS !== 'loading' ? 'اقترح من جديد' : 'فرص تسويق') + '</button>';
+    return h;
+  }
   async function loadCust() { var j = await api({ action: 'notes_list', days: 30 }); CUST = j ? (j.customers || []) : []; if (tab === 'customers') renderTab(); }
   var NOTE = { phone: null, name: '', notes: [] };
   function drawNote() {
