@@ -45,8 +45,14 @@ function DoneSheet({ item, onClose, onSaved }) {
     setBusy('')
   }
 
+  // periodic maintenance can't be marked done without proof (the database refuses it too)
+  const needsProof = item.interval_months != null
+  const missingProof = needsProof && !paths.length
+
   const save = async (e) => {
-    e.preventDefault(); setBusy('save'); setErr('')
+    e.preventDefault()
+    if (missingProof) { setErr('ارفع صورة الفاتورة أو تقرير الشركة أول، ما ينفع تسجيل صيانة دورية بدون إثبات'); return }
+    setBusy('save'); setErr('')
     const { error } = await supabase.from('maintenance_logs').insert({ item_id: item.id, done_date: date, vendor: vendor || null, cost: cost === '' ? null : Number(cost), notes: notes || null, invoice_paths: paths })
     setBusy('')
     if (error) setErr(errMsg(error)); else { onSaved(); onClose() }
@@ -60,8 +66,10 @@ function DoneSheet({ item, onClose, onSaved }) {
           <input type="file" accept="image/*,application/pdf" multiple onChange={(e) => { onPick([...e.target.files]); e.target.value = '' }} />
           {busy === 'read' ? <><span className="spinner" /> جاري قراءة الفاتورة…</>
             : paths.length ? <span>{paths.length} ملف ✓ · <u>إضافة صفحة</u></span>
+            : needsProof ? <><Icon name="camera" /> <b>الفاتورة أو تقرير الشركة إجباري</b> · ارفعه أول، والنظام يعبّي الباقي</>
             : <><Icon name="camera" /> ارفع الفاتورة أو التقرير أول، والنظام يعبّي الباقي</>}
         </label>
+        {missingProof && busy !== 'read' && <div className="warn">ما ينفع تحفظ قبل ما ترفع صورة الفاتورة أو التقرير. إذا الشغل انعمل بدون فاتورة، اطلب من الشركة تقرير أو صوّر شهادة الخدمة.</div>}
         {info && <div className={info.ok ? 'notice' : 'warn'}>{info.t}</div>}
         <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
           <div className="field"><label htmlFor="dd">التاريخ</label><input id="dd" type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required /></div>
@@ -71,7 +79,7 @@ function DoneSheet({ item, onClose, onSaved }) {
         <div className="field"><label htmlFor="dn">وش انعمل / ملاحظات</label><input id="dn" className="input" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
         <div className="sub">{item.interval_months == null ? 'إصلاح مرة وحدة، ما له موعد جاي.' : `الموعد الجاي ينحسب بروحه: ${every(item.interval_months)} من هالتاريخ.`}</div>
         {err && <div className="error">{err}</div>}
-        <button className="btn primary block" disabled={!!busy}>{busy === 'save' ? <span className="spinner" /> : null} حفظ</button>
+        <button className="btn primary block" disabled={!!busy || missingProof}>{busy === 'save' ? <span className="spinner" /> : null} حفظ</button>
       </form>
     </div>
   )
