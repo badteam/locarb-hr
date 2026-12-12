@@ -69,7 +69,9 @@ export default function Reports() {
   const scoped = rows.filter((r) => !pick || r[groupKey] === pick)
   const cats = useMemo(() => sumBy(scoped, 'category'), [scoped])
   const itemRows = scoped.filter((r) => !pickCat || r.category === pickCat).sort((x, y) => Number(y.value) - Number(x.value))
-  const missing = rows.filter((r) => r.missing_cost).length
+  // count ITEMS, not rows: the same item sent to 3 branches is 3 rows but 1 item (Badr saw 28 here vs 24 in opening balance)
+  const missingRows = rows.filter((r) => r.missing_cost).length
+  const missing = new Set(rows.filter((r) => r.missing_cost).map((r) => r.item)).size
 
   const varShort = rows.filter((r) => Number(r.diff) < 0).reduce((s, r) => s + Number(r.value), 0)
   const varOver = rows.filter((r) => Number(r.diff) > 0).reduce((s, r) => s + Number(r.value), 0)
@@ -184,7 +186,7 @@ export default function Reports() {
             <div className="card stat"><div className="label">{tab === 'purchases' ? tr('الموردين') : tr('الأماكن')}</div><div className="value num">{groups.length}</div></div>
             <div className="card stat"><div className="label">{tr('الأصناف')}</div><div className="value num">{new Set(rows.map((r) => r.item)).size}</div></div>
           </div>
-          {missing > 0 && <div className="warn" style={{ marginBottom: 14 }}><Icon name="warn" /> {tr('{missing} صنف انرسل بدون سعر، فقيمته محسوبة صفر. حط سعره من صفحة المخزون أو أول فاتورة مورد تحدّثه.', { missing })}</div>}
+          {missing > 0 && <div className="warn" style={{ marginBottom: 14 }}><Icon name="warn" /> {tr('{missing} صنف انرسل بدون سعر ({rows} سطر في الفروع)، فقيمته محسوبة صفر. حط سعره من صفحة المخزون أو أول فاتورة مورد تحدّثه.', { missing, rows: missingRows })}</div>}
 
           <h2 style={{ fontSize: 17, marginBottom: 8 }}>{tab === 'purchases' ? tr('حسب المورد') : tr('حسب الفرع')} <span className="sub">({tr('اضغط عشان تشوف التفاصيل')})</span></h2>
           <Bars rows={groups} total={Math.max(...groups.map((g) => Math.abs(g.value)), 0)} onPick={setPick} picked={pick} />
