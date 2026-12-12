@@ -32,7 +32,11 @@ export default function Dashboard() {
       (can('manage_branch_docs') || can('branch_maintenance')) ? cnt(supabase.from('maintenance_status').select('id', { count: 'exact', head: true }).eq('active', true).in('status', ['overdue', 'due'])) : 0,
       (can('manage_branch_docs') || can('manage_documents')) ? cnt(supabase.from('gov_transactions').select('id', { count: 'exact', head: true }).not('status', 'in', '(done,cancelled)')) : 0,
       (can('manage_employees') || can('manage_branches')) ? cnt(supabase.from('branch_location_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending')) : 0,
-    ]).then(([leaves, corrections, missed, notices, ot, docReview, branchDocs, maint, tx, loc]) => setPend({ leaves, corrections, missed, notices, ot, docReview, branchDocs, maint, tx, loc }))
+      // items with no price: every movement on them is valued at zero until someone prices them
+      can('manage_inventory') ? cnt(supabase.from('inv_stock').select('id', { count: 'exact', head: true }).eq('active', true).or('last_price.is.null,last_price.eq.0').or('avg_cost.is.null,avg_cost.eq.0')) : 0,
+      // periodic maintenance nobody has recorded yet (no date = no reminder ever fires)
+      (can('manage_branch_docs') || can('branch_maintenance')) ? cnt(supabase.from('maintenance_status').select('id', { count: 'exact', head: true }).eq('active', true).eq('status', 'unknown')) : 0,
+    ]).then(([leaves, corrections, missed, notices, ot, docReview, branchDocs, maint, tx, loc, noPrice, maintUnknown]) => setPend({ leaves, corrections, missed, notices, ot, docReview, branchDocs, maint, tx, loc, noPrice, maintUnknown }))
   }, [can])
 
   const present = new Set(att.filter((a) => !a.check_out_at).map((a) => a.employee_id))
@@ -58,7 +62,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {(pend.leaves + pend.corrections + pend.missed + pend.notices + pend.ot + pend.docReview + pend.branchDocs + pend.maint + pend.tx + (pend.loc || 0)) > 0 && (
+      {(pend.leaves + pend.corrections + pend.missed + pend.notices + pend.ot + pend.docReview + pend.branchDocs + pend.maint + pend.tx + (pend.loc || 0) + (pend.noPrice || 0) + (pend.maintUnknown || 0)) > 0 && (
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', marginBottom: 20 }}>
           {pend.leaves > 0 && <Link to="/leaves" className="warn"><strong>{pend.leaves}</strong> طلب إجازة ينتظر موافقتك</Link>}
           {pend.corrections > 0 && <Link to="/corrections" className="warn"><strong>{pend.corrections}</strong> طلب نسيان بصمة</Link>}
@@ -68,6 +72,8 @@ export default function Dashboard() {
           {pend.docReview > 0 && <Link to="/documents?tab=review" className="warn"><strong>{pend.docReview}</strong> مستند موظف بانتظار المراجعة</Link>}
           {pend.branchDocs > 0 && <Link to="/branch-docs" className="warn"><strong>{pend.branchDocs}</strong> رخصة فرع تحتاج انتباه</Link>}
           {pend.maint > 0 && <Link to="/maintenance" className="warn"><strong>{pend.maint}</strong> صيانة متأخرة أو قريبة</Link>}
+          {pend.maintUnknown > 0 && <Link to="/maintenance" className="warn"><strong>{pend.maintUnknown}</strong> بند صيانة ما انعرف آخر مرة انعمل (سجّله بالفاتورة)</Link>}
+          {pend.noPrice > 0 && <Link to="/inventory/prices" className="warn"><strong>{pend.noPrice}</strong> صنف مخزون بدون سعر (ينحسب بصفر)</Link>}
           {pend.tx > 0 && <Link to="/transactions" className="warn" style={{ background: '#EEF1EC', color: 'var(--ink)' }}><strong>{pend.tx}</strong> معاملة حكومية مفتوحة</Link>}
           {pend.notices > 0 && <Link to="/notices" className="warn" style={{ background: 'var(--red-bg)', color: 'var(--red)' }}><strong>{pend.notices}</strong> رفض توقيع</Link>}
         </div>
