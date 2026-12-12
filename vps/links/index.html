@@ -177,6 +177,39 @@
   .primary.vac .ico { background: var(--orange); }
   .primary.vac .new { display: inline-block; margin-inline-start: 6px; background: var(--orange); color: #fff; font-size: .68rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
   @media (max-width: 380px) { .promo { grid-template-columns: minmax(0,1fr) 104px; } .promo h3 { font-size: 1.7rem; } .promo-man { width: 124px; } }
+  /* jobs: one quiet row in the page + a bottom sheet with the application form */
+  .ico.job { background: #FFF1E3; color: var(--orange-deep); }
+  .sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 92vh; border-radius: 26px 26px 0 0; background: var(--paper); color: var(--ink); overflow: auto; }
+  .sheet::backdrop { background: rgba(22,25,15,.55); }
+  @media (min-width: 560px) { .sheet { margin: auto; border-radius: 26px; } }
+  .sheet-in { padding: 18px 18px 22px; display: grid; gap: 14px; }
+  .sheet-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .sheet-h h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.6rem; line-height: 1.1; }
+  .sheet-h p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+  .x { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); flex: none; }
+  .jf { display: grid; gap: 12px; }
+  .jf label { display: grid; gap: 5px; font-weight: 600; font-size: .9rem; }
+  .jf label i { font-style: normal; font-weight: 400; color: var(--muted); font-size: .8rem; }
+  .jf input, .jf select, .jf textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid rgba(22,25,15,.18); border-radius: 14px; padding: 11px 12px; width: 100%; }
+  .jf textarea { min-height: 84px; resize: vertical; }
+  .jf input:focus, .jf select:focus, .jf textarea:focus { outline: 2px solid var(--orange); outline-offset: 1px; border-color: transparent; }
+  .jf .ltr { direction: ltr; text-align: start; }
+  html[lang="ar"] .jf .ltr { text-align: right; }
+  .drop { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: 1.5px dashed rgba(22,25,15,.28); background: var(--surface); cursor: pointer; font-weight: 600; }
+  .drop .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--leaf-soft); color: var(--leaf); flex: none; }
+  .drop small { display: block; color: var(--muted); font-weight: 400; font-size: .8rem; }
+  .drop.has { border-style: solid; border-color: var(--leaf); }
+  .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .trap { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+  .send { width: 100%; padding: 14px; border-radius: 16px; background: var(--orange); color: #fff; font-weight: 700; font-size: 1.05rem; }
+  .send:disabled { opacity: .6; cursor: wait; }
+  .jmsg { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: .9rem; background: #FDECEC; color: #9B1C1C; }
+  .jmsg[hidden] { display: none; }
+  .jfine { margin: 0; color: var(--muted); font-size: .78rem; }
+  .done { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 18px 6px 8px; }
+  .done .ok { width: 64px; height: 64px; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; }
+  .done h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.6rem; }
+  .done p { margin: 0; color: var(--muted); }
 </style>
 
 </head>
@@ -271,6 +304,15 @@
     </a>
   </section>
 
+  <section class="sec" id="jobs">
+    <div class="sec-h rise" style="--i:10"><h2><span data-l="ar">انضم لفريقنا</span><span data-l="en">Join our team</span></h2></div>
+    <button class="link rise" style="--i:10;width:100%;text-align:start" type="button" id="jobOpen">
+      <span class="ico job"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg></span>
+      <span class="t"><b><span data-l="ar">قدّم على وظيفة</span><span data-l="en">Apply for a job</span></b><small><span data-l="ar">أرسل سيرتك الذاتية، ونتواصل معك</span><span data-l="en">Send your CV and we'll get in touch</span></small></span>
+      <svg class="go flip" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+  </section>
+
   <section class="sec" id="branches">
     <div class="sec-h"><h2><span data-l="ar">فروعنا</span><span data-l="en">Our branches</span></h2></div>
     <div class="map-stage">
@@ -285,6 +327,50 @@
     <span>© <span id="yr">2026</span> <span data-l="ar">شركة لو كارب للوجبات الصحية</span><span data-l="en">LoCarb Healthy Meals Company</span></span>
   </footer>
 </main>
+
+<dialog class="sheet" id="jobSheet" aria-labelledby="jobTitle">
+  <div class="sheet-in">
+    <div class="sheet-h">
+      <div><h3 id="jobTitle"><span data-l="ar">قدّم على وظيفة</span><span data-l="en">Apply for a job</span></h3>
+        <p><span data-l="ar">عبّي البيانات وارفع سيرتك الذاتية، وفريق التوظيف يتواصل معك.</span><span data-l="en">Fill in your details and upload your CV. Our hiring team will contact you.</span></p></div>
+      <button class="x" type="button" id="jobClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <form class="jf" id="jobForm" novalidate>
+      <label><span><span data-l="ar">الاسم الكامل</span><span data-l="en">Full name</span></span>
+        <input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label><span><span data-l="ar">رقم الهاتف (واتساب)</span><span data-l="en">Phone (WhatsApp)</span></span>
+        <input name="phone" class="ltr" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="5xxxxxxx"></label>
+      <label><span><span data-l="ar">الإيميل</span><span data-l="en">Email</span> <i data-l="ar">(اختياري)</i><i data-l="en">(optional)</i></span>
+        <input name="email" class="ltr" type="email" inputmode="email" maxlength="120" autocomplete="email"></label>
+      <label><span><span data-l="ar">الوظيفة اللي تبيها</span><span data-l="en">Job you want</span></span>
+        <select name="role" id="jobRole" required></select></label>
+      <label id="jobOtherWrap" hidden><span><span data-l="ar">اكتب الوظيفة</span><span data-l="en">Which job?</span></span>
+        <input name="role_other" maxlength="60"></label>
+      <label><span><span data-l="ar">وين ساكن؟</span><span data-l="en">Where do you live?</span> <i data-l="ar">(اختياري)</i><i data-l="en">(optional)</i></span>
+        <input name="area" maxlength="80" autocomplete="address-level2"></label>
+      <div>
+        <label class="drop" id="jobDrop">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span>
+          <span class="t"><span id="jobFileName"><span data-l="ar">ارفع السيرة الذاتية</span><span data-l="en">Upload your CV</span></span>
+            <small><span data-l="ar">PDF أو Word أو صورة، لحد 5 ميغا</span><span data-l="en">PDF, Word or a photo, up to 5 MB</span></small></span>
+          <input type="file" name="cv" id="jobFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp">
+        </label>
+      </div>
+      <label><span><span data-l="ar">خبرتك باختصار</span><span data-l="en">Your experience, briefly</span> <i data-l="ar">(لو ما عندك سيرة ذاتية اكتبها هني)</i><i data-l="en">(no CV? write it here)</i></span>
+        <textarea name="message" maxlength="800"></textarea></label>
+      <div class="trap" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
+      <p class="jmsg" id="jobMsg" role="alert" hidden></p>
+      <button class="send" type="submit" id="jobSend"><span data-l="ar">أرسل الطلب</span><span data-l="en">Send application</span></button>
+      <p class="jfine"><span data-l="ar">بياناتك تستخدم للتوظيف في لو كارب فقط.</span><span data-l="en">Your details are used only for hiring at LoCarb.</span></p>
+    </form>
+    <div class="done" id="jobDone" hidden>
+      <span class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <h3><span data-l="ar">وصلنا طلبك، شكراً!</span><span data-l="en">Thank you, we got it!</span></h3>
+      <p><span data-l="ar">فريق التوظيف بيراجع طلبك، ولو مناسب نتواصل معك.</span><span data-l="en">Our hiring team will review it and contact you if it's a match.</span></p>
+      <button class="send" type="button" id="jobDoneClose" style="max-width:220px"><span data-l="ar">تمام</span><span data-l="en">OK</span></button>
+    </div>
+  </div>
+</dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -381,6 +467,81 @@
   var saved = 'ar';
   try { saved = localStorage.getItem('locarb-links-lang') || 'ar'; } catch (e) {}
   setLang(saved === 'en' ? 'en' : 'ar');
+})();
+</script>
+
+<script>
+// "قدّم على وظيفة": sends the form to the apply-job function; the application lands on the HR CVs page (المتقدمين من برّا).
+(function () {
+  var URL_ = 'https://kuvccaqlyyskuvwoykbs.supabase.co/functions/v1/apply-job';
+  var KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var MAX = 5 * 1024 * 1024;
+  var ROLES = [['شيف / طباخ', 'Chef / Cook'], ['مساعد مطبخ', 'Kitchen helper'], ['حلويات ومخبوزات', 'Pastry & bakery'], ['تغليف وتعبئة', 'Packing'],
+    ['سائق توصيل', 'Delivery driver'], ['كاشير وخدمة عملاء', 'Cashier / customer service'], ['كول سنتر', 'Call center'], ['إداري / مكتبي', 'Office / admin'], ['وظيفة ثانية', 'Other']];
+  var ERR = {
+    bad_name: ['اكتب اسمك الكامل.', 'Please write your full name.'],
+    bad_phone: ['اكتب رقم هاتف صحيح.', 'Please enter a valid phone number.'],
+    bad_email: ['الإيميل مو صحيح.', 'That email doesn\'t look right.'],
+    need_role: ['اختار الوظيفة.', 'Please choose a job.'],
+    need_cv: ['ارفع سيرتك الذاتية، أو اكتب خبرتك بسطرين على الأقل.', 'Upload your CV, or write a couple of lines about your experience.'],
+    too_big: ['الملف أكبر من 5 ميغا. صوّره صورة أو صغّره وجرب مرة ثانية.', 'The file is over 5 MB. Try a photo or a smaller file.'],
+    bad_file: ['نوع الملف مو مدعوم. ارفع PDF أو Word أو صورة.', 'File type not supported. Upload a PDF, Word file or a photo.'],
+    duplicate: ['وصلنا طلبك من قبل بنفس الرقم، وفريق التوظيف بيتواصل معك.', 'We already have an application with this number. Our team will contact you.'],
+    too_many: ['أرسلت طلبات كثيرة اليوم. جرب بكرة.', 'Too many applications today. Please try tomorrow.'],
+    busy: ['الطلبات كثيرة اليوم. جرب بكرة لو سمحت.', 'We are getting a lot of applications today. Please try tomorrow.'],
+    net: ['ما قدرنا نرسل الطلب. تأكد من النت وجرب مرة ثانية.', 'We could not send it. Check your connection and try again.']
+  };
+  var root = document.documentElement, sheet = document.getElementById('jobSheet'), form = document.getElementById('jobForm');
+  var role = document.getElementById('jobRole'), otherWrap = document.getElementById('jobOtherWrap'), file = document.getElementById('jobFile');
+  var drop = document.getElementById('jobDrop'), fname = document.getElementById('jobFileName'), msg = document.getElementById('jobMsg'), send = document.getElementById('jobSend');
+  var opened = 0;
+  function l() { return root.lang === 'en' ? 1 : 0; }
+  function fillRoles() {
+    var v = role.value;
+    role.innerHTML = '<option value="">' + (l() ? 'Choose…' : 'اختار…') + '</option>' + ROLES.map(function (r) { return '<option value="' + r[0] + '">' + r[l()] + '</option>'; }).join('');
+    role.value = v;
+  }
+  function say(code) { msg.textContent = (ERR[code] || ERR.net)[l()]; msg.hidden = false; }
+  function open() {
+    fillRoles(); opened = Date.now(); msg.hidden = true;
+    if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', '');
+  }
+  function close() { if (sheet.close) sheet.close(); else sheet.removeAttribute('open'); if (location.hash === '#jobs') history.replaceState(null, '', location.pathname + location.search); }
+  document.getElementById('jobOpen').addEventListener('click', open);
+  document.getElementById('jobClose').addEventListener('click', close);
+  document.getElementById('jobDoneClose').addEventListener('click', close);
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
+  document.getElementById('lang').addEventListener('click', fillRoles);
+  role.addEventListener('change', function () { otherWrap.hidden = role.value !== 'وظيفة ثانية'; });
+  file.addEventListener('change', function () {
+    var f = file.files[0]; msg.hidden = true;
+    if (f && f.size > MAX) { file.value = ''; say('too_big'); f = null; }
+    drop.classList.toggle('has', !!f);
+    fname.innerHTML = f ? '<bdi>' + f.name.replace(/[<>&"]/g, '') + '</bdi>' : '<span data-l="ar">ارفع السيرة الذاتية</span><span data-l="en">Upload your CV</span>';
+  });
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault(); msg.hidden = true;
+    var fd = new FormData(form), name = (fd.get('name') || '').trim(), phone = (fd.get('phone') || '').trim();
+    var f = file.files[0], text = (fd.get('message') || '').trim();
+    if (name.length < 2) return say('bad_name');
+    if (!/^\+?[\d\s-]{8,20}$/.test(phone)) return say('bad_phone');
+    var email = (fd.get('email') || '').trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say('bad_email');
+    if (!role.value) return say('need_role');
+    if (!f && text.length < 15) return say('need_cv');
+    if (role.value === 'وظيفة ثانية' && (fd.get('role_other') || '').trim()) fd.set('role', 'وظيفة ثانية: ' + fd.get('role_other').trim());
+    fd.delete('role_other');
+    if (!f) fd.delete('cv');
+    fd.set('t', String(Date.now() - opened));
+    send.disabled = true;
+    try {
+      var r = await fetch(URL_, { method: 'POST', headers: { apikey: KEY }, body: fd });
+      var d = await r.json().catch(function () { return {}; });
+      if (!d.ok) { say(d.code); return; }
+      form.hidden = true; document.getElementById('jobDone').hidden = false;
+    } catch (err) { say('net'); } finally { send.disabled = false; }
+  });
+  if (location.hash === '#jobs') setTimeout(open, 300);
 })();
 </script>
 

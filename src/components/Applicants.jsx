@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase, errMsg } from '../lib/supabase'
 import Icon from './Icon.jsx'
 
-// المتقدمين من برّا: people outside LoCarb who sent a CV, with who fits which job. HR only (RPC applicants_list).
+// المتقدمين من برّا: people outside LoCarb who sent a CV (by email, or the form on locarbkw.com/links), with who fits which job. HR only (RPC applicants_list).
 const VERDICT = { fit: ['ينفع', 'ok'], maybe: ['يمكن', 'gray'], no: ['ما ينفع', 'red'] }
 const STATUS = { new: 'جديد', contacted: 'تواصلنا', interview: 'مقابلة', hired: 'توظف', rejected: 'مرفوض' }
 
@@ -18,6 +18,13 @@ export default function Applicants() {
     setRows(data || [])
   }, [])
   useEffect(() => { load() }, [load])
+
+  // website applications keep the CV in the private bucket job-cvs; HR opens it with a 10-minute link
+  const openCv = async (r) => {
+    const { data, error } = await supabase.storage.from('job-cvs').createSignedUrl(r.cv_path, 600)
+    if (error || !data?.signedUrl) setMsg({ ok: false, t: 'ما قدرنا نفتح الملف' })
+    else window.open(data.signedUrl, '_blank')
+  }
 
   const setStatus = async (r, status) => {
     const { error } = await supabase.rpc('set_applicant_status', { p_id: r.id, p_status: status, p_notes: null })
@@ -56,22 +63,26 @@ export default function Applicants() {
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end' }}>
                   <span className={'pill ' + vc}>{vt}{r.score != null ? ` ${r.score}/10` : ''}</span>
                   <span className="pill blue">{STATUS[r.status] || r.status}</span>
+                  {r.source === 'website' && <span className="pill gray">من الموقع</span>}
                 </span>
               </button>
               {isOpen && (
                 <div className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 6, background: '#FAFBF8' }}>
+                  {r.ai_status === 'pending' && <div className="sub">جاري قراءة السيرة الذاتية…</div>}
                   {r.summary_ar && <div>{r.summary_ar}</div>}
+                  {r.message && <div><strong style={{ fontSize: 13 }}>كتب عن نفسه</strong><div className="sub" style={{ whiteSpace: 'pre-wrap' }}>{r.message}</div></div>}
                   {r.strengths?.length > 0 && <div><strong style={{ fontSize: 13 }}>نقاط القوة</strong>{r.strengths.map((x, i) => <div key={i} className="sub">✓ {x}</div>)}</div>}
                   {r.concerns?.length > 0 && <div><strong style={{ fontSize: 13 }}>انتبه</strong>{r.concerns.map((x, i) => <div key={i} className="sub">⚠ {x}</div>)}</div>}
                   <div className="sub ltr" style={{ textAlign: 'start' }}>{[r.phone, r.email, r.location].filter(Boolean).join(' · ')}</div>
                   <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
                     {r.phone && <a className="btn" href={'https://wa.me/' + (r.phone.replace(/\D/g, '').length === 8 ? '965' : '') + r.phone.replace(/\D/g, '')} target="_blank" rel="noreferrer">واتساب</a>}
+                    {r.cv_path && <button className="btn" onClick={() => openCv(r)}><Icon name="doc" size={16} /> السيرة الذاتية</button>}
                     {r.source_link?.startsWith('https://') && <a className="btn" href={r.source_link} target="_blank" rel="noreferrer"><Icon name="doc" size={16} /> الإيميل والملف</a>}
                     <select className="input" style={{ width: 'auto' }} value={r.status} onChange={(e) => setStatus(r, e.target.value)}>
                       {Object.entries(STATUS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
                     </select>
                   </div>
-                  <div className="sub">الملف في إيميل لوكارب (locarbkw@gmail.com). لازم تكون داخل عليه عشان يفتح.</div>
+                  {r.source !== 'website' && <div className="sub">الملف في إيميل لوكارب (locarbkw@gmail.com). لازم تكون داخل عليه عشان يفتح.</div>}
                 </div>)}
             </div>)
         })}
