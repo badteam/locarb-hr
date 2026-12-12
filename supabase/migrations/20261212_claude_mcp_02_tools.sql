@@ -7,7 +7,7 @@
 
 -- date window helper: to = today (Kuwait) unless given, from = to − 30 days; at most 366 days
 create or replace function private.mcp_dates(p_from date, p_to date, out d_from date, out d_to date)
- language plpgsql immutable
+ language plpgsql stable
 as $$
 begin
   d_to := coalesce(p_to, (now() at time zone 'Asia/Kuwait')::date);
@@ -85,7 +85,7 @@ begin
     'dishes', (select coalesce(json_agg(row_to_json(x)), '[]'::json) from (
       select f.product_name as dish, sum(f.qty) as qty, case when fin then round(sum(f.net_sales)::numeric, 3) end as net_sales
         from foodics_product_sales f
-       where f.period_from >= d.d_from and f.period_to <= d.d_to and (b is null or f.branch_id = b)
+       where f.period_to >= d.d_from and f.period_from <= d.d_to and (b is null or f.branch_id = b)   -- weekly Foodics periods that overlap the window
        group by f.product_name order by sum(f.qty) desc nulls last limit 50) x));
 end $$;
 
