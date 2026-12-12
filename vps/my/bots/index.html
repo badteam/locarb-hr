@@ -82,7 +82,7 @@
   <section class="gate" id="s-login" hidden>
     <form class="card" id="f-login" novalidate>
       <h1>البوتات</h1>
-      <p class="soft">للملاك بس. ادخل برقم تليفونك وكلمة السر بتوع البوابة.</p>
+      <p class="soft">للملاك بس. ادخل برقم تليفونك وكلمة السر مال البوابة.</p>
       <input id="phone" class="input ltr" inputmode="tel" autocomplete="username" placeholder="رقم التليفون" aria-label="رقم التليفون">
       <input id="pw" class="input ltr" type="password" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر">
       <p class="err" id="login-err" hidden></p>
@@ -94,7 +94,7 @@
     <form class="card" id="f-mfa" novalidate>
       <h1>خطوة الأمان</h1>
       <div id="mfa-enroll" hidden>
-        <p class="soft">أول مرة بس: افتح تطبيق <b>Google Authenticator</b> على موبايلك، اضغط +، وصوّر الكود ده.</p>
+        <p class="soft">أول مرة بس: افتح تطبيق <b>Google Authenticator</b> على موبايلك، اضغط +، وصوّر هذا الكود.</p>
         <div class="qr" id="mfa-qr"></div>
         <p class="faint ltr" id="mfa-secret" style="text-align:center;word-break:break-all"></p>
       </div>
@@ -107,7 +107,7 @@
   </section>
 
   <section class="gate" id="s-denied" hidden>
-    <div class="card"><h1>للملاك بس</h1><p class="soft" id="denied-text">الصفحة دي للملاك بس.</p><button class="btn" id="denied-out" type="button">خروج</button></div>
+    <div class="card"><h1>للملاك بس</h1><p class="soft" id="denied-text">هذي الصفحة للملاك بس.</p><button class="btn" id="denied-out" type="button">خروج</button></div>
   </section>
 
   <div id="s-app" hidden style="display:grid;gap:16px">
@@ -123,7 +123,7 @@
       <div class="sw"><div><b>كل البوتات</b><small>المفتاح الرئيسي</small></div><button class="tog" role="switch" data-what="all" aria-label="كل البوتات"></button></div>
       <div class="sw"><div><b>واتساب</b><small id="wa-sub"></small></div><div class="row"><span class="seg" data-mode="wa_mode"><button data-v="test">تجربة</button><button data-v="all">للكل</button></span><button class="tog" role="switch" data-what="wa" aria-label="واتساب"></button></div></div>
       <div class="sw"><div><b>إنستجرام</b><small id="ig-sub"></small></div><div class="row"><span class="seg" data-mode="ig_mode"><button data-v="test">تجربة</button><button data-v="all">للكل</button></span><button class="tog" role="switch" data-what="ig" aria-label="إنستجرام"></button></div></div>
-      <p class="faint">من الشات كمان (من رقمك أو حساب الإنستجرام بتاعك): <b>وقف البوت</b> · <b>شغل البوت</b> · <b>وقف الانستجرام</b> · <b>شغل الواتساب</b> · <b>حالة البوت</b></p>
+      <p class="faint">من الشات بعد (من رقمك أو حساب الإنستجرام مالك): <b>وقف البوت</b> · <b>شغل البوت</b> · <b>وقف الانستجرام</b> · <b>شغل الواتساب</b> · <b>حالة البوت</b></p>
     </div>
 
     <div class="grid" id="health"></div>
@@ -166,7 +166,7 @@
     if (!s) return show('s-login');
     var me = await sb.rpc('my_portal');
     if (me.error || !me.data) { await sb.auth.signOut(); return show('s-login'); }
-    if (!me.data.is_owner) { $('denied-text').textContent = 'الصفحة دي للملاك بس.'; return show('s-denied'); }
+    if (!me.data.is_owner) { $('denied-text').textContent = 'هذي الصفحة للملاك بس.'; return show('s-denied'); }
     $('who').textContent = me.data.full_name || '';
     var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
     if (aal.data && aal.data.currentLevel !== 'aal2') return startMfa();
@@ -209,7 +209,7 @@
     var j = await r.json().catch(function () { return { error: 'server' }; });
     if (j.error === 'mfa') { startMfa(); return null; }
     if (j.error === 'owners_only' || j.error === 'login') { show('s-denied'); return null; }
-    if (j.error) { toast('ما نفعش: ' + j.error, true); return null; }
+    if (j.error) { toast('ما صار: ' + j.error, true); return null; }
     return j;
   }
   async function load() { var j = await api({ action: 'status' }); if (j) { S = j; render(); show('s-app'); } }
@@ -218,8 +218,8 @@
     var w = S.switches;
     document.querySelectorAll('.tog').forEach(function (t) { t.setAttribute('aria-checked', String(!!w[t.dataset.what])); });
     document.querySelectorAll('.seg').forEach(function (g) { var cur = w[g.dataset.mode]; g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === cur)); }); });
-    $('wa-sub').textContent = (w.all && w.wa ? 'شغال' : 'واقف') + ' · ' + (w.wa_mode === 'all' ? 'بيرد على كل العملاء' : 'بيرد على أرقام التجربة بس');
-    $('ig-sub').textContent = (w.all && w.ig ? 'شغال' : 'واقف') + ' · ' + (w.ig_mode === 'all' ? 'بيرد على الكل' : 'بيرد على حسابات التجربة بس');
+    $('wa-sub').textContent = (w.all && w.wa ? 'شغال' : 'واقف') + ' · ' + (w.wa_mode === 'all' ? 'يرد على كل العملاء' : 'يرد على أرقام التجربة بس');
+    $('ig-sub').textContent = (w.all && w.ig ? 'شغال' : 'واقف') + ' · ' + (w.ig_mode === 'all' ? 'يرد على الكل' : 'يرد على حسابات التجربة بس');
     var h = S.health, stale = function (iso, hrs) { return !iso || Date.now() - Date.parse(iso) > hrs * 3600e3; };
     $('health').innerHTML =
       '<div class="stat"><small>آخر رسالة واتساب</small><b><span class="dot" style="background:' + (stale(h.wa_last_in, 6) ? 'var(--bad)' : 'var(--ok)') + '"></span>' + when(h.wa_last_in) + '</b></div>' +
@@ -232,8 +232,8 @@
     document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
     var p = $('panel'), html = '';
     if (tab === 'alerts') {
-      html = '<p class="faint">كل اللي البوت بعته لكم: طلبات اشتراك، شكاوي، عملاء مستنيين موظف.</p>' + (S.alerts.length ? S.alerts.map(function (a) {
-        return '<div class="item"><span class="faint">' + stamp(a.at) + '</span><pre>' + esc(a.body) + '</pre></div>'; }).join('') : '<p class="soft">مفيش لسه.</p>');
+      html = '<p class="faint">كل اللي أرسله البوت لكم: طلبات اشتراك، شكاوي، عملاء ينتظرون موظف.</p>' + (S.alerts.length ? S.alerts.map(function (a) {
+        return '<div class="item"><span class="faint">' + stamp(a.at) + '</span><pre>' + esc(a.body) + '</pre></div>'; }).join('') : '<p class="soft">ما في شي للحين.</p>');
     } else if (tab === 'customers') {
       if (!CUST) { html = '<p class="soft">جاري التحميل…</p>'; loadCust(); }
       else {
@@ -244,7 +244,7 @@
             var label = c.name && c.name !== c.phone ? c.name : (String(c.phone).indexOf('ig_') === 0 ? 'إنستجرام' : 'واتساب');
             return '<button class="cust" type="button" data-ph="' + esc(c.phone) + '" data-nm="' + esc(label) + '"><span class="nic' + (c.notes ? ' has' : '') + '" aria-hidden="true">' + (c.notes || '') + '</span>' +
               '<span class="who"><b>' + esc(label) + '</b><span class="faint ltr" style="display:block;text-align:start">' + esc(c.phone) + '</span></span>' +
-              '<span class="faint">' + (c.notes ? c.notes + ' ملاحظة' : 'جديد') + '<br>' + when(c.last_at || c.last_note) + '</span></button>'; }).join('') : '<p class="soft">مفيش.</p>');
+              '<span class="faint">' + (c.notes ? c.notes + ' ملاحظة' : 'جديد') + '<br>' + when(c.last_at || c.last_note) + '</span></button>'; }).join('') : '<p class="soft">ما في شي.</p>');
       }
     } else if (tab === 'findings') {
       var col = { red: 'var(--bad)', orange: 'var(--warn)', green: 'var(--ok)' };
@@ -252,36 +252,36 @@
         return '<div class="item"><div class="row"><span class="dot" style="background:' + (col[f.level] || 'var(--fg-faint)') + '"></span><b>' + esc(f.summary) + '</b>' + (f.is_test ? '<span class="pill">تجربة</span>' : '') + '</div>' +
           '<span class="faint">' + esc(f.category || '') + ' · ' + esc(f.contact_name || f.phone || '') + ' · ' + stamp(f.at) + '</span>' +
           (f.phone ? '<div class="row"><button class="ghost" type="button" data-ph="' + esc(f.phone) + '" data-nm="' + esc(f.contact_name || f.phone) + '">📝 ملف العميل</button></div>' : '') +
-          (f.quote ? '<pre>"' + esc(f.quote) + '"</pre>' : '') + (f.suggestion ? '<pre>المقترح: ' + esc(f.suggestion) + '</pre>' : '') + '</div>'; }).join('') : '<p class="soft">مفيش لسه.</p>';
+          (f.quote ? '<pre>"' + esc(f.quote) + '"</pre>' : '') + (f.suggestion ? '<pre>المقترح: ' + esc(f.suggestion) + '</pre>' : '') + '</div>'; }).join('') : '<p class="soft">ما في شي للحين.</p>';
     } else if (tab === 'lessons') {
       var on = S.lessons.filter(function (l) { return l.status === 'active'; }), wait = S.lessons.filter(function (l) { return l.status === 'pending'; });
-      html = '<p class="faint">الدرس يشتغل في الواتساب والإنستجرام مع بعض. تقدر تكتب كمان في الشات: <b>تعلّم: …</b></p>' +
+      html = '<p class="faint">الدرس يشتغل في الواتساب والإنستجرام مع بعض. تقدر تكتب بعد في الشات: <b>تعلّم: …</b></p>' +
         '<form class="row" id="f-lesson"><input class="input" id="lesson-new" placeholder="درس جديد للبوت…" style="flex:1;min-width:200px"><button class="btn" type="submit">أضف</button></form>' +
-        '<h2 style="margin-top:8px">مستنية موافقتك (' + wait.length + ')</h2>' + (wait.map(function (l) {
+        '<h2 style="margin-top:8px">تنتظر موافقتك (' + wait.length + ')</h2>' + (wait.map(function (l) {
           return '<div class="item"><b>#' + l.id + ' ' + esc(l.body) + '</b>' + (l.evidence ? '<span class="faint">' + esc(l.evidence) + '</span>' : '') +
-            '<div class="row"><button class="ghost" data-l="approve" data-id="' + l.id + '">✅ اعتمد</button><button class="ghost" data-l="off" data-id="' + l.id + '">✖ ارفض</button></div></div>'; }).join('') || '<p class="soft">مفيش.</p>') +
+            '<div class="row"><button class="ghost" data-l="approve" data-id="' + l.id + '">✅ اعتمد</button><button class="ghost" data-l="off" data-id="' + l.id + '">✖ ارفض</button></div></div>'; }).join('') || '<p class="soft">ما في شي.</p>') +
         '<h2 style="margin-top:8px">شغالة (' + on.length + ')</h2>' + (on.map(function (l) {
-          return '<div class="item"><b>#' + l.id + ' ' + esc(l.body) + '</b><div class="row"><button class="ghost" data-l="off" data-id="' + l.id + '">وقف الدرس</button></div></div>'; }).join('') || '<p class="soft">مفيش.</p>');
+          return '<div class="item"><b>#' + l.id + ' ' + esc(l.body) + '</b><div class="row"><button class="ghost" data-l="off" data-id="' + l.id + '">وقف الدرس</button></div></div>'; }).join('') || '<p class="soft">ما في شي.</p>');
     } else if (tab === 'teach') {
       html = '<h2>شلون نعلّم البوت</h2>' +
-        '<p class="soft">البوت واحد: اللي تعلّمه له من الواتساب أو الإنستجرام يشتغل في الاتنين على طول.</p>' +
-        '<div class="item"><b>1) من الشات</b><pre>من رقمك أو حساب الإنستجرام بتاعك (لازم تكون مسجّل مالك) اكتب:\n/تعلم المعلومة\nمثال: /تعلم لو أحد سأل عن التوصيل يوم الجمعة قول له …\n\n/دروسي ← كل الدروس الشغالة والمقترحة\n/اعتمد 5 ← تشغّل درس مقترح\n/انسى 5 ← توقف درس</pre></div>' +
-        '<div class="item"><b>2) من الصفحة دي</b><pre>تبويب "الدروس": اكتب الدرس واضغط أضف، أو اعتمد/ارفض المقترح.</pre></div>' +
+        '<p class="soft">البوت واحد: اللي تعلّمه له من الواتساب أو الإنستجرام يشتغل في الثنين على طول.</p>' +
+        '<div class="item"><b>1) من الشات</b><pre>من رقمك أو حساب الإنستجرام مالك (لازم تكون مسجّل مالك) اكتب:\n/تعلم المعلومة\nمثال: /تعلم لو أحد سأل عن التوصيل يوم الجمعة قول له …\n\n/دروسي ← كل الدروس الشغالة والمقترحة\n/اعتمد 5 ← تشغّل درس مقترح\n/انسى 5 ← توقف درس</pre></div>' +
+        '<div class="item"><b>2) من هذي الصفحة</b><pre>تبويب "الدروس": اكتب الدرس واضغط أضف، أو اعتمد/ارفض المقترح.</pre></div>' +
         '<div class="item"><b>3) إيقاف وتشغيل</b><pre>وقف البوت · شغل البوت · وقف الانستجرام · شغل الواتساب · حالة البوت\nتشتغل من الشات حتى لو البوت واقف.</pre></div>' +
-        '<div class="item"><b>4) حد جديد يجرّب</b><pre>نعمل له كلمة دخول (مرة وحدة). يبعتها لحساب لوكارب على الإنستجرام، والبوت يرحب فيه ويعلّمه الأوامر. اطلبها من Claude.</pre></div>' +
+        '<div class="item"><b>4) أحد جديد يجرّب</b><pre>نسوي له كلمة دخول (مرة وحدة). يرسلها لحساب لوكارب على الإنستجرام، والبوت يرحب فيه ويعلّمه الأوامر. اطلبها من Claude.</pre></div>' +
         '<div class="item"><b>⚠️ ممنوع تعلّم البوت أسرار</b><pre>أي درس ممكن البوت يقوله للعملاء. لا تكتب له تكاليف، أرباح، أرقام خاصة، كلمات سر، أو معلومات عن الموظفين.\nأي شي سري بلغوا فيه بعض مباشرة (بدر وعبدالله)، مو البوت.</pre></div>' +
         '<div class="item"><b>نصيحة</b><pre>اكتب الدرس كأمر واضح وقصير: "لو العميل سأل عن … قول …". درس واحد لكل معلومة أسهل في الإلغاء.</pre></div>';
     } else if (tab === 'keys') {
-      html = '<p class="faint">قيم المفاتيح نفسها ما بتظهرش هنا أبدًا. بس مكانها وهل هي محطوطة.</p>' + S.keys.map(function (k) {
+      html = '<p class="faint">قيم المفاتيح نفسها ما تطلع هنا أبدًا. بس مكانها وهل هي محطوطة.</p>' + S.keys.map(function (k) {
           return '<div class="item"><div class="row"><span class="dot" style="background:' + (k.set ? 'var(--ok)' : 'var(--bad)') + '"></span><b>' + esc(k.name) + '</b></div><span class="faint">' + esc(k.where) + '</span><a href="' + esc(k.link) + '" target="_blank" rel="noopener">افتح المكان ↗</a></div>'; }).join('') +
         S.bots.map(function (b) { return '<h2 style="margin-top:8px">' + esc(b.name) + '</h2><p class="faint">العقل: ' + esc(b.brain) + '</p>' + b.links.map(function (l) {
           return '<div class="item"><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + ' ↗</a></div>'; }).join(''); }).join('');
     } else if (tab === 'log') {
-      html = '<p class="faint">مين شغّل أو وقف إيه، ومنين.</p>' + (S.log.map(function (l) { return '<div class="item"><b>' + esc(l.action) + '</b><span class="faint">' + esc(l.actor) + ' · ' + stamp(l.at) + '</span></div>'; }).join('') || '<p class="soft">مفيش لسه.</p>');
+      html = '<p class="faint">منو شغّل أو وقّف شنو، ومن وين.</p>' + (S.log.map(function (l) { return '<div class="item"><b>' + esc(l.action) + '</b><span class="faint">' + esc(l.actor) + ' · ' + stamp(l.at) + '</span></div>'; }).join('') || '<p class="soft">ما في شي للحين.</p>');
     }
     p.innerHTML = html;
     var fl = $('f-lesson');
-    if (fl) fl.addEventListener('submit', async function (e) { e.preventDefault(); var t = $('lesson-new').value.trim(); if (!t) return; var j = await api({ action: 'lesson', op: 'add', body: t }); if (j) { S = j; toast('اتضاف'); render(); } });
+    if (fl) fl.addEventListener('submit', async function (e) { e.preventDefault(); var t = $('lesson-new').value.trim(); if (!t) return; var j = await api({ action: 'lesson', op: 'add', body: t }); if (j) { S = j; toast('انضاف'); render(); } });
     var cq = $('cust-q');
     if (cq) cq.addEventListener('input', function () { CQ = cq.value; var pos = cq.selectionStart; renderTab(); var n = $('cust-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} });
     p.querySelectorAll('[data-ph]').forEach(function (b) { b.addEventListener('click', function () { openNote(b.dataset.ph, b.dataset.nm); }); });
@@ -302,7 +302,7 @@
     $('note-f').addEventListener('submit', async function (e) {
       e.preventDefault(); var t = $('note-t').value.trim(); if (t.length < 2) return;
       $('note-b').disabled = true; var j = await api({ action: 'notes_add', phone: NOTE.phone, body: t }); $('note-b').disabled = false;
-      if (j) { NOTE.notes = j.notes || []; drawNote(); toast('اتحفظت'); if (CUST) CUST.forEach(function (c) { if (c.phone === NOTE.phone) c.notes = NOTE.notes.length; }); if (CUST && !CUST.some(function (c) { return c.phone === NOTE.phone; })) CUST = null; }
+      if (j) { NOTE.notes = j.notes || []; drawNote(); toast('انحفظت'); if (CUST) CUST.forEach(function (c) { if (c.phone === NOTE.phone) c.notes = NOTE.notes.length; }); if (CUST && !CUST.some(function (c) { return c.phone === NOTE.phone; })) CUST = null; }
     });
   }
   async function openNote(phone, name) {
@@ -320,8 +320,8 @@
     if (j) { S = j; render(); toast(on ? 'اشتغل ✅' : 'وقف ⛔'); } }); });
   document.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', async function () {
     var mode = b.dataset.v;
-    if (mode === 'all' && !confirm('كده البوت هيرد على كل العملاء الحقيقيين. متأكد؟')) return;
-    var j = await api({ action: 'switch', what: b.parentNode.dataset.mode, mode: mode }); if (j) { S = j; render(); toast('اتغيّر'); } }); });
+    if (mode === 'all' && !confirm('كذا البوت بيرد على كل العملاء الحقيقيين. متأكد؟')) return;
+    var j = await api({ action: 'switch', what: b.parentNode.dataset.mode, mode: mode }); if (j) { S = j; render(); toast('تغيّر'); } }); });
   $('panic').addEventListener('click', async function () {
     if (!confirm('إيقاف كل البوتات على كل القنوات حالًا؟')) return;
     var j = await api({ action: 'panic' }); if (j) { S = j; render(); toast('كل البوتات وقفت ⛔'); } });
