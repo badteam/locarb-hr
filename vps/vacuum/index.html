@@ -173,6 +173,13 @@
   .go { background: var(--ink); color: var(--paper); font-weight: 700; padding: 13px; border-radius: 16px; width: 100%; }
   .go:disabled { opacity: .4; cursor: not-allowed; }
   .go.or { background: var(--orange); color: #fff; }
+  /* 13/12: the checkout button stays in view at the bottom of the order panel */
+  .cart #next, .cart #send { position: sticky; bottom: 0; z-index: 3; box-shadow: 0 -12px 16px -4px var(--surface); }
+  @media (min-width: 901px) {
+    /* 13/12: on a computer the order panel scrolls by itself, so the order details and delivery time are reachable without scrolling the whole menu */
+    .cart { max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .lines { max-height: none; overflow: visible; }
+  }
 
   form.co { display: grid; gap: 10px; }
   .f { display: grid; gap: 4px; }
@@ -709,21 +716,34 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
     $('back').onclick = function () { readForm(); S.step = 'cart'; renderCart(); };
     $('co').addEventListener('input', readForm);
     $('co').addEventListener('change', function (ev) {
-      if (ev.target.name === 'when' || ev.target.name === 'ful') { readForm(); renderCart(); }
+      if (ev.target.name === 'when' || ev.target.name === 'ful') { readForm(); keepScroll(renderCart); }
       if (ev.target.id === 'f-gov') { readForm(); S.form.area = ''; renderCart(); var a = $('f-area'); if (a && !a.disabled) a.focus(); }
     });
     if ($('locBtn')) $('locBtn').onclick = shareLocation;
     if ($('locClear')) $('locClear').onclick = function () { readForm(); S.form.lat = S.form.lng = null; saveForm(); renderCart(); };
     $('co').addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-day],button[data-slot]'); if (!b) return;
-      readForm(); if (b.dataset.day) S.form.when_day = b.dataset.day; else S.form.when_slot = Number(b.dataset.slot); renderCart();
+      readForm(); if (b.dataset.day) S.form.when_day = b.dataset.day; else S.form.when_slot = Number(b.dataset.slot); keepScroll(renderCart);
     });
-    $('co').addEventListener('change', function (ev) { if (ev.target.id !== 'w-date' || !ev.target.value) return; readForm(); S.form.when_day = ev.target.value; S.form.when_slot = null; renderCart(); });
+    // 13/12: a date that can't be delivered (Friday, a full day, too far ahead) now says why instead of silently jumping back
+    $('co').addEventListener('change', function (ev) {
+      if (ev.target.id !== 'w-date' || !ev.target.value) return;
+      var k = ev.target.value, i = dayIndex(k), m = $('w-date-msg'), say = function (a, e) { if (m) m.textContent = T(a, e); };
+      if (!/^20\d\d-\d\d-\d\d$/.test(k)) return; // still typing the year
+      if (i < 0) return say('اختار تاريخ من اليوم وطالع.', 'Pick today or a later date.');
+      if (i > DLV.max_days) return say('تقدر تحجز لين ' + DLV.max_days + ' يوم قدّام بس.', 'You can book up to ' + DLV.max_days + ' days ahead.');
+      var x = dayInfo(i);
+      if (!x.slots.length) return say((DLV.off_days || []).indexOf(x.d.getUTCDay()) >= 0 ? 'هاليوم ما فيه توصيل (الجمعة)، اختار يوم ثاني.' : 'هاليوم ما بقى فيه مواعيد، اختار يوم ثاني.',
+                                      (DLV.off_days || []).indexOf(x.d.getUTCDay()) >= 0 ? 'No delivery on that day (Friday). Pick another day.' : 'No times left on that day. Pick another day.');
+      readForm(); S.form.when_day = k; S.form.when_slot = null; keepScroll(renderCart);
+    });
     $('co').addEventListener('submit', submit);
     if ($('signOut')) $('signOut').onclick = signOut;
     if ($('goOrders')) $('goOrders').onclick = function () { readForm(); S.step = 'orders'; renderCart(); loadOrders().then(renderCart); };
     if ($('goLogin')) $('goLogin').onclick = function () { readForm(); S.step = 'login'; renderCart(); };
   }
+  // 13/12: re-drawing the order panel keeps it where the customer was, so picking a day or time doesn't throw them back to the top
+  function keepScroll(fn) { var c = $('cart'), st = c ? c.scrollTop : 0, y = window.pageYOffset; fn(); if (c) c.scrollTop = st; if (window.pageYOffset !== y) window.scrollTo(window.pageXOffset, y); }
   var MINO = 0; // minimum order (KD, before discounts), from the vacuum settings
   var DLV = { asap_on: true, asap_hours: 24, sched_on: true, windows: [[10, 12], [12, 14], [14, 16], [16, 18], [18, 20], [20, 22]], lead_hours: 3, max_days: 14, off_days: [5] };
   var SLOTS = DLV.windows.map(function (w) { return w[0]; });
@@ -761,6 +781,7 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
         '<label' + (DLV.sched_on ? '' : ' hidden') + '><input type="radio" name="when" id="w-sched" value="scheduled"' + (sched ? ' checked' : '') + '>' + T('موعد محدد', 'Pick a time') + '<small>' + T('اختار اليوم والساعة', 'Choose day and time') + '</small></label></div>' +
       (sched && cur ? '<div class="days">' + ds.map(function (x) { return '<button type="button" data-day="' + x.key + '" aria-pressed="' + (x.key === cur.key) + '">' + dayName(x) + '</button>'; }).join('') +
         '<label class="otherday">' + T('تاريخ ثاني', 'Other date') + ' <input type="date" id="w-date" min="' + dayInfo(0).key + '" max="' + dayInfo(DLV.max_days).key + '" value="' + (cur.custom ? cur.key : '') + '"></label></div>' +
+        '<small id="w-date-msg" role="status" style="display:block;margin:4px 0;color:#B3261E;font-weight:700"></small>' +
         ((DLV.off_days || []).indexOf(5) >= 0 ? '<small style="display:block;margin:4px 0;opacity:.75">' + T('الجمعة ما في توصيل', 'No delivery on Friday') + '</small>' : '') + '<div class="slots">' + cur.slots.map(function (h) { return '<button type="button" class="num" data-slot="' + h + '" aria-pressed="' + (Number(v.when_slot) === h) + '">' + slotName(h) + '</button>'; }).join('') + '</div>' : '') +
     '</div>';
   }
