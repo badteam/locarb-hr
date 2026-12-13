@@ -74,7 +74,7 @@
       '</div>' +
       (Object.keys(by).length > 1 ? '<p class="quiet">' + Object.keys(by).map(function (k) { return TYP[k] + ': <b class="num">' + by[k][0] + '</b> فاتورة · <b class="num">' + kd(by[k][1]) + '</b> د.ك'; }).join(' &nbsp;|&nbsp; ') + '</p>' : '') +
       (list.length ? '<div class="tblwrap"><table class="ivt"><thead><tr><th>الفاتورة</th><th>الوقت</th><th>العميل</th><th>النوع</th><th>طريقة الدفع</th><th>حالة الدفع</th><th>الطلب</th><th class="n">المبلغ</th></tr></thead><tbody>' +
-        list.slice(F.pg * PER, F.pg * PER + PER).map(function (r) {
+        list.slice(0, Math.min(list.length, PER + F.pg * 10)).map(function (r) {
           var s = STN[r.st] || ['wait', r.st];
           return '<tr data-id="' + r.id + '" tabindex="0"><td class="num"><b>' + esc(r.no) + '</b></td><td class="num">' + when(r.at) + '</td><td>' + esc(r.nm) + '<br><small class="quiet num" dir="ltr">' + esc(r.phone) + '</small></td>' +
             '<td>' + (TYP[r.typ] || r.typ) + '</td><td>' + esc(METH[r.meth] || r.meth) + '</td><td><span class="pb ' + s[0] + '">' + s[1] + '</span></td><td>' + (STATUS[r.status] || esc(r.status)) + '</td>' +
@@ -84,17 +84,13 @@
         : '<p class="empty">ما في فواتير بهالفلتر.</p>') +
       '<p class="quiet">اضغط على أي فاتورة تشوف تفاصيلها. "أونلاين" = اندفعت أونلاين (حتى لو العميل اختار كاش/كي نت وبعدين دفع بالرابط).</p>';
   }
-  // pages of 20 with page numbers (same look as the page's other lists)
+  // first 20, then "show 10 more" (Badr, 13 Dec)
   function pager(total) {
-    var n = Math.ceil(total / PER); if (n < 2) return '';
-    if (F.pg > n - 1) F.pg = n - 1;
-    var p = F.pg, nums = [], i;
-    for (i = 0; i < n; i++) if (i === 0 || i === n - 1 || Math.abs(i - p) <= 1) nums.push(i); else if (nums[nums.length - 1] !== -1) nums.push(-1);
-    return '<nav class="pager" aria-label="صفحات الفواتير">' +
-      '<button type="button" data-ivpg="' + (p - 1) + '"' + (p === 0 ? ' disabled' : '') + ' aria-label="السابقة">›</button>' +
-      nums.map(function (x) { return x === -1 ? '<span class="quiet">…</span>' : '<button type="button" class="num" data-ivpg="' + x + '"' + (x === p ? ' aria-current="page"' : '') + '>' + (x + 1) + '</button>'; }).join('') +
-      '<button type="button" data-ivpg="' + (p + 1) + '"' + (p === n - 1 ? ' disabled' : '') + ' aria-label="التالية">‹</button>' +
-      '<span class="quiet num">' + (p * PER + 1) + '–' + Math.min(total, p * PER + PER) + ' من ' + total + '</span></nav>';
+    if (total <= PER) return '';
+    var shown = Math.min(total, PER + F.pg * 10), left = total - shown;
+    return '<nav class="pager" aria-label="المزيد"><span class="quiet num">' + shown + ' من ' + total + '</span>' +
+      (left > 0 ? '<button type="button" class="more" data-ivpg="' + (F.pg + 1) + '">عرض ' + Math.min(10, left) + ' كمان</button>' : '') +
+      (shown > PER ? '<button type="button" class="more" data-ivpg="0">رجّع لأول ' + PER + '</button>' : '') + '</nav>';
   }
   function paint() { var b = document.getElementById('ivbox'); if (b) b.innerHTML = html(); }
   function place() {
@@ -168,7 +164,7 @@
     if (!e.target.closest('#ivbox')) return;
     var b = e.target.closest('button[data-f]');
     if (b) { F[b.dataset.f] = b.dataset.v; F.pg = 0; paint(); return; }
-    var pb = e.target.closest('[data-ivpg]'); if (pb && !pb.disabled) { F.pg = Number(pb.dataset.ivpg); paint(); var bx = document.getElementById('ivbox'); if (bx) bx.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    var pb = e.target.closest('[data-ivpg]'); if (pb && !pb.disabled) { var y = window.scrollY; F.pg = Number(pb.dataset.ivpg); paint(); if (F.pg === 0) { var bx = document.getElementById('ivbox'); if (bx) bx.scrollIntoView({ block: 'start', behavior: 'smooth' }); } else window.scrollTo(0, y); return; }
     if (e.target.closest('#ivcsv')) { csv(); return; }
     var tr = e.target.closest('tr[data-id]'); if (tr) openInv(tr.dataset.id);
   });
