@@ -99,8 +99,8 @@
 
   // ---------- yield questions per category ----------
   function yv(k) { var v = S.f.y[k]; return v == null ? '' : esc(v); }
-  function yIn(k, label, req, ph) {
-    return '<label for="y_' + k + '">' + label + (req ? '' : ' <small>(اختياري)</small>') + '</label>' +
+  function yIn(k, label, ph) {
+    return '<label for="y_' + k + '">' + label + '</label>' +
       '<input id="y_' + k + '" data-y="' + k + '" inputmode="decimal" maxlength="9" placeholder="' + (ph || '') + '" value="' + yv(k) + '">';
   }
   function basisSeg() {
@@ -113,64 +113,68 @@
     var t = 0;['protein_g', 'carb_g', 'sauce_g'].forEach(function (k) { var x = num(S.f.y[k]); if (x > 0) t += x; });
     return t;
   }
+  // every quantity field is optional (Badr, 13 Dec): write what you have
   function yieldBlock() {
-    var c = S.f.cat, b = S.f.y.basis, h = '<div class="ybox"><h3>الكمية اللي تطلع</h3>';
-    if (!c) return h + '<p class="quiet">اختار النوع فوق، وتطلع لك أسئلة الكمية المناسبة.</p></div>';
+    var c = S.f.cat, b = S.f.y.basis, h = '<div class="ybox"><h3>الكمية اللي تطلع <small>(كلها اختيارية، اكتب الموجود)</small></h3>';
     if (c === 'dessert') {
-      h += '<div class="grid2">' + yIn('pieces', 'كم قطعة تطلع؟', true, 'مثال: 12') + yIn('piece_g', 'وزن القطعة بعد الخبز (جم)', true, 'مثال: 90') + '</div>' +
-        yIn('total_g', 'الوزن الكلي بعد الخبز (جم)، لو وزنته', false, 'مثال: 1080');
+      h += '<div class="grid2">' + yIn('pieces', 'كم قطعة تطلع؟', 'مثال: 12') + yIn('piece_g', 'وزن القطعة بعد الخبز (جم)', 'مثال: 90') + '</div>' +
+        yIn('total_g', 'الوزن الكلي بعد الخبز (جم)', 'مثال: 1080');
       return h + '</div>';
     }
     h += basisSeg();
-    if (!b) return h + '</div>';
-    if (b === 'batch') h += yIn('portions', 'كم حصة تطلع من الطبخة؟', true, 'مثال: 10');
+    if (b === 'batch') h += yIn('portions', 'كم حصة تطلع من الطبخة؟', 'مثال: 10');
     if (c === 'main') {
-      h += '<label>الحصة الوحدة بعد الطبخ (بالجرام) <small>اكتب الموجود بس</small></label><div class="grid3">' +
+      h += '<label>الحصة الوحدة بعد الطبخ (بالجرام)</label><div class="grid3">' +
         '<div><small>بروتين</small><input data-y="protein_g" inputmode="decimal" maxlength="9" placeholder="150" value="' + yv('protein_g') + '"></div>' +
         '<div><small>كارب / سايد</small><input data-y="carb_g" inputmode="decimal" maxlength="9" placeholder="120" value="' + yv('carb_g') + '"></div>' +
         '<div><small>صوص</small><input data-y="sauce_g" inputmode="decimal" maxlength="9" placeholder="30" value="' + yv('sauce_g') + '"></div></div>' +
         '<p class="sum" id="ysum">' + sumText() + '</p>';
     } else {
-      h += yIn('portion_g', 'وزن الحصة الوحدة (جم)', true, c === 'salad' ? 'مثال: 250' : 'مثال: 180');
+      h += yIn('portion_g', 'وزن الحصة الوحدة (جم)', c === 'salad' ? 'مثال: 250' : 'مثال: 180');
     }
-    if (b === 'batch') h += yIn('total_g', 'الوزن الكلي للطبخة بعد الطبخ (جم)، لو وزنتها', false, 'مثال: 3000');
+    if (b === 'batch') h += yIn('total_g', 'الوزن الكلي للطبخة بعد الطبخ (جم)', 'مثال: 3000');
     return h + '</div>';
   }
   function sumText() { var t = mainSum(); return t > 0 ? 'وزن الحصة كلها: ' + n0(t) + ' جم' : ''; }
 
-  // returns { err } or { info, note, warn }
+  // returns { err } or { info, note, warn }; nothing is required, only a typed number must make sense
   function yieldCheck() {
-    var c = S.f.cat, y = S.f.y, info = { v: 1 }, warn = '';
-    function get(k, req, max, label) {
+    var c = S.f.cat, y = S.f.y, info = { v: 1 }, warn = '', has = false;
+    function get(k, max, label) {
       var x = num(y[k]);
-      if (isNaN(x)) { if (req) throw new Error('اكتب ' + label + '.'); return null; }
+      if (isNaN(x)) return null;
       if (!(x > 0) || x > max) throw new Error(label + ': الرقم مو منطقي.');
-      info[k] = n0(x); return info[k];
+      info[k] = n0(x); has = true; return info[k];
     }
     try {
-      if (!c) throw new Error('اختار نوع الطبق.');
+      var bits = [];
       if (c === 'dessert') {
-        var pc = get('pieces', true, 2000, 'كم قطعة تطلع'), pg = get('piece_g', true, 5000, 'وزن القطعة'), tg = get('total_g', false, 500000, 'الوزن الكلي');
-        info.basis = 'pieces';
-        if (tg && Math.abs(pc * pg - tg) / tg > 0.15) warn = 'عدد القطع × وزن القطعة = ' + n0(pc * pg) + ' جم، والوزن الكلي ' + tg + ' جم.';
-        return { info: info, warn: warn, note: cnt(pc, 'قطعة', 'قطع') + '، كل قطعة ' + pg + ' جم' + (tg ? '، الوزن الكلي بعد الخبز ' + tg + ' جم' : '') };
+        var pc = get('pieces', 2000, 'كم قطعة تطلع'), pg = get('piece_g', 5000, 'وزن القطعة'), tg = get('total_g', 500000, 'الوزن الكلي');
+        if (has) info.basis = 'pieces';
+        if (pc && pg && tg && Math.abs(pc * pg - tg) / tg > 0.15) warn = 'عدد القطع × وزن القطعة = ' + n0(pc * pg) + ' جم، والوزن الكلي ' + tg + ' جم.';
+        if (pc) bits.push(cnt(pc, 'قطعة', 'قطع'));
+        if (pg) bits.push('كل قطعة ' + pg + ' جم');
+        if (tg) bits.push('الوزن الكلي بعد الخبز ' + tg + ' جم');
+        return has ? { info: info, warn: warn, note: bits.join('، ') } : { info: null, warn: '', note: '' };
       }
-      if (!y.basis) throw new Error('اختار: الكميات لحصة وحدة أو لطبخة كبيرة.');
-      info.basis = y.basis;
-      var po = y.basis === 'batch' ? get('portions', true, 2000, 'كم حصة تطلع') : 1, portion, parts = '';
+      var batch = y.basis === 'batch';
+      if (y.basis) { info.basis = y.basis; has = true; }
+      var po = batch ? get('portions', 2000, 'كم حصة تطلع') : null, portion = null, parts = '';
       if (c === 'main') {
-        var p = get('protein_g', false, 3000, 'وزن البروتين'), k = get('carb_g', false, 3000, 'وزن الكارب'), s = get('sauce_g', false, 3000, 'وزن الصوص');
-        portion = n0((p || 0) + (k || 0) + (s || 0));
-        if (!(portion > 0)) throw new Error('اكتب وزن الحصة بعد الطبخ (بروتين أو كارب أو صوص).');
-        info.portion_g = portion;
+        var p = get('protein_g', 3000, 'وزن البروتين'), k = get('carb_g', 3000, 'وزن الكارب'), s = get('sauce_g', 3000, 'وزن الصوص');
+        if (p || k || s) { portion = n0((p || 0) + (k || 0) + (s || 0)); info.portion_g = portion; }
         parts = [p ? 'بروتين ' + p : '', k ? 'كارب ' + k : '', s ? 'صوص ' + s : ''].filter(Boolean).join(' + ');
       } else {
-        portion = get('portion_g', true, 3000, 'وزن الحصة');
+        portion = get('portion_g', 3000, 'وزن الحصة');
       }
-      var tot = y.basis === 'batch' ? get('total_g', false, 500000, 'الوزن الكلي') : null;
-      if (tot && Math.abs(po * portion - tot) / tot > 0.15) warn = 'عدد الحصص × وزن الحصة = ' + n0(po * portion) + ' جم، والوزن الكلي ' + tot + ' جم.';
-      var note = (y.basis === 'batch' ? 'طبخة ' + cnt(po, 'حصة', 'حصص') + ' · ' : 'حصة وحدة · ') + 'الحصة ' + (parts ? parts + ' = ' : '') + portion + ' جم' + (tot ? ' · الكلي بعد الطبخ ' + tot + ' جم' : '');
-      return { info: info, warn: warn, note: note };
+      var tot = batch ? get('total_g', 500000, 'الوزن الكلي') : null;
+      if (po && portion && tot && Math.abs(po * portion - tot) / tot > 0.15) warn = 'عدد الحصص × وزن الحصة = ' + n0(po * portion) + ' جم، والوزن الكلي ' + tot + ' جم.';
+      if (!has) return { info: null, warn: '', note: '' };
+      if (batch) bits.push(po ? 'طبخة ' + cnt(po, 'حصة', 'حصص') : 'طبخة كبيرة');
+      else if (y.basis === 'one') bits.push('حصة وحدة');
+      if (portion) bits.push('الحصة ' + (parts && parts.indexOf('+') > 0 ? parts + ' = ' : '') + portion + ' جم');
+      if (tot) bits.push('الكلي بعد الطبخ ' + tot + ' جم');
+      return { info: info, warn: warn, note: bits.join(' · ') };
     } catch (e) { return { err: e.message }; }
   }
 
@@ -195,13 +199,13 @@
     var f = S.f, ed = !!S.editId;
     return '<section class="box" id="formbox"><h2>' + (ed ? 'تعديل الوصفة' : 'وصفة جديدة') + '</h2>' +
       (ed ? '<p class="note">تعدّل «' + esc(f.nm) + '». بعد الحفظ ترجع للمراجعة، والتعديل ينحفظ في السجل.</p>' : '') +
-      '<label>النوع</label><div class="cats">' + Object.keys(CATS).map(function (k) { return '<button type="button" data-cat="' + k + '"' + (f.cat === k ? ' class="on"' : '') + '>' + CATS[k] + '</button>'; }).join('') + '</div>' +
+      '<label>النوع <small>(اختياري، اضغط مرة ثانية تلغيه)</small></label><div class="cats">' + Object.keys(CATS).map(function (k) { return '<button type="button" data-cat="' + k + '"' + (f.cat === k ? ' class="on"' : '') + '>' + CATS[k] + '</button>'; }).join('') + '</div>' +
       '<label for="nm">اسم الطبق</label><input id="nm" data-f="nm" maxlength="120" placeholder="مثال: تشيز كيك لوتس، أومليت خضار، سلطة سيزر، دجاج مشوي" value="' + esc(f.nm) + '">' +
       '<label>صور <small>(الطبق نفسه، أو صورة ورقة الوصفة) — لين ' + MAX_PHOTOS + ' صور</small></label>' +
       '<div class="pick"><label class="up">📷 صوّر أو اختر صور<input id="ph" type="file" accept="image/*" multiple></label></div>' +
       '<div class="thumbs" id="th"></div>' +
       '<label for="ing">المكونات والكميات <small>(كل مكوّن بسطر: الاسم والكمية بالجرام)</small></label>' +
-      '<textarea id="ing" data-f="ing" rows="8" maxlength="6000" placeholder="' + (PH_ING[f.cat] || PH_ING.dessert) + '">' + esc(f.ing) + '</textarea>' +
+      '<textarea id="ing" data-f="ing" rows="8" maxlength="6000" placeholder="' + (PH_ING[f.cat] || PH_ING.main) + '">' + esc(f.ing) + '</textarea>' +
       yieldBlock() +
       (ed && f.oldNote ? '<p class="quiet">الكمية اللي كانت مكتوبة: ' + esc(f.oldNote) + '</p>' : '') +
       '<label for="mt">طريقة التحضير <small>(اختياري)</small></label>' +
@@ -214,7 +218,7 @@
   function itemHtml(r, mine) {
     var can = mine && EDITABLE[r.status];
     return '<div class="item"><div class="row">' + (r.thumb ? '<img src="' + esc(r.thumb) + '" alt="">' : '') +
-      '<div class="grow"><b>' + esc(r.name) + '</b><span>' + (CATS[r.category] || '') + (r.who ? ' · ' + esc(r.who) : '') + ' · ' + dt(r.created_at) +
+      '<div class="grow"><b>' + esc(r.name) + '</b><span>' + (CATS[r.category] || 'بدون نوع') + (r.who ? ' · ' + esc(r.who) : '') + ' · ' + dt(r.created_at) +
       (r.edit_count ? ' · عُدّلت ' + r.edit_count + (r.edit_count === 1 ? ' مرة' : ' مرات') : '') + '</span></div>' +
       '<span class="tag t-' + esc(r.status) + '">' + (ST[r.status] || esc(r.status)) + '</span></div>' +
       '<div class="acts">' + (can ? '<button type="button" class="mini" data-edit="' + r.id + '">✏️ تعديل</button>' : '') +
@@ -283,7 +287,7 @@
     var y = {}, yi = r.yield_info || {};
     Object.keys(yi).forEach(function (k) { if (k !== 'v') y[k] = String(yi[k]); });
     S.editId = id; S.files = []; S.msg = '';
-    S.f = { cat: r.category, nm: r.name, ing: r.ingredients === '(في الصور)' ? '' : r.ingredients, mt: r.method || '', y: y, oldNote: r.yield_info ? '' : (r.yield_note || '') };
+    S.f = { cat: r.category || '', nm: r.name, ing: r.ingredients === '(في الصور)' ? '' : r.ingredients, mt: r.method || '', y: y, oldNote: r.yield_info ? '' : (r.yield_note || '') };
     S.keep = await Promise.all((r.photos || []).map(async function (p) { var s = await sb.storage.from(BUCKET).createSignedUrl(p, 3600); return { path: p, url: s.data && s.data.signedUrl }; }));
     render(); var fb = document.getElementById('formbox'); if (fb) fb.scrollIntoView({ behavior: 'smooth' });
   }
@@ -306,7 +310,7 @@
   });
   V.addEventListener('click', async function (e) {
     var ct = e.target.closest('[data-cat]');
-    if (ct) { S.f.cat = ct.getAttribute('data-cat'); render(); return; }
+    if (ct) { var cv = ct.getAttribute('data-cat'); S.f.cat = S.f.cat === cv ? '' : cv; render(); return; }   // tap again = no type
     var bs = e.target.closest('[data-basis]');
     if (bs) { S.f.y.basis = bs.getAttribute('data-basis'); render(); return; }
     var rm = e.target.closest('[data-rm]');
@@ -322,14 +326,13 @@
 
     var f = S.f, name = f.nm.trim(), ing = f.ing.trim(), mt = f.mt.trim();
     S.msgOk = false;
-    if (!f.cat) { S.msg = 'اختار نوع الطبق.'; return render(); }
     if (name.length < 2) { S.msg = 'اكتب اسم الطبق.'; return render(); }
     if (ing.length < 3 && !S.files.length && !S.keep.length) { S.msg = 'اكتب المكونات أو صوّر ورقة الوصفة.'; return render(); }
     var yc = yieldCheck();
     if (yc.err) { S.msg = yc.err; return render(); }
     var ed = S.editId;
     var q = (ed ? 'تحفظ التعديل على «' + name + '»؟ الوصفة بترجع للمراجعة.' : 'ترسل «' + name + '»؟') +
-      '\n\nالكمية: ' + yc.note + (yc.warn ? '\n\n⚠️ انتبه: ' + yc.warn + ' تأكد من الأرقام.' : '');
+      '\n\nالكمية: ' + (yc.note || 'ما انكتبت') + (yc.warn ? '\n\n⚠️ انتبه: ' + yc.warn + ' تأكد من الأرقام.' : '');
     if (!confirm(q)) return;
     S.busy = true; e.target.disabled = true; e.target.textContent = ed ? 'ثانية بنحفظ...' : 'ثانية بنرسل...';
     try {
@@ -345,7 +348,7 @@
         }
         paths.push(it.path);
       }
-      var row = { category: f.cat, name: name, ingredients: ing || '(في الصور)', yield_note: yc.note.slice(0, 300), yield_info: yc.info, method: mt || null, photos: paths };
+      var row = { category: f.cat || null, name: name, ingredients: ing || '(في الصور)', yield_note: yc.note ? yc.note.slice(0, 300) : (f.oldNote || null), yield_info: yc.info, method: mt || null, photos: paths };
       if (ed) {
         var u = await sb.from('pastry_submissions').update(row).eq('id', ed).select('id');
         if (u.error) throw new Error(u.error.message);
