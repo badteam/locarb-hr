@@ -1,6 +1,10 @@
 -- Vacuum sales page: the "توقع آخر الشهر" box was missing (Badr, 13 Dec, screenshot).
 -- Cause: vacuum_sales_forecast() took ~28 s (private.recipe_totals called for every order line of 42 days),
 -- the page's database limit is 8 s, so the call failed and the box hid itself.
+-- How it started: the 11 Dec version called recipe_totals inside coalesce(stored cost, ...), so Postgres only ran it
+-- for the ~385 lines with no stored cost (~1.5 s, 4 successful calls in pg_stat_statements). The 12 Dec version
+-- (20261212_vacuum_forecast_collected, applied 12 Dec 14:44 Kuwait) moved it into a LEFT JOIN LATERAL, which runs
+-- for all ~5,000 lines -> ~28 s. Checked 13 Dec: same 42-day profit (8856.837) and missing lines (155) both ways, 98 ms vs 28 s.
 -- Fix: work out each recipe's cost once (only recipes on lines with no stored cost) in a temp table, then join.
 -- Same numbers as before; nothing else changes.
 -- Rollback: re-run 20261212_vacuum_forecast_collected.sql.
