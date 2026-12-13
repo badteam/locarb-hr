@@ -610,7 +610,7 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
     var secHead = function (c) { var x = SEC[c]; if (!x) return ''; return '<div class="sec-div' + (c === 'mix' ? ' mix-div' : '') + '" role="heading" aria-level="2"><span class="sec-ic" aria-hidden="true">' + x[0] + '</span><span><b>' + T(x[1], x[2]) + '</b>' + (x[3] ? '<small>' + T(x[3], x[4]) + '</small>' : '') + '</span></div>'; };
     var lastSec = null;
     if (!list.length) { $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">' + T('ما في وجبات بهالقسم الحين.', 'No meals in this section right now.') + '</div>'; return; }
-    $('grid').innerHTML = list.map(function (m, idx) {
+    var gridHtml = list.map(function (m, idx) {
       var hd = ''; if (S.filter === 'all' && m.cat !== lastSec) { lastSec = m.cat; hd = secHead(m.cat); }
       var sizes = Object.keys(m.sizes).sort(function (a, b) { return Number(a) - Number(b); });
       var sz = S.size[m.key] && m.sizes[S.size[m.key]] ? S.size[m.key] : sizes[0];
@@ -635,6 +635,15 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
           togHtml(m, v) +
         '</div></article>';
     }).join('');
+    patchGrid(gridHtml);
+  }
+  // 13/12: adding a meal or changing its size used to redraw the whole menu, so every photo reloaded and the page looked like it refreshed.
+  // Now only the cards that changed are swapped; the rest of the menu stays untouched.
+  function patchGrid(html) {
+    var g = $('grid'), tpl = document.createElement('div'), key = S.filter + '|' + S.lang; tpl.innerHTML = html;
+    var oldK = g.children, newK = tpl.children;
+    if (g.dataset.k !== key || oldK.length !== newK.length) { g.innerHTML = html; g.dataset.k = key; return; }
+    for (var i = newK.length - 1; i >= 0; i--) { if (!oldK[i].isEqualNode(newK[i])) g.replaceChild(newK[i], oldK[i]); }
   }
 
   function renderCart() {
