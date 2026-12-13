@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import QRCode from 'qrcode'
 import { supabase, errMsg, todayKuwait } from '../lib/supabase'
 import Icon from '../components/Icon.jsx'
+import Pager from '../components/Pager.jsx'
+import { useClientPaged } from '../lib/usePaged'
 
 // كروت الموظفين: pick employees, pick a design, print on A4 (card size 85.6 × 54 mm) or save as PDF from the print dialog.
 // The QR opens a public check page that says if the card belongs to a current employee. Missing photos are flagged
@@ -92,6 +94,8 @@ export default function IdCards() {
   }, [chosen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const list = emps.filter((e) => (!branch || e.branch_id === branch) && (!q || (e.full_name + ' ' + (e.name_ar || '')).toLowerCase().includes(q.toLowerCase())))
+  // search and "اختار الكل" cover everyone; the picker draws one page at a time
+  const pg = useClientPaged(list, { resetKey: [q, branch] })
   const noPhoto = chosen.filter((e) => !e.personal_pic_path)
   const d = DESIGNS.find((x) => x.id === design)
 
@@ -132,13 +136,14 @@ export default function IdCards() {
             <button className="btn" onClick={() => setSel([])}>إلغاء الاختيار</button>
           </div>
           <div className="list" style={{ maxHeight: 420, overflowY: 'auto' }}>
-            {list.map((e) => (
+            {pg.rows.map((e) => (
               <label key={e.id} className="list-item" style={{ cursor: 'pointer' }}>
                 <input type="checkbox" checked={sel.includes(e.id)} onChange={() => setSel((s) => s.includes(e.id) ? s.filter((x) => x !== e.id) : [...s, e.id])} />
                 <span className="grow">{e.full_name}<div className="sub">{[e.job_title, branches[e.branch_id]?.name].filter(Boolean).join(' · ')}</div></span>
                 {!e.personal_pic_path && <span className="pill amber">{e.pending_pic_path ? 'صورته تنتظر الموافقة' : 'بدون صورة'}</span>}
               </label>))}
           </div>
+          <Pager {...pg} style={{ padding: 4 }} />
         </div>
 
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

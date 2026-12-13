@@ -5,6 +5,8 @@ import { useAccess } from '../../lib/access.jsx'
 import { useLang } from '../../lib/i18n.jsx'
 import { ORDER_STATUS } from '../../lib/inv'
 import Icon from '../../components/Icon.jsx'
+import Pager from '../../components/Pager.jsx'
+import { usePaged } from '../../lib/usePaged'
 
 const TABS = [['submitted', 'جديدة'], ['dispatched', 'في الطريق'], ['received', 'انستلمت'], ['all', 'الكل']]
 
@@ -12,20 +14,21 @@ export default function Orders() {
   const { can } = useAccess()
   const { tr, tn, fmtDate, fmtTime } = useLang()
   const [tab, setTab] = useState('submitted')
-  const [rows, setRows] = useState([])
   const [counts, setCounts] = useState({})
   const kitchen = can('approve_branch_requests')
 
-  useEffect(() => {
-    let q = supabase.from('branch_requests').select('id,status,created_at,note,branches:branch_id(name),employees:created_by(full_name),branch_request_lines(requested_qty)')
-      .order('created_at', { ascending: false }).limit(150)
+  // one page at a time from the server, so older orders are always reachable
+  const pg = usePaged((from, to) => {
+    let q = supabase.from('branch_requests').select('id,status,created_at,note,branches:branch_id(name),employees:created_by(full_name),branch_request_lines(requested_qty)', { count: 'exact' })
+      .order('created_at', { ascending: false }).order('id')
     if (tab !== 'all') q = q.eq('status', tab)
-    q.then(({ data }) => setRows(data || []))
-    supabase.from('branch_requests').select('status').in('status', ['submitted', 'dispatched']).then(({ data }) => {
-      const c = {}
-      for (const r of data || []) c[r.status] = (c[r.status] || 0) + 1
-      setCounts(c)
-    })
+    return q.range(from, to)
+  }, [tab])
+  const rows = pg.rows
+  useEffect(() => {
+    // badges: counted on the server
+    const head = (st) => supabase.from('branch_requests').select('id', { count: 'exact', head: true }).eq('status', st).then(({ count }) => count || 0)
+    Promise.all([head('submitted'), head('dispatched')]).then(([submitted, dispatched]) => setCounts({ submitted, dispatched }))
   }, [tab])
 
   return (
@@ -41,7 +44,8 @@ export default function Orders() {
           {tr(l)}{counts[k] ? <span className="badge" style={{ marginInlineStart: 6 }}>{counts[k]}</span> : null}</button>)}
       </div>
       <div className="card list" style={{ padding: '4px 14px' }}>
-        {rows.length === 0 && <div className="empty">{tr('ما فيه طلبات هنا')}</div>}
+        {pg.loading && rows.length === 0 && <div className="empty"><span className="spinner" /></div>}
+        {!pg.loading && rows.length === 0 && <div className="empty">{tr('ما فيه طلبات هنا')}</div>}
         {rows.map((r) => (
           <Link key={r.id} to={`/inventory/orders/${r.id}`} className="list-item" style={{ textDecoration: 'none', color: 'inherit' }}>
             <span className="avatar"><Icon name="branch" /></span>
@@ -51,6 +55,7 @@ export default function Orders() {
           </Link>
         ))}
       </div>
+      <Pager {...pg} />
     </div>
   )
 }

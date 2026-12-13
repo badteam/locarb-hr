@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase, errMsg } from '../lib/supabase'
 import Icon from '../components/Icon.jsx'
 import Applicants from '../components/Applicants.jsx'
+import Pager from '../components/Pager.jsx'
+import { useClientPaged } from '../lib/usePaged'
 
 // السير الذاتية: who was asked for a CV, who sent it, and what AI read from it (experience, skills, best-fit role, promotion note).
 export default function Cvs() {
@@ -43,6 +45,7 @@ export default function Cvs() {
   const sent = (rows || []).filter((r) => r.cv_id)
   const missing = (rows || []).filter((r) => !r.cv_id && r.needed)
   const shown = tab === 'sent' ? sent : missing
+  const pg = useClientPaged(shown, { resetKey: tab })
 
   const remind = async () => {
     const ids = missing.filter((r) => r.has_login && (!r.requested_at || Date.now() - new Date(r.requested_at) > 2 * 864e5)).map((r) => r.employee_id)
@@ -85,7 +88,7 @@ export default function Cvs() {
 
       <div className="card list" style={{ padding: '4px 14px' }}>
         {rows && shown.length === 0 && <div className="empty">{tab === 'sent' ? 'ما أحد رفع للحين.' : 'الكل رفع ✓'}</div>}
-        {shown.map((r) => {
+        {pg.rows.map((r) => {
           const s = r.summary || {}
           const isOpen = open === r.employee_id
           return (
@@ -116,6 +119,7 @@ export default function Cvs() {
             </div>)
         })}
       </div>
+      <Pager {...pg} />
 
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <strong>وظايف ما ينطلب منها CV</strong>

@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback } from 'react'
 import { supabase, errMsg, todayKuwait } from '../lib/supabase'
 import Icon from '../components/Icon.jsx'
 import PayslipView from '../components/PayslipView.jsx'
+import Pager from '../components/Pager.jsx'
+import { useClientPaged } from '../lib/usePaged'
 
 const money = (n) => Number(n || 0).toFixed(3)
 const thisMonth = () => todayKuwait().slice(0, 7)
@@ -143,6 +145,9 @@ export default function Payroll() {
 
   const total = slips.reduce((s, x) => s + Number(x.net_salary), 0)
   const drafts = slips.filter((s) => s.status === 'draft').length
+  // totals and export use every payslip; the table draws one page at a time
+  const sorted = [...slips].sort((a, b) => (emps[a.employee_id]?.full_name || '').localeCompare(emps[b.employee_id]?.full_name || ''))
+  const pg = useClientPaged(sorted, { resetKey: period })
   const empList = Object.values(emps).filter((e) => e.active)
 
   const exportCsv = () => {
@@ -207,7 +212,7 @@ export default function Payroll() {
           <table>
             <thead><tr><th>الموظف</th><th>الأساسي</th><th>البدلات</th><th>الإضافي</th><th>التأخير</th><th>الغياب</th><th>مكافآت/خصومات</th><th>الصافي</th><th></th></tr></thead>
             <tbody>
-              {slips.sort((a, b) => (emps[a.employee_id]?.full_name || '').localeCompare(emps[b.employee_id]?.full_name || '')).map((s) => (
+              {pg.rows.map((s) => (
                 <tr key={s.id}>
                   <td style={{ fontWeight: 500 }}>{emps[s.employee_id]?.full_name}{s.no_attendance && <div><span className="pill amber" title="ما له ولا بصمة، ما انحسب عليه غياب. تأكد من وضعه قبل الاعتماد.">ما له بصمات</span></div>}</td>
                   <td>{money(s.basic_salary)}</td>
@@ -223,6 +228,7 @@ export default function Payroll() {
             </tbody>
           </table>
         )}
+        <Pager {...pg} />
       </section>
       {adding && <AdjustmentForm employees={empList} month={month} onClose={() => setAdding(false)} onSaved={load} />}
       {settings && <Settings onClose={() => setSettings(false)} />}

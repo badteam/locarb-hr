@@ -8,6 +8,8 @@ import { downloadXlsx } from '../../lib/xlsx'
 import { SupplierForm } from './Suppliers.jsx'
 import { PaymentForm } from './Payments.jsx'
 import Icon from '../../components/Icon.jsx'
+import Pager from '../../components/Pager.jsx'
+import { useClientPaged } from '../../lib/usePaged'
 import { openFile } from '../../lib/ai'
 import { useLang } from '../../lib/i18n.jsx'
 
@@ -184,6 +186,9 @@ export default function SupplierProfile() {
   }, [id, pf, pt])
   useEffect(() => { loadBase() }, [loadBase])
   useEffect(() => { loadProfile() }, [loadProfile])
+  // invoices and goods are drawn one page at a time (the Excel export still takes everything)
+  const invPg = useClientPaged(p?.invoices, { resetKey: [pf, pt] })
+  const linesPg = useClientPaged(p?.lines, { resetKey: [pf, pt] })
 
   if (sup === false) return <div className="card empty">{tr('المورد مو موجود')}</div>
   if (!sup) return <div className="center" style={{ minHeight: 300 }}><span className="spinner" /></div>
@@ -295,7 +300,7 @@ export default function SupplierProfile() {
           <div className="row" style={{ justifyContent: 'flex-end' }}><XL onClick={exportInvoices} /></div>
           <div className="card list" style={{ padding: '4px 14px' }}>
             {p.invoices.length === 0 && <div className="empty">{tr('ما فيه فواتير في هالفترة')}</div>}
-            {p.invoices.map((v) => {
+            {invPg.rows.map((v) => {
               const st = STAGE[invoiceStage({ status: v.status, received_at: v.received_at })]
               const late = v.status === 'approved' && v.payment_status !== 'paid' && v.due_date && v.due_date < today
               return (
@@ -307,6 +312,7 @@ export default function SupplierProfile() {
                 </Link>)
             })}
           </div>
+          <Pager {...invPg} />
         </div>)}
 
       {tab === 'goods' && (
@@ -324,7 +330,7 @@ export default function SupplierProfile() {
                 <thead><tr><th>{tr('التاريخ')}</th><th>{tr('الصنف')}</th><th>{tr('الكمية')}</th><th>{tr('المستلم')}</th>{money && <th>{tr('السعر')}</th>}{money && <th>{tr('المدفوع عليه')}</th>}<th></th></tr></thead>
                 <tbody>
                   {p.lines.length === 0 && <tr><td colSpan={7} className="empty">{tr('ما فيه بضاعة في هالفترة')}</td></tr>}
-                  {p.lines.map((l, i) => (
+                  {linesPg.rows.map((l, i) => (
                     <tr key={i}>
                       <td className="sub"><Link to={`/inventory/invoices/${l.invoice_id}`}>{fmtDate(l.d)}</Link></td>
                       <td>{l.item || <span className="sub">{tr('غير مربوط')}</span>}<div className="cell-sub">{l.raw}</div></td>
@@ -336,6 +342,7 @@ export default function SupplierProfile() {
                     </tr>))}
                 </tbody>
               </table>
+              <Pager {...linesPg} />
             </div>)}
         </div>)}
 

@@ -8,6 +8,8 @@ import Avatar, { squarePhoto } from '../components/Avatar.jsx'
 import { uploadAttachment, readFile, readError, copyFile, ACCEPT } from '../lib/ai'
 import EmployeesIO from '../components/EmployeesIO.jsx'
 import EmployeeDocs from '../components/EmployeeDocs.jsx'
+import Pager from '../components/Pager.jsx'
+import { useClientPaged } from '../lib/usePaged'
 
 export const PUNCH_MODES = [['any', 'أي طريقة'], ['mobile', 'جواله الشخصي'], ['kiosk', 'آيباد الفرع'], ['device', 'جهاز البصمة']]
 const DAYS = [['saturday','السبت'],['sunday','الأحد'],['monday','الاثنين'],['tuesday','الثلاثاء'],['wednesday','الأربعاء'],['thursday','الخميس'],['friday','الجمعة']]
@@ -412,6 +414,8 @@ export default function Employees() {
     (!onlyMissing || missing[e.id]) &&
     (!q || [e.full_name, e.name_ar, e.name_en, e.job_title].some((x) => (x || '').toLowerCase().includes(q)) || (e.phone || '').includes(q) || (e.civil_id || '').includes(q)))
   const missingCount = emps.filter((e) => e.active && missing[e.id]).length
+  // search covers everyone; only one page is drawn
+  const pg = useClientPaged(shown, { resetKey: [q, branch, onlyMissing, showInactive] })
 
   return (
     <div>
@@ -432,7 +436,7 @@ export default function Employees() {
       </div>
       <div className="card list" style={{ padding: '4px 14px' }}>
         {shown.length === 0 && <div className="empty">ما فيه موظفين</div>}
-        {shown.map((e) => (
+        {pg.rows.map((e) => (
           <div key={e.id} className="list-item">
             <Avatar name={e.full_name} path={e.personal_pic_path} size={40} />
             <button className="grow" style={{ background: 'none', border: 0, textAlign: 'right', cursor: 'pointer', padding: 0 }} onClick={() => setEditing(e)}>
@@ -445,6 +449,7 @@ export default function Employees() {
           </div>
         ))}
       </div>
+      <Pager {...pg} />
       {editing !== undefined && <EmployeeForm emp={editing} branches={branches} shifts={shifts} roles={roles} onClose={() => setEditing(undefined)} onSaved={load} />}
       {docFor && <DocumentForm employeeId={docFor.id} doc={null} onClose={() => setDocFor(null)} onRead={setReviewId} admin />}
       {reviewId && <ReviewSheet kind="employee" docId={reviewId} onClose={() => setReviewId(null)} />}

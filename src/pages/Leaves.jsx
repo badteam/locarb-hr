@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback } from 'react'
 import { supabase, fmtDate, errMsg } from '../lib/supabase'
 import { useAccess } from '../lib/access.jsx'
 import Icon from '../components/Icon.jsx'
+import Pager from '../components/Pager.jsx'
+import { usePaged } from '../lib/usePaged'
 import SignaturePad, { uploadSignature, SignatureImage } from '../components/SignaturePad.jsx'
 import { useLang, ErrorText } from '../lib/i18n.jsx'
 import { MedicalPicker, attachMedical, MedicalCheck } from '../components/Medical.jsx'
@@ -64,7 +66,6 @@ export default function Leaves() {
   const emp = access.employee
   const [types, setTypes] = useState([])
   const [mine, setMine] = useState([])
-  const [pending, setPending] = useState([])
   const [names, setNames] = useState({})
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState({})
@@ -73,19 +74,28 @@ export default function Leaves() {
   const isApprover = can('approve_leaves')
   const { t, tn, fmtDate: fd, dir } = useLang()
 
+  // the approver's lists come one page at a time from the server, so an old pending request is never hidden
+  const leavesPage = (pendingOnly) => (isApprover ? (from, to) => {
+    const q = supabase.from('leave_requests').select('*', { count: 'exact' }).neq('employee_id', emp.id)
+    return (pendingOnly ? q.eq('status', 'pending') : q.neq('status', 'pending')).order('created_at', { ascending: false }).order('id').range(from, to)
+  } : null)
+  const waitingPg = usePaged(leavesPage(true), [emp.id, isApprover])
+  const historyPg = usePaged(leavesPage(false), [emp.id, isApprover], { pageSize: 30 })
+  const { reload: reloadWaiting } = waitingPg
+  const { reload: reloadHistory } = historyPg
   const load = useCallback(() => {
     supabase.from('leave_requests').select('*').eq('employee_id', emp.id).order('created_at', { ascending: false }).then(({ data }) => setMine(data || []))
     if (isApprover) {
-      supabase.from('leave_requests').select('*').neq('employee_id', emp.id).order('created_at', { ascending: false }).limit(100).then(({ data }) => setPending(data || []))
+      reloadWaiting(); reloadHistory()
       supabase.from('employees').select('id,full_name,job_title,leave_balance').then(({ data }) => setNames(Object.fromEntries((data || []).map((e) => [e.id, e]))))
     }
-  }, [emp.id, isApprover])
+  }, [emp.id, isApprover, reloadWaiting, reloadHistory])
   useEffect(() => { reload(); load(); supabase.from('leave_types').select('*').order('sort_order').then(({ data }) => setTypes((data || []).filter((x) => x.name !== 'أوف'))) }, [load])
   const tName = Object.fromEntries(types.map((t) => [t.id, t.name]))
 
   const decide = async (id, ok) => {
     setMsg(''); setOkMsg('')
-    const r = pending.find((x) => x.id === id)
+    const r = waitingPg.rows.find((x) => x.id === id)
     const before = Number(names[r?.employee_id]?.leave_balance ?? 0)
     const { error } = await supabase.rpc('decide_leave', { p_request: id, p_approve: ok, p_note: note[id] || null })
     if (error) { setMsg(error.message.includes('insufficient') ? 'رصيد الموظف ما يكفي' : errMsg(error)); return }
@@ -129,7 +139,7 @@ export default function Leaves() {
     )
   }
 
-  const waiting = pending.filter((r) => r.status === 'pending')
+  const waiting = waitingPg.rows
   return (
     <div style={{ maxWidth: 820, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }} dir={dir}>
       <div className="page-head" style={{ marginBottom: 0 }}>
@@ -140,10 +150,11 @@ export default function Leaves() {
       {okMsg && <div className="notice" dir="rtl">{okMsg}</div>}
       {isApprover && (
         <section dir="rtl" lang="ar">
-          <h2 style={{ fontSize: 18, marginBottom: 10 }}>طلبات تنتظر موافقتك {waiting.length > 0 && <span className="badge">{waiting.length}</span>}</h2>
+          <h2 style={{ fontSize: 18, marginBottom: 10 }}>طلبات تنتظر موافقتك {waitingPg.total > 0 && <span className="badge">{waitingPg.total}</span>}</h2>
           <div className="card list" style={{ padding: '4px 14px' }}>
             {waiting.length === 0 ? <div className="empty">ما فيه طلبات</div> : waiting.map((r) => <Row key={r.id} r={r} manager />)}
           </div>
+          <Pager {...waitingPg} />
         </section>
       )}
       <section>
@@ -152,10 +163,11 @@ export default function Leaves() {
           {mine.length === 0 ? <div className="empty">{t('no_requests')}</div> : mine.map((r) => <Row key={r.id} r={r} />)}
         </div>
       </section>
-      {isApprover && pending.some((r) => r.status !== 'pending') && (
+      {isApprover && historyPg.total > 0 && (
         <section dir="rtl" lang="ar">
           <h2 style={{ fontSize: 18, marginBottom: 10 }}>سجل الإجازات</h2>
-          <div className="card list" style={{ padding: '4px 14px' }}>{pending.filter((r) => r.status !== 'pending').slice(0, 30).map((r) => <Row key={r.id} r={r} manager />)}</div>
+          <div className="card list" style={{ padding: '4px 14px' }}>{historyPg.rows.map((r) => <Row key={r.id} r={r} manager />)}</div>
+          <Pager {...historyPg} />
         </section>
       )}
       {open && <RequestForm types={types} balance={emp.leave_balance} empId={emp.id} onClose={() => setOpen(false)} onSaved={() => { load(); reload() }} />}

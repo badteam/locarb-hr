@@ -1,8 +1,10 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
-import { supabase, fmtDate, fmtTime, errMsg, todayKuwait } from '../lib/supabase'
+import { supabase, fmtDate, fmtTime, errMsg, todayKuwait, selectAll } from '../lib/supabase'
 import { useAccess } from '../lib/access.jsx'
 import Icon from '../components/Icon.jsx'
+import Pager from '../components/Pager.jsx'
+import { useClientPaged } from '../lib/usePaged'
 
 const hrs = (m) => `${Math.floor((m || 0) / 60)}:${String(Math.round((m || 0) % 60)).padStart(2, '0')}`
 const STATUS = { pending: ['amber', 'ينتظر'], approved: ['ok', 'معتمد'], rejected: ['red', 'مرفوض'] }
@@ -116,9 +118,10 @@ function ShortHours({ month }) {
   const [busy, setBusy] = useState('')
   const load = useCallback(() => {
     const [from, to] = monthRange(month)
-    supabase.from('short_hours').select('*, employees:employee_id(full_name, is_driver), attendance:attendance_id(check_in_at, check_out_at)')
-      .in('status', ['pending', 'confirmed', 'corrected']).gte('work_date', from).lte('work_date', to).order('work_date', { ascending: false })
-      .then(({ data }) => setRows(data || []))
+    // the whole month (the server returns at most 1000 rows per request)
+    selectAll(() => supabase.from('short_hours').select('*, employees:employee_id(full_name, is_driver), attendance:attendance_id(check_in_at, check_out_at)')
+      .in('status', ['pending', 'confirmed', 'corrected']).gte('work_date', from).lte('work_date', to).order('work_date', { ascending: false }).order('id'))
+      .then((data) => setRows(data), () => {})
   }, [month])
   useEffect(() => { load() }, [load])
   const mark = async (r, status) => {
@@ -129,12 +132,14 @@ function ShortHours({ month }) {
     setBusy(''); load()
   }
   const pending = rows.filter((r) => r.status === 'pending')
+  const ordered = [...pending, ...rows.filter((r) => r.status !== 'pending')]
+  const pg = useClientPaged(ordered, { resetKey: month })
   return (
     <section>
       <div className="sub" style={{ marginBottom: 10 }}>موظفين اشتغلوا أقل من ساعاتهم. ما فيه خصم، بس تأكد إن البصمة صحيحة. لو غلط، عدّلها من سجل الحضور.</div>
       <div className="card list" style={{ padding: '4px 14px' }}>
         {rows.length === 0 && <div className="empty">ما فيه ساعات ناقصة هالشهر ✓</div>}
-        {[...pending, ...rows.filter((r) => r.status !== 'pending')].map((r) => (
+        {pg.rows.map((r) => (
           <div key={r.id} className="list-item" style={{ flexWrap: 'wrap' }}>
             <span className="grow" style={{ minWidth: 220 }}>
               <div style={{ fontWeight: 600 }}>{r.employees?.full_name}{r.employees?.is_driver ? <span className="sub"> · سواق</span> : null}</div>
@@ -147,6 +152,7 @@ function ShortHours({ month }) {
             </> : <span className={'pill ' + (r.status === 'confirmed' ? 'gray' : 'ok')}>{r.status === 'confirmed' ? 'تأكدنا إنه صحيح' : 'انصلحت البصمة'}</span>}
           </div>))}
       </div>
+      <Pager {...pg} />
     </section>
   )
 }
@@ -173,12 +179,16 @@ export default function Overtime() {
 
   const load = useCallback(async () => {
     const [from, to] = monthRange(month)
-    const { data } = await supabase.from('overtime_view').select('*').neq('status', 'void').gte('work_date', from).lte('work_date', to).order('work_date')
-    setRows(data || [])
-    const ids = (data || []).map((r) => r.attendance_id).filter(Boolean)
+    // the whole month (the server returns at most 1000 rows per request)
+    const data = await selectAll(() => supabase.from('overtime_view').select('*').neq('status', 'void').gte('work_date', from).lte('work_date', to).order('work_date').order('id')).catch(() => [])
+    setRows(data)
+    const ids = [...new Set(data.map((r) => r.attendance_id).filter(Boolean))]
     if (ids.length) {
-      const { data: a } = await supabase.from('attendance').select('id,check_in_at,check_out_at').in('id', ids)
-      setAtt(Object.fromEntries((a || []).map((x) => [x.id, x])))
+      // ask in chunks of 100 so the request address stays short
+      const chunks = []
+      for (let i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100))
+      const parts = await Promise.all(chunks.map((c) => supabase.from('attendance').select('id,check_in_at,check_out_at').in('id', c).then(({ data: a }) => a || [])))
+      setAtt(Object.fromEntries(parts.flat().map((x) => [x.id, x])))
     } else setAtt({})
   }, [month])
   useEffect(() => {
@@ -195,6 +205,8 @@ export default function Overtime() {
     .sort((a, b) => b.rs.filter((r) => r.status === 'pending').length - a.rs.filter((r) => r.status === 'pending').length || a.emp.full_name.localeCompare(b.emp.full_name))
   const pendingMin = rows.filter((r) => r.status === 'pending').reduce((a, r) => a + (r.minutes || 0), 0)
   const approvedMin = rows.filter((r) => r.status === 'approved').reduce((a, r) => a + (r.approved_minutes || 0), 0)
+  // search covers everyone; one page of employees is drawn
+  const pg = useClientPaged(list, { resetKey: [month, q] })
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -218,8 +230,9 @@ export default function Overtime() {
         <input className="input" style={{ maxWidth: 280, height: 42 }} placeholder="بحث باسم الموظف…" value={q} onChange={(e) => setQ(e.target.value)} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {list.length === 0 && <div className="card empty">ما فيه إضافي هالشهر</div>}
-          {list.map(({ emp, rs }) => <EmployeeMonth key={emp.id} emp={emp} rows={rs} att={att} showMoney={showMoney} onDone={load} />)}
+          {pg.rows.map(({ emp, rs }) => <EmployeeMonth key={emp.id} emp={emp} rows={rs} att={att} showMoney={showMoney} onDone={load} />)}
         </div>
+        <Pager {...pg} />
       </>}
       {adding && <AddForm employees={employees} onClose={() => setAdding(false)} onSaved={load} />}
     </div>

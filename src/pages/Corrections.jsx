@@ -3,6 +3,8 @@ import { supabase, fmtDate, errMsg, todayKuwait } from '../lib/supabase'
 import { useAccess } from '../lib/access.jsx'
 import { MedicalPicker, attachMedical, MedicalCheck } from '../components/Medical.jsx'
 import Icon from '../components/Icon.jsx'
+import Pager from '../components/Pager.jsx'
+import { usePaged } from '../lib/usePaged'
 import { useLang, ErrorText } from '../lib/i18n.jsx'
 
 const KINDS = [
@@ -77,8 +79,14 @@ export default function Corrections() {
   const { t, fmtDate: fd, dir } = useLang()
   const [mine, setMine] = useState([])
   const [myMissed, setMyMissed] = useState([])
-  const [all, setAll] = useState([])
-  const [missed, setMissed] = useState([])
+  // HR lists come one page at a time from the server, so an old pending request is never hidden
+  const waitingPg = usePaged(isHr ? (from, to) => supabase.from('punch_corrections').select('*', { count: 'exact' }).eq('status', 'pending').neq('employee_id', emp.id)
+    .order('created_at', { ascending: false }).order('id').range(from, to) : null, [emp.id, isHr])
+  const missedPg = usePaged(isHr ? (from, to) => supabase.from('missed_punches').select('*', { count: 'exact' }).eq('resolved', false).neq('employee_id', emp.id)
+    .order('work_date', { ascending: false }).order('id').range(from, to) : null, [emp.id, isHr])
+  const { reload: reloadWaiting } = waitingPg
+  const { reload: reloadMissed } = missedPg
+  const missed = missedPg.rows
   const [names, setNames] = useState({})
   const [form, setForm] = useState(null)
   const [note, setNote] = useState({})
@@ -88,11 +96,10 @@ export default function Corrections() {
     supabase.from('punch_corrections').select('*').eq('employee_id', emp.id).order('created_at', { ascending: false }).then(({ data }) => setMine(data || []))
     supabase.from('missed_punches').select('*').eq('employee_id', emp.id).eq('resolved', false).order('work_date', { ascending: false }).then(({ data }) => setMyMissed(data || []))
     if (isHr) {
-      supabase.from('punch_corrections').select('*').neq('employee_id', emp.id).order('created_at', { ascending: false }).limit(100).then(({ data }) => setAll(data || []))
-      supabase.from('missed_punches').select('*').eq('resolved', false).neq('employee_id', emp.id).order('work_date', { ascending: false }).limit(100).then(({ data }) => setMissed(data || []))
+      reloadWaiting(); reloadMissed()
       supabase.from('employees').select('id,full_name,job_title').then(({ data }) => setNames(Object.fromEntries((data || []).map((e) => [e.id, e]))))
     }
-  }, [emp.id, isHr])
+  }, [emp.id, isHr, reloadWaiting, reloadMissed])
   useEffect(() => { load() }, [load])
 
   const decide = async (id, ok) => {
@@ -130,7 +137,7 @@ export default function Corrections() {
     )
   }
 
-  const waiting = all.filter((r) => r.status === 'pending')
+  const waiting = waitingPg.rows
   return (
     <div style={{ maxWidth: 820, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }} dir={dir}>
       <div className="page-head" style={{ marginBottom: 0 }}>
@@ -156,8 +163,9 @@ export default function Corrections() {
       {isHr && (
         <div dir="rtl" lang="ar" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <section>
-            <h2 style={{ fontSize: 18, marginBottom: 10 }}>طلبات تنتظر موافقتك {waiting.length > 0 && <span className="badge">{waiting.length}</span>}</h2>
+            <h2 style={{ fontSize: 18, marginBottom: 10 }}>طلبات تنتظر موافقتك {waitingPg.total > 0 && <span className="badge">{waitingPg.total}</span>}</h2>
             <div className="card list" style={{ padding: '4px 14px' }}>{waiting.length === 0 ? <div className="empty">ما فيه طلبات</div> : waiting.map((r) => <Row key={r.id} r={r} manager />)}</div>
+            <Pager {...waitingPg} />
           </section>
           <section>
             <h2 style={{ fontSize: 18, marginBottom: 10 }}>بصمات ناقصة بدون طلب</h2>
@@ -171,6 +179,7 @@ export default function Corrections() {
                 </div>
               ))}
             </div>
+            <Pager {...missedPg} />
           </section>
         </div>
       )}

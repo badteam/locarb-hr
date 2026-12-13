@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback } from 'react'
 import { supabase, fmtDate, errMsg } from '../lib/supabase'
 import { useAccess } from '../lib/access.jsx'
 import Icon from '../components/Icon.jsx'
+import Pager from '../components/Pager.jsx'
+import { usePaged } from '../lib/usePaged'
 import SignaturePad, { uploadSignature, SignatureImage } from '../components/SignaturePad.jsx'
 import { useLang, ErrorText } from '../lib/i18n.jsx'
 
@@ -94,7 +96,11 @@ export default function Notices() {
   const isIssuer = can('issue_notices')
   const { t, fmtDate: fd, dir } = useLang()
   const [mine, setMine] = useState([])
-  const [all, setAll] = useState([])
+  // everything issued, one page at a time from the server
+  const allPg = usePaged(isIssuer ? (from, to) => supabase.from('disciplinary_notices').select('*', { count: 'exact' }).neq('employee_id', emp.id)
+    .order('issued_at', { ascending: false }).order('id').range(from, to) : null, [emp.id, isIssuer])
+  const { reload: reloadAll } = allPg
+  const all = allPg.rows
   const [employees, setEmployees] = useState([])
   const [issuing, setIssuing] = useState(false)
   const [signing, setSigning] = useState(null)
@@ -102,10 +108,10 @@ export default function Notices() {
   const load = useCallback(() => {
     supabase.from('disciplinary_notices').select('*').eq('employee_id', emp.id).order('issued_at', { ascending: false }).then(({ data }) => setMine(data || []))
     if (isIssuer) {
-      supabase.from('disciplinary_notices').select('*').neq('employee_id', emp.id).order('issued_at', { ascending: false }).limit(200).then(({ data }) => setAll(data || []))
+      reloadAll()
       supabase.from('employees').select('id,full_name').eq('active', true).order('full_name').then(({ data }) => setEmployees(data || []))
     }
-  }, [emp.id, isIssuer])
+  }, [emp.id, isIssuer, reloadAll])
   useEffect(() => { load() }, [load])
   const name = Object.fromEntries(employees.map((e) => [e.id, e.full_name]))
 
@@ -144,6 +150,7 @@ export default function Notices() {
         <section dir="rtl" lang="ar">
           <h2 style={{ fontSize: 18, marginBottom: 10 }}>كل الإشعارات الصادرة</h2>
           <div className="card list" style={{ padding: '4px 14px' }}>{all.length === 0 ? <div className="empty">ما فيه إشعارات</div> : all.map((n) => <Row key={n.id} n={n} manager />)}</div>
+          <Pager {...allPg} />
         </section>
       )}
       {issuing && <IssueForm employees={employees} onClose={() => setIssuing(false)} onSaved={load} />}
