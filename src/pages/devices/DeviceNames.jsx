@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { supabase, errMsg } from '../../lib/supabase'
+import { supabase, errMsg, selectAll } from '../../lib/supabase'
 import Icon from '../../components/Icon.jsx'
 import { ago, isOnline } from './Devices.jsx'
 
@@ -26,11 +26,16 @@ export default function DeviceNames() {
     supabase.from('employees').select('id,full_name,branch_id,bio_pin,punch_mode,job_title').eq('active', true).order('full_name').then(({ data }) => setEmps(data || []))
     supabase.from('bio_commands').select('id,kind,pin,status,created_at').eq('device_id', id).in('status', ['pending', 'sent']).neq('kind', 'open_door')
       .then(({ data }) => setPendingCmds(data || []))
-    supabase.from('bio_punches').select('pin').eq('device_id', id).eq('result', 'unknown_pin').limit(2000).then(({ data }) => {
-      const m = {}; (data || []).forEach((p) => { m[p.pin] = (m[p.pin] || 0) + 1 }); setUnknownPunches(m)
-    })
   }, [id])
   useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t) }, [load])
+  // punches from names not linked to anyone: count every one (the server returns at most 1000 rows per request),
+  // refreshed once a minute because this list can be long
+  const loadUnknown = useCallback(() => {
+    selectAll(() => supabase.from('bio_punches').select('pin').eq('device_id', id).eq('result', 'unknown_pin').order('id')).then((data) => {
+      const m = {}; data.forEach((p) => { m[p.pin] = (m[p.pin] || 0) + 1 }); setUnknownPunches(m)
+    }, () => {})
+  }, [id])
+  useEffect(() => { loadUnknown(); const t = setInterval(loadUnknown, 60000); return () => clearInterval(t) }, [loadUnknown])
 
   const cmd = async (kind, pin, name) => {
     const { error } = await supabase.rpc('device_command', { p_device: id, p_kind: kind, p_pin: pin ?? null, p_name: name ?? null })

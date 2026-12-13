@@ -59,7 +59,7 @@ export default function OpeningBalance() {
       setDraftInfo(data ? { at: data.updated_at } : null)
       if (Object.keys(local).length) pushDraft(branch, merged)
     })
-    supabase.from('stock_levels').select('item_id,qty').eq('branch_id', branch).then(({ data }) => setLevels(Object.fromEntries((data || []).map((x) => [x.item_id, Number(x.qty)]))))
+    selectAll(() => supabase.from('stock_levels').select('item_id,qty').eq('branch_id', branch).order('item_id')).catch(() => []).then((data) => setLevels(Object.fromEntries((data || []).map((x) => [x.item_id, Number(x.qty)]))))
     return () => { alive = false }
   }, [branch]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -145,7 +145,7 @@ export default function OpeningBalance() {
     writeDraft(branch, {}); setVals({}); setOnlyFilled(false)
     await supabase.from('opening_drafts').upsert({ branch_id: branch, vals: {}, updated_at: new Date().toISOString() })
     setMsg(`${tr('انحفظ رصيد أول المدة: {lines} صنف بقيمة {value} د.ك', { lines: data.lines, value: kwd(data.value) })}.`)
-    supabase.from('stock_levels').select('item_id,qty').eq('branch_id', branch).then(({ data: d }) => setLevels(Object.fromEntries((d || []).map((x) => [x.item_id, Number(x.qty)]))))
+    selectAll(() => supabase.from('stock_levels').select('item_id,qty').eq('branch_id', branch).order('item_id')).catch(() => []).then((d) => setLevels(Object.fromEntries((d || []).map((x) => [x.item_id, Number(x.qty)]))))
     selectAll(() => supabase.from('inv_stock').select('id,name_ar,name_en,unit,category_id,category,avg_cost,last_price').eq('active', true).order('name_ar').order('id')).then((data) => setItems(data || []))
   }
 

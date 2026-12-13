@@ -104,7 +104,7 @@ export default function BranchStock() {
   useEffect(() => { selectAll(() => supabase.from('inv_stock').select('id,name_ar,name_en,unit,unit_pieces,branch_by_piece,category,avg_cost').eq('active', true).order('name_ar').order('id')).then((data) => setItems(data || [])) }, [])
   const load = useCallback(() => {
     if (!branch) return
-    supabase.from('stock_levels').select('item_id,qty,updated_at').eq('branch_id', branch).then(({ data }) => setLevels(Object.fromEntries((data || []).map((x) => [x.item_id, x]))))
+    selectAll(() => supabase.from('stock_levels').select('item_id,qty,updated_at').eq('branch_id', branch).order('item_id')).catch(() => []).then((data) => setLevels(Object.fromEntries((data || []).map((x) => [x.item_id, x]))))
     supabase.from('stock_movements').select('id,qty,kind,note,created_at,inv_items(name_ar,name_en,unit_pieces,branch_by_piece,inv_units(name)),employees:created_by(full_name)').eq('branch_id', branch).order('created_at', { ascending: false }).limit(15).then(({ data }) => setMoves(data || []))
     supabase.from('stock_counts').select('id,created_at,lines_count,short_value,over_value,employees:created_by(full_name)').eq('branch_id', branch).order('created_at', { ascending: false }).limit(5).then(({ data }) => setCounts(data || []))
   }, [branch])

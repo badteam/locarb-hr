@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { todayKuwait } from '../../lib/supabase'
 import Icon from '../../components/Icon.jsx'
+import Pager from '../../components/Pager.jsx'
+import { useClientPaged } from '../../lib/usePaged'
 import { useFleet } from './useFleet'
 import { KINDS, GROUPS, kindLabel, carName, kuwaitDay } from './fleetLib'
 import { AlertRow, DemoBar } from './Fleet.jsx'
@@ -11,20 +13,21 @@ const SCORE_KINDS = ['smoking', 'phone', 'fatigue', 'distraction', 'seatbelt', '
 export default function FleetAlerts() {
   const [range, setRange] = useState('7')
   const since = useMemo(() => (range === 'today' ? kuwaitDay(todayKuwait())[0] : new Date(Date.now() - Number(range) * 86400000).toISOString()), [range])
-  const { vehicles, events, personName, markSeen } = useFleet({ eventsSince: since })
+  const { vehicles, events, personName, markSeen } = useFleet({ eventsSince: since, allEvents: true })
   const [group, setGroup] = useState('alerts') // alerts = everything except engine on/off
   const [car, setCar] = useState('')
   const [unseen, setUnseen] = useState(false)
   const [tab, setTab] = useState('list')
 
   const carOf = (id) => (vehicles || []).find((v) => v.id === id)
-  const list = events.filter((e) => {
+  const list = useMemo(() => events.filter((e) => {
     const g = KINDS[e.kind]?.group || 'car'
     if (group === 'alerts' ? g === 'engine' : group !== 'all' && g !== group) return false
     if (car && e.vehicle_id !== car) return false
     if (unseen && e.seen_at) return false
     return true
-  })
+  }), [events, group, car, unseen])
+  const pg = useClientPaged(list, { resetKey: [range, group, car, unseen] })
   const unseenIds = list.filter((e) => !e.seen_at && KINDS[e.kind]?.group !== 'engine').map((e) => e.id)
 
   // per driver: how many of the serious behaviours in the chosen period
@@ -69,9 +72,9 @@ export default function FleetAlerts() {
         <div className="card" style={{ padding: '4px 12px' }}>
           {vehicles === null && <div className="empty"><span className="spinner" /></div>}
           {vehicles !== null && list.length === 0 && <div className="empty">ما فيه تنبيهات في هذي الفترة</div>}
-          {list.slice(0, 300).map((e) => <AlertRow key={e.id} e={e} car={carOf(e.vehicle_id)} driver={personName(e.driver_id)} onSeen={markSeen} />)}
-          {list.length > 300 && <div className="empty">يظهر أول ٣٠٠ تنبيه. اختار سيارة أو فترة أقصر.</div>}
+          {pg.rows.map((e) => <AlertRow key={e.id} e={e} car={carOf(e.vehicle_id)} driver={personName(e.driver_id)} onSeen={markSeen} />)}
         </div>
+        <Pager {...pg} />
       </>) : (
         <div className="card table-wrap">
           {board.length === 0 ? <div className="empty">ما فيه مخالفات في هذي الفترة</div> : (

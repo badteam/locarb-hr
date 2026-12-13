@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase, selectAll } from '../lib/supabase'
 import { useAccess } from '../lib/access.jsx'
 import DocumentForm from '../components/DocumentForm.jsx'
 import DocumentList from '../components/DocumentList.jsx'
@@ -9,10 +9,10 @@ import { useT } from '../lib/i18n.jsx'
 export function useDocs(filter) {
   const [docs, setDocs] = useState([])
   const load = useCallback(async () => {
-    let q = supabase.from('employee_documents_status').select('*').order('days_left')
-    if (filter) q = filter(q)
-    const { data } = await q
-    setDocs(data || [])
+    // every document (the server returns at most 1000 rows per request, so read every page)
+    const make = () => { const q = supabase.from('employee_documents_status').select('*').order('days_left').order('id'); return filter ? filter(q) : q }
+    const data = await selectAll(make).catch(() => [])
+    setDocs(data)
   }, [filter])
   useEffect(() => { load() }, [load])
   return [docs, load]

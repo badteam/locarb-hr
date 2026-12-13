@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { supabase, selectAll } from '../../lib/supabase'
 import { makeDemo, stepDemo } from './fleetLib'
 
 const DEMO_KEY = 'fleet_demo'
@@ -23,7 +23,9 @@ export function useDemo() {
 let demoCache = null
 
 // Cars, drivers and recent alerts. Live data refreshes every 15 s; demo cars move every 4 s.
-export function useFleet({ eventsSince } = {}) {
+// allEvents: read every event in the period (the server returns at most 1000 rows per request), for totals
+// such as the drivers' scoreboard; it refreshes once a minute because the period can hold many events.
+export function useFleet({ eventsSince, allEvents = false } = {}) {
   const [demo] = useDemo()
   const [vehicles, setVehicles] = useState(null)
   const [people, setPeople] = useState([])
@@ -45,20 +47,23 @@ export function useFleet({ eventsSince } = {}) {
     const [v, p, e] = await Promise.all([
       supabase.from('fleet_vehicles').select('*').order('name', { nullsFirst: false }),
       supabase.rpc('fleet_people'),
-      supabase.from('fleet_events').select('*').gte('at', sinceRef.current).order('at', { ascending: false }).limit(1000),
+      allEvents
+        ? selectAll(() => supabase.from('fleet_events').select('*').gte('at', sinceRef.current).order('at', { ascending: false }).order('id', { ascending: false }))
+          .then((data) => ({ data }), (error) => ({ data: [], error }))
+        : supabase.from('fleet_events').select('*').gte('at', sinceRef.current).order('at', { ascending: false }).limit(1000),
     ])
     if (v.error) { setError(v.error.message); setVehicles([]); return }
     setError('')
     setVehicles(v.data || []); setPeople(p.data || []); setEvents(e.data || []); setLoadedAt(new Date())
-  }, [demo])
+  }, [demo, allEvents])
 
   useEffect(() => {
     setVehicles(null)
     load()
-    const t = setInterval(load, 15000)
+    const t = setInterval(load, allEvents ? 60000 : 15000)
     window.addEventListener('focus', load)
     return () => { clearInterval(t); window.removeEventListener('focus', load) }
-  }, [load, since])
+  }, [load, since, allEvents])
 
   useEffect(() => {
     if (!demo) return

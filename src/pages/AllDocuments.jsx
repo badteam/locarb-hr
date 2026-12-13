@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { matches } from '../lib/docs'
@@ -8,6 +8,8 @@ import DocumentForm from '../components/DocumentForm.jsx'
 import ReviewSheet from '../components/ReviewSheet.jsx'
 import Icon from '../components/Icon.jsx'
 import DocArchive from '../components/DocArchive.jsx'
+import Pager from '../components/Pager.jsx'
+import { useClientPaged } from '../lib/usePaged'
 
 const FILTERS = [{ k: 'attention', t: 'تحتاج انتباه' }, { k: 'review', t: 'بانتظار المراجعة' }, { k: 'all', t: 'الكل' }, { k: 'archive', t: 'الأرشيف' }]
 // what needs HR to act: expired first, then waiting for review, then about to expire (nearest first)
@@ -30,10 +32,15 @@ export default function AllDocuments() {
   const reviewCount = docs.filter((d) => d.status === 'review').length
 
   const tab = FILTERS.some((x) => x.k === f) ? f : 'attention'
-  const shown = docs.filter((d) =>
-    (tab === 'all' || (tab === 'attention' ? d.status in RANK : d.status === tab)) &&
-    (!search || matches(d, search, SEARCH_KEYS)))
-  if (tab === 'attention') shown.sort((a, b) => RANK[a.status] - RANK[b.status] || (a.days_left ?? 0) - (b.days_left ?? 0))
+  const shown = useMemo(() => {
+    const out = docs.filter((d) =>
+      (tab === 'all' || (tab === 'attention' ? d.status in RANK : d.status === tab)) &&
+      (!search || matches(d, search, SEARCH_KEYS)))
+    if (tab === 'attention') out.sort((a, b) => RANK[a.status] - RANK[b.status] || (a.days_left ?? 0) - (b.days_left ?? 0))
+    return out
+  }, [docs, tab, search])
+  // search covers every document; only one page is drawn
+  const pg = useClientPaged(shown, { resetKey: [tab, search] })
   const attentionCount = docs.filter((d) => d.status in RANK).length
 
   return (
@@ -50,7 +57,7 @@ export default function AllDocuments() {
       {tab === 'review' && reviewCount > 0 && <div className="sub" style={{ marginBottom: 8 }}>افتح كل مستند، طابق البيانات مع الصورة، واعتمده. الخانات الملوّنة هي اللي الذكاء الاصطناعي مو متأكد منها.</div>}
       {tab === 'archive'
         ? <div className="card"><div className="sub" style={{ marginBottom: 6 }}>النسخ القديمة اللي انحطت بدالها نسخة جديدة معتمدة. ما يجي عليها تنبيهات.</div><DocArchive search={search} /></div>
-        : <DocumentList docs={shown} showEmployee onOpen={(d) => setOpen(d.id)} admin />}
+        : <><DocumentList docs={pg.rows} showEmployee onOpen={(d) => setOpen(d.id)} admin /><Pager {...pg} /></>}
 
       {picking && (
         <div className="overlay" onClick={(e) => e.target === e.currentTarget && setPicking(false)}>

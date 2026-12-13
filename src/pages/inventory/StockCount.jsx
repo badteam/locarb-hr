@@ -52,7 +52,7 @@ export default function StockCount() {
   useEffect(() => {
     if (!branch) return
     setCounts(readDraft(branch)); setResult(null); setOkLarge(new Set())
-    supabase.from('stock_levels').select('item_id,qty').eq('branch_id', branch).then(({ data }) => setLevels(Object.fromEntries((data || []).map((x) => [x.item_id, Number(x.qty)]))))
+    selectAll(() => supabase.from('stock_levels').select('item_id,qty').eq('branch_id', branch).order('item_id')).catch(() => []).then((data) => setLevels(Object.fromEntries((data || []).map((x) => [x.item_id, Number(x.qty)]))))
     supabase.from('branch_favorites').select('item_id').eq('branch_id', branch).then(({ data }) => {
       const s = new Set((data || []).map((x) => x.item_id)); setFavs(s)
       const isKitchen = lookups?.stockBranches.find((b) => b.id === branch)?.is_central_kitchen
@@ -120,7 +120,7 @@ export default function StockCount() {
     setBusy(false); setConfirm(false)
     if (error) { setErr(/confirmed_large|أكبر بكثير من الرصيد/.test(error.message || '') ? tr('فيه {n} صنف رقمه كبير وايد. تأكد منه وعلّم "الرقم صحيح" قبل الحفظ.', { n: large.size || 1 }) : tr(invErr(error))); return }
     writeDraft(branch, {}); setCounts({}); setOkLarge(new Set()); setResult(data)
-    supabase.from('stock_levels').select('item_id,qty').eq('branch_id', branch).then(({ data: d }) => setLevels(Object.fromEntries((d || []).map((x) => [x.item_id, Number(x.qty)]))))
+    selectAll(() => supabase.from('stock_levels').select('item_id,qty').eq('branch_id', branch).order('item_id')).catch(() => []).then((d) => setLevels(Object.fromEntries((d || []).map((x) => [x.item_id, Number(x.qty)]))))
   }
 
   if (!lookups) return <div className="center sub" style={{ minHeight: 300 }}><span className="spinner" /></div>

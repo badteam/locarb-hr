@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useMemo, Fragment } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { supabase, todayKuwait, fmtTime, fmtDate, errMsg } from '../lib/supabase'
+import { supabase, todayKuwait, fmtTime, fmtDate, errMsg, selectAll } from '../lib/supabase'
 import { useAccess } from '../lib/access.jsx'
 import Avatar from '../components/Avatar.jsx'
 import Icon from '../components/Icon.jsx'
@@ -35,9 +35,14 @@ export default function AttendanceBoard() {
     setRows(null); setErr('')
     const from = mode === 'day' ? date : month + '-01'
     const to = mode === 'day' ? date : monthEnd(month + '-01')
-    const { data, error } = await supabase.rpc('attendance_days', { p_branch: branch || null, p_from: from, p_to: to })
-    if (error) { setErr(errMsg(error)); setRows([]); return }
-    setRows(data || [])
+    const args = { p_branch: branch || null, p_from: from, p_to: to }
+    // a month of every branch is thousands of rows; the server hands back at most 1000 per request, so read every page
+    try {
+      const data = mode === 'day'
+        ? await supabase.rpc('attendance_days', args).then(({ data, error }) => { if (error) throw error; return data })
+        : await selectAll(() => supabase.rpc('attendance_days', args).order('employee_id').order('work_date'))
+      setRows(data || [])
+    } catch (error) { setErr(errMsg(error)); setRows([]) }
   }, [branch, mode, date, month])
   useEffect(() => { load() }, [load])
 

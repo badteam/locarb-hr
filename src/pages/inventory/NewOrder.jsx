@@ -71,7 +71,7 @@ export default function NewOrder() {
       setFavs(f)
       if (!(data || []).length) setTab('all')
     })
-    supabase.from('stock_levels').select('item_id,qty').eq('branch_id', branch).then(({ data }) => setStock(Object.fromEntries((data || []).map((x) => [x.item_id, x.qty]))))
+    selectAll(() => supabase.from('stock_levels').select('item_id,qty').eq('branch_id', branch).order('item_id')).catch(() => []).then((data) => setStock(Object.fromEntries((data || []).map((x) => [x.item_id, x.qty]))))
   }, [branch])
   // the order is a draft saved on the server while typing: leaving the page, a locked phone or another phone keeps it
   const localKey = `order-draft-${branch}`
