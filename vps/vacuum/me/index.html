@@ -151,7 +151,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/vacuum/wa-login.js?v=1"></script>
-<script src="/vacuum/ref.js?v=3"></script>
+<script src="/vacuum/ref.js?v=4"></script>
 <script>
 (function () {
   var SB_URL = 'https://kuvccaqlyyskuvwoykbs.supabase.co', KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
@@ -318,12 +318,12 @@
       return '<div class="row"><span>' + esc(lbl) + ' · <span class="num">' + dt(h.at) + '</span></span><b class="num">' + (h.points > 0 ? '+' : '') + fmt(h.points) + '</b></div>';
     }).join('');
     return '<section class="card bz"><h2>🪙 ' + T('بيزات لوكارب', 'LoCarb Bezat') + '</h2>' +
-      '<div class="bal"><b class="num">' + fmt(bal) + '</b><span>' + T('بيزة', 'Bezat') + ' = <span class="num">' + kd(bz.balance_kd) + '</span> ' + T('د.ك', 'KD') + '</span></div>' +
+      '<div class="bal"><b class="num">' + fmt(bal) + '</b><span>' + T('بيزة هدية منا لك', 'Bezat, our gift to you') + '</span></div>' +
       pendHtml(bz.pending) +
       (bal < min ? '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="small">' + T('باقي لك ', 'Only ') + '<b class="num">' + fmt(min - bal) + '</b>' + T(' بيزة وتقدر تستخدمها في طلبك', ' Bezat to go before you can use them') + '</div>'
                  : '<div class="small" style="margin-top:6px">✅ ' + T('رصيدك جاهز. استخدمه في طلبك الجاي من صفحة الدفع.', 'Ready to use. Apply it at checkout on your next order.') + '</div>') +
       '<div class="how"><div><b class="num">' + fmt(bz.per_kd) + '</b>' + T('بيزة لكل دينار', 'Bezat per KD') + '</div>' +
-        '<div><b class="num">' + fmt(Math.round(1 / (Number(bz.point_value) || 0.001))) + '</b>' + T('بيزة = ١ دينار', 'Bezat = 1 KD') + '</div>' +
+        '<div><b>' + T('شهر', '1 month') + '</b>' + T('صلاحية، تتجدد مع كل طلب', 'valid, renewed by every order') + '</div>' +
         '<div><b class="num">' + fmt(min) + '</b>' + T('أقل رصيد للاستخدام', 'to start using') + '</div></div>' +
       '<div class="wal"><button type="button" data-wal="apple"> ' + T('أضف لـ Apple Wallet', 'Add to Apple Wallet') + '</button>' +
         '<button type="button" class="g" data-wal="google">' + T('أضف لـ Google Wallet', 'Add to Google Wallet') + '</button></div>' +
