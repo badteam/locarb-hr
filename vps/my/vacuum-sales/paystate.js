@@ -43,7 +43,7 @@
     var p = busy && busy.key === key ? busy.p : (busy = { key: key, p: sb.rpc('vacuum_pay_summary', { p_from: rd[0], p_to: rd[1] }) }).p;
     p.then(function (r) {
       var b = document.getElementById('paybox'); if (!b) return;
-      if (r.error) { b.hidden = true; return; }
+      if (r.error) { b.innerHTML = '<p class="quiet">ما تحمّل هالمرة. اضغط "تحديث" فوق.</p>'; return; }
       cache[key] = r.data; b.innerHTML = html(r.data);
     });
   }

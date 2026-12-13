@@ -100,6 +100,34 @@
   .btn { background: var(--orange); color: #fff; font-weight: 700; padding: 11px 18px; border-radius: 12px; text-decoration: none; display: inline-block; }
   .empty { color: var(--muted); font-size: .88rem; padding: 10px 0; }
 
+  /* Details live in drawers: tap a title to open it (one at a time), long tables are split into pages of 20. */
+  .drawers { display: grid; gap: 10px; }
+  .drawers > h2 { margin: 6px 2px 0; }
+  details.fold { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+  details.fold > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary .ic { font-size: 1.3rem; width: 32px; text-align: center; }
+  details.fold > summary .tt { display: grid; flex: 1; min-width: 0; }
+  details.fold > summary .tt b { font-size: 1rem; }
+  details.fold > summary .tt span { color: var(--muted); font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.fold > summary .ar { color: var(--muted); transition: transform .15s; }
+  details.fold[open] > summary .ar { transform: rotate(-90deg); }
+  details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+  .fold-body { padding: 12px; display: grid; gap: 12px; }
+  .fold-body > .box { border: 0; padding: 4px; }
+  .fold-body > section.box > h2:first-child, .fold-body > section.box > .hrow:first-child > h2 { display: none; }
+  .insg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ins { display: flex; gap: 10px; background: var(--sunk); border-radius: 14px; padding: 10px 12px; border-inline-start: 4px solid var(--line); }
+  .ins.up { border-inline-start-color: var(--leaf); } .ins.down { border-inline-start-color: var(--orange); }
+  .ins .ic { font-size: 1.3rem; line-height: 1.4; } .ins b { font-size: .95rem; } .ins p { margin: 2px 0 0; font-size: .85rem; color: var(--muted); }
+  @media (max-width: 760px) { .insg { grid-template-columns: 1fr; } }
+  .pager { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; padding-top: 6px; }
+  .pager button { min-width: 36px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: .85rem; }
+  .pager button[aria-current="page"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .pager button:disabled { opacity: .35; cursor: default; }
+  .pager .quiet { margin-inline-start: 8px; }
+  .pager button.more { padding: 8px 16px; background: var(--sunk); }
+
   @media (max-width: 1000px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid3 { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 760px) { .tiles { grid-template-columns: 1fr 1fr; } .grid2, .grid3 { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } .tile .big { font-size: 1.7rem; } }
 </style>
@@ -135,9 +163,10 @@
   var CAT = { chicken: 'دجاج', beef: 'لحم', fish: 'سي فود', sweets: 'حلويات وسناكات', frozen: 'فروزن', sauces: 'صوصات' };
   var PAY = { cash: 'كاش عند الاستلام', knet: 'كي نت عند الاستلام', tap: 'أونلاين', card: 'بطاقة أونلاين', knet_online: 'كي نت أونلاين', apple_pay: 'Apple Pay', applepay: 'Apple Pay', google_pay: 'Google Pay' };
   var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-  var S = { range: 'month', from: null, to: null, sort: 'revenue', metric: 'revenue', data: null };
-  try { var saved = JSON.parse(localStorage.getItem('vac-sales-ui') || '{}'); if (saved.range) S.range = saved.range; if (saved.sort) S.sort = saved.sort; if (saved.metric) S.metric = saved.metric; } catch (e) {}
-  function keep() { try { localStorage.setItem('vac-sales-ui', JSON.stringify({ range: S.range, sort: S.sort, metric: S.metric })); } catch (e) {} }
+  var S = { range: 'month', from: null, to: null, sort: 'revenue', metric: 'revenue', data: null, open: null, pg: {} };
+  var PER = 20;
+  try { var saved = JSON.parse(localStorage.getItem('vac-sales-ui') || '{}'); if (saved.range) S.range = saved.range; if (saved.sort) S.sort = saved.sort; if (saved.metric) S.metric = saved.metric; if (saved.open) S.open = saved.open; } catch (e) {}
+  function keep() { try { localStorage.setItem('vac-sales-ui', JSON.stringify({ range: S.range, sort: S.sort, metric: S.metric, open: S.open })); } catch (e) {} }
 
   // dates are plain YYYY-MM-DD strings in Kuwait time
   function kwToday() { var d = new Date(Date.now() + 3 * 3600 * 1000); return d.toISOString().slice(0, 10); }
@@ -195,6 +224,112 @@
     }).join('') + '</div>';
   }
 
+  // long lists: first 20, then "show 10 more" (Badr, 13 Dec)
+  var MORE = 10;
+  function page(key, rows) { var k = Math.max(0, S.pg[key] || 0), n = Math.min(rows.length, PER + k * MORE); return { rows: rows.slice(0, n), from: 0, shown: n, total: rows.length }; }
+  function pager(key, pg) {
+    if (pg.total <= PER) return '';
+    var left = pg.total - pg.shown;
+    return '<nav class="pager" aria-label="المزيد">' +
+      '<span class="quiet num">' + int(pg.shown) + ' من ' + int(pg.total) + '</span>' +
+      (left > 0 ? '<button type="button" class="more" data-pg="' + key + '" data-more="1">عرض ' + Math.min(MORE, left) + ' كمان</button>' : '') +
+      (pg.shown > PER ? '<button type="button" class="more" data-pg="' + key + '" data-less="1">رجّع لأول ' + PER + '</button>' : '') + '</nav>';
+  }
+  function drawer(key, icon, title, hint, body) {
+    return '<details class="fold" data-fold="' + key + '"' + (S.open === key ? ' open' : '') + '><summary><span class="ic">' + icon + '</span><span class="tt"><b>' + title + '</b><span>' + hint + '</span></span><span class="ar">‹</span></summary>' +
+      '<div class="fold-body" id="fold-' + key + '">' + (body || '') + '</div></details>';
+  }
+
+  function mealsHtml(products, pmax) {
+    if (!products.length) return '<p class="empty">ما في مبيعات بهالفترة.</p>';
+    var pg = page('meals', products);
+    return '<div class="seg" role="group" aria-label="ترتيب">' + [['revenue', 'بالمبيعات'], ['qty', 'بالعدد'], ['profit', 'بالربح']].map(function (m) {
+        return '<button type="button" data-sort="' + m[0] + '" aria-pressed="' + (S.sort === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="tblwrap"><table><thead><tr><th></th><th>الوجبة</th><th>الحجم</th><th class="n">العدد</th><th class="n">المبيعات</th><th class="n">التكلفة</th><th class="n">الربح</th><th class="n">الهامش</th><th style="width:18%"></th></tr></thead><tbody>' +
+      pg.rows.map(function (p, j) {
+        var i = pg.from + j, m = Number(p.revenue) ? Math.round(Number(p.profit) / Number(p.revenue) * 100) : 0;
+        return '<tr' + (i === 0 ? ' class="best"' : '') + '><td class="rank num">' + (i + 1) + '</td><td>' + esc(p.name) + (p.cost_missing ? ' <span class="quiet">(تكلفة ناقصة)</span>' : '') + '</td><td><span class="szb num">' + esc(p.size) + ' جم</span></td>' +
+          '<td class="n num">' + int(p.qty) + '</td><td class="n num">' + kd(p.revenue) + '</td><td class="n num">' + kd(p.cost) + '</td><td class="n num">' + kd(p.profit) + '</td><td class="n num">' + m + '%</td>' +
+          '<td><div class="meter"><i style="width:' + Math.max(2, Number(p[S.sort]) / pmax * 100) + '%"></i></div></td></tr>';
+      }).join('') + '</tbody></table></div>' + pager('meals', pg);
+  }
+  function custHtml(list) {
+    if (!list.length) return '<p class="empty">ما في بيانات.</p>';
+    var pg = page('cust', list);
+    return '<div class="tblwrap"><table><thead><tr><th></th><th>العميل</th><th>الموبايل</th><th class="n">الطلبات</th><th class="n">المبيعات</th></tr></thead><tbody>' +
+      pg.rows.map(function (c, j) { return '<tr><td class="rank num">' + (pg.from + j + 1) + '</td><td>' + esc(c.name) + '</td><td class="num" dir="ltr" style="text-align:end">' + esc(c.phone) + '</td><td class="n num">' + int(c.orders) + '</td><td class="n num">' + kd(c.revenue) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' + pager('cust', pg);
+  }
+  function areasHtml(list) {
+    var pg = page('areas', list);
+    return barList(pg.rows, 'revenue', function (r) { return esc(r.area); }, function (r) { return kd(r.revenue) + ' · ' + int(r.orders) + ' طلب'; }) + pager('areas', pg);
+  }
+
+
+  // «قراءة اقتصادية»: what the numbers above mean and what to do, worked out on the page from the same data (Badr, 13 Dec)
+  var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function insightsHtml(D, products) {
+    var K = D.kpi, R = D.range, out = [];
+    var add = function (tone, icon, head, body) { out.push('<div class="ins ' + tone + '"><span class="ic">' + icon + '</span><div><b>' + head + '</b><p>' + body + '</p></div></div>'); };
+    var rev = Number(R.revenue) || 0;
+    // 1) month pace vs last month (per day, so a half month compares fairly)
+    var t = kwToday(), dom = Number(t.slice(8, 10)), lmEnd = addDays(t.slice(0, 8) + '01', -1), lmDays = Number(lmEnd.slice(8, 10));
+    var mNow = Number(K.month && K.month.revenue) || 0, mPrev = Number(K.last_month && K.last_month.revenue) || 0;
+    if (mNow && mPrev) {
+      var a = mNow / dom, b = mPrev / lmDays, g = Math.round((a - b) / b * 100);
+      add(g >= 0 ? 'up' : 'down', g >= 0 ? '📈' : '📉', 'سرعة الشهر: ' + kd(a) + ' د.ك باليوم',
+        (g >= 0 ? 'أعلى ' : 'أقل ') + Math.abs(g) + '% من معدل الشهر اللي طاف (' + kd(b) + ' باليوم). ' +
+        (g >= 0 ? 'الشهر ماشي أحسن، والتوقع الكامل في خانة «توقع آخر الشهر» فوق.' : 'الفرق يحتاج دفعة إعلان أو عرض قبل آخر الشهر.'));
+    }
+    // 2) best and weakest weekday in the period
+    var wd = {}; (D.daily || []).forEach(function (d) { var k = new Date(d.d.slice(0, 10) + 'T00:00:00Z').getUTCDay(); wd[k] = wd[k] || [0, 0]; wd[k][0] += Number(d.revenue) || 0; wd[k][1]++; });
+    var wk = Object.keys(wd).filter(function (k) { return wd[k][1] >= 2; }).map(function (k) { return [Number(k), wd[k][0] / wd[k][1]]; }).sort(function (x, y) { return y[1] - x[1]; });
+    if (wk.length >= 4 && wk[0][1] > 0) {
+      add('', '📅', 'أقوى يوم ' + DAYS[wk[0][0]] + '، وأضعف يوم ' + DAYS[wk[wk.length - 1][0]],
+        'متوسط ' + DAYS[wk[0][0]] + ' ' + kd(wk[0][1]) + ' د.ك مقابل ' + kd(wk[wk.length - 1][1]) + '. الإعلان أو العرض يوم ' + DAYS[wk[wk.length - 1][0]] + ' يرفع اليوم الضعيف بدل ما يزحم اليوم القوي.');
+    }
+    // 3) how concentrated sales are
+    if (products.length >= 8 && rev) {
+      var byRev = products.slice().sort(function (x, y) { return Number(y.revenue) - Number(x.revenue); });
+      var top5 = byRev.slice(0, 5).reduce(function (s, p) { return s + Number(p.revenue); }, 0), acc = 0, n80 = 0;
+      for (var i = 0; i < byRev.length && acc < rev * 0.8; i++) { acc += Number(byRev[i].revenue); n80++; }
+      var slow = products.filter(function (p) { return Number(p.qty) <= 2; }).length;
+      add('', '🎯', n80 + (n80 >= 3 && n80 <= 10 ? ' أصناف' : ' صنف') + ' من ' + products.length + ' يجيبون 80% من المبيعات',
+        'أول 5 أصناف لحالها ' + Math.round(top5 / rev * 100) + '%. ' + (slow ? slow + ' صنف باع وجبتين أو أقل بهالفترة، تقليلها يخفف التحضير والهدر ويسهّل الاختيار على العميل.' : 'ما في أصناف راكدة تقريباً.'));
+    }
+    // 4) popular meals with a thin margin = price or recipe check
+    var thin = products.filter(function (p) { return !p.cost_missing && Number(p.revenue) > 0; })
+      .sort(function (x, y) { return Number(y.qty) - Number(x.qty); }).slice(0, 20)
+      .map(function (p) { return [p, Number(p.profit) / Number(p.revenue)]; }).filter(function (x) { return x[1] < 0.5; })
+      .sort(function (x, y) { return x[1] - y[1]; });
+    if (thin.length) {
+      var w = thin[0][0];
+      add('down', '⚖️', thin.length + ' من أكثر 20 وجبة طلباً هامشها أقل من 50%',
+        'أقلها ' + esc(w.name) + ' ' + esc(w.size) + ' جم بهامش ' + Math.round(thin[0][1] * 100) + '%. لأنها تنباع كثير، أي زيادة بسيطة بالسعر أو مراجعة الكمية تفرق بالربح أكثر من أي صنف ثاني.');
+    }
+    // 5) customers coming back
+    if (Number(R.customers) >= 10) {
+      var rr = Math.round(Number(R.repeat) / Number(R.customers) * 100);
+      add(rr >= 30 ? 'up' : 'down', '🔁', rr + '% من العملاء رجعوا وطلبوا مرة ثانية',
+        'كل عميل صرف بالمتوسط ' + kd(rev / Number(R.customers)) + ' د.ك بهالفترة. ' + (rr >= 30 ? 'الرجوع زين، رسالة بيزات للي ما رجعوا تكبّر الرقم.' : 'الرجوع ضعيف: رسالة بعد أول طلب بيومين مع بيزات أو خصم للطلب الثاني أرخص من جلب عميل جديد.'));
+    }
+    // 6) basket size
+    if (Number(R.orders) >= 10) {
+      var mpo = Number(R.meals) / Number(R.orders);
+      add('', '🛒', 'الطلب فيه ' + mpo.toFixed(1) + ' وجبة بمتوسط ' + kd(R.avg_order) + ' د.ك',
+        mpo < 5 ? 'باقة أكبر (مثل خذ 15 وادفع 12) أو توصيل مجاني فوق مبلغ معيّن ترفع حجم الطلب، والتوصيل نفس التكلفة.' : 'الطلبات كبيرة، وهذا يناسب الفاكيوم لأن التوصيل نفس التكلفة لأي حجم.');
+    }
+    // 7) where the money comes from
+    if ((D.areas || []).length >= 3 && rev) {
+      var top3 = D.areas.slice(0, 3).reduce(function (s, a) { return s + Number(a.revenue); }, 0);
+      add('', '📍', 'أول 3 مناطق تجيب ' + Math.round(top3 / rev * 100) + '% من المبيعات',
+        esc(D.areas[0].area) + '، ' + esc(D.areas[1].area) + '، ' + esc(D.areas[2].area) + '. ركّز الإعلان الممول على هالمناطق، وخطوط التوصيل لها تكون أول.');
+    }
+    if (!out.length) return '';
+    return '<section class="box" id="insbox"><div class="hrow"><h2>قراءة اقتصادية</h2></div>' +
+      '<p class="quiet">محسوبة من أرقام الفترة المختارة تحت. اقتراحات تساعدك تقرر، مو أوامر.</p><div class="insg">' + out.join('') + '</div></section>';
+  }
+
   function render() {
     var D = S.data, K = D.kpi, R = D.range, rd = rangeDates();
     var products = D.products.slice().sort(function (a, b) { return Number(b[S.sort]) - Number(a[S.sort]); });
@@ -212,6 +347,7 @@
         tile('هالأسبوع (من الأحد)', K.week, K.last_week, 'الأسبوع اللي طاف') +
         tile('هالشهر', K.month, K.last_month, 'الشهر اللي طاف') +
       '</div>' +
+      insightsHtml(D, products) +
 
       '<section class="box"><div class="hrow"><h2>تقرير فترة</h2><div class="ranges" role="group" aria-label="الفترة">' +
         [['month', 'هالشهر'], ['last_month', 'الشهر اللي طاف'], ['7', 'آخر ٧ أيام'], ['30', 'آخر ٣٠ يوم'], ['90', 'آخر ٣ شهور'], ['custom', 'فترة مخصصة']].map(function (r) {
@@ -239,35 +375,26 @@
           return '<button type="button" data-metric="' + m[0] + '" aria-pressed="' + (S.metric === m[0]) + '">' + m[1] + '</button>'; }).join('') +
       '</div></div>' + chart(D.daily) + '</section>' +
 
-      '<section class="box"><div class="hrow"><h2>أكثر الوجبات مبيعاً' + (best ? ' · الأولى: ' + esc(best.name) + ' <span class="szb num">' + esc(best.size) + ' جم</span>' : '') + '</h2>' +
-        '<div class="seg" role="group" aria-label="ترتيب">' + [['revenue', 'بالمبيعات'], ['qty', 'بالعدد'], ['profit', 'بالربح']].map(function (m) {
-          return '<button type="button" data-sort="' + m[0] + '" aria-pressed="' + (S.sort === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
-        (products.length ? '<div class="tblwrap"><table><thead><tr><th></th><th>الوجبة</th><th>الحجم</th><th class="n">العدد</th><th class="n">المبيعات</th><th class="n">التكلفة</th><th class="n">الربح</th><th class="n">الهامش</th><th style="width:18%"></th></tr></thead><tbody>' +
-          products.map(function (p, i) {
-            var m = Number(p.revenue) ? Math.round(Number(p.profit) / Number(p.revenue) * 100) : 0;
-            return '<tr' + (i === 0 ? ' class="best"' : '') + '><td class="rank num">' + (i + 1) + '</td><td>' + esc(p.name) + (p.cost_missing ? ' <span class="quiet">(تكلفة ناقصة)</span>' : '') + '</td><td><span class="szb num">' + esc(p.size) + ' جم</span></td>' +
-              '<td class="n num">' + int(p.qty) + '</td><td class="n num">' + kd(p.revenue) + '</td><td class="n num">' + kd(p.cost) + '</td><td class="n num">' + kd(p.profit) + '</td><td class="n num">' + m + '%</td>' +
-              '<td><div class="meter"><i style="width:' + Math.max(2, Number(p[S.sort]) / pmax * 100) + '%"></i></div></td></tr>';
-          }).join('') + '</tbody></table></div>' : '<p class="empty">ما في مبيعات بهالفترة.</p>') +
-      '</section>' +
-
-      '<div class="grid3">' +
-        '<section class="box"><h2>حسب النوع</h2>' + barList(D.cats, 'revenue', function (r) { return CAT[r.cat] || esc(r.cat); }, function (r) { return kd(r.revenue) + ' · ' + int(r.qty) + ' وجبة'; }) + '</section>' +
-        '<section class="box"><h2>حسب الحجم</h2>' + barList(D.sizes, 'revenue', function (r) { return '<span class="szb num">' + esc(r.size) + ' جم</span>'; }, function (r) { return kd(r.revenue) + ' · ' + int(r.qty) + ' وجبة'; }) + '</section>' +
-        '<section class="box"><h2>طريقة الدفع</h2>' + barList(D.pay, 'revenue', function (r) { return PAY[r.pay] || esc(r.pay); }, function (r) { return kd(r.revenue) + ' · ' + int(r.orders) + ' طلب'; }) + '</section>' +
-      '</div>' +
-
+      // quick charts stay on top; every detailed list sits in a drawer below and opens on tap
       '<div class="grid2">' +
+        '<section class="box"><h2>حسب النوع</h2>' + barList(D.cats, 'revenue', function (r) { return CAT[r.cat] || esc(r.cat); }, function (r) { return kd(r.revenue) + ' · ' + int(r.qty) + ' وجبة'; }) + '</section>' +
         '<section class="box"><h2>أوقات الطلب' + (D.hours.length ? ' · الذروة الساعة ' + peak + ':00' : '') + '</h2>' +
           (D.hours.length ? '<div class="hours">' + hours.map(function (n, h) { return '<div class="' + (n ? '' : 'z') + '" style="height:' + Math.max(2, n / hmax * 100) + '%" title="الساعة ' + h + ':00 · ' + n + ' طلب"></div>'; }).join('') + '</div>' +
           '<div class="hlab num">' + hours.map(function (n, h) { return '<span>' + (h % 3 === 0 ? h : '') + '</span>'; }).join('') + '</div>' : '<p class="empty">ما في بيانات.</p>') +
           '<p class="quiet">التوصيل: <b class="num">' + int(R.asap) + '</b> أقرب وقت · <b class="num">' + int(R.scheduled) + '</b> بموعد محدد</p></section>' +
-        '<section class="box"><h2>أكثر المناطق</h2>' + barList(D.areas, 'revenue', function (r) { return esc(r.area); }, function (r) { return kd(r.revenue) + ' · ' + int(r.orders) + ' طلب'; }) + '</section>' +
       '</div>' +
 
-      '<section class="box"><h2>أكثر العملاء</h2>' + (D.top_customers.length ? '<div class="tblwrap"><table><thead><tr><th></th><th>العميل</th><th>الموبايل</th><th class="n">الطلبات</th><th class="n">المبيعات</th></tr></thead><tbody>' +
-        D.top_customers.map(function (c, i) { return '<tr><td class="rank num">' + (i + 1) + '</td><td>' + esc(c.name) + '</td><td class="num" dir="ltr" style="text-align:end">' + esc(c.phone) + '</td><td class="n num">' + int(c.orders) + '</td><td class="n num">' + kd(c.revenue) + '</td></tr>'; }).join('') +
-        '</tbody></table></div>' : '<p class="empty">ما في بيانات.</p>') + '</section>';
+      '<section class="drawers"><h2>التفاصيل</h2>' +
+        drawer('inv', '🧾', 'الفواتير', int(R.orders) + ' طلب بهالفترة · بحث وفلترة وتصدير', '<p class="quiet">جاري التحميل…</p>') +
+        drawer('meals', '🍱', 'أكثر الوجبات مبيعاً', best ? 'الأولى: ' + esc(best.name) + ' ' + esc(best.size) + ' جم · ' + int(products.length) + ' صنف' : 'ما في مبيعات', mealsHtml(products, pmax)) +
+        drawer('cust', '👥', 'أكثر العملاء', int(R.customers) + ' عميل · ' + int(R.repeat) + ' رجعوا مرة ثانية', custHtml(D.top_customers)) +
+        drawer('areas', '📍', 'المناطق', D.areas.length ? 'الأولى: ' + esc(D.areas[0].area) + ' · ' + int(D.areas.length) + ' منطقة' : 'ما في بيانات', areasHtml(D.areas)) +
+        drawer('mix', '💳', 'طريقة الدفع والحجم', D.pay.length ? 'الأكثر: ' + (PAY[D.pay[0].pay] || esc(D.pay[0].pay)) : 'ما في بيانات',
+          '<div class="grid2"><section class="box"><h2>طريقة الدفع</h2>' + barList(D.pay, 'revenue', function (r) { return PAY[r.pay] || esc(r.pay); }, function (r) { return kd(r.revenue) + ' · ' + int(r.orders) + ' طلب'; }) + '</section>' +
+          '<section class="box"><h2>حسب الحجم</h2>' + barList(D.sizes, 'revenue', function (r) { return '<span class="szb num">' + esc(r.size) + ' جم</span>'; }, function (r) { return kd(r.revenue) + ' · ' + int(r.qty) + ' وجبة'; }) + '</section></div>') +
+        drawer('pay', '💰', 'تحصيل الفلوس', 'المدفوع واللي للحين ما اندفع', '<p class="quiet">جاري التحميل…</p>') +
+        drawer('src', '📣', 'الطلبات جاية منين', 'الإعلانات والروابط والحملات', '<p class="quiet">جاري التحميل…</p>') +
+      '</section>';
 
     bindChart();
   }
@@ -303,13 +430,21 @@
 
   V.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.range) { S.range = b.dataset.range; keep(); load(); }
-    else if (b.dataset.sort) { S.sort = b.dataset.sort; keep(); render(); }
+    if (b.dataset.range) { S.range = b.dataset.range; S.pg = {}; keep(); load(); }
+    else if (b.dataset.sort) { S.sort = b.dataset.sort; S.pg.meals = 0; keep(); render(); }
+    else if (b.dataset.pg) { var y = window.scrollY; S.pg[b.dataset.pg] = b.dataset.less ? 0 : (S.pg[b.dataset.pg] || 0) + 1; render(); window.scrollTo(0, y);
+      if (b.dataset.less) { var f = document.querySelector('details[data-fold="' + b.dataset.pg + '"]'); if (f) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }
     else if (b.dataset.metric) { S.metric = b.dataset.metric; keep(); render(); }
   });
   V.addEventListener('change', function (e) {
     if (e.target.id === 'from' || e.target.id === 'to') { S.from = $('from').value; S.to = $('to').value; if (S.from && S.to) load(); }
   });
+  V.addEventListener('toggle', function (e) {
+    var d = e.target; if (!d.matches || !d.matches('details.fold')) return;
+    if (d.open) { S.open = d.dataset.fold; V.querySelectorAll('details.fold[open]').forEach(function (o) { if (o !== d) o.open = false; }); }
+    else if (S.open === d.dataset.fold) S.open = null;
+    keep();
+  }, true);
   $('refresh').addEventListener('click', load);
 
   (async function boot() {
@@ -320,9 +455,10 @@
 })();
 </script>
 <script src="/my/vacuum-ui.js?v=2"></script>
-<script src="/my/vacuum-sales/sources.js?v=2"></script>
-<script src="/my/vacuum-sales/paystate.js?v=1"></script>
-<script src="/my/vacuum-sales/invoices.js?v=1"></script>
-<script src="/my/vacuum-sales/forecast.js?v=2"></script>
+<script src="/my/vacuum-sales/sources.js?v=3"></script>
+<script src="/my/vacuum-sales/paystate.js?v=2"></script>
+<script src="/my/vacuum-sales/invoices.js?v=2"></script>
+<script src="/my/vacuum-sales/forecast.js?v=3"></script>
+<script src="/my/vacuum-sales/drawers.js?v=1"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
   var STN = { online: ['ok', '✓ مدفوع أونلاين'], paid_knet_door: ['ok', 'كي نت · تم التحصيل'], paid_cash: ['ok', 'كاش · تم التحصيل'],
     paid_restaurant: ['ok', 'مدفوع بالمطعم'], paid_link: ['ok', 'مدفوع بالرابط'], link_unopened: ['wait', 'الرابط ما انفتح'],
     link_opened: ['bad', 'انفتح الرابط وما دفع'], knet_due: ['wait', 'كي نت · لم يُحصّل'], cash_due: ['wait', 'كاش · لم يُحصّل'], cancel: ['bad', 'ملغي'] };
-  var F = { typ: 'all', meth: 'all', pay: 'all', q: '', show: 50 };
+  var F = { typ: 'all', meth: 'all', pay: 'all', q: '', pg: 0 }, PER = 20;
   var cache = {}, busy = null, rows = null;
 
   function payGroup(r) { return r.st === 'cancel' || r.status === 'cancel' ? 'cancel' : (r.st === 'online' || r.st.indexOf('paid_') === 0) ? 'paid' : 'due'; }
@@ -74,15 +74,23 @@
       '</div>' +
       (Object.keys(by).length > 1 ? '<p class="quiet">' + Object.keys(by).map(function (k) { return TYP[k] + ': <b class="num">' + by[k][0] + '</b> فاتورة · <b class="num">' + kd(by[k][1]) + '</b> د.ك'; }).join(' &nbsp;|&nbsp; ') + '</p>' : '') +
       (list.length ? '<div class="tblwrap"><table class="ivt"><thead><tr><th>الفاتورة</th><th>الوقت</th><th>العميل</th><th>النوع</th><th>طريقة الدفع</th><th>حالة الدفع</th><th>الطلب</th><th class="n">المبلغ</th></tr></thead><tbody>' +
-        list.slice(0, F.show).map(function (r) {
+        list.slice(0, Math.min(list.length, PER + F.pg * 10)).map(function (r) {
           var s = STN[r.st] || ['wait', r.st];
           return '<tr data-id="' + r.id + '" tabindex="0"><td class="num"><b>' + esc(r.no) + '</b></td><td class="num">' + when(r.at) + '</td><td>' + esc(r.nm) + '<br><small class="quiet num" dir="ltr">' + esc(r.phone) + '</small></td>' +
             '<td>' + (TYP[r.typ] || r.typ) + '</td><td>' + esc(METH[r.meth] || r.meth) + '</td><td><span class="pb ' + s[0] + '">' + s[1] + '</span></td><td>' + (STATUS[r.status] || esc(r.status)) + '</td>' +
             '<td class="n num"><b>' + kd(r.total) + '</b></td></tr>';
         }).join('') + '</tbody><tfoot><tr><td colspan="7">المجموع (' + list.length + ' فاتورة)</td><td class="n num"><b>' + kd(sum) + '</b></td></tr></tfoot></table></div>' +
-        (list.length > F.show ? '<p style="text-align:center"><button type="button" class="pill" id="ivmore">عرض ' + Math.min(50, list.length - F.show) + ' فاتورة كمان (باقي ' + (list.length - F.show) + ')</button></p>' : '')
+        pager(list.length)
         : '<p class="empty">ما في فواتير بهالفلتر.</p>') +
       '<p class="quiet">اضغط على أي فاتورة تشوف تفاصيلها. "أونلاين" = اندفعت أونلاين (حتى لو العميل اختار كاش/كي نت وبعدين دفع بالرابط).</p>';
+  }
+  // first 20, then "show 10 more" (Badr, 13 Dec)
+  function pager(total) {
+    if (total <= PER) return '';
+    var shown = Math.min(total, PER + F.pg * 10), left = total - shown;
+    return '<nav class="pager" aria-label="المزيد"><span class="quiet num">' + shown + ' من ' + total + '</span>' +
+      (left > 0 ? '<button type="button" class="more" data-ivpg="' + (F.pg + 1) + '">عرض ' + Math.min(10, left) + ' كمان</button>' : '') +
+      (shown > PER ? '<button type="button" class="more" data-ivpg="0">رجّع لأول ' + PER + '</button>' : '') + '</nav>';
   }
   function paint() { var b = document.getElementById('ivbox'); if (b) b.innerHTML = html(); }
   function place() {
@@ -96,8 +104,8 @@
     var p = busy && busy.key === key ? busy.p : (busy = { key: key, p: sb.rpc('vacuum_sales_invoices', { p_from: rd[0], p_to: rd[1] }) }).p;
     p.then(function (r) {
       var b = document.getElementById('ivbox'); if (!b) return;
-      if (r.error) { b.hidden = true; return; }
-      cache[key] = r.data || []; rows = cache[key]; F.show = 50; paint();
+      if (r.error) { b.innerHTML = '<p class="quiet">ما تحمّل هالمرة. اضغط "تحديث" فوق.</p>'; return; }
+      cache[key] = r.data || []; rows = cache[key]; F.pg = 0; paint();
     });
   }
 
@@ -155,15 +163,15 @@
   V.addEventListener('click', function (e) {
     if (!e.target.closest('#ivbox')) return;
     var b = e.target.closest('button[data-f]');
-    if (b) { F[b.dataset.f] = b.dataset.v; F.show = 50; paint(); return; }
-    if (e.target.closest('#ivmore')) { F.show += 50; paint(); return; }
+    if (b) { F[b.dataset.f] = b.dataset.v; F.pg = 0; paint(); return; }
+    var pb = e.target.closest('[data-ivpg]'); if (pb && !pb.disabled) { var y = window.scrollY; F.pg = Number(pb.dataset.ivpg); paint(); if (F.pg === 0) { var bx = document.getElementById('ivbox'); if (bx) bx.scrollIntoView({ block: 'start', behavior: 'smooth' }); } else window.scrollTo(0, y); return; }
     if (e.target.closest('#ivcsv')) { csv(); return; }
     var tr = e.target.closest('tr[data-id]'); if (tr) openInv(tr.dataset.id);
   });
   V.addEventListener('keydown', function (e) { var tr = e.target.closest && e.target.closest('#ivbox tr[data-id]'); if (tr && e.key === 'Enter') openInv(tr.dataset.id); });
   var qt; V.addEventListener('input', function (e) {
     if (e.target.id !== 'ivq') return; clearTimeout(qt);
-    qt = setTimeout(function () { F.q = e.target.value.trim(); F.show = 50; paint(); var i = document.getElementById('ivq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250);
+    qt = setTimeout(function () { F.q = e.target.value.trim(); F.pg = 0; paint(); var i = document.getElementById('ivq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250);
   });
 
   var st = document.createElement('style');

@@ -46,21 +46,28 @@
         (a.usd_last7 ? ' الإعلانات آخر ٧ أيام <b class="num">' + int(a.usd_last7) + '$</b> (' + (a.profit_per_usd || '—') + ' د.ك ربح لكل دولار، للعلم: بيانات الإعلانات ناقصة بعض الأيام).' : '') + '</p>';
   }
 
+  var failed = false;
+  var FAIL = '<div class="hrow"><h2>توقع آخر الشهر</h2><button type="button" class="pill" id="fcretry">حاول مرة ثانية</button></div><p class="quiet">التوقع ما تحمّل هالمرة. باقي الصفحة شغالة عادي.</p>';
+  V.addEventListener('click', function (e) {
+    if (!e.target.closest('#fcretry')) return;
+    failed = false; busy = null; var b = document.getElementById('fcbox'); if (b) b.remove(); place();
+  });
   function place() {
     if (document.getElementById('fcbox')) return;
     var tiles = V.querySelector('.tiles'); if (!tiles) return;
     var box = document.createElement('section'); box.className = 'box'; box.id = 'fcbox';
-    box.innerHTML = data ? html(data) : '<h2>توقع آخر الشهر</h2><p class="quiet">جاري الحساب…</p>';
+    box.innerHTML = data ? html(data) : failed ? FAIL : '<h2>توقع آخر الشهر</h2><p class="quiet">جاري الحساب…</p>';
     tiles.after(box);
-    if (data) return;
+    if (data || failed) return;
     (busy || (busy = sb.rpc('vacuum_sales_forecast'))).then(function (r) {
-      var b = document.getElementById('fcbox'); if (!b) return;
-      if (r.error) { b.hidden = true; busy = null; return; }
-      data = r.data; b.innerHTML = html(data);
+      var b = document.getElementById('fcbox');
+      // before 13 Dec an error hid the box silently, so nobody saw it was missing; now it says so
+      if (r.error) { failed = true; busy = null; if (b) b.innerHTML = FAIL; return; }
+      data = r.data; if (b) b.innerHTML = html(data);
     });
   }
   new MutationObserver(place).observe(V, { childList: true });
   var rf = document.getElementById('refresh');
-  rf && rf.addEventListener('click', function () { data = null; busy = null; });
+  rf && rf.addEventListener('click', function () { data = null; busy = null; failed = false; });
   place();
 })();
