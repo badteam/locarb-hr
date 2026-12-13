@@ -4,6 +4,8 @@ import { supabase, selectAll } from '../../lib/supabase'
 import { useAccess } from '../../lib/access.jsx'
 import { invErr, kwd, itemNames } from '../../lib/inv'
 import Icon from '../../components/Icon.jsx'
+import Pager from '../../components/Pager.jsx'
+import { usePaged } from '../../lib/usePaged'
 import { useLang } from '../../lib/i18n.jsx'
 
 const KINDS = {
@@ -65,19 +67,21 @@ function FeedbackBox({ alert, onDone }) {
 function Alerts() {
   const { tr, fmtDate } = useLang()
   const { access } = useAccess()
-  const [rows, setRows] = useState(null)
   const [filter, setFilter] = useState('new')
   const [kind, setKind] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
-  const load = useCallback(() => {
-    let q = supabase.from('monitor_alerts').select('*, branches(name)').order('created_at', { ascending: false }).limit(300)
+  // one page at a time from the server
+  const pg = usePaged((from, to) => {
+    let q = supabase.from('monitor_alerts').select('*, branches(name)', { count: 'exact' }).order('created_at', { ascending: false }).order('id')
     if (filter === 'new') q = q.is('seen_at', null)
     if (kind) q = q.eq('kind', kind)
-    q.then(({ data, error }) => { if (error) setErr(tr(invErr(error))); else setRows(data || []) })
+    return q.range(from, to)
   }, [filter, kind])
-  useEffect(() => { load() }, [load])
+  const load = pg.reload
+  const rows = pg.loading && !pg.rows.length ? null : pg.rows
+  useEffect(() => { if (pg.error) setErr(tr(invErr(pg.error))) }, [pg.error]) // eslint-disable-line react-hooks/exhaustive-deps
   const runNow = async () => {
     setBusy(true); setMsg(''); setErr('')
     const { data, error } = await supabase.rpc('run_monitor')
@@ -85,6 +89,12 @@ function Alerts() {
     if (error) setErr(tr(invErr(error))); else { setMsg(data.new_alerts ? tr('طلع {new_alerts} تنبيه جديد', { new_alerts: data.new_alerts }) : tr('ما فيه شي جديد. كل شي طبيعي.')); load() }
   }
   const seen = async (ids) => { await supabase.from('monitor_alerts').update({ seen_at: new Date().toISOString(), seen_by: access.employee.id }).in('id', ids); load(); window.dispatchEvent(new Event('badges-changed')) }
+  // every new alert under the chosen type, not only the page on screen
+  const seenAll = async () => {
+    let q = supabase.from('monitor_alerts').update({ seen_at: new Date().toISOString(), seen_by: access.employee.id }).is('seen_at', null)
+    if (kind) q = q.eq('kind', kind)
+    await q; load(); window.dispatchEvent(new Event('badges-changed'))
+  }
   return (
     <div>
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
@@ -100,7 +110,7 @@ function Alerts() {
         <button className={'chip' + (!kind ? ' on' : '')} onClick={() => setKind('')}>{tr('كل الأنواع')}</button>
         {Object.entries(KINDS).map(([k, l]) => <button key={k} className={'chip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{tr(l)}</button>)}
       </div>
-      {filter === 'new' && rows?.length > 1 && <button className="btn" style={{ marginBottom: 10 }} onClick={() => seen(rows.map((r) => r.id))}><Icon name="check" /> {tr('شفتها كلها')}</button>}
+      {filter === 'new' && pg.total > 1 && <button className="btn" style={{ marginBottom: 10 }} onClick={seenAll}><Icon name="check" /> {tr('شفتها كلها')} ({pg.total})</button>}
       <div className="card list" style={{ padding: '4px 14px' }}>
         {!rows ? <div className="center" style={{ minHeight: 120 }}><span className="spinner" /></div>
           : rows.length === 0 ? <div className="empty">{filter === 'new' ? tr('ما فيه تنبيهات جديدة') : tr('ما فيه تنبيهات')}</div>
@@ -116,6 +126,7 @@ function Alerts() {
               {!r.seen_at && <button className="chip" style={{ minHeight: 30 }} onClick={() => seen([r.id])}>{tr('شفته')}</button>}
             </div>))}
       </div>
+      <Pager {...pg} />
     </div>
   )
 }

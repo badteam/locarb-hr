@@ -1,11 +1,13 @@
 import { compressImage } from '../../lib/compressImage'
 import { pdfToPages } from '../../lib/pdfPages'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { supabase, todayKuwait } from '../../lib/supabase'
+import { supabase, todayKuwait, selectAll } from '../../lib/supabase'
 import { useAccess } from '../../lib/access.jsx'
 import { kwd, loadLookups, invErr, invoiceStage, STAGE, PAY_STATUS } from '../../lib/inv'
 import Icon from '../../components/Icon.jsx'
+import Pager from '../../components/Pager.jsx'
+import { usePaged } from '../../lib/usePaged'
 import { useLang } from '../../lib/i18n.jsx'
 
 // shrink phone photos before upload (keeps text sharp, avoids 10MB uploads)
@@ -116,36 +118,40 @@ export default function Invoices() {
   const { can } = useAccess()
   const [params, setParams] = useSearchParams()
   const [tab, setTab] = useState(params.get('tab') || (can('approve_purchases') ? 'review' : can('supplier_payments') ? 'unpaid' : 'receive'))
-  const [rows, setRows] = useState([])
   const [counts, setCounts] = useState({})
   const [creating, setCreating] = useState(params.get('new') === '1')
   const canCreate = can('manage_suppliers') || can('approve_purchases') || can('receive_goods')
 
-  const load = useCallback(() => {
-    let q = supabase.from('purchase_invoices').select('id,invoice_no,invoice_date,status,received_at,created_at,supplier_name_read,total_due,paid_amount,payment_status,due_date,suppliers(name),employees:created_by(full_name),purchase_invoice_lines(qty,unit_price),discount')
-      .eq('price_only', false).order('created_at', { ascending: false }).limit(300)
+  // one page at a time from the server, so older invoices are always reachable
+  const pg = usePaged((from, to) => {
+    let q = supabase.from('purchase_invoices').select('id,invoice_no,invoice_date,status,received_at,created_at,supplier_name_read,total_due,paid_amount,payment_status,due_date,suppliers(name),employees:created_by(full_name),purchase_invoice_lines(qty,unit_price),discount', { count: 'exact' })
+      .eq('price_only', false)
     if (tab === 'receive') q = q.in('status', OPEN_ST).is('received_at', null)
     else if (tab === 'review') q = q.eq('status', 'review').not('received_at', 'is', null)
     else if (tab === 'unpaid') q = q.eq('status', 'approved').neq('payment_status', 'paid')
     else if (tab !== 'all') q = q.eq('status', tab)
-    q.then(({ data }) => {
-      const d = data || []
-      if (tab === 'unpaid') d.sort((a, b) => String(a.due_date || '9').localeCompare(String(b.due_date || '9')))
-      setRows(d)
-    })
-    supabase.from('purchase_invoices').select('status,received_at,payment_status,total_due,paid_amount,due_date').eq('price_only', false)
-      .or('status.in.(draft,reading,review,failed),and(status.eq.approved,payment_status.neq.paid)').then(({ data }) => {
-        const c = { receive: 0, review: 0, unpaid: 0, owed: 0, overdue: 0 }
-        const now = todayKuwait()
-        for (const r of data || []) {
-          if (r.status === 'approved') { c.unpaid++; c.owed += Number(r.total_due || 0) - Number(r.paid_amount || 0); if (r.due_date && r.due_date < now) c.overdue++ }
-          else if (r.received_at) c.review++
-          else c.receive++
-        }
-        setCounts(c)
-      })
+    // unpaid: nearest due date first (no due date last)
+    if (tab === 'unpaid') q = q.order('due_date', { ascending: true, nullsFirst: false })
+    return q.order('created_at', { ascending: false }).order('id').range(from, to)
   }, [tab])
-  useEffect(() => { load() }, [load])
+  const rows = pg.rows
+
+  useEffect(() => {
+    // badges: counted on the server instead of loading the invoices into the browser
+    const head = () => supabase.from('purchase_invoices').select('id', { count: 'exact', head: true }).eq('price_only', false).in('status', OPEN_ST)
+    const now = todayKuwait()
+    Promise.all([
+      head().is('received_at', null).then(({ count }) => count || 0),
+      head().not('received_at', 'is', null).then(({ count }) => count || 0),
+      // what we owe needs the amounts: every unpaid approved invoice (all pages)
+      selectAll(() => supabase.from('purchase_invoices').select('id,total_due,paid_amount,due_date').eq('price_only', false)
+        .eq('status', 'approved').neq('payment_status', 'paid').order('id')).catch(() => []),
+    ]).then(([receive, review, unpaid]) => {
+      const c = { receive, review, unpaid: unpaid.length, owed: 0, overdue: 0 }
+      for (const r of unpaid) { c.owed += Number(r.total_due || 0) - Number(r.paid_amount || 0); if (r.due_date && r.due_date < now) c.overdue++ }
+      setCounts(c)
+    })
+  }, [tab])
 
   const total = (v) => v.total_due != null ? Number(v.total_due) : (v.purchase_invoice_lines || []).reduce((a, l) => a + l.qty * l.unit_price, 0) - Number(v.discount || 0)
   const today = todayKuwait()
@@ -168,7 +174,8 @@ export default function Invoices() {
       </div>
       {hint && <div className="sub" style={{ marginBottom: 12 }}>{tr(hint)}</div>}
       <div className="card list" style={{ padding: '4px 14px' }}>
-        {rows.length === 0 && <div className="empty">{tr('ما فيه فواتير هنا')}</div>}
+        {pg.loading && rows.length === 0 && <div className="empty"><span className="spinner" /></div>}
+        {!pg.loading && rows.length === 0 && <div className="empty">{tr('ما فيه فواتير هنا')}</div>}
         {rows.map((v) => {
           const stg = STAGE[invoiceStage(v)]
           const late = v.status === 'approved' && v.payment_status !== 'paid' && v.due_date && v.due_date < today
@@ -187,6 +194,7 @@ export default function Invoices() {
           )
         })}
       </div>
+      <Pager {...pg} />
       {creating && <NewInvoice onClose={() => { setCreating(false); if (params.get('new')) setParams({}) }} />}
     </div>
   )

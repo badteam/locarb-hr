@@ -3,24 +3,36 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useLang } from '../lib/i18n.jsx'
 import Icon from '../components/Icon.jsx'
+import Pager from '../components/Pager.jsx'
+import { usePaged } from '../lib/usePaged'
 
 // linkPrefix: inside a section app (سند, GPS) only that section's notifications are listed
 export default function Notifications({ linkPrefix }) {
   const { t, tn, fmtDate, lang } = useLang()
-  const [items, setItems] = useState([])
   const nav = useNavigate()
-  const load = useCallback(() => {
-    let q = supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(100)
+  // one page at a time from the server (older ones are a tap on "التالي" away)
+  const pg = usePaged((from, to) => {
+    let q = supabase.from('notifications').select('*', { count: 'exact' }).order('created_at', { ascending: false }).order('id')
     if (linkPrefix) q = q.like('link', linkPrefix + '%')
-    q.then(({ data }) => {
-      setItems(data || [])
-      // a message from management counts as read once it has been shown here (management sees who read it)
-      const msgs = (data || []).filter((n) => n.kind === 'message' && !n.read_at).map((n) => n.id)
-      if (msgs.length) setTimeout(() => supabase.from('notifications').update({ read_at: new Date().toISOString() }).in('id', msgs)
-        .then(() => window.dispatchEvent(new Event('notifications-changed'))), 2500)
-    })
+    return q.range(from, to)
   }, [linkPrefix])
-  useEffect(() => { load() }, [load])
+  const items = pg.rows
+  const [unread, setUnread] = useState(0)
+  const countUnread = useCallback(() => {
+    let q = supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null)
+    if (linkPrefix) q = q.like('link', linkPrefix + '%')
+    q.then(({ count }) => setUnread(count || 0))
+  }, [linkPrefix])
+  useEffect(() => { countUnread() }, [countUnread, items])
+  const reload = pg.reload
+  // a message from management counts as read once it has been shown here (management sees who read it)
+  useEffect(() => {
+    const msgs = items.filter((n) => n.kind === 'message' && !n.read_at).map((n) => n.id)
+    if (!msgs.length) return
+    const tm = setTimeout(() => supabase.from('notifications').update({ read_at: new Date().toISOString() }).in('id', msgs)
+      .then(() => window.dispatchEvent(new Event('notifications-changed'))), 2500)
+    return () => clearTimeout(tm)
+  }, [items])
 
   // employee notifications carry a kind + params so they show in the employee's language
   const text = (n) => {
@@ -38,7 +50,7 @@ export default function Notifications({ linkPrefix }) {
     let q = supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null)
     if (linkPrefix) q = q.like('link', linkPrefix + '%')
     await q
-    window.dispatchEvent(new Event('notifications-changed')); load()
+    window.dispatchEvent(new Event('notifications-changed')); reload()
   }
   const open = async (n) => {
     if (!n.read_at) { await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', n.id); window.dispatchEvent(new Event('notifications-changed')) }
@@ -47,9 +59,10 @@ export default function Notifications({ linkPrefix }) {
 
   return (
     <div style={{ maxWidth: 680, margin: '0 auto' }}>
-      <div className="page-head"><h1>{t('notif_title')}</h1>{items.some((n) => !n.read_at) && <button className="btn" onClick={markAll}>{t('mark_all')}</button>}</div>
+      <div className="page-head"><h1>{t('notif_title')}</h1>{unread > 0 && <button className="btn" onClick={markAll}>{t('mark_all')}</button>}</div>
       <div className="card list" style={{ padding: '4px 14px' }}>
-        {items.length === 0 && <div className="empty">{t('no_notifs')}</div>}
+        {pg.loading && items.length === 0 && <div className="empty"><span className="spinner" /></div>}
+        {!pg.loading && items.length === 0 && <div className="empty">{t('no_notifs')}</div>}
         {items.map((n) => {
           const [title, body] = text(n)
           return (
@@ -64,6 +77,7 @@ export default function Notifications({ linkPrefix }) {
           )
         })}
       </div>
+      <Pager {...pg} />
     </div>
   )
 }

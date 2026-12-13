@@ -1,10 +1,12 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { supabase, errMsg, fmtDate } from '../lib/supabase'
+import { supabase, errMsg, fmtDate, selectAll } from '../lib/supabase'
 import { useAccess } from '../lib/access.jsx'
 import { matches, ext } from '../lib/docs'
 import { uploadAttachment, readFile, readError, copyFile, openFile, ACCEPT } from '../lib/ai'
 import ReviewSheet from '../components/ReviewSheet.jsx'
 import Icon from '../components/Icon.jsx'
+import Pager from '../components/Pager.jsx'
+import { useClientPaged } from '../lib/usePaged'
 
 const ST = {
   new: ['gray', 'جديدة'], submitted: ['amber', 'مقدّمة'], waiting: ['amber', 'بانتظار الجهة'], done: ['ok', 'خلصت'], cancelled: ['red', 'ملغية'],
@@ -205,7 +207,9 @@ export default function Transactions() {
   const [open, setOpen] = useState(undefined)
 
   const load = useCallback(() => {
-    supabase.from('gov_transactions').select('*,employee:employee_id(full_name),branch:branch_id(name),owner:assigned_to(full_name),gov_transaction_files(ai_data)').order('created_at', { ascending: false }).then(({ data }) => setRows(data || []))
+    // every transaction (the stats and the search need all of them; the server returns at most 1000 rows per request)
+    selectAll(() => supabase.from('gov_transactions').select('*,employee:employee_id(full_name),branch:branch_id(name),owner:assigned_to(full_name),gov_transaction_files(ai_data)').order('created_at', { ascending: false }).order('id'))
+      .then((data) => setRows(data), () => {})
   }, [])
   useEffect(() => {
     load()
@@ -218,6 +222,8 @@ export default function Transactions() {
     filetext: (r.gov_transaction_files || []).map((x) => [x.ai_data?.summary_ar, x.ai_data?.reference_no, x.ai_data?.person_name].join(' ')).join(' ') }))
   const shown = flat.filter((r) => (tab === 'all' || (tab === 'open' ? isOpen(r) : !isOpen(r))) && matches(r, q, ['title', 'authority', 'who', 'notes', 'filetext']))
   const openCount = flat.filter(isOpen).length
+  // search covers every transaction; only one page is drawn
+  const pg = useClientPaged(shown, { resetKey: [tab, q] })
   const fees = flat.filter((r) => r.status === 'done' && new Date(r.closed_at).getFullYear() === new Date().getFullYear()).reduce((s, r) => s + Number(r.fees || 0), 0)
 
   return (
@@ -240,7 +246,7 @@ export default function Transactions() {
       </div>
       <div className="card list" style={{ padding: '4px 14px' }}>
         {shown.length === 0 && <div className="empty">ما فيه معاملات</div>}
-        {shown.map((r) => (
+        {pg.rows.map((r) => (
           <button key={r.id} className="list-item" style={{ width: '100%', background: 'none', border: 0, cursor: 'pointer', textAlign: 'start' }} onClick={() => setOpen(r)}>
             <span className="grow">
               <div style={{ fontWeight: 600 }}>{r.title}{r.who ? <span className="sub"> · {r.who}</span> : null}{r.gov_transaction_files?.length ? <span className="sub"> · 📎 {r.gov_transaction_files.length}</span> : null}</div>
@@ -250,6 +256,7 @@ export default function Transactions() {
           </button>
         ))}
       </div>
+      <Pager {...pg} />
       {open !== undefined && <TxSheet tx={open?.auto ? null : open} autoPick={!!open?.auto} emps={emps} branches={branches} onClose={() => setOpen(undefined)} onSaved={load} />}
     </div>
   )

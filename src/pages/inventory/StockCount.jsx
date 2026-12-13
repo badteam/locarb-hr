@@ -10,6 +10,8 @@ import ProductImage from '../../components/ProductImage.jsx'
 import { fmtContent, isMeasureUnit } from '../../components/UnitContent.jsx'
 import { qtySuspect, gramsFix, KgHint } from '../../components/QtyCheck.jsx'
 import Missing from '../../components/Missing.jsx'
+import Pager from '../../components/Pager.jsx'
+import { useClientPaged } from '../../lib/usePaged'
 
 const SCOPES = [['fav', 'المفضلة'], ['critical', 'الجرد اليومي'], ['stock', 'الأصناف الموجودة'], ['cat', 'تصنيف'], ['all', 'كل الأصناف']]
 const SCOPE_HINT = {
@@ -80,6 +82,10 @@ export default function StockCount() {
   }
   const toggleOk = (id, on) => setOkLarge((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n })
   const byId = useMemo(() => Object.fromEntries(items.map((i) => [i.id, i])), [items])
+  // the full count ("all" / a category) is long: one page at a time. What you typed stays when you change page.
+  const pageable = scope === 'all' || scope === 'cat'
+  const pg = useClientPaged(shown, { resetKey: [scope, cat, q, branch] })
+  const visible = pageable ? pg.rows : shown
   // counts[id] = whole units; counts[id + ':p'] = loose pieces (carton items only)
   const isKitchen = !!lookups?.stockBranches.find((b) => b.id === branch)?.is_central_kitchen
   // branches count carton drinks in pieces (one box); the kitchen in cartons + loose pieces
@@ -148,7 +154,7 @@ export default function StockCount() {
 
       <div className="order-list">
         {shown.length === 0 && <div className="card empty">{scope === 'fav' ? tr('ما فيه مفضلة لهالفرع. اختار "الأصناف الموجودة" أو "تصنيف".') : scope === 'cat' && !cat ? tr('اختار التصنيف') : tr('ما فيه أصناف هنا')}</div>}
-        {shown.map((i) => {
+        {visible.map((i) => {
           const v = counts[i.id] ?? ''
           const bp = branchPieces(i, isKitchen)
           const n = bp ? 0 : packPieces(i)
@@ -197,6 +203,7 @@ export default function StockCount() {
           )
         })}
       </div>
+      {pageable && <Pager {...pg} />}
 
       <div className="order-bar">
         <div className="grow">{tr('{n} صنف انعدّ', { n: entered.length })}{diffs.length ? <span className="sub"> · {tr('{n} فيهم فرق', { n: diffs.length })}</span> : null}</div>

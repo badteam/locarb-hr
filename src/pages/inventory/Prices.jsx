@@ -3,6 +3,8 @@ import writeXlsxFile from 'write-excel-file/browser'
 import readXlsxFile from 'read-excel-file/browser'
 import { supabase, errMsg, selectAll } from '../../lib/supabase'
 import Icon from '../../components/Icon.jsx'
+import Pager from '../../components/Pager.jsx'
+import { useClientPaged } from '../../lib/usePaged'
 import { itemNames } from '../../lib/inv'
 import { useLang } from '../../lib/i18n.jsx'
 
@@ -38,6 +40,8 @@ export default function Prices() {
   const missing = (items || []).filter((i) => !priceOf(i)).length
   const shown = (items || []).filter((i) => (f === 'all' || !priceOf(i)) && (!cat || i.category === cat)
     && (!q.trim() || fold(i.name_ar).includes(fold(q)) || fold(i.name_en).includes(fold(q))))
+  // search and filters cover every item; only one page is drawn
+  const pg = useClientPaged(shown, { resetKey: [f, cat, q] })
 
   const save = async (i, value) => {
     const v = num(value)
@@ -132,7 +136,7 @@ export default function Prices() {
         {shown.length === 0 ? <div className="empty">{f === 'none' ? tr('كل الأصناف لها سعر ✓') : tr('ما فيه أصناف')}</div> : (
           <table>
             <thead><tr><th>{tr('الصنف')}</th><th>{tr('الوحدة')}</th><th>{tr('بالمخزون')}</th><th>{tr('آخر سعر مورد')}</th><th>{tr('السعر (د.ك)')}</th></tr></thead>
-            <tbody>{shown.map((i) => {
+            <tbody>{pg.rows.map((i) => {
               const sg = sug[i.id]; const st = saving[i.id]
               return (
                 <tr key={i.id}>
@@ -149,6 +153,7 @@ export default function Prices() {
                 </tr>)
             })}</tbody>
           </table>)}
+        <Pager {...pg} />
       </div>
     </div>
   )
