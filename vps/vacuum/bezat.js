@@ -102,11 +102,11 @@
     if (!W || !W.on) return '';
     var h = '<div class="bz-h"><img src="' + ICON + '" alt="">' + T('بيزات لوكارب', 'LoCarb Bezat') + '</div>';
     if (W.proof) {
-      h += '<div>' + T('رصيدك من البيزات: ', 'Your Bezat: ') + '<span class="bz-b num">' + W.balance + '</span> <small style="display:inline">(= <span class="num">' + kd(W.balance_kd) + '</span> ' + T('د.ك', 'KD') + ')</small></div>';
+      h += '<div>' + T('رصيدك من البيزات: ', 'Your Bezat: ') + '<span class="bz-b num">' + W.balance + '</span> ' + T('بيزة', 'Bezat') + '</div>';
       if (SP > 0 && W.redeem_on && W.use_points > 0) {
         h += '<small>' + T('عندك سعر خاص بالكود بهالطلب، فما تقدر تستخدم بيزاتك فيه. تقدر تستخدمها بطلبك الياي.', 'This order has a special price from the code, so Bezat can\'t be used on it. Use them on your next order.') + '</small>';
       } else if (W.redeem_on && W.use_points > 0) {
-        h += '<div class="bz-sl"><div class="bz-slh"><span>' + T('استخدم بيزاتك', 'Use your Bezat') + '</span><span class="bz-v"><b class="num" id="bzPts">0</b> ' + T('بيزة = ', 'Bezat = ') + '<b class="num" id="bzKd">0.000</b> ' + T('د.ك', 'KD') + '</span></div>' +
+        h += '<div class="bz-sl"><div class="bz-slh"><span>' + T('استخدم بيزاتك', 'Use your Bezat') + '</span><span class="bz-v"><b class="num" id="bzPts">0</b> ' + T('بيزة تنزّل ', 'Bezat take ') + '<b class="num" id="bzKd">0.000</b> ' + T('د.ك من طلبك', 'KD off your order') + '</span></div>' +
           '<input type="range" id="bzRange" min="0" max="' + W.use_points + '" step="5" value="0" aria-label="' + T('كم بيزة تبي تستخدم', 'How many Bezat to use') + '">' +
           '<div class="bz-ends"><span class="num">0</span><span>' + T('لين ', 'up to ') + '<span class="num">' + W.use_points + '</span></span></div></div>' +
           '<div class="bz-pay" id="bzPay" hidden></div>';
@@ -161,8 +161,8 @@
     var qline = body.querySelector('.bz-qb');
     if (next && sum && QB && QB.on) {
       var meals = cartItems().reduce(function (a, x) { return a + Number(x.qty || 0); }, 0), qh = '';
-      var pts = Number(QB.points || 0).toLocaleString('en-US'), kdv = kd(Number(QB.points || 0) * Number(QB.point_value_kd || 0.001));
-      if (meals >= QB.meals) qh = T('ومعاه هدية <span class="num">' + pts + '</span> بيزة (<span class="num">' + kdv + '</span> د.ك) لطلبك الياي، صالحة ' + QB.days + ' يوم.', 'Plus a gift of <span class="num">' + pts + '</span> Bezat (<span class="num">' + kdv + '</span> KD) for your next order, valid ' + QB.days + ' days.');
+      var pts = Number(QB.points || 0).toLocaleString('en-US');
+      if (meals >= QB.meals) qh = T('ومعاه هدية <span class="num">' + pts + '</span> بيزة لطلبك الياي، وتتجدد مع كل طلب.', 'Plus a gift of <span class="num">' + pts + '</span> Bezat for your next order, renewed with every order.');
       else if (meals >= QB.meals - 5) qh = T('زيد <span class="num">' + (QB.meals - meals) + '</span> وجبات وتاخذ هدية <span class="num">' + pts + '</span> بيزة لطلبك الياي.', 'Add <span class="num">' + (QB.meals - meals) + '</span> more meals for a gift of <span class="num">' + pts + '</span> Bezat for your next order.');
       if (qh) {
         if (!qline) { qline = document.createElement('div'); qline.className = 'bz-line bz-qb'; (body.querySelector('.bz-line:not(.bz-qb)') || sum).insertAdjacentElement('afterend', qline); }
@@ -206,13 +206,13 @@
     var h = '<div class="bz-h"><img src="' + ICON + '" alt="">' + T('بيزات لوكارب', 'LoCarb Bezat') + '</div>';
     var got = (x.earned || 0) + (x.gift || 0);
     if (got > 0) h += '<div>' + T('بيزات هالطلب: ', 'Bezat from this order: ') + '<span class="bz-b num">+' + got + '</span>' + (x.gift > 0 ? '<small>' + T('منها ', 'including ') + '<span class="num">' + x.gift + '</span> ' + T('هدية أول طلب', 'first-order gift') + '</small>' : '') + '</div>';
-    else if (x.pending > 0) h += '<div>' + T('هالطلب يعطيك ', 'This order gives you ') + '<span class="bz-b num">' + x.pending + '</span> ' + T('بيزة', 'Bezat') + ' (= <span class="num">' + kd(x.pending * PV) + '</span> ' + T('د.ك', 'KD') + ')</div>' +
+    else if (x.pending > 0) h += '<div>' + T('هالطلب يعطيك ', 'This order gives you ') + '<span class="bz-b num">' + x.pending + '</span> ' + T('بيزة', 'Bezat') + '</div>' +
       '<small>' + T('تنضاف لرصيدك أول ما يوصلك الطلب.', 'They are added to your balance once your order is delivered.') + '</small>';
-    if (x.redeemed > 0) h += '<small>' + T('استخدمت ', 'You used ') + '<span class="num">' + x.redeemed + '</span> ' + T('بيزة بقيمة ', 'Bezat worth ') + '<span class="num">' + kd(x.redeemed_kd) + '</span> ' + T('د.ك', 'KD') + '</small>';
+    if (x.redeemed > 0) h += '<small>' + T('استخدمت ', 'You used ') + '<span class="num">' + x.redeemed + '</span> ' + T('بيزة ونزّلت من طلبك ', 'Bezat, taking ') + '<span class="num">' + kd(x.redeemed_kd) + '</span> ' + T('د.ك', 'KD off') + '</small>';
     var after2 = (x.balance || 0) + (got > 0 ? 0 : (x.pending || 0));
-    if (got <= 0 && x.pending > 0) h += '<small>' + T('رصيدك قبل هالطلب: ', 'Your balance before this order: ') + '<span class="num">' + x.balance + '</span> ' + T('بيزة، وبعد التوصيل يصير ', 'Bezat; after delivery it becomes ') + '<span class="num">' + after2 + '</span> ' + T('بيزة', 'Bezat') + ' (= <span class="num">' + kd(after2 * PV) + '</span> ' + T('د.ك', 'KD') + ')</small>';
-    else h += '<small>' + T('رصيدك الحين: ', 'Your balance now: ') + '<span class="num">' + x.balance + '</span> ' + T('بيزة', 'Bezat') + ' (= <span class="num">' + kd(x.balance_kd) + '</span> ' + T('د.ك', 'KD') + ')</small>';
-    h += '<small>' + T('كل بيزة تسوى 1 فلس. لما يوصل رصيدك ', 'Each Bezat is worth 1 fils. Once you reach ') + '<span class="num">500</span> ' + T('بيزة وفوق، تقدر تستخدمها بطلبك الياي من لوكارب وتنقص من سعره. اختار «استخدم بيزاتي» وقت الدفع.', 'Bezat or more, use them on your next LoCarb order to lower its price: tick "Use my Bezat" at checkout.') + '</small>';
+    if (got <= 0 && x.pending > 0) h += '<small>' + T('رصيدك قبل هالطلب: ', 'Your balance before this order: ') + '<span class="num">' + x.balance + '</span> ' + T('بيزة، وبعد التوصيل يصير ', 'Bezat; after delivery it becomes ') + '<span class="num">' + after2 + '</span> ' + T('بيزة', 'Bezat') + '</small>';
+    else h += '<small>' + T('رصيدك الحين: ', 'Your balance now: ') + '<span class="num">' + x.balance + '</span> ' + T('بيزة', 'Bezat') + '</small>';
+    h += '<small>' + T('البيزات هدية منا لك، مو فلوس. لما يوصل رصيدك ', 'Bezat are our gift to you, not money. Once you reach ') + '<span class="num">500</span> ' + T('بيزة وفوق، تقدر تستخدمها بطلبك الياي من لوكارب وتغطي لين نص قيمة الطلب. رصيدك صالح شهر من آخر طلب، وكل طلب يجدده شهر كامل.', 'Bezat or more, use them on your next LoCarb order to cover up to half of it. Your balance lasts a month from your last order, and every order renews it for a full month.') + '</small>';
     var box = d.querySelector('.bz');
     if (!box) { box = document.createElement('div'); box.className = 'bz'; var after = d.querySelector('.no'); after.insertAdjacentElement('afterend', box); }
     box.setAttribute('data-no', no);
