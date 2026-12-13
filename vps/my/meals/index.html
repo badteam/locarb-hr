@@ -257,6 +257,11 @@
   function menusList() { return (O.menus_list || []).filter(function (m) { return m.active; }); }
   function menuName(k) { var m = (O.menus_list || []).filter(function (x) { return x.key === k; })[0]; return m ? m.name_ar : k; }
   function menuShort(k) { return menuName(k).replace(/^منيو\s+/, ''); }
+  /* long lists: 50 a page; search and filters still cover everything */
+  var PER = 50;
+  function pageCut(rows, st) { var pages = Math.max(1, Math.ceil(rows.length / PER)); if (!(st.page >= 1)) st.page = 1; if (st.page > pages) st.page = pages; return { rows: rows.slice((st.page - 1) * PER, st.page * PER), pages: pages }; }
+  function pagerHtml(st, pages, total, unit) { if (pages <= 1) return '<p class="faint">' + total + ' ' + unit + '</p>'; return '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-pg="-1"' + (st.page <= 1 ? ' disabled' : '') + '>السابق</button><span class="faint">صفحة ' + st.page + ' من ' + pages + ' (' + total + ' ' + unit + ')</span><button class="btn" data-pg="1"' + (st.page >= pages ? ' disabled' : '') + '>التالي</button></div>'; }
+  function bindPager(host, st, redraw) { host.querySelectorAll('[data-pg]').forEach(function (b) { b.addEventListener('click', function () { st.page += +b.dataset.pg; redraw(); host.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); }); }
 
   function flagsHtml(r) {
     var f = [];
@@ -309,7 +314,7 @@
   window.addEventListener('hashchange', route);
 
   /* ---------------- list ---------------- */
-  var LF = { q: '', menu: 'all', cat: '' };
+  var LF = { q: '', menu: 'all', cat: '', page: 1 };
   function viewList(kind) {
     var isDish = kind === 'dish';
     var cats = O.categories || [];
@@ -338,6 +343,7 @@
       });
       if (!rows.length) { $('list').innerHTML = '<div class="empty">' + (O.recipes.length ? 'مفيش نتايج.' : 'لسه مفيش وصفات. أول ما الوصفات تتسحب من ملفات الشيف هتظهر هنا.') + '</div>'; return; }
       var minM = O.settings.min_margin_pct;
+      var total = rows.length, pc = pageCut(rows, LF); rows = pc.rows;
       $('list').innerHTML = '<div class="tbl-wrap"><table><thead><tr><th>' + (isDish ? 'الطبق' : 'الوصفة') + '</th>' +
         (isDish ? '<th class="hide-sm">التصنيف</th>' : '<th class="hide-sm">وزن الدفعة</th>') +
         '<th>سعرات</th><th class="hide-sm">بروتين / كارب / دهون</th>' +
@@ -355,13 +361,14 @@
             (O.can_costs ? '<td class="num">' + (r.cost == null ? '—' : n3(r.cost)) + '</td>' +
               (isDish ? '<td class="num">' + (rm && rm.price != null ? n3(rm.price) : '—') + '</td><td class="num">' + (mg == null ? '—' : '<span class="' + (mg < minM ? 'bad-t' : 'ok-t') + '">' + Math.round(mg) + '%</span>') + '</td>' : '') : '') +
             '<td class="hide-sm"><div class="flags">' + flagsHtml(r) + '</div></td></tr>';
-        }).join('') + '</tbody></table></div><p class="faint">' + rows.length + ' ' + (isDish ? 'طبق' : 'وصفة') + (O.can_costs && isDish ? ' · حد الهامش ' + minM + '%' : '') + '</p>';
+        }).join('') + '</tbody></table></div>' + pagerHtml(LF, pc.pages, total, isDish ? 'طبق' : 'وصفة') + (O.can_costs && isDish ? '<p class="faint">حد الهامش ' + minM + '%</p>' : '');
+      bindPager($('list'), LF, draw);
       $('list').querySelectorAll('tr.click').forEach(function (tr) { tr.addEventListener('click', function () { location.hash = '#/recipe/' + tr.dataset.id; }); });
     }
-    $('q').addEventListener('input', function () { LF.q = this.value; draw(); });
+    $('q').addEventListener('input', function () { LF.q = this.value; LF.page = 1; draw(); });
     if (isDish) {
-      $('fm').addEventListener('change', function () { LF.menu = this.value; draw(); });
-      $('fc').addEventListener('change', function () { LF.cat = this.value; draw(); });
+      $('fm').addEventListener('change', function () { LF.menu = this.value; LF.page = 1; draw(); });
+      $('fc').addEventListener('change', function () { LF.cat = this.value; LF.page = 1; draw(); });
     }
     draw();
   }
@@ -984,7 +991,7 @@
   }
 
   /* ---------------- nutrition / items ---------------- */
-  var IF = { q: '', mode: 'used' };
+  var IF = { q: '', mode: 'used', page: 1 };
   async function viewItems() {
     V.innerHTML = '<p class="muted">جاري التحميل…</p>';
     await loadItems(true);
@@ -1001,8 +1008,9 @@
         if (IF.mode === 'missing') return i.used_in > 0 && missing(i);
         return true;
       });
+      var total = rows.length, pc = pageCut(rows, IF);
       $('ilist').innerHTML = rows.length ? '<div class="tbl-wrap"><table><thead><tr><th>الصنف</th><th class="hide-sm">الوحدة</th>' + (O.can_costs ? '<th>السعر</th>' : '') + '<th>سعرات/100</th><th class="hide-sm">ب / ك / د</th><th class="hide-sm">حساسية</th><th>وصفات</th></tr></thead><tbody>' +
-        rows.slice(0, 400).map(function (i) {
+        pc.rows.map(function (i) {
           var unitTxt = esc(i.unit || '') + (i.unit_grams ? ' = ' + n0(i.unit_grams) + ' جم' : '') + (i.unit_pieces ? ' / ' + n0(i.unit_pieces) + ' حبة' : '');
           var needConv = i.unit !== 'كغ' && i.unit !== 'غرام' && !i.unit_grams && !i.unit_pieces;
           return '<tr class="click" data-id="' + i.id + '"><td><b>' + esc(i.name_ar || i.name_en) + '</b><div class="faint">' + esc(i.category || '') + '</div></td>' +
@@ -1011,11 +1019,12 @@
             '<td class="num">' + (i.nonfood ? '<span class="faint">مش أكل</span>' : i.kcal_100 == null ? '<span class="tag warn">ناقص</span>' : n0(i.kcal_100)) + '</td>' +
             '<td class="hide-sm num">' + (i.kcal_100 == null ? '' : n1(i.protein_100) + ' / ' + n1(i.carbs_100) + ' / ' + n1(i.fat_100)) + '</td>' +
             '<td class="hide-sm">' + esc(algText(i.allergens)) + '</td><td class="num">' + (i.used_in || '') + '</td></tr>';
-        }).join('') + '</tbody></table></div><p class="faint">' + rows.length + ' صنف</p>' : '<div class="empty">' + (IF.mode === 'missing' ? 'كل الأصناف الداخلة في الوصفات بياناتها كاملة.' : 'مفيش أصناف.') + '</div>';
+        }).join('') + '</tbody></table></div>' + pagerHtml(IF, pc.pages, total, 'صنف') : '<div class="empty">' + (IF.mode === 'missing' ? 'كل الأصناف الداخلة في الوصفات بياناتها كاملة.' : 'مفيش أصناف.') + '</div>';
+      bindPager($('ilist'), IF, draw);
       $('ilist').querySelectorAll('tr.click').forEach(function (tr) { tr.addEventListener('click', function () { editItem(tr.dataset.id, draw); }); });
     }
-    $('iq').addEventListener('input', function () { IF.q = this.value; draw(); });
-    V.querySelectorAll('#imode button').forEach(function (b) { b.addEventListener('click', function () { IF.mode = b.dataset.m; draw(); }); });
+    $('iq').addEventListener('input', function () { IF.q = this.value; IF.page = 1; draw(); });
+    V.querySelectorAll('#imode button').forEach(function (b) { b.addEventListener('click', function () { IF.mode = b.dataset.m; IF.page = 1; draw(); }); });
     draw();
   }
   function editItem(id, after) {
@@ -1234,11 +1243,16 @@
   /* ---------------- price changes ---------------- */
   async function viewPrices() {
     if (!O.can_costs) { V.innerHTML = '<div class="empty">ما عندك صلاحية.</div>'; return; }
-    var ev = await rpc('price_changes', { p_days: 90 });
+    var all = await rpc('price_changes', { p_days: 90 }), PF = { page: 1 };
+    function drawP() {
+    var pc = pageCut(all, PF), ev = pc.rows;
     V.innerHTML = '<div class="grid"><div class="card faint">بيظهر هنا أي صنف سعره اتغير ' + O.settings.price_alert_pct + '% أو أكتر (آخر 90 يوم). المقارنة مع آخر سعر نبّهنا عليه، فالزيادات الصغيرة المتكررة بتتجمع لحد ما توصل للحد. وكل يوم الساعة 8 الصبح بيوصل للمُلّاك ملخص بالتغييرات الجديدة.</div>' +
       (ev.length ? '<div class="tbl-wrap"><table><thead><tr><th>الصنف</th><th>من</th><th>إلى</th><th>التغيّر</th><th class="hide-sm">مين</th><th class="hide-sm">التاريخ</th></tr></thead><tbody>' +
         ev.map(function (e) { return '<tr><td><b>' + esc(e.name) + '</b>' + (e.recipes ? '<div class="faint">يدخل في ' + e.recipes + ' وصفة</div>' : '') + (e.suspicious ? ' <span class="tag bad">تأكد من السعر</span>' : '') + '</td><td class="num">' + n3(e.base) + '</td><td class="num">' + n3(e['new']) + '</td><td class="num"><span class="' + (e.pct > 0 ? 'bad-t' : 'ok-t') + '">' + (e.pct > 0 ? '+' : '') + e.pct + '%</span></td><td class="hide-sm">' + esc(e.by || '') + '</td><td class="hide-sm num">' + new Date(e.at).toLocaleDateString('en-GB') + '</td></tr>'; }).join('') +
-        '</tbody></table></div>' : '<div class="empty">مفيش تغيير كبير في الأسعار.</div>') + '</div>';
+        '</tbody></table></div>' + pagerHtml(PF, pc.pages, all.length, 'تغيير') : '<div class="empty">مفيش تغيير كبير في الأسعار.</div>') + '</div>';
+    bindPager(V, PF, drawP);
+    }
+    drawP();
   }
 
   /* ---------------- settings ---------------- */

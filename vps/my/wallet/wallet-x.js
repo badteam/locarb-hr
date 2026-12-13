@@ -104,7 +104,8 @@
   });
 
   /* ---------- ماركتينج: منو وقّف وليش، والإرسال لعميل واحد ---------- */
-  var MK = { seg: 'idle', days: 14, q: '', data: null, open: null };
+  var MK = { seg: 'idle', days: 14, q: '', data: null, open: null, page: 1 };
+  var MK_PER = 30; // the list shows 30 a page; tap a name to open the message
   var RSN = { pay_failed: ['bad', 'الدفع فشل وما رجع'], cancelled: ['bad', 'آخر طلب انلغى'], one_time: ['wait', 'طلب مرة وحدة بس'], stopped: ['', 'كان يطلب ووقّف'] };
   function waText(r) {
     var nm = String(r.name || '').split(' ')[0] || '';
@@ -116,11 +117,14 @@
     else if (document.getElementById('mk-list')) document.getElementById('mk-list').innerHTML = '<div class="empty">جاري البحث…</div>';
     var r = await sb.rpc('bezat_marketing', { p: { seg: MK.seg, days: MK.days, q: MK.q } });
     if (r.error) { V.innerHTML = '<div class="empty">' + esc(err(r.error)) + '</div>'; return; }
-    MK.data = r.data; paintMkt(null, listOnly);
+    MK.data = r.data; MK.page = 1; paintMkt(null, listOnly);
   }
   function rowsHtml(msg) {
-    var d = MK.data;
-    return (msg ? '<div class="banner">' + esc(msg) + '</div>' : '') + ((d.rows || []).map(function (r, i) {
+    var d = MK.data, all = d.rows || [], pages = Math.max(1, Math.ceil(all.length / MK_PER));
+    if (MK.page > pages) MK.page = pages; if (MK.page < 1) MK.page = 1;
+    var from = (MK.page - 1) * MK_PER;
+    var pager = pages > 1 ? '<div class="filters" style="justify-content:center"><button type="button" data-mkpg="-1"' + (MK.page <= 1 ? ' disabled' : '') + '>السابق</button><small class="hint">صفحة ' + MK.page + ' من ' + pages + ' (' + fmt(all.length) + ' عميل)</small><button type="button" data-mkpg="1"' + (MK.page >= pages ? ' disabled' : '') + '>التالي</button></div>' : '';
+    return (msg ? '<div class="banner">' + esc(msg) + '</div>' : '') + (all.slice(from, from + MK_PER).map(function (r, j) { var i = from + j;
       var rs = RSN[r.reason] || ['', r.reason], open = MK.open === r.id;
       return '<div class="sec mk" data-i="' + i + '"><div class="kv mk-h" style="cursor:pointer"><span><b>' + esc(r.name || '—') + '</b> <small class="num" dir="ltr">' + esc(r.phone) + '</small><br><small class="hint">' +
         fmt(r.orders) + ' طلب · ' + kd(r.spent) + ' د.ك' + (r.days_since != null ? ' · آخر طلب قبل ' + r.days_since + ' يوم' : '') + (r.fav ? ' · يحب ' + esc(r.fav) : '') + (r.bal > 0 ? ' · رصيده ' + fmt(r.bal) + ' بيزة' : '') + '</small></span>' +
@@ -130,7 +134,7 @@
           '<div class="filters"><button type="button" class="mk-wa">واتساب</button><button type="button" class="mk-card"' + (r.has_card ? '' : ' disabled') + '>على كرت البيزات</button></div>' +
           '<p class="hint">واتساب: يفتح المحادثة من تلفونك والرسالة مكتوبة، وانت تضغط إرسال. ' +
             (!r.has_card ? 'هالعميل ما عنده كرت البيزات، فما يوصله إشعار على الكرت ولا تقدر تعطيه هدية من هني.' : r.hold ? 'هالعميل موقوف عن البيزات لين المراجعة: تقدر ترسل له رسالة على الكرت بس بدون هدية.' : 'الكرت: يوصله إشعار على تلفونه، والهدية تنضاف لرصيده.') + '</p>' : '') + '</div>';
-    }).join('') || '<p class="hint">ما فيه أحد بهالبحث.</p>');
+    }).join('') || '<p class="hint">ما فيه أحد بهالبحث.</p>') + pager;
   }
   function paintMkt(msg, listOnly) {
     var d = MK.data, t = d.tips || {}, br = d.by_reason || {};
@@ -181,6 +185,7 @@
     if (!MK.data || !document.getElementById('mk-q')) return;
     var b = e.target.closest('[data-seg]'); if (b) { MK.seg = b.getAttribute('data-seg'); MK.q = ''; MK.open = null; mkt(); return; }
     b = e.target.closest('[data-days]'); if (b) { MK.days = Number(b.getAttribute('data-days')); MK.open = null; mkt(); return; }
+    b = e.target.closest('[data-mkpg]'); if (b) { MK.page += Number(b.getAttribute('data-mkpg')); MK.open = null; paintMkt(null, true); var l = document.getElementById('mk-list'); if (l) l.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var box = e.target.closest('.mk'); if (!box) return;
     var r = MK.data.rows[Number(box.getAttribute('data-i'))];
     if (e.target.closest('.mk-h')) { MK.open = MK.open === r.id ? null : r.id; paintMkt(null, true); return; }
