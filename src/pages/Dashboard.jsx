@@ -6,13 +6,14 @@ import { useAccess } from '../lib/access.jsx'
 export default function Dashboard() {
   const { can } = useAccess()
   const [emps, setEmps] = useState([])
-  const [att, setAtt] = useState([])
+  const [allAtt, setAtt] = useState([])
   const [branches, setBranches] = useState([])
   const [docs, setDocs] = useState([])
   const [pend, setPend] = useState({ leaves: 0, corrections: 0, missed: 0, notices: 0, ot: 0, docReview: 0, branchDocs: 0, maint: 0, tx: 0 })
 
   useEffect(() => {
-    supabase.from('employees').select('id,full_name,job_title,branch_id').eq('active', true).then(({ data }) => setEmps(data || []))
+    // owners don't punch, so they never count as "didn't punch"
+    supabase.from('employees').select('id,full_name,job_title,branch_id').eq('active', true).neq('app_role', 'admin').then(({ data }) => setEmps(data || []))
     supabase.from('branches').select('id,name').eq('active', true).order('name').then(({ data }) => setBranches(data || []))
     if (can('view_attendance')) {
       // today's punches + night shifts that started yesterday and are still open
@@ -39,6 +40,8 @@ export default function Dashboard() {
     ]).then(([leaves, corrections, missed, notices, ot, docReview, branchDocs, maint, tx, loc, noPrice, maintUnknown]) => setPend({ leaves, corrections, missed, notices, ot, docReview, branchDocs, maint, tx, loc, noPrice, maintUnknown }))
   }, [can])
 
+  const staffIds = new Set(emps.map((e) => e.id))
+  const att = allAtt.filter((a) => staffIds.has(a.employee_id))
   const present = new Set(att.filter((a) => !a.check_out_at).map((a) => a.employee_id))
   const came = new Set(att.map((a) => a.employee_id))
   const late = att.filter((a) => a.late_minutes > 0)

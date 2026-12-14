@@ -11,6 +11,11 @@ import CvCard from '../components/CvCard.jsx'
 import SkillsCard from '../components/SkillsCard.jsx'
 import Avatar, { squarePhoto } from '../components/Avatar.jsx'
 import { MonthCard, ProfileCard, GrowCard } from '../components/HomeCards.jsx'
+import OwnerToday, { OwnerGreeting } from '../components/OwnerToday.jsx'
+
+// Owners don't punch: no punch button, punch code, month card or forgot-punch links for them.
+// Their home is the owners' «لوحة اليوم». First shown to Badr only; add the other owners after he tries it.
+const OWNER_HOME = ['647fed4b-0b60-4513-85ed-248632e6ffbf']
 
 // the phone's location is required to punch; tells apart "not allowed" from "couldn't get it"
 const getPosition = () => new Promise((resolve) => {
@@ -39,6 +44,8 @@ export default function Home() {
   const { t, tr, tn, fmtDate, fmtTime, lang } = useLang()
   const [roster, setRoster] = useState(undefined) // today's published roster shift (null = no roster)
   const emp = access.employee
+  const owner = !!access.is_owner
+  const ownerHome = owner && OWNER_HOME.includes(emp.id)
   const [today, setToday] = useState(null)
   const [docAlert, setDocAlert] = useState(null)
   const [missed, setMissed] = useState(0)
@@ -63,6 +70,8 @@ export default function Home() {
   const [msg, setMsg] = useState(null)
 
   const load = useCallback(async () => {
+    const docs = () => supabase.from('employee_documents_status').select('document_type_name,days_left,status').eq('employee_id', emp.id).in('status', ['expired', 'expiring']).order('days_left').limit(1).then(({ data }) => setDocAlert(data?.[0] || null))
+    if (owner) { docs(); return } // owners don't punch: nothing about attendance to load
     // a shift can cross midnight: an open check-in from the last 16 hours is still the current shift
     const since = new Date(Date.now() - 16 * 3600 * 1000).toISOString()
     const { data: open } = await supabase.from('attendance').select('*').eq('employee_id', emp.id).is('check_out_at', null).gt('check_in_at', since).order('check_in_at', { ascending: false }).limit(1)
@@ -71,14 +80,13 @@ export default function Home() {
       const { data } = await supabase.from('attendance').select('*').eq('employee_id', emp.id).eq('work_date', todayKuwait()).order('check_in_at', { ascending: false }).limit(1)
       setToday(data?.[0] || null)
     }
-    const { data: docs } = await supabase.from('employee_documents_status').select('document_type_name,days_left,status').eq('employee_id', emp.id).in('status', ['expired', 'expiring']).order('days_left').limit(1)
-    setDocAlert(docs?.[0] || null)
+    await docs()
     supabase.from('missed_punches').select('id', { count: 'exact', head: true }).eq('employee_id', emp.id).eq('resolved', false).then(({ count }) => setMissed(count || 0))
     supabase.from('overtime_entries').select('status,minutes,approved_minutes').eq('employee_id', emp.id).gte('work_date', todayKuwait().slice(0, 7) + '-01').in('status', ['approved', 'pending'])
       .then(({ data }) => setOt({ a: (data || []).filter((x) => x.status === 'approved').reduce((s, x) => s + (x.approved_minutes || 0), 0), p: (data || []).filter((x) => x.status === 'pending').reduce((s, x) => s + x.minutes, 0) }))
     supabase.rpc('my_roster_now').then(({ data }) => setRoster(data || null))
     supabase.from('disciplinary_notices').select('id', { count: 'exact', head: true }).eq('employee_id', emp.id).eq('status', 'pending').then(({ count }) => setNotices(count || 0))
-  }, [emp.id])
+  }, [emp.id, owner])
   const { reload } = useAccess()
   useEffect(() => { load(); reload() }, [load, reload])
 
@@ -137,20 +145,20 @@ export default function Home() {
           <span style={{ position: 'absolute', bottom: -2, insetInlineEnd: -2, background: '#fff', borderRadius: 10, width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,.2)' }}><Icon name="camera" size={13} /></span>
           <input type="file" accept="image/*" hidden onChange={(e) => { uploadPhoto(e.target.files?.[0]); e.target.value = '' }} />
         </label>
-        <div className="grow">
+        {ownerHome ? <div className="grow"><OwnerGreeting name={emp.full_name} /></div> : <div className="grow">
           <h1 style={{ fontSize: 20 }}>{isMorning() ? t('good_morning') : t('good_evening')}, {emp.full_name.split(' ')[0]}</h1>
           <div className="sub">{[tn(emp.job_title), access.branch_name && `${t('branch')}: ${tn(access.branch_name)}`].filter(Boolean).join(' · ')}</div>
           {(emp.civil_id || emp.nationality) && <div className="sub">{[emp.civil_id && <span key="c">{tr('الرقم المدني')}: <span className="ltr num">{emp.civil_id}</span></span>, emp.nationality && <span key="n">{tr('الجنسية')}: {tn(emp.nationality)}</span>].filter(Boolean).reduce((a, x, i) => (i ? [...a, ' · ', x] : [x]), [])}</div>}
-        </div>
+        </div>}
       </div>
       {access.is_owner && <AiBalanceCard />}
       {photoMsg && <div className={photoMsg.ok ? 'notice' : 'error'}>{photoMsg.t}</div>}
       {!photoMsg && emp.pending_pic_path && <div className="notice">{t('photo_pending')}</div>}
       {!photoMsg && !emp.pending_pic_path && emp.pic_note && <div className="warn">{t('photo_rejected_note', { note: emp.pic_note })}</div>}
       <LangPicker />
+      {ownerHome && <OwnerToday />}
 
-
-      {roster !== undefined && (
+      {!owner && roster !== undefined && (
         <Link to="/my-schedule" className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6, textDecoration: 'none', color: 'inherit', borderInlineStart: '5px solid var(--green)' }}>
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <span className="sub">{fmtDate(new Date())}</span>
@@ -175,14 +183,15 @@ export default function Home() {
           {roster?.note && <div className="sub">{roster.note}</div>}
         </Link>)}
 
-      <SkillsCard />
-      {IN_APP && !['device', 'kiosk'].includes(emp.punch_mode) && !done && (
+      {!owner && <SkillsCard />}
+      {!owner && IN_APP && !['device', 'kiosk'].includes(emp.punch_mode) && !done && (
         <div className="warn" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
           <span>{t(locMessage('loc_denied'))}</span>
           <button type="button" className="btn" onClick={copyLink}>{t('copy_link')}</button>
           {copied && <span>{t('link_copied')}</span>}
         </div>
       )}
+      {!owner && <>
       <div style={{ padding: '18px 0', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
         {['device', 'kiosk'].includes(emp.punch_mode) ? (
           <div className="notice" style={{ textAlign: 'center', display: 'flex', alignItems: 'center', gap: 10 }}><Icon name="finger" /> {t(emp.punch_mode === 'device' ? 'punch_device_only' : 'punch_kiosk_only')}</div>
@@ -211,25 +220,26 @@ export default function Home() {
         <div className="card stat" style={{ textAlign: 'center', padding: 12 }}><div className="label">{t('out_time')}</div><div style={{ fontSize: 17, fontWeight: 600 }}>{fmtTime(today?.check_out_at)}</div></div>
         <div className="card stat" style={{ textAlign: 'center', padding: 12 }}><div className="label">{t('hours')}</div><div style={{ fontSize: 17, fontWeight: 600 }} className="ltr">{Math.floor(hours)}:{String(Math.round((hours % 1) * 60)).padStart(2, '0')}</div></div>
       </div>
+      </>}
 
       <KudosCard />
 
-      {(ot.a > 0 || ot.p > 0) && (
+      {!owner && (ot.a > 0 || ot.p > 0) && (
         <div className="card row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <strong>{t('ot_month')}</strong>
           <span className="sub">{t('ot_approved', { n: (ot.a / 60).toFixed(1) })}{ot.p > 0 ? ' · ' + t('ot_pending', { n: (ot.p / 60).toFixed(1) }) : ''}</span>
         </div>
       )}
-      {missed > 0 && <Link to="/corrections" className="warn"><Icon name="finger" /><span className="grow">{t('missed_count', { n: missed })}</span><strong>{t('send_request')}</strong></Link>}
-      {notices > 0 && <Link to="/notices" className="warn" style={{ background: 'var(--red-bg)', color: 'var(--red)' }}><Icon name="warn" /><span className="grow">{t('notice_needs_sign')}</span><strong>{t('read')}</strong></Link>}
-      {emp.punch_mode !== 'mobile' && <PunchCode />}
-      <MonthCard employeeId={emp.id} missed={missed} />
+      {!owner && missed > 0 && <Link to="/corrections" className="warn"><Icon name="finger" /><span className="grow">{t('missed_count', { n: missed })}</span><strong>{t('send_request')}</strong></Link>}
+      {!owner && notices > 0 && <Link to="/notices" className="warn" style={{ background: 'var(--red-bg)', color: 'var(--red)' }}><Icon name="warn" /><span className="grow">{t('notice_needs_sign')}</span><strong>{t('read')}</strong></Link>}
+      {!owner && emp.punch_mode !== 'mobile' && <PunchCode />}
+      {!owner && <MonthCard employeeId={emp.id} missed={missed} />}
       <ProfileCard emp={emp} onPhoto={uploadPhoto} />
-      <div id="cv-card"><CvCard employeeId={emp.id} /></div>
-      <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+      {!owner && <div id="cv-card"><CvCard employeeId={emp.id} /></div>}
+      {!owner && <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <Link to="/leaves" className="btn">{t('request_leave_balance', { n: emp.leave_balance })}</Link>
         <Link to="/corrections" className="btn">{t('forgot_punch')}</Link>
-      </div>
+      </div>}
       {docAlert && (
         <Link to="/my-documents" className="warn" style={docAlert.status === 'expired' ? { background: 'var(--red-bg)', color: 'var(--red)' } : null}>
           <Icon name="warn" />
@@ -237,7 +247,7 @@ export default function Home() {
           <strong>{t('renew')}</strong>
         </Link>
       )}
-      <GrowCard />
+      {!owner && <GrowCard />}
     </div>
   )
 }
