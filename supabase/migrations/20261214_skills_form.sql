@@ -91,7 +91,6 @@ begin
     'note', nullif(left(btrim(coalesce(a->>'note','')), 300), '')));
 end $$;
 
--- employee: should the card show?
 -- which language the form should open in: Nepali/Hindi if they picked it in the app, else by nationality
 -- (Nepal -> Nepali, Arab countries -> Arabic, others -> English). India stays English: many staff from the south
 -- don't read Hindi; the form shows the 4 languages as buttons so each person can switch with one tap.
@@ -105,6 +104,7 @@ returns text language sql immutable as $$
     else 'en' end
 $$;
 
+-- employee: should the card show, and in which language?
 create or replace function public.my_skills_form()
 returns json language sql stable security definer set search_path = public, private as $$
   select json_build_object('show', f.requested_at is not null and f.submitted_at is null, 'submitted', f.submitted_at is not null,
