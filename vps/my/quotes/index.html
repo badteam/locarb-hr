@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>عروض أسعار الموردين</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<!-- Portal side of locarbkw.com/q (Badr, 2026-12-12): quotes received, each line against our price, cheapest per product,
+     phones allowed to see our monthly quantities, settings. quotes_view = see; quotes_manage = allowed phones, release, settings. -->
+<style>
+  :root { --ink:#16190F; --paper:#F4F6EE; --surface:#fff; --sunk:#E9EDE1; --orange:#FF7700; --leaf:#3E8E41; --leaf-soft:#DDEBD3;
+    --muted:#5C6352; --line:rgba(22,25,15,.12); --danger:#B3261E; --red-soft:#F9DEDC; --orange-soft:#FFE6CF;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.55; padding:0 max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left)); }
+  button, input, select { font:inherit; }
+  .wrap { max-width:1060px; margin:0 auto; padding-top:16px; display:grid; gap:14px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .brand { display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; }
+  .mark { width:42px; height:42px; border-radius:13px; background:#fff; display:grid; place-items:center; box-shadow:0 0 0 2px var(--orange); overflow:hidden; }
+  .mark img { width:80%; }
+  h1 { margin:0; font-family:var(--display); font-weight:400; font-size:1.6rem; line-height:1.05; }
+  h2 { margin:0 0 10px; font-family:var(--display); font-weight:400; font-size:1.25rem; }
+  header p { margin:2px 0 0; color:var(--muted); font-size:.82rem; }
+  .pill { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 13px; font-weight:600; font-size:.82rem; text-decoration:none; color:inherit; cursor:pointer; white-space:nowrap; }
+  .pill.dark { background:var(--ink); color:#fff; border-color:var(--ink); } .pill.or { background:var(--orange); color:#fff; border-color:var(--orange); }
+  .pill.danger { color:var(--danger); border-color:var(--danger); }
+  .box { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; }
+  .tabs { display:flex; gap:6px; overflow-x:auto; } .tabs button { flex:none; border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font-weight:700; cursor:pointer; }
+  .tabs button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  table { width:100%; border-collapse:collapse; } th, td { padding:8px 8px; text-align:start; border-bottom:1px solid var(--line); font-size:.86rem; vertical-align:top; }
+  thead th { background:var(--sunk); font-size:.75rem; color:var(--muted); }
+  td.num { direction:ltr; text-align:end; white-space:nowrap; } tr.click { cursor:pointer; } tr.click:hover td { background:#FAFBF7; }
+  tr.red td { background:var(--red-soft); } tr.orange td { background:var(--orange-soft); } tr.cat td { background:var(--ink); color:#fff; font-weight:700; }
+  .tag { font-size:.72rem; border-radius:999px; padding:2px 9px; font-weight:700; background:var(--sunk); color:var(--muted); white-space:nowrap; display:inline-block; }
+  .t-done { background:var(--leaf-soft); color:#24572a; } .t-held { background:var(--orange-soft); color:#8A3F00; } .t-reading { background:#E3ECF7; color:#1F4E89; }
+  .t-failed, .t-rejected, .t-red { background:var(--red-soft); color:var(--danger); } .t-orange { background:var(--orange-soft); color:#8A3F00; } .t-ok { background:var(--leaf-soft); color:#24572a; }
+  .quiet { color:var(--muted); font-size:.85rem; } .err { color:var(--danger); font-weight:600; } .okm { color:#24572a; font-weight:700; }
+  .note { font-size:.85rem; color:var(--muted); background:var(--sunk); border-radius:12px; padding:10px 12px; margin:8px 0; }
+  .warn { font-size:.85rem; color:var(--danger); background:var(--red-soft); border-radius:12px; padding:10px 12px; margin:8px 0; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+  label { display:block; font-weight:600; margin:10px 0 4px; font-size:.88rem; } label small { color:var(--muted); font-weight:400; }
+  input[type=text], input[type=tel], input[type=number], input[type=search] { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fff; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } .kpi { background:var(--sunk); border-radius:14px; padding:10px; text-align:center; }
+  .kpi b { display:block; font-family:var(--display); font-weight:400; font-size:1.5rem; } .kpi span { font-size:.75rem; color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  .gate { min-height:60vh; display:grid; place-items:center; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span>
+      <span><h1>عروض أسعار الموردين</h1><p>العروض اللي وصلت من locarbkw.com/q ومقارنتها بأسعارنا</p></span></a>
+    <a class="pill" href="/my/">البوابة</a>
+  </header>
+  <main id="view"><p class="quiet">لحظة...</p></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var URL0 = 'https://kuvccaqlyyskuvwoykbs.supabase.co', KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var FN = URL0 + '/functions/v1/supplier-quote';
+  var sb = window.supabase.createClient(URL0, KEY, { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var V = document.getElementById('view');
+  var S = { tab: 'list', manage: false, list: [], detail: null, best: [], viewers: [], settings: null, msg: '', msgOk: false, q: '' };
+  var ST = { held: 'ينتظر موافقتك', reading: 'نقرأه', done: 'انقرأ', failed: 'ما انقرأ', rejected: 'مرفوض' };
+  var BAND = { red: 'أغلى بكثير', orange: 'أغلى بقليل', ok: 'نفس سعرنا أو أرخص', unsure: 'يحتاج مراجعة', nomatch: 'مو من منتجاتنا', noref: 'ما عندنا سعر' };
+  var SRC = { invoice: 'آخر فاتورة', avg_cost: 'متوسط التكلفة', last_price: 'آخر سعر' };
+  var ERR = { not_configured: 'مفتاح القراءة الذكية غير موجود', invalid_key: 'مفتاح القراءة الذكية غير صالح', no_credit: 'رصيد القراءة الذكية خلص', unreadable: 'الملف مو عرض سعر أو غير واضح' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function dt(t) { return t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Kuwait', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''; }
+  function kd(n, d) { return n == null ? '—' : Number(n).toFixed(d == null ? 3 : d); }
+  function pct(n) { return n == null ? '—' : (n > 0 ? '+' : '') + Number(n).toFixed(1) + '%'; }
+  function ph(p) { return p ? '+' + p : ''; }
+  function norm(v) {
+    var d = String(v || '').replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }).replace(/\D/g, '');
+    if (d.indexOf('00') === 0) d = d.slice(2); if (d.length === 8) d = '965' + d;
+    return /^\d{8,15}$/.test(d) ? d : '';
+  }
+  function flash(m, ok) { S.msg = m; S.msgOk = !!ok; }
+  function msgHtml() { return S.msg ? '<p class="' + (S.msgOk ? 'okm' : 'err') + '">' + esc(S.msg) + '</p>' : ''; }
+
+  function tabs() {
+    var t = [['list', 'العروض'], ['best', 'الأرخص لكل منتج']];
+    if (S.manage) t.push(['viewers', 'أرقام تشوف الكميات'], ['settings', 'الإعدادات']);
+    return '<div class="tabs">' + t.map(function (x) { return '<button data-tab="' + x[0] + '"' + (S.tab === x[0] && !S.detail ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+  }
+
+  function listView() {
+    var held = S.list.filter(function (q) { return q.status === 'held'; }).length;
+    if (!S.list.length) return '<section class="box"><h2>ما وصل أي عرض للحين</h2><p class="quiet">أرسل للمورد الرابط locarbkw.com/q، يدخل رقمه ويرفع عرضه.</p></section>';
+    return '<section class="box">' + (held ? '<p class="note">' + held + ' عرض ينتظر موافقتك (المورد رفع أكثر من المسموح، أو وصلنا الحد اليومي).</p>' : '') +
+      '<div class="scroll"><table><thead><tr><th>المورد</th><th>الرقم</th><th>وصل</th><th>الحالة</th><th>منتجاتنا</th><th>أحمر</th><th>برتقالي</th><th>نفس سعرنا أو أرخص</th></tr></thead><tbody>' +
+      S.list.map(function (q) {
+        return '<tr class="click" data-open="' + q.id + '"><td><b>' + esc(q.company || q.supplier_name_read || '—') + '</b>' + (q.supplier_name ? '<br><span class="quiet">' + esc(q.supplier_name) + '</span>' : '') + (q.suspicious ? ' <span class="tag t-red">نص مشبوه</span>' : '') + '</td>' +
+          '<td class="num">' + esc(ph(q.phone)) + (q.can_see_qty ? '<br><span class="tag t-ok">يشوف الكميات</span>' : '') + '</td><td class="num">' + dt(q.created_at) + '</td>' +
+          '<td><span class="tag t-' + q.status + '">' + (ST[q.status] || q.status) + '</span></td>' +
+          '<td class="num">' + (q.lines_matched == null ? '—' : q.lines_matched + ' / ' + q.lines_total) + '</td><td class="num">' + (q.n_red == null ? '—' : q.n_red) + '</td><td class="num">' + (q.n_orange == null ? '—' : q.n_orange) + '</td><td class="num">' + (q.n_ok == null ? '—' : q.n_ok) + '</td></tr>';
+      }).join('') + '</tbody></table></div></section>';
+  }
+
+  function detailView() {
+    var q = S.detail, lines = q.lines || [];
+    var acts = '';
+    if (q.file_url) acts += '<a class="pill" href="' + esc(q.file_url) + '" target="_blank" rel="noopener">📄 فتح الملف</a>';
+    if (S.manage && (q.status === 'held' || q.status === 'failed')) acts += '<button class="pill or" data-release="' + q.id + '">اقرأ العرض الحين</button>';
+    if (S.manage && q.status === 'held') acts += '<button class="pill danger" data-reject="' + q.id + '">رفض</button>';
+    if (S.manage && !q.can_see_qty) acts += '<button class="pill" data-allow="' + esc(q.phone) + '" data-name="' + esc(q.company || '') + '">اسمح للرقم يشوف الكميات</button>';
+    var matched = lines.filter(function (l) { return l.item_id; });
+    var others = lines.filter(function (l) { return !l.item_id; });
+    function tr(l) {
+      var cls = l.band === 'red' || l.band === 'orange' ? l.band : '';
+      return '<tr class="' + cls + '"><td>' + esc(l.raw_name) + (l.brand_read ? '<br><span class="quiet">' + esc(l.brand_read) + '</span>' : '') + '</td>' +
+        '<td>' + (l.item_name ? esc(l.item_name) + (l.item_brand ? '<br><span class="quiet">' + esc(l.item_brand) + (l.same_brand === false ? ' · ماركة ثانية' : '') + '</span>' : (l.same_brand === false ? '<br><span class="quiet">ماركة ثانية</span>' : '')) : '—') + '</td>' +
+        '<td class="num">' + kd(l.unit_price) + '<br><span class="quiet">' + esc(l.unit_text || '') + '</span></td>' +
+        '<td class="num">' + (l.factor == null ? '—' : l.factor + (l.factor_sure === false ? ' ؟' : '')) + '<br><span class="quiet">' + esc(l.item_unit || '') + '</span></td>' +
+        '<td class="num"><b>' + kd(l.price_per_unit) + '</b></td><td class="num">' + kd(l.ref_price) + '<br><span class="quiet">' + (SRC[l.ref_source] || '') + '</span></td>' +
+        '<td class="num">' + pct(l.diff_pct) + '</td><td><span class="tag t-' + l.band + '">' + (BAND[l.band] || l.band || '') + '</span></td></tr>';
+    }
+    var head = '<thead><tr><th>في عرض المورد</th><th>منتجنا</th><th>سعره للوحدة</th><th>كم وحدة عندنا</th><th>سعره لوحدتنا</th><th>سعرنا</th><th>الفرق</th><th></th></tr></thead>';
+    return '<section class="box"><div class="row" style="justify-content:space-between"><h2 style="margin:0">' + esc(q.company || q.supplier_name_read || 'مورد') + '</h2><button class="pill" data-back>رجوع للعروض</button></div>' +
+      '<p class="quiet">' + esc(ph(q.phone)) + (q.contact_name ? ' · ' + esc(q.contact_name) : '') + ' · ' + dt(q.created_at) + ' · <span class="tag t-' + q.status + '">' + (ST[q.status] || q.status) + '</span>' +
+      (q.supplier_name ? ' · مورد مسجل: ' + esc(q.supplier_name) : '') + (q.valid_until ? ' · العرض صالح لين ' + esc(q.valid_until) : '') + (q.currency ? ' · العملة: ' + esc(q.currency) : '') + ' · رفع ' + (q.uploads_from_phone || 1) + ' ملف من هالرقم</p>' +
+      (q.error ? '<p class="warn">' + esc(ERR[q.error] || q.error) + '</p>' : '') +
+      (q.suspicious_text ? '<p class="warn">الملف فيه نص يحاول يوجّه القراءة الذكية، وتجاهلناه: «' + esc(q.suspicious_text) + '»</p>' : '') +
+      '<div class="row">' + acts + '</div>' + msgHtml() +
+      (q.status === 'done' ? '<div class="kpis" style="margin-top:12px"><div class="kpi"><b>' + (q.lines_matched || 0) + '</b><span>من منتجاتنا</span></div><div class="kpi"><b style="color:var(--danger)">' + (q.n_red || 0) + '</b><span>أغلى بكثير</span></div><div class="kpi"><b style="color:var(--orange)">' + (q.n_orange || 0) + '</b><span>أغلى بقليل</span></div><div class="kpi"><b style="color:var(--leaf)">' + (q.n_ok || 0) + '</b><span>نفس سعرنا أو أرخص</span></div></div>' : '') +
+      (matched.length ? '<h2 style="margin-top:16px">منتجاتنا في العرض</h2><p class="quiet">المورد يشوف اللون بس (أحمر أو برتقالي)، وما يشوف أي رقم من أرقامنا. «يحتاج مراجعة» يعني الوحدة أو العملة غير واضحة، والمورد ما يشوف لها لون.</p><div class="scroll"><table>' + head + '<tbody>' + matched.map(tr).join('') + '</tbody></table></div>' : '') +
+      (others.length ? '<h2 style="margin-top:16px">بنود مو من منتجاتنا (' + others.length + ')</h2><div class="scroll"><table>' + head + '<tbody>' + others.map(tr).join('') + '</tbody></table></div>' : '') +
+      '</section>';
+  }
+
+  function bestView() {
+    if (!S.best.length) return '<section class="box"><h2>الأرخص لكل منتج</h2><p class="quiet">تطلع هنا المنتجات بعد ما تنقرأ عروض الموردين.</p></section>';
+    var q = S.q.trim().toLowerCase(), cat = null, out = '';
+    S.best.filter(function (b) { return !q || [b.item_name, b.company, b.brand].join(' ').toLowerCase().indexOf(q) >= 0; }).forEach(function (b) {
+      if (b.category !== cat) { cat = b.category; out += '<tr class="cat"><td colspan="6">' + esc(cat || '') + '</td></tr>'; }
+      var cheaper = b.saving_pct != null && b.saving_pct > 0;
+      out += '<tr class="click" data-open="' + b.quote_id + '"><td><b>' + esc(b.item_name) + '</b>' + (b.brand ? '<br><span class="quiet">' + esc(b.brand) + '</span>' : '') + '</td>' +
+        '<td class="num">' + kd(b.our_price) + '<br><span class="quiet">' + esc(b.unit || '') + '</span></td><td class="num"><b>' + kd(b.best_price) + '</b></td>' +
+        '<td>' + esc(b.company) + '<br><span class="quiet">' + esc(b.raw_name || '') + '</span></td>' +
+        '<td class="num">' + (b.saving_pct == null ? '—' : '<span class="tag ' + (cheaper ? 't-ok' : 't-red') + '">' + (cheaper ? 'أرخص ' + b.saving_pct + '%' : 'أغلى ' + Math.abs(b.saving_pct) + '%') + '</span>') + '</td><td class="num">' + b.offers + '</td></tr>';
+    });
+    return '<section class="box"><h2>الأرخص لكل منتج</h2><p class="quiet">آخر عرض من كل مورد لكل منتج، والأرخص فيهم. الأسعار محوّلة لوحدة المخزون عندنا.</p>' +
+      '<input type="search" id="bq" placeholder="ابحث عن منتج أو مورد" value="' + esc(S.q) + '">' +
+      '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>المنتج</th><th>سعرنا</th><th>أرخص عرض</th><th>المورد</th><th>مقارنة بسعرنا</th><th>عدد العروض</th></tr></thead><tbody id="btb">' + out + '</tbody></table></div></section>';
+  }
+
+  function viewersView() {
+    return '<section class="box"><h2>أرقام تشوف الكميات الشهرية</h2><p class="quiet">أي مورد يدخل بهذي الأرقام في locarbkw.com/q يشوف السحب الشهري الحقيقي. باقي الموردين يشوفونه نجوم ****.</p>' +
+      '<p class="note">انتبه: الصفحة ما ترسل رمز تحقق، فأي أحد يكتب الرقم يشوف الكميات. أضف أرقام الموردين اللي تثق فيهم بس.</p>' +
+      '<div class="grid"><div><label>الرقم</label><input id="vp" type="tel" placeholder="5xxxxxxx أو 9665xxxxxxxx"></div><div><label>الاسم <small>(الشركة)</small></label><input id="vn" type="text" maxlength="120"></div><div><label>ملاحظة <small>(اختياري)</small></label><input id="vo" type="text" maxlength="200"></div></div>' +
+      '<div class="row" style="margin-top:10px"><button class="pill dark" id="vadd">إضافة</button></div>' + msgHtml() +
+      (S.viewers.length ? '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>ملاحظة</th><th>أضيف</th><th></th></tr></thead><tbody>' +
+        S.viewers.map(function (v) { return '<tr><td class="num">' + esc(ph(v.phone)) + '</td><td>' + esc(v.name || '') + '</td><td>' + esc(v.note || '') + '</td><td class="num">' + dt(v.created_at) + '</td><td><button class="pill danger" data-vdel="' + esc(v.phone) + '">شيل</button></td></tr>'; }).join('') +
+        '</tbody></table></div>' : '<p class="quiet">ما فيه أرقام للحين.</p>') + '</section>';
+  }
+
+  function settingsView() {
+    var s = S.settings || {};
+    return '<section class="box"><h2>الإعدادات</h2>' +
+      '<label><input type="checkbox" id="sa"' + (s.active ? ' checked' : '') + '> الصفحة تستقبل عروض</label>' +
+      '<div class="grid"><div><label>برتقالي لين كم % فوق سعرنا <small>(فوقها أحمر)</small></label><input id="so" type="number" min="1" max="100" step="1" value="' + esc(s.orange_max_pct) + '"></div>' +
+      '<div><label>كم ملف ينقرأ تلقائياً لكل رقم <small>(بعدها ينتظر موافقتك)</small></label><input id="sr" type="number" min="0" max="20" step="1" value="' + esc(s.auto_reads_per_phone) + '"></div>' +
+      '<div><label>حد القراءة الذكية باليوم <small>(كل الموردين)</small></label><input id="sc" type="number" min="0" max="500" step="1" value="' + esc(s.daily_read_cap) + '"></div></div>' +
+      '<label>أرقام واتساب تنبّه عن كل عرض جديد <small>(افصل بفاصلة، فاضي = بدون واتساب)</small></label><input id="sn" type="text" dir="ltr" value="' + esc((s.notify_phones || []).join(', ')) + '">' +
+      '<p class="note">تنبيه البوابة (على الجوال) يوصل لكل من عنده صلاحية مشاهدة العروض. واتساب يوصل للأرقام هنا بس.</p>' +
+      '<div class="row"><button class="pill dark" id="ssave">حفظ</button></div>' + msgHtml() + '</section>';
+  }
+
+  function render() {
+    var body = S.detail ? detailView() : S.tab === 'best' ? bestView() : S.tab === 'viewers' ? viewersView() : S.tab === 'settings' ? settingsView() : listView();
+    V.innerHTML = tabs() + body;
+  }
+
+  async function loadTab() {
+    S.msg = '';
+    if (S.tab === 'list') { var r = await sb.rpc('quotes_list', { p_limit: 300 }); if (r.error) flash(r.error.message); S.list = r.data || []; }
+    if (S.tab === 'best') { var b = await sb.rpc('quotes_best'); if (b.error) flash(b.error.message); S.best = b.data || []; }
+    if (S.tab === 'viewers') { var v = await sb.from('quote_viewers').select('*').order('created_at', { ascending: false }); S.viewers = v.data || []; }
+    if (S.tab === 'settings') { var s = await sb.from('quote_settings').select('*').eq('id', 1).maybeSingle(); S.settings = s.data; }
+    render();
+  }
+
+  async function openQuote(id) {
+    var r = await sb.rpc('quote_detail', { p_id: id });
+    if (r.error || !r.data) { S.detail = null; flash(r.error ? r.error.message : 'العرض غير موجود'); render(); return; }
+    S.detail = r.data;
+    if (r.data.file_path) { var u = await sb.storage.from('supplier-quotes').createSignedUrl(r.data.file_path, 1800); S.detail.file_url = u.data && u.data.signedUrl; }
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    render();
+    if (r.data.status === 'reading') setTimeout(function () { if (S.detail && S.detail.id === id) openQuote(id); }, 5000);
+  }
+
+  V.addEventListener('click', async function (e) {
+    var el = e.target.closest('button, tr[data-open]'); if (!el) return;
+    S.msg = '';
+    if (el.dataset.tab) { S.tab = el.dataset.tab; S.detail = null; history.replaceState(null, '', location.pathname); V.innerHTML = tabs() + '<p class="quiet">لحظة...</p>'; loadTab(); return; }
+    if (el.dataset.open) { openQuote(el.dataset.open); return; }
+    if (el.hasAttribute('data-back')) { S.detail = null; history.replaceState(null, '', location.pathname); S.tab = 'list'; loadTab(); return; }
+    if (el.dataset.release) {
+      el.disabled = true;
+      var s = (await sb.auth.getSession()).data.session;
+      var r = await fetch(FN, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + (s ? s.access_token : ''), 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'release', id: el.dataset.release }) }).then(function (x) { return x.json(); }).catch(function () { return {}; });
+      if (!r.ok) { flash(r.code === 'not_allowed' ? 'ما عندك صلاحية' : 'ما قدرنا نبدأ القراءة'); render(); return; }
+      openQuote(el.dataset.release); return;
+    }
+    if (el.dataset.reject) {
+      if (!confirm('ترفض هذا العرض بدون قراءة؟')) return;
+      var j = await sb.rpc('quote_reject', { p_id: el.dataset.reject }); if (j.error) flash(j.error.message); else flash('انرفض', true);
+      openQuote(el.dataset.reject); return;
+    }
+    if (el.dataset.allow) {
+      var a = await sb.from('quote_viewers').insert({ phone: el.dataset.allow, name: el.dataset.name || null, added_by: (await sb.auth.getUser()).data.user.id });
+      if (a.error) flash(a.error.message); else { flash('الرقم صار يشوف الكميات', true); S.detail.can_see_qty = true; }
+      render(); return;
+    }
+    if (el.id === 'vadd') {
+      var p = norm(document.getElementById('vp').value);
+      if (!p) { flash('اكتب رقم صحيح'); render(); return; }
+      var ins = await sb.from('quote_viewers').upsert({ phone: p, name: document.getElementById('vn').value.trim() || null, note: document.getElementById('vo').value.trim() || null, added_by: (await sb.auth.getUser()).data.user.id });
+      if (ins.error) { flash(ins.error.message); render(); return; }
+      flash('انضاف الرقم', true); loadTab(); return;
+    }
+    if (el.dataset.vdel) {
+      if (!confirm('تشيل هذا الرقم؟ بيرجع يشوف الكميات نجوم.')) return;
+      var d = await sb.from('quote_viewers').delete().eq('phone', el.dataset.vdel); if (d.error) flash(d.error.message); else flash('انشال الرقم', true);
+      loadTab(); return;
+    }
+    if (el.id === 'ssave') {
+      var phones = document.getElementById('sn').value.split(/[,،\s]+/).map(norm).filter(Boolean);
+      var row = { active: document.getElementById('sa').checked, orange_max_pct: Math.max(1, Number(document.getElementById('so').value) || 15),
+        auto_reads_per_phone: Math.max(0, parseInt(document.getElementById('sr').value, 10) || 0), daily_read_cap: Math.max(0, parseInt(document.getElementById('sc').value, 10) || 0),
+        notify_phones: phones, updated_at: new Date().toISOString(), updated_by: (await sb.auth.getUser()).data.user.id };
+      var u = await sb.from('quote_settings').update(row).eq('id', 1).select('*').maybeSingle();
+      if (u.error || !u.data) flash(u.error ? u.error.message : 'ما انحفظ'); else { S.settings = u.data; flash('انحفظ', true); }
+      render(); return;
+    }
+  });
+  V.addEventListener('input', function (e) { if (e.target.id === 'bq') { S.q = e.target.value; var pos = e.target.selectionStart; render(); var i = document.getElementById('bq'); i.focus(); i.setSelectionRange(pos, pos); } });
+
+  (async function start() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { V.innerHTML = '<div class="gate"><div class="box"><h2>سجّل دخول أول</h2><a class="pill" href="/my/">فتح البوابة</a></div></div>'; return; }
+    var r = await sb.rpc('quotes_list', { p_limit: 300 });
+    if (r.error) { V.innerHTML = '<div class="gate"><div class="box"><h2>ما عندك صلاحية لهذي الصفحة</h2><p class="quiet">اطلبها من المالك: «عروض الموردين: مشاهدة».</p><a class="pill" href="/my/">البوابة</a></div></div>'; return; }
+    S.list = r.data || [];
+    var m = await sb.rpc('quotes_can_manage'); S.manage = m.data === true;
+    var id = location.hash.slice(1);
+    if (/^[0-9a-f-]{36}$/.test(id)) openQuote(id); else render();
+  })();
+})();
+</script>
+</body>
+</html>

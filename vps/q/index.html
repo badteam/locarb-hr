@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>لوكارب · عروض أسعار الموردين</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Public supplier quotation page (Badr, 2026-12-12). Talks only to the supplier-quote edge function.
+     It never receives our prices: products, monthly quantity (stars unless the phone is allowed in the portal),
+     and after a quote is read, a colour per product (red / orange). Portal side: /my/quotes/ -->
+<style>
+  :root { --ink:#16190F; --paper:#F4F6EE; --surface:#fff; --sunk:#E9EDE1; --orange:#FF7700; --leaf:#3E8E41; --leaf-soft:#DDEBD3;
+    --muted:#5C6352; --line:rgba(22,25,15,.12); --danger:#B3261E; --red-soft:#F9DEDC; --orange-soft:#FFE6CF;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.55; padding:0 max(14px,env(safe-area-inset-right)) 90px max(14px,env(safe-area-inset-left)); }
+  button, input { font:inherit; }
+  .wrap { max-width:980px; margin:0 auto; padding-top:16px; display:grid; gap:14px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .mark { width:46px; height:46px; border-radius:14px; background:#fff; display:grid; place-items:center; box-shadow:0 0 0 2px var(--orange); overflow:hidden; flex:none; }
+  .mark img { width:80%; }
+  h1 { margin:0; font-family:var(--display); font-weight:400; font-size:1.65rem; line-height:1.05; }
+  h2 { margin:0 0 8px; font-family:var(--display); font-weight:400; font-size:1.3rem; }
+  header p { margin:2px 0 0; color:var(--muted); font-size:.84rem; }
+  .pill { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 13px; font-weight:600; font-size:.84rem; cursor:pointer; color:inherit; white-space:nowrap; }
+  .box { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; }
+  label { display:block; font-weight:600; margin:12px 0 4px; } label small { color:var(--muted); font-weight:400; }
+  input[type=text], input[type=tel], input[type=search] { width:100%; border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:#fff; }
+  .phone { display:flex; gap:8px; direction:ltr; } .phone span { border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:var(--sunk); font-weight:700; }
+  .btn { border:0; border-radius:12px; padding:13px 18px; font-weight:700; cursor:pointer; background:var(--orange); color:#fff; width:100%; font-size:1.05rem; margin-top:14px; }
+  .btn.dark { background:var(--ink); } .btn:disabled { opacity:.5; cursor:wait; }
+  .quiet { color:var(--muted); font-size:.88rem; } .err { color:var(--danger); font-weight:600; } .ok { color:#24572a; font-weight:700; }
+  .note { font-size:.86rem; color:var(--muted); background:var(--sunk); border-radius:12px; padding:10px 12px; margin:10px 0 0; }
+  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .tile { background:var(--ink); color:#fff; border-radius:16px; padding:14px 12px; }
+  .tile b { display:block; font-family:var(--display); font-weight:400; font-size:1.9rem; line-height:1.1; direction:ltr; text-align:start; }
+  .tile span { font-size:.8rem; opacity:.8; } .tile.o { background:var(--orange); }
+  @media (max-width:640px) { .tiles { grid-template-columns:1fr 1fr; } }
+  .chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  .chips button { flex:none; border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 12px; font-weight:600; font-size:.84rem; cursor:pointer; }
+  .chips button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .tools { display:grid; gap:10px; position:sticky; top:0; background:var(--paper); padding:8px 0; z-index:2; }
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:14px; overflow:hidden; }
+  th, td { padding:9px 10px; text-align:start; border-bottom:1px solid var(--line); font-size:.9rem; vertical-align:top; }
+  thead th { background:var(--sunk); font-size:.78rem; color:var(--muted); font-weight:700; }
+  tr.sec td { background:var(--ink); color:#fff; font-family:var(--display); font-size:1.05rem; font-weight:400; padding:8px 12px; }
+  td.n b { display:block; font-weight:600; } td.n span { color:var(--muted); font-size:.78rem; }
+  td.m { white-space:nowrap; direction:ltr; text-align:end; font-weight:700; } td.m.star { color:var(--muted); letter-spacing:2px; }
+  tr.red td { background:var(--red-soft); } tr.red td.n b { color:var(--danger); }
+  tr.orange td { background:var(--orange-soft); } tr.orange td.n b { color:#8A3F00; }
+  .flag { display:inline-block; font-size:.7rem; font-weight:700; border-radius:999px; padding:1px 8px; margin-top:3px; }
+  .flag.red { background:var(--danger); color:#fff; } .flag.orange { background:var(--orange); color:#fff; } .flag.seen { background:var(--sunk); color:var(--muted); }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:.82rem; color:var(--muted); align-items:center; }
+  .legend i { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-inline-end:4px; }
+  .up { border:2px dashed var(--orange); border-radius:16px; padding:18px; text-align:center; cursor:pointer; background:#FFF8F1; }
+  .up b { display:block; font-size:1.05rem; } .up input { display:none; }
+  .status { border-radius:14px; padding:12px 14px; font-weight:600; }
+  .status.wait { background:var(--orange-soft); color:#8A3F00; } .status.done { background:var(--leaf-soft); color:#24572a; } .status.bad { background:var(--red-soft); color:var(--danger); }
+  .fab { position:fixed; bottom:max(16px,env(safe-area-inset-bottom)); inset-inline-start:50%; transform:translateX(50%); z-index:5; border:0; border-radius:999px; background:var(--orange); color:#fff; font-weight:700; padding:13px 22px; box-shadow:0 6px 20px rgba(0,0,0,.18); cursor:pointer; }
+  html[dir=ltr] .fab { transform:translateX(-50%); }
+  .trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .empty { text-align:center; padding:24px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt="LoCarb"></span>
+      <span><h1 id="ttl"></h1><p id="sub"></p></span></div>
+    <button class="pill" id="lang" type="button">English</button>
+  </header>
+  <main id="view"></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var FN = 'https://kuvccaqlyyskuvwoykbs.supabase.co/functions/v1/supplier-quote';
+  var KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
+  var MAX = 15 * 1024 * 1024;
+  var T0 = Date.now();
+  var L = localStorage.getItem('lq_lang') === 'en' ? 'en' : 'ar';
+  var S = { phone: localStorage.getItem('lq_phone') || '', company: localStorage.getItem('lq_company') || '', contact: localStorage.getItem('lq_contact') || '',
+    data: null, cat: '', q: '', busy: false, msg: '', quote: null, poll: null };
+  var V = document.getElementById('view');
+
+  var TX = {
+    ar: { ttl: 'عروض أسعار الموردين', sub: 'لوكارب · الكويت', lang: 'English',
+      hello: 'أهلاً بك', helloP: 'اكتب رقم هاتفك واسم شركتك، بعدها تشوف كل المنتجات اللي نشتريها، وترفع عرض سعرك بملف واحد.',
+      phone: 'رقم الهاتف (واتساب)', company: 'اسم الشركة', contact: 'اسم المسؤول', opt: '(اختياري)', enter: 'ادخل',
+      badPhone: 'اكتب رقم هاتف صحيح', needCompany: 'اكتب اسم الشركة',
+      tProducts: 'منتج نشتريه', tSections: 'قسم', tMeat: 'كغ شهرياً · لحوم ودواجن وأسماك', tVeg: 'كغ شهرياً · خضار وفواكه',
+      search: 'ابحث عن منتج أو ماركة', all: 'الكل',
+      hName: 'المنتج', hBrand: 'الماركة', hUnit: 'الوحدة', hMonth: 'السحب الشهري',
+      starsNote: 'الكميات الشهرية تظهر فقط للموردين المعتمدين. تواصل مع المشتريات إذا تحتاجها.',
+      legend: 'بعد قراءة عرضك:', lRed: 'أغلى بكثير من سعرنا الحالي', lOrange: 'أغلى بقليل من سعرنا الحالي', lNone: 'بدون لون: سعرك مناسب أو غير موجود في عرضك',
+      fRed: 'أغلى بكثير', fOrange: 'أغلى بقليل', fSeen: 'في عرضك',
+      upTitle: 'ارفع عرض سعرك', upP: 'PDF أو صورة أو Excel أو Word · حتى 15 ميغا. نقرأ الملف تلقائياً ونقارنه بمنتجاتنا.',
+      upBtn: 'اختر الملف', fab: '⬆ ارفع عرض سعرك', left: 'باقي لك {n} قراءة تلقائية. بعدها يوصل الملف لفريق المشتريات ويراجعه.',
+      leftZero: 'الملفات الجديدة توصل لفريق المشتريات ويراجعها قبل القراءة.',
+      sending: 'نرفع الملف...', reading: 'نقرأ عرضك ونقارنه بمنتجاتنا، دقيقة تقريباً...',
+      held: 'وصل عرضك لفريق المشتريات، وبيراجعه قريباً. شكراً لك.',
+      done: 'قرأنا عرضك: {m} منتج من منتجاتنا. المنتجات الملوّنة في الجدول أسعارك فيها أعلى من سعرنا الحالي.',
+      doneNone: 'قرأنا عرضك، لكن ما لقينا فيه منتجات من قائمتنا. تأكد إن الملف عرض سعر لمنتجات غذائية فيه أسماء وأسعار.',
+      failed: 'ما قدرنا نقرأ الملف. جرّب PDF أوضح أو ملف Excel.', dup: 'هذا الملف نفسه وصلنا قبل.',
+      tooBig: 'الملف أكبر من 15 ميغا.', badFile: 'نوع الملف غير مدعوم. أرسل PDF أو صورة أو Excel أو Word.', noFile: 'اختر ملف أول.',
+      tooMany: 'وصلنا ملفات كثيرة من هذا الجهاز اليوم. جرّب بكرة.', closed: 'استقبال العروض متوقف حالياً.', net: 'صار خطأ في الاتصال، جرّب مرة ثانية.',
+      change: 'تغيير الرقم', loading: 'لحظة...', none: 'ما فيه منتجات بهذا البحث.', lastAt: 'آخر عرض: {d}' },
+    en: { ttl: 'Supplier price quotes', sub: 'LoCarb · Kuwait', lang: 'العربية',
+      hello: 'Welcome', helloP: 'Enter your phone number and company name to see every product we buy, then upload your price quote in one file.',
+      phone: 'Phone number (WhatsApp)', company: 'Company name', contact: 'Contact person', opt: '(optional)', enter: 'Continue',
+      badPhone: 'Enter a valid phone number', needCompany: 'Enter the company name',
+      tProducts: 'products we buy', tSections: 'sections', tMeat: 'kg / month · meat, poultry, fish', tVeg: 'kg / month · vegetables, fruit',
+      search: 'Search a product or brand', all: 'All',
+      hName: 'Product', hBrand: 'Brand', hUnit: 'Unit', hMonth: 'Monthly use',
+      starsNote: 'Monthly quantities are shown to approved suppliers only. Contact our purchasing team if you need them.',
+      legend: 'After we read your quote:', lRed: 'Much higher than our current price', lOrange: 'A little higher than our current price', lNone: 'No colour: your price is fine, or not in your quote',
+      fRed: 'Much higher', fOrange: 'A little higher', fSeen: 'In your quote',
+      upTitle: 'Upload your price quote', upP: 'PDF, photo, Excel or Word · up to 15 MB. We read it automatically and compare it with our products.',
+      upBtn: 'Choose file', fab: '⬆ Upload your quote', left: '{n} automatic reads left. After that, files go to our purchasing team for review.',
+      leftZero: 'New files go to our purchasing team for review before reading.',
+      sending: 'Uploading...', reading: 'Reading your quote and comparing it with our products, about a minute...',
+      held: 'Your quote reached our purchasing team, who will review it soon. Thank you.',
+      done: 'We read your quote: {m} of our products. Coloured rows are where your price is higher than our current price.',
+      doneNone: 'We read your quote but found none of our products in it. Please make sure it lists food products with names and prices.',
+      failed: 'We could not read the file. Please try a clearer PDF or an Excel file.', dup: 'We already received this same file.',
+      tooBig: 'The file is larger than 15 MB.', badFile: 'File type not supported. Send a PDF, photo, Excel or Word file.', noFile: 'Choose a file first.',
+      tooMany: 'Too many files from this device today. Please try tomorrow.', closed: 'Quotes are paused at the moment.', net: 'Connection error, please try again.',
+      change: 'Change number', loading: 'One moment...', none: 'No products match this search.', lastAt: 'Last quote: {d}' }
+  };
+  function t(k, v) { var s = TX[L][k] || k; if (v) Object.keys(v).forEach(function (x) { s = s.replace('{' + x + '}', v[x]); }); return s; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function norm(v) {
+    var d = String(v || '').replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }).replace(/\D/g, '');
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.length === 8) d = '965' + d;
+    return /^\d{8,15}$/.test(d) ? d : '';
+  }
+  function fmt(n) { n = Number(n) || 0; return n >= 100 ? Math.round(n).toLocaleString('en-US') : (Math.round(n * 10) / 10).toLocaleString('en-US'); }
+  function dt(x) { return new Date(x).toLocaleString(L === 'ar' ? 'ar-KW' : 'en-GB', { timeZone: 'Asia/Kuwait', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+  async function call(body) {
+    var r = await fetch(FN, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return r.json().catch(function () { return { ok: false, code: 'net' }; });
+  }
+
+  function head() {
+    document.documentElement.lang = L; document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('ttl').textContent = t('ttl'); document.getElementById('sub').textContent = t('sub');
+    document.getElementById('lang').textContent = t('lang'); document.title = (L === 'ar' ? 'لوكارب · ' : 'LoCarb · ') + t('ttl');
+  }
+
+  function login() {
+    var p = S.phone.length === 11 && S.phone.indexOf('965') === 0 ? S.phone.slice(3) : S.phone;
+    return '<section class="box" style="max-width:520px;margin:20px auto 0;width:100%"><h2>' + t('hello') + '</h2><p class="quiet">' + t('helloP') + '</p>' +
+      '<label for="ph">' + t('phone') + '</label><div class="phone"><span>+965</span><input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(p) + '" placeholder="5xxxxxxx"></div>' +
+      '<label for="co">' + t('company') + '</label><input id="co" type="text" maxlength="120" autocomplete="organization" value="' + esc(S.company) + '">' +
+      '<label for="ct">' + t('contact') + ' <small>' + t('opt') + '</small></label><input id="ct" type="text" maxlength="80" autocomplete="name" value="' + esc(S.contact) + '">' +
+      '<button class="btn dark" id="go">' + t('enter') + '</button>' + (S.msg ? '<p class="err">' + esc(S.msg) + '</p>' : '') + '</section>';
+  }
+
+  function tiles(d) {
+    var tl = {}; (d.tiles || []).forEach(function (x) { tl[x.k] = x.v; });
+    function v(x) { return x == null ? '****' : fmt(x); }
+    return '<div class="tiles">' +
+      '<div class="tile o"><b>' + v(tl.products) + '</b><span>' + t('tProducts') + '</span></div>' +
+      '<div class="tile"><b>' + v(tl.sections) + '</b><span>' + t('tSections') + '</span></div>' +
+      '<div class="tile"><b>' + v(tl.meat) + '</b><span>' + t('tMeat') + '</span></div>' +
+      '<div class="tile"><b>' + v(tl.veg) + '</b><span>' + t('tVeg') + '</span></div></div>';
+  }
+
+  function bands() { return (S.quote && S.quote.status === 'done' && S.quote.bands) || (S.data && S.data.last && S.data.last.bands) || {}; }
+
+  function rows() {
+    var d = S.data, q = S.q.trim().toLowerCase(), b = bands(), out = '', n = 0;
+    var byCat = {}; d.items.forEach(function (i) { (byCat[i.c] = byCat[i.c] || []).push(i); });
+    d.cats.forEach(function (c) {
+      if (S.cat && S.cat !== c.id) return;
+      var list = (byCat[c.id] || []).filter(function (i) { return !q || [i.n, i.e, i.b].join(' ').toLowerCase().indexOf(q) >= 0; });
+      if (!list.length) return;
+      out += '<tr class="sec"><td colspan="4">' + esc(L === 'en' && c.e ? c.e : c.n) + ' · ' + list.length + '</td></tr>';
+      list.forEach(function (i) {
+        n++;
+        var band = b[i.id] || '', main = L === 'en' && i.e ? i.e : i.n, other = L === 'en' ? (i.e ? i.n : '') : (i.e || '');
+        var flag = band === 'red' ? '<span class="flag red">' + t('fRed') + '</span>' : band === 'orange' ? '<span class="flag orange">' + t('fOrange') + '</span>' : band === 'seen' ? '<span class="flag seen">' + t('fSeen') + '</span>' : '';
+        out += '<tr class="' + (band === 'red' || band === 'orange' ? band : '') + '"><td class="n"><b>' + esc(main) + '</b>' + (other ? '<span>' + esc(other) + '</span>' : '') + (flag ? '<br>' + flag : '') + '</td>' +
+          '<td>' + esc(i.b || '—') + '</td><td>' + esc(i.u || '') + '</td>' +
+          (i.m == null ? '<td class="m star">****</td>' : '<td class="m">' + (Number(i.m) > 0 ? fmt(i.m) : '—') + '</td>') + '</tr>';
+      });
+    });
+    return n ? out : '<tr><td colspan="4" class="empty">' + t('none') + '</td></tr>';
+  }
+
+  function statusBox() {
+    var q = S.quote;
+    if (S.busy && !q) return '<div class="status wait">' + t('sending') + '</div>';
+    if (!q) return S.msg ? '<div class="status bad">' + esc(S.msg) + '</div>' : '';
+    if (q.status === 'reading') return '<div class="status wait">' + t('reading') + '</div>';
+    if (q.status === 'held') return '<div class="status wait">' + t('held') + '</div>';
+    if (q.status === 'failed') return '<div class="status bad">' + t('failed') + '</div>';
+    if (q.status === 'done') return '<div class="status ' + (q.lines_matched ? 'done' : 'bad') + '">' + (S.dup ? t('dup') + ' ' : '') + (q.lines_matched ? t('done', { m: q.lines_matched }) : t('doneNone')) + '</div>';
+    return '';
+  }
+
+  function upload() {
+    var d = S.data, left = d.uploads_left;
+    return '<section class="box" id="upbox"><h2>' + t('upTitle') + '</h2><p class="quiet">' + t('upP') + '</p>' +
+      '<label class="up" for="file"><b>📄 ' + t('upBtn') + '</b><span class="quiet">PDF · JPG · PNG · XLSX · DOCX</span>' +
+      '<input id="file" type="file" accept=".pdf,image/*,.xlsx,.docx,.csv,.txt,application/pdf"></label>' +
+      '<div class="trap" aria-hidden="true"><input id="website" type="text" tabindex="-1" autocomplete="off"></div>' +
+      '<p class="note">' + (left > 0 ? t('left', { n: left }) : t('leftZero')) + '</p>' +
+      '<div id="st" style="margin-top:10px">' + statusBox() + '</div></section>';
+  }
+
+  function main() {
+    var d = S.data;
+    var masked = !d.allowed;
+    return tiles(d) +
+      (d.last ? '<p class="quiet" style="margin:0">' + t('lastAt', { d: dt(d.last.created_at) }) + '</p>' : '') +
+      '<div class="tools"><input id="q" type="search" placeholder="' + t('search') + '" value="' + esc(S.q) + '">' +
+      '<div class="chips"><button data-cat=""' + (S.cat ? '' : ' class="on"') + '>' + t('all') + '</button>' +
+      d.cats.map(function (c) { return '<button data-cat="' + c.id + '"' + (S.cat === c.id ? ' class="on"' : '') + '>' + esc(L === 'en' && c.e ? c.e : c.n) + '</button>'; }).join('') + '</div>' +
+      '<div class="legend"><span>' + t('legend') + '</span><span><i style="background:var(--danger)"></i>' + t('lRed') + '</span><span><i style="background:var(--orange)"></i>' + t('lOrange') + '</span><span>' + t('lNone') + '</span></div></div>' +
+      (masked ? '<p class="note" style="margin:0">' + t('starsNote') + '</p>' : '') +
+      '<div style="overflow-x:auto"><table><thead><tr><th>' + t('hName') + '</th><th>' + t('hBrand') + '</th><th>' + t('hUnit') + '</th><th style="text-align:end">' + t('hMonth') + '</th></tr></thead><tbody id="tb">' + rows() + '</tbody></table></div>' +
+      upload() +
+      '<p style="text-align:center"><button class="pill" id="out">' + t('change') + '</button></p>' +
+      '<button class="fab" id="fab">' + t('fab') + '</button>';
+  }
+
+  function render() {
+    head();
+    if (!S.data) { V.innerHTML = login(); return; }
+    V.innerHTML = main();
+  }
+
+  async function load() {
+    V.innerHTML = '<p class="quiet">' + t('loading') + '</p>';
+    try {
+      var d = await call({ action: 'catalog', phone: S.phone });
+      if (!d.ok) { S.data = null; S.msg = d.code === 'bad_phone' ? t('badPhone') : d.code === 'closed' ? t('closed') : t('net'); render(); return; }
+      S.data = d; S.msg = '';
+      if (d.pending) { S.quote = d.pending; poll(); }
+      render();
+    } catch (e) { S.data = null; S.msg = t('net'); render(); }
+  }
+
+  function poll() {
+    clearTimeout(S.poll);
+    var start = Date.now();
+    (async function tick() {
+      if (!S.quote || S.quote.status !== 'reading' || Date.now() - start > 240000) return;
+      var d = await call({ action: 'status', phone: S.phone, id: S.quote.id }).catch(function () { return null; });
+      if (d && d.ok && d.quote) {
+        S.quote = d.quote;
+        if (d.quote.status !== 'reading') {
+          if (d.quote.status === 'done') S.data.last = d.quote;
+          var tb = document.getElementById('tb'); if (tb) tb.innerHTML = rows();
+          var st = document.getElementById('st'); if (st) st.innerHTML = statusBox();
+          return;
+        }
+      }
+      S.poll = setTimeout(tick, 4000);
+    })();
+  }
+
+  async function send(file) {
+    S.msg = ''; S.dup = false;
+    if (!file) { S.msg = t('noFile'); document.getElementById('st').innerHTML = statusBox(); return; }
+    if (file.size > MAX) { S.msg = t('tooBig'); document.getElementById('st').innerHTML = statusBox(); return; }
+    S.busy = true; S.quote = null; document.getElementById('st').innerHTML = statusBox();
+    var fd = new FormData();
+    fd.append('phone', S.phone); fd.append('company', S.company); fd.append('contact', S.contact);
+    fd.append('website', (document.getElementById('website') || {}).value || ''); fd.append('t', String(Date.now() - T0));
+    fd.append('file', file, file.name);
+    try {
+      var r = await fetch(FN, { method: 'POST', headers: { apikey: KEY }, body: fd });
+      var d = await r.json().catch(function () { return { ok: false, code: 'net' }; });
+      if (!d.ok) { S.msg = t({ too_big: 'tooBig', bad_file: 'badFile', no_file: 'noFile', too_many: 'tooMany', closed: 'closed', bad_phone: 'badPhone' }[d.code] || 'net'); }
+      else {
+        S.quote = d.quote; S.dup = !!d.duplicate;
+        if (!d.duplicate && S.data.uploads_left > 0 && d.quote && d.quote.status !== 'held') S.data.uploads_left--;
+        if (d.quote && d.quote.status === 'done') { S.data.last = d.quote; var tb = document.getElementById('tb'); if (tb) tb.innerHTML = rows(); }
+        poll();
+      }
+    } catch (e) { S.msg = t('net'); }
+    S.busy = false;
+    var st = document.getElementById('st'); if (st) st.innerHTML = statusBox();
+    var nt = document.querySelector('#upbox .note'); if (nt) nt.textContent = S.data.uploads_left > 0 ? t('left', { n: S.data.uploads_left }) : t('leftZero');
+  }
+
+  document.getElementById('lang').addEventListener('click', function () { L = L === 'ar' ? 'en' : 'ar'; localStorage.setItem('lq_lang', L); render(); });
+  V.addEventListener('click', function (e) {
+    var el = e.target.closest('button'); if (!el) return;
+    if (el.id === 'go') {
+      var p = norm(document.getElementById('ph').value), co = document.getElementById('co').value.trim(), ct = document.getElementById('ct').value.trim();
+      if (!p) { S.msg = t('badPhone'); render(); return; }
+      if (!co) { S.msg = t('needCompany'); render(); return; }
+      S.phone = p; S.company = co; S.contact = ct;
+      localStorage.setItem('lq_phone', p); localStorage.setItem('lq_company', co); localStorage.setItem('lq_contact', ct);
+      load(); return;
+    }
+    if (el.id === 'out') { S.data = null; S.quote = null; S.msg = ''; clearTimeout(S.poll); render(); return; }
+    if (el.id === 'fab') { document.getElementById('upbox').scrollIntoView({ behavior: 'smooth' }); return; }
+    if (el.hasAttribute('data-cat')) { S.cat = el.getAttribute('data-cat'); document.querySelectorAll('.chips button').forEach(function (b) { b.classList.toggle('on', b === el); }); document.getElementById('tb').innerHTML = rows(); }
+  });
+  V.addEventListener('input', function (e) { if (e.target.id === 'q') { S.q = e.target.value; document.getElementById('tb').innerHTML = rows(); } });
+  V.addEventListener('change', function (e) { if (e.target.id === 'file') { send(e.target.files && e.target.files[0]); e.target.value = ''; } });
+  V.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !S.data && (e.target.id === 'ph' || e.target.id === 'co' || e.target.id === 'ct')) document.getElementById('go').click(); });
+
+  if (S.phone && S.company) load(); else render();
+})();
+</script>
+</body>
+</html>
