@@ -28,6 +28,7 @@
   h2 { margin:0 0 8px; font-family:var(--display); font-weight:400; font-size:1.3rem; }
   header p { margin:2px 0 0; color:var(--muted); font-size:.84rem; }
   .pill { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 13px; font-weight:600; font-size:.84rem; cursor:pointer; color:inherit; white-space:nowrap; }
+  .hacts { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; } .pill.out { color:var(--danger); border-color:var(--danger); } .pill[hidden] { display:none; }
   .box { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; }
   label { display:block; font-weight:600; margin:12px 0 4px; } label small { color:var(--muted); font-weight:400; }
   input[type=text], input[type=tel], input[type=search] { width:100%; border:1px solid var(--line); border-radius:12px; padding:11px 12px; background:#fff; }
@@ -89,7 +90,7 @@
   <header>
     <div class="brand"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt="LoCarb"></span>
       <span><h1 id="ttl"></h1><p id="sub"></p></span></div>
-    <button class="pill" id="lang" type="button">English</button>
+    <div class="hacts"><button class="pill out" id="signout" type="button" hidden>تسجيل خروج</button><button class="pill" id="lang" type="button">English</button></div>
   </header>
   <main id="view"></main>
 </div>
@@ -135,7 +136,7 @@
       failed: 'ما قدرنا نقرأ الملف. جرّب PDF أوضح أو ملف Excel.', dup: 'هذا الملف نفسه وصلنا قبل.',
       tooBig: 'الملف أكبر من 15 ميغا.', badFile: 'نوع الملف غير مدعوم. أرسل PDF أو صورة أو Excel أو Word.', noFile: 'اختر ملف أول.',
       tooMany: 'وصلنا ملفات كثيرة من هذا الجهاز اليوم. جرّب بكرة.', closed: 'استقبال العروض متوقف حالياً.', net: 'صار خطأ في الاتصال، جرّب مرة ثانية.',
-      change: 'تغيير الرقم', loading: 'لحظة...', none: 'ما فيه منتجات بهذا البحث.', lastAt: 'آخر عرض: {d}',
+      change: 'تغيير الرقم', signout: 'تسجيل خروج', signedOut: 'سجّلت خروج، وانمسح رقمك من هذا الجهاز.', loading: 'لحظة...', none: 'ما فيه منتجات بهذا البحث.', lastAt: 'آخر عرض: {d}',
       dlTitle: 'حمّل القائمة', dlP: 'تنزل القائمة كاملة، أو القسم اللي اخترته فوق فقط ({s}).',
       dlPdf: '🖨 PDF / طباعة', dlPdfS: 'اختر «حفظ PDF» أو اطبعها', dlXls: '📊 ملف Excel', dlXlsS: 'اكتب أسعارك فيه وارفعه هنا',
       allSecs: 'كل الأقسام', upOr: 'أسهل طريقة: حمّل ملف Excel من فوق، اكتب سعرك في العمود الأصفر، وارفعه هنا.',
@@ -163,7 +164,7 @@
       failed: 'We could not read the file. Please try a clearer PDF or an Excel file.', dup: 'We already received this same file.',
       tooBig: 'The file is larger than 15 MB.', badFile: 'File type not supported. Send a PDF, photo, Excel or Word file.', noFile: 'Choose a file first.',
       tooMany: 'Too many files from this device today. Please try tomorrow.', closed: 'Quotes are paused at the moment.', net: 'Connection error, please try again.',
-      change: 'Change number', loading: 'One moment...', none: 'No products match this search.', lastAt: 'Last quote: {d}',
+      change: 'Change number', signout: 'Sign out', signedOut: 'You are signed out, and your number was removed from this device.', loading: 'One moment...', none: 'No products match this search.', lastAt: 'Last quote: {d}',
       dlTitle: 'Download the list', dlP: 'You get the whole list, or only the section chosen above ({s}).',
       dlPdf: '🖨 PDF / Print', dlPdfS: 'Choose “Save as PDF” or print it', dlXls: '📊 Excel file', dlXlsS: 'Fill in your prices and upload it here',
       allSecs: 'all sections', upOr: 'Easiest way: download the Excel file above, write your price in the yellow column, and upload it here.',
@@ -190,7 +191,9 @@
   function head() {
     document.documentElement.lang = L; document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
     document.getElementById('ttl').textContent = t('ttl'); document.getElementById('sub').textContent = t('sub');
-    document.getElementById('lang').textContent = t('lang'); document.title = (L === 'ar' ? 'لوكارب · ' : 'LoCarb · ') + t('ttl');
+    document.getElementById('lang').textContent = t('lang');
+    var so = document.getElementById('signout'); so.textContent = t('signout'); so.hidden = !S.data;
+    document.title = (L === 'ar' ? 'لوكارب · ' : 'LoCarb · ') + t('ttl');
   }
 
   function login() {
@@ -199,7 +202,7 @@
       '<label for="ph">' + t('phone') + '</label><div class="phone"><span>+965</span><input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(p) + '" placeholder="5xxxxxxx"></div>' +
       '<label for="co">' + t('company') + '</label><input id="co" type="text" maxlength="120" autocomplete="organization" value="' + esc(S.company) + '">' +
       '<label for="ct">' + t('contact') + ' <small>' + t('opt') + '</small></label><input id="ct" type="text" maxlength="80" autocomplete="name" value="' + esc(S.contact) + '">' +
-      '<button class="btn dark" id="go">' + t('enter') + '</button>' + (S.msg ? '<p class="err">' + esc(S.msg) + '</p>' : '') + '</section>';
+      '<button class="btn dark" id="go">' + t('enter') + '</button>' + (S.msg ? '<p class="err">' + esc(S.msg) + '</p>' : S.bye ? '<p class="ok">' + t('signedOut') + '</p>' : '') + '</section>';
   }
 
   function tiles(d) {
@@ -475,10 +478,19 @@
     var nt = document.querySelector('#upbox .note'); if (nt) nt.textContent = S.data.uploads_left > 0 ? t('left', { n: S.data.uploads_left }) : t('leftZero');
   }
 
+  // Sign out: forget this supplier on this device (phone, company, contact). Keeps the language choice.
+  // Touches only the lq_* keys: the staff portal session on the same site is not affected.
+  document.getElementById('signout').addEventListener('click', function () {
+    ['lq_phone', 'lq_company', 'lq_contact'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    clearTimeout(S.poll);
+    S.phone = ''; S.company = ''; S.contact = ''; S.data = null; S.quote = null; S.msg = ''; S.cat = ''; S.q = ''; S.dup = false; S.bye = true;
+    render(); window.scrollTo(0, 0);
+  });
   document.getElementById('lang').addEventListener('click', function () { L = L === 'ar' ? 'en' : 'ar'; localStorage.setItem('lq_lang', L); render(); });
   V.addEventListener('click', function (e) {
     var el = e.target.closest('button'); if (!el) return;
     if (el.id === 'go') {
+      S.bye = false;
       var p = norm(document.getElementById('ph').value), co = document.getElementById('co').value.trim(), ct = document.getElementById('ct').value.trim();
       if (!p) { S.msg = t('badPhone'); render(); return; }
       if (!co) { S.msg = t('needCompany'); render(); return; }
