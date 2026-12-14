@@ -15,13 +15,13 @@ const BODY_KEY: Record<string, string> = {
   leave_approved: "nk_leave_b", leave_rejected: "nk_leave_b", notice_issued: "nk_notice_issued_b", payslip_ready: "nk_payslip_ready_b",
   doc_approved: "nk_doc_review_b", doc_missing: "nk_doc_review_b", doc_rejected: "nk_doc_review_b", photo_approved: "nk_doc_review_b", photo_rejected: "nk_doc_review_b",
   roster_published: "nk_roster_published_b", roster_changed: "nk_roster_changed_b", shift_soon: "nk_shift_soon_b", shift_late: "nk_shift_late_b", shift_out: "nk_shift_out_b",
-  cv_request: "nk_cv_request_b", photo_request: "nk_photo_request_b",
+  cv_request: "nk_cv_request_b", photo_request: "nk_photo_request_b", skills_request: "nk_skills_request_b",
 };
 const fill = (s: string, p: Record<string, unknown>) => s.replace(/\{(\w+)\}/g, (_, k) => String(p?.[k] ?? ""));
 const pick = (k: string, lang: string) => T[k]?.[lang] ?? T[k]?.ar;
 
 function text(r: any): { title: string; body: string } {
-  const lang = r.lang || "ar";
+  const lang = r.params?.ui_lang || r.lang || "ar"; // ui_lang: a notification that must reach the person in another language than their app's (skills form)
   const p = { ...(r.params || {}) };
   if (lang !== "ar" && p.branch_en) p.branch = p.branch_en;
   if (r.kind === "message") return { title: (pick("nk_message", lang) ?? "LoCarb") + (p.from ? " · " + p.from : ""), body: p.tr?.[lang] || p.text || r.body || "" };
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
   let sent = 0, failed = 0;
   await Promise.all((targets || []).map(async (r: any) => {
     const { title, body } = text(r);
-    const payload = JSON.stringify({ title, body: String(body).slice(0, 400), link: r.link || "/", id: r.notification_id, lang: r.lang, dir: r.lang === "ar" ? "rtl" : "ltr", tag: r.kind === "message" ? undefined : r.kind || undefined });
+    const payload = JSON.stringify({ title, body: String(body).slice(0, 400), link: r.link || "/", id: r.notification_id, lang: r.params?.ui_lang || r.lang, dir: (r.params?.ui_lang || r.lang) === "ar" ? "rtl" : "ltr", tag: r.kind === "message" ? undefined : r.kind || undefined });
     try {
       await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload, { TTL: 6 * 3600, urgency: "high" });
       sent++;

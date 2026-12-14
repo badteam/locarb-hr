@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase, errMsg } from '../lib/supabase'
 import Icon from '../components/Icon.jsx'
 import Applicants from '../components/Applicants.jsx'
+import SkillsForms from '../components/SkillsForms.jsx'
 import Pager from '../components/Pager.jsx'
 import { useClientPaged } from '../lib/usePaged'
 
@@ -79,9 +80,10 @@ export default function Cvs() {
       <div className="seg">
         <a href="#s" className={tab === 'sent' ? 'on' : ''} onClick={(e) => { e.preventDefault(); setTab('sent') }}>اللي رفعوا ({sent.length})</a>
         <a href="#m" className={tab === 'missing' ? 'on' : ''} onClick={(e) => { e.preventDefault(); setTab('missing') }}>اللي ما رفعوا ({missing.length})</a>
+        <a href="#k" className={tab === 'skills' ? 'on' : ''} onClick={(e) => { e.preventDefault(); setTab('skills') }}>نموذج المهارات</a>
         <a href="#o" className={tab === 'out' ? 'on' : ''} onClick={(e) => { e.preventDefault(); setTab('out') }}>المتقدمين من برّا</a>
       </div>
-      {tab === 'out' ? <Applicants /> : <>
+      {tab === 'out' ? <Applicants /> : tab === 'skills' ? <SkillsForms branches={branches} /> : <>
       {tab === 'missing' && missing.length > 0 && <button className="btn primary" disabled={busy === 'remind'} onClick={remind}><Icon name="bell" size={16} /> ذكّرهم كلهم</button>}
       {msg && <div className={msg.ok ? 'notice' : 'error'}>{msg.t}</div>}
       {rows === null && <div className="sub">جاري التحميل…</div>}

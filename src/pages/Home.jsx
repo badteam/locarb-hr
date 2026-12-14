@@ -8,6 +8,7 @@ import Icon from '../components/Icon.jsx'
 import PunchCode from '../components/PunchCode.jsx'
 import AiBalanceCard from '../components/AiBalanceCard.jsx'
 import CvCard from '../components/CvCard.jsx'
+import SkillsCard from '../components/SkillsCard.jsx'
 import Avatar, { squarePhoto } from '../components/Avatar.jsx'
 import { MonthCard, ProfileCard, GrowCard } from '../components/HomeCards.jsx'
 
@@ -223,6 +224,7 @@ export default function Home() {
       {emp.punch_mode !== 'mobile' && <PunchCode />}
       <MonthCard employeeId={emp.id} missed={missed} />
       <ProfileCard emp={emp} onPhoto={uploadPhoto} />
+      <SkillsCard />
       <div id="cv-card"><CvCard employeeId={emp.id} /></div>
       <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <Link to="/leaves" className="btn">{t('request_leave_balance', { n: emp.leave_balance })}</Link>
