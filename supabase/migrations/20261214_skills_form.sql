@@ -92,9 +92,23 @@ begin
 end $$;
 
 -- employee: should the card show?
+-- which language the form should open in: Nepali/Hindi if they picked it in the app, else by nationality
+-- (Nepal -> Nepali, Arab countries -> Arabic, others -> English). India stays English: many staff from the south
+-- don't read Hindi; the form shows the 4 languages as buttons so each person can switch with one tap.
+create or replace function private.skills_lang(p_lang text, p_nat text)
+returns text language sql immutable as $$
+  select case
+    when p_lang in ('ne', 'hi') then p_lang
+    when p_nat ilike '%نيبال%' or p_nat ilike 'nepal%' then 'ne'
+    when p_nat in ('مصر','سوريا','الأردن','لبنان','فلسطين','العراق','اليمن','السودان','الكويت','السعودية','البحرين','قطر','الإمارات','عمان','عُمان','المغرب','تونس','الجزائر','ليبيا') then 'ar'
+    when p_nat is null and p_lang = 'ar' then 'ar'
+    else 'en' end
+$$;
+
 create or replace function public.my_skills_form()
 returns json language sql stable security definer set search_path = public, private as $$
-  select json_build_object('show', f.requested_at is not null and f.submitted_at is null, 'submitted', f.submitted_at is not null)
+  select json_build_object('show', f.requested_at is not null and f.submitted_at is null, 'submitted', f.submitted_at is not null,
+                           'lang', private.skills_lang(e.language, e.nationality))
   from employees e left join employee_skill_forms f on f.employee_id = e.id
   where e.user_id = auth.uid() and e.active
 $$;
@@ -139,7 +153,9 @@ begin
       where employee_skill_forms.submitted_at is null
     returning employee_id)
   insert into notifications(employee_id, title, body, link, kind, params)
-  select employee_id, 'عرّفنا على خبرتك (دقيقتين)', 'فرصة للترقية: جاوب ٩ أسئلة سريعة بالضغط من الصفحة الرئيسية.', '/', 'skills_request', '{}'::jsonb from t;
+  select t.employee_id, 'عرّفنا على خبرتك (دقيقتين)', 'فرصة للترقية: جاوب ٩ أسئلة سريعة بالضغط من الصفحة الرئيسية.', '/', 'skills_request',
+         jsonb_build_object('ui_lang', private.skills_lang(e.language, e.nationality))   -- push goes out in the form's language
+  from t join employees e on e.id = t.employee_id;
   get diagnostics n = row_count;
   return n;
 end $$;
@@ -164,6 +180,6 @@ grant execute on function public.my_skills_form(), public.save_my_skills_form(js
 
 -- ROLLBACK:
 -- drop function if exists public.skills_overview(), public.request_skills_form(uuid[]), public.save_my_skills_form(jsonb, text), public.my_skills_form();
--- drop function if exists private.skills_summary(jsonb), private.skills_dict();
+-- drop function if exists private.skills_summary(jsonb), private.skills_dict(), private.skills_lang(text, text);
 -- drop table if exists public.employee_skill_forms;   -- deletes submitted answers: export them first
 -- delete from notifications where kind = 'skills_request';

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { useLang, LangPicker } from '../lib/i18n.jsx'
+import { useLang, LANGS } from '../lib/i18n.jsx'
 import { STEPS, TXT, say } from '../lib/skillsForm.js'
 import Icon from './Icon.jsx'
 
@@ -9,9 +9,14 @@ import Icon from './Icon.jsx'
 // and become the same kind of summary the CV reader makes, so the org map sees everyone.
 // Progress is kept on the phone, so a closed app or a call in the middle loses nothing.
 const KEY = 'skills_form_draft'
+const LKEY = 'skills_form_lang'
+// The form has its own language: the person's pick, else the server's guess (their own app language if they chose
+// Nepali/Hindi, else by nationality: Nepal -> Nepali, Arab countries -> Arabic, others -> English), else the app's.
+// Changing it here doesn't change the language of the rest of the app.
 
 export default function SkillsCard() {
-  const { lang } = useLang()
+  const { lang: appLang } = useLang()
+  const [picked, setPicked] = useState(() => { try { return localStorage.getItem(LKEY) } catch { return null } })
   const [st, setSt] = useState(null)       // { show, submitted }
   const [open, setOpen] = useState(false)
   const [i, setI] = useState(0)            // step index; STEPS.length = note screen
@@ -24,6 +29,17 @@ export default function SkillsCard() {
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(a)) } catch { /* ignore */ } }, [a])
 
   if (!st?.show && !done) return null
+
+  const lang = picked || st?.lang || appLang
+  const dir = lang === 'ar' ? 'rtl' : 'ltr'
+  const choose = (c) => { setPicked(c); try { localStorage.setItem(LKEY, c) } catch { /* ignore */ } }
+  const langRow = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <span className="sub">{say(TXT.lang_q, lang)}</span>
+      <div className="chips">
+        {LANGS.map((l) => <button key={l.code} type="button" lang={l.code} className={'chip' + (l.code === lang ? ' on' : '')} style={{ minHeight: 44, fontSize: 15 }} onClick={() => choose(l.code)}>{l.code === lang ? '✓ ' : ''}{l.name}</button>)}
+      </div>
+    </div>)
 
   const steps = STEPS.filter((s) => !s.skipIf?.(a))
   const total = steps.length + 1
@@ -49,14 +65,14 @@ export default function SkillsCard() {
     const { error } = await supabase.rpc('save_my_skills_form', { p_answers: answers, p_lang: lang })
     setBusy(false)
     if (error) { setErr(say(TXT.error, lang)); return }
-    try { localStorage.removeItem(KEY) } catch { /* ignore */ }
+    try { localStorage.removeItem(KEY); localStorage.removeItem(LKEY) } catch { /* ignore */ }
     setDone(true); setSt({ ...st, show: false })
   }
 
   if (done && !open) return null
 
   if (!open) return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10, borderColor: '#2F855A', background: '#F0FFF4' }}>
+    <div className="card" dir={dir} lang={lang} style={{ display: 'flex', flexDirection: 'column', gap: 10, borderColor: '#2F855A', background: '#F0FFF4' }}>
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <Icon name="doc" />
         <div className="grow">
@@ -64,12 +80,13 @@ export default function SkillsCard() {
           <div className="sub">{say(TXT.card_sub, lang)}</div>
         </div>
       </div>
+      {langRow}
       <button className="btn block primary" onClick={() => { setOpen(true); setI(0) }}>{say(TXT.start, lang)}</button>
     </div>)
 
   return (
     <div className="overlay" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
-      <div className="sheet" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="sheet" dir={dir} lang={lang} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {done ? (
           <>
             <strong style={{ fontSize: 18 }}>{say(TXT.done_title, lang)}</strong>
@@ -80,7 +97,6 @@ export default function SkillsCard() {
           <>
             <div className="sheet-head" style={{ marginBottom: 0 }}>
               <span className="sub">{say(TXT.step_of, lang, { n: i + 1, m: total })}</span>
-              {i === 0 && <LangPicker compact />}
               <button className="icon-btn" aria-label="close" onClick={() => setOpen(false)}><Icon name="x" /></button>
             </div>
             <div style={{ height: 6, borderRadius: 3, background: '#E2E8E0' }}>
@@ -88,6 +104,7 @@ export default function SkillsCard() {
             </div>
             {step ? (
               <>
+                {i === 0 && langRow}
                 <strong style={{ fontSize: 18, lineHeight: 1.5 }}>{say(step.q, lang)}</strong>
                 <span className="sub">{say(step.type === 'one' ? TXT.pick_one : TXT.pick_many, lang)}</span>
                 <div className="chips">

@@ -21,7 +21,7 @@ const fill = (s: string, p: Record<string, unknown>) => s.replace(/\{(\w+)\}/g, 
 const pick = (k: string, lang: string) => T[k]?.[lang] ?? T[k]?.ar;
 
 function text(r: any): { title: string; body: string } {
-  const lang = r.lang || "ar";
+  const lang = r.params?.ui_lang || r.lang || "ar"; // ui_lang: a notification that must reach the person in another language than their app's (skills form)
   const p = { ...(r.params || {}) };
   if (lang !== "ar" && p.branch_en) p.branch = p.branch_en;
   if (r.kind === "message") return { title: (pick("nk_message", lang) ?? "LoCarb") + (p.from ? " · " + p.from : ""), body: p.tr?.[lang] || p.text || r.body || "" };
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
   let sent = 0, failed = 0;
   await Promise.all((targets || []).map(async (r: any) => {
     const { title, body } = text(r);
-    const payload = JSON.stringify({ title, body: String(body).slice(0, 400), link: r.link || "/", id: r.notification_id, lang: r.lang, dir: r.lang === "ar" ? "rtl" : "ltr", tag: r.kind === "message" ? undefined : r.kind || undefined });
+    const payload = JSON.stringify({ title, body: String(body).slice(0, 400), link: r.link || "/", id: r.notification_id, lang: r.params?.ui_lang || r.lang, dir: (r.params?.ui_lang || r.lang) === "ar" ? "rtl" : "ltr", tag: r.kind === "message" ? undefined : r.kind || undefined });
     try {
       await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload, { TTL: 6 * 3600, urgency: "high" });
       sent++;
