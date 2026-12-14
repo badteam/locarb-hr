@@ -390,7 +390,29 @@ Deno.serve(async (req) => {
       { k: "veg", v: allowed ? sumKg(catOf(/vegetable|fruit/i)) : null },
     ];
     // no brand: it shows which companies we buy from (Badr, 2026-12-14)
-    const items = (cat.items as any[]).map((i) => ({ id: i.id, n: i.n, e: i.e, u: i.u, c: i.c, m: allowed ? i.m : null }));
+    // Hide which brands we buy: drop the brand (and each of its spellings, e.g. "Knorr (كنور)") from product names.
+    const GENERIC = new Set(["local", "pistachio", "berry", "celery premium quality", "aaa", "nat.", "منتجات وطنية"]);
+    const aliases = (brand: unknown) => {
+      const b = String(brand ?? "").trim();
+      if (!b) return [] as string[];
+      const parts = [b, b.replace(/\(.*?\)/g, " ")];
+      for (const m of b.matchAll(/\(([^)]*)\)/g)) parts.push(m[1]);
+      for (const x of [...parts]) parts.push(...x.split(/\s[-–/]\s|\s\/\s|\//));
+      for (const x of [...parts]) parts.push(...(x.match(/[\u0600-\u06FF][\u0600-\u06FF\s]*[\u0600-\u06FF]/g) ?? []));
+      return [...new Set(parts.map((x) => x.replace(/\s{2,}/g, " ").trim()).filter((x) => x.length >= 3 && !GENERIC.has(x.toLowerCase())))]
+        .sort((a, c) => c.length - a.length);
+    };
+    const noBrand = (name: unknown, brand: unknown) => {
+      const s = String(name ?? "");
+      let out = s;
+      for (const a of aliases(brand)) {
+        const re = new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+        out = out.replace(re, " ");
+      }
+      out = out.replace(/\(\s*\)/g, " ").replace(/\s{2,}/g, " ").replace(/^[\s\-–·,]+|[\s\-–·,]+$/g, "").trim();
+      return out.length >= 2 ? out : s;
+    };
+    const items = (cat.items as any[]).map((i) => ({ id: i.id, n: noBrand(i.n, i.b), e: noBrand(i.e, i.b), u: i.u, c: i.c, m: allowed ? i.m : null }));
     const { data: mine } = await admin.from("supplier_quotes").select("*").eq("phone", phone).neq("status", "rejected").order("created_at", { ascending: false }).limit(5);
     const lastDone = (mine ?? []).find((q: any) => q.status === "done");
     const pending = (mine ?? []).find((q: any) => q.status === "reading" || q.status === "held");
