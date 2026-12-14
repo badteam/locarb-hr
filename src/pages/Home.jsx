@@ -15,7 +15,7 @@ import OwnerToday, { OwnerGreeting } from '../components/OwnerToday.jsx'
 
 // Owners don't punch: no punch button, punch code, month card or forgot-punch links for them.
 // Their home is the owners' «لوحة اليوم». First shown to Badr only; add the other owners after he tries it.
-const OWNER_HOME = ['647fed4b-18f2-4134-b9fa-5102f729c819']
+const OWNER_HOME = ['647fed4b-0b60-4513-85ed-248632e6ffbf']
 
 // the phone's location is required to punch; tells apart "not allowed" from "couldn't get it"
 const getPosition = () => new Promise((resolve) => {
