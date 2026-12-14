@@ -63,7 +63,7 @@
   var S = { data: null, results: [], history: [], sel: null, msg: '', busy: false, filter: '' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function kd(x) { return Number(x || 0).toFixed(3) + ' د.ك'; }
-  function dt(t) { return t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Kuwait', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; }
+  function dt(t) { return t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Kuwait', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; }
   var ST = { pending: 'بانتظار موافقة', processing: 'جاري التنفيذ', done: 'تم الإرجاع', failed: 'فشل', rejected: 'مرفوض' };
   async function call(body) {
     var s = (await sb.auth.getSession()).data.session;
@@ -147,17 +147,17 @@
     S.busy = true; t.disabled = true;
     try {
       if (act === 'lookup') {
-        S.q = document.getElementById('q').value.trim(); S.msg = 'ثانية بندوّر في Tap شهر شهر لين نلقاه...'; S.msgErr = false; S.results = []; S.sel = null; S.next = null; render();
+        S.q = document.getElementById('q').value.trim(); S.msg = 'ثانية بندوّر...'; S.msgErr = false; S.results = []; S.sel = null; S.next = null; render();
         var j = await call({ action: 'lookup', q: S.q });
         S.results = j.results || []; S.history = j.history || []; S.next = j.next_before || null;
-        S.msg = j.error || ((S.results.length ? 'لقيت ' + S.results.length + ' دفعة. ' : 'ما لقيت دفعات. ') + (j.searched_from ? 'دوّرت من ' + dt(j.searched_from) + ' لين اليوم.' : '')); S.msgErr = !!j.error;
+        S.msg = j.error || ((S.results.length ? 'لقيت ' + S.results.length + ' دفعة. ' : 'ما لقيت دفعات. ') + (j.searched_from ? 'دوّرت من ' + dt(j.searched_from) + ' لين اليوم.' : '') + (j.warn ? ' ⚠️ ' + j.warn : '')); S.msgErr = !!j.error || !!j.warn;
       } else if (act === 'older') {
         S.msg = 'ثانية بندوّر أقدم...'; render();
         var jo = await call({ action: 'lookup', q: S.q, before: S.next });
         var more = jo.results || [];
         S.results = S.results.concat(more); S.history = S.history.concat((jo.history || []).filter(function (h) { return !S.history.some(function (x) { return x.id === h.id; }); }));
         S.next = jo.next_before || null; S.msgErr = !!jo.error;
-        S.msg = jo.error || ((more.length ? 'لقيت ' + more.length + ' دفعة أقدم. ' : 'ما لقيت أقدم. ') + (jo.searched_from ? 'دوّرت لين ' + dt(jo.searched_from) + '.' : ''));
+        S.msg = jo.error || ((more.length ? 'لقيت ' + more.length + ' دفعة أقدم. ' : 'ما لقيت أقدم. ') + (jo.searched_from ? 'دوّرت لين ' + dt(jo.searched_from) + '.' : '') + (jo.warn ? ' ⚠️ ' + jo.warn : '')); S.msgErr = S.msgErr || !!jo.warn;
       } else if (act === 'request') {
         var c = S.results[S.sel];
         var amtv = Number(document.getElementById('amt').value || 0).toFixed(3);
