@@ -5,9 +5,34 @@ import { supabase } from './supabase'
 // phone notifications go live once the push database part + push-send function are approved and deployed
 export const PUSH_READY = true
 
+// Check-in needs notifications on (phones only). 'test': only on a phone that opened the portal once with
+// ?pushgate=1 (for trying it before staff); 'all': every employee; 'off': nobody. Check-out is never blocked.
+export const PUSH_GATE = 'test'
+export function pushGateActive() {
+  if (PUSH_GATE === 'all') return true
+  if (PUSH_GATE !== 'test') return false
+  try {
+    const q = new URLSearchParams(location.search).get('pushgate')
+    if (q === '1') localStorage.setItem('pushgate', '1')
+    if (q === '0') localStorage.removeItem('pushgate')
+    return localStorage.getItem('pushgate') === '1'
+  } catch { return false }
+}
+// asks the install bar to open its picture guide for this phone
+export const openPushGuide = () => window.dispatchEvent(new Event('locarb:push-guide'))
+
 const UA = typeof navigator !== 'undefined' ? navigator.userAgent : ''
 export const PLATFORM = /iPhone|iPad|iPod/i.test(UA) ? 'ios' : /Android/i.test(UA) ? 'android' : 'other'
-export const isStandalone = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true
+// opened from the LoCarb Android app (android-staff/): the app starts the portal with ?src=android-app
+const IN_ANDROID_APP = (() => {
+  try {
+    const hit = /[?&]src=android-app\b/.test(location.search) || document.referrer.startsWith('android-app://com.locarb.staff')
+    if (hit) sessionStorage.setItem('android_app', '1')
+    return hit || sessionStorage.getItem('android_app') === '1'
+  } catch { return false }
+})()
+export const inAndroidApp = () => IN_ANDROID_APP
+export const isStandalone = () => IN_ANDROID_APP || window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 
 const SW_URL = import.meta.env.BASE_URL + 'sw.js'
@@ -54,13 +79,20 @@ export async function disablePush() {
   if (sub) { await supabase.rpc('remove_push_subscription', { p_endpoint: sub.endpoint }); await sub.unsubscribe() }
 }
 
-// a phone already subscribed keeps its subscription saved after logging in as someone else
+// a phone already subscribed keeps its subscription saved after logging in as someone else.
+// A phone that already allowed notifications but has no subscription (new app install, cleared data) gets one
+// here without another tap: the permission was already given, so nothing new is asked.
 export async function refreshPushOwner() {
   try {
     if (!pushSupported() || Notification.permission !== 'granted') return
-    const reg = await navigator.serviceWorker.getRegistration(SW_URL)
-    const sub = await reg?.pushManager.getSubscription()
-    if (!sub) return
+    const reg = (await navigator.serviceWorker.getRegistration(SW_URL)) || (await registerSW())
+    if (!reg) return
+    let sub = await reg.pushManager.getSubscription()
+    if (!sub) {
+      const { data: key, error } = await supabase.rpc('vapid_public_key')
+      if (error || !key) return
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) })
+    }
     const j = sub.toJSON()
     await supabase.rpc('save_push_subscription', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: UA })
   } catch { /* best effort */ }

@@ -6,6 +6,7 @@ import { useAccess } from '../lib/access.jsx'
 import { useLang, LangPicker } from '../lib/i18n.jsx'
 import Icon from '../components/Icon.jsx'
 import PunchCode from '../components/PunchCode.jsx'
+import { pushGateActive, pushState, enablePush, openPushGuide } from '../lib/push.js'
 import AiBalanceCard from '../components/AiBalanceCard.jsx'
 import CvCard from '../components/CvCard.jsx'
 import SkillsCard from '../components/SkillsCard.jsx'
@@ -68,6 +69,31 @@ export default function Home() {
     } catch { setPhotoMsg({ ok: false, t: tr('صار خطأ، جرّب مرة ثانية') }) }
   }
   const [msg, setMsg] = useState(null)
+  // check-in waits until this phone gets notifications (see PUSH_GATE in lib/push.js)
+  const gateOn = (PLATFORM === 'android' || PLATFORM === 'ios') && pushGateActive()
+  const [push, setPush] = useState(null)
+  const [gate, setGate] = useState(null) // why check-in is held: 'need' | 'denied' | 'install'
+  useEffect(() => {
+    if (!gateOn) return
+    const check = () => pushState().then((st) => { setPush(st); if (st === 'on' || st === 'unsupported') setGate(null) })
+    check()
+    const onVis = () => document.visibilityState === 'visible' && check()
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [gateOn])
+  // true = go ahead. The permission question must come straight from the tap, so the state read on load is used first.
+  const pushGate = async () => {
+    if (!gateOn) return true
+    const st = push || await pushState()
+    if (st === 'on' || st === 'unsupported') return true // a phone that can't take notifications at all is never locked out
+    if (st === 'need_install') { setGate('install'); return false }
+    if (st === 'denied') { setGate('denied'); return false }
+    try { setPush(await enablePush()); setGate(null); return true } catch (e) {
+      if (e.message === 'denied') { setPush('denied'); setGate('denied'); return false }
+      if (e.message === 'dismissed') { setGate('need'); return false }
+      return true // the phone allowed but could not subscribe (e.g. no Google services): don't block the punch
+    }
+  }
 
   const load = useCallback(async () => {
     const docs = () => supabase.from('employee_documents_status').select('document_type_name,days_left,status').eq('employee_id', emp.id).in('status', ['expired', 'expiring']).order('days_left').limit(1).then(({ data }) => setDocAlert(data?.[0] || null))
@@ -111,6 +137,7 @@ export default function Home() {
         if (error) throw error
         setMsg({ ok: true, text: t('checked_out_ok') })
       } else {
+        if (!(await pushGate())) { setBusy(false); return }
         const pos = await getPosition()
         if (pos.err) { locFailed(pos.err, 'in'); return }
         const { data, error } = await supabase.rpc('check_in', { p_lat: pos.lat, p_lng: pos.lng, p_method: 'app' })
@@ -202,6 +229,12 @@ export default function Home() {
             <Icon name="finger" size={54} stroke={1.5} />
             {busy ? t('wait') : open ? t('check_out') : t('check_in')}
           </button>
+        )}
+        {gate && !open && (
+          <div className="warn" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8, width: '100%' }}>
+            <span>{t(gate === 'install' ? 'pg_install_ios' : gate === 'denied' ? (PLATFORM === 'ios' ? 'pg_denied_ios' : 'pg_denied_android') : 'pg_need')}</span>
+            {gate === 'install' && <button type="button" className="btn" onClick={openPushGuide}>{t('pg_how')}</button>}
+          </div>
         )}
         {msg && <div className={msg.ok ? 'notice' : 'error'}>{msg.text}</div>}
         {moved && !moved.sent && (

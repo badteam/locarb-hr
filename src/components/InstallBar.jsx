@@ -56,6 +56,12 @@ export default function InstallBar() {
   const standalone = isStandalone()
 
   useEffect(() => { if (PUSH_READY) pushState().then(setPush); return onInstallable(setInstallable) }, [])
+  // the punch button sends this when check-in is held for notifications: show the guide even after "Later"
+  useEffect(() => {
+    const open = () => { setHidden(false); pushState().then(setPush); setGuide(true) }
+    window.addEventListener('locarb:push-guide', open)
+    return () => window.removeEventListener('locarb:push-guide', open)
+  }, [])
 
   const phone = PLATFORM === 'android' || PLATFORM === 'ios'
   // step 1: get the app on the home screen. step 2 (once phone notifications are live): turn them on
