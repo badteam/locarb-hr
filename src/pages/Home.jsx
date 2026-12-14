@@ -175,6 +175,7 @@ export default function Home() {
           {roster?.note && <div className="sub">{roster.note}</div>}
         </Link>)}
 
+      <SkillsCard />
       {IN_APP && !['device', 'kiosk'].includes(emp.punch_mode) && !done && (
         <div className="warn" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
           <span>{t(locMessage('loc_denied'))}</span>
@@ -224,7 +225,6 @@ export default function Home() {
       {emp.punch_mode !== 'mobile' && <PunchCode />}
       <MonthCard employeeId={emp.id} missed={missed} />
       <ProfileCard emp={emp} onPhoto={uploadPhoto} />
-      <SkillsCard />
       <div id="cv-card"><CvCard employeeId={emp.id} /></div>
       <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <Link to="/leaves" className="btn">{t('request_leave_balance', { n: emp.leave_balance })}</Link>
