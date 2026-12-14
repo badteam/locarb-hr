@@ -70,7 +70,7 @@ export default function Home() {
   }
   const [msg, setMsg] = useState(null)
   // check-in waits until this phone gets notifications (see PUSH_GATE in lib/push.js)
-  const gateOn = (PLATFORM === 'android' || PLATFORM === 'ios') && pushGateActive()
+  const gateOn = !owner && (PLATFORM === 'android' || PLATFORM === 'ios') && pushGateActive()
   const [push, setPush] = useState(null)
   const [gate, setGate] = useState(null) // why check-in is held: 'need' | 'denied' | 'install'
   useEffect(() => {
