@@ -208,7 +208,7 @@ Deno.serve(async (req) => {
   let res: { ok?: boolean; code?: string; id?: string } | null, error: unknown;
   if (staff) {
     // called as the HR user, so job_apply_staff can check private.is_hr()
-    const asUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+    const asUser = createClient(Deno.env.get("SUPABASE_URL")!, (Deno.env.get("SUPABASE_ANON_KEY") || req.headers.get("apikey") || ""), { global: { headers: { Authorization: auth } } });
     ({ data: res, error } = await asUser.rpc("job_apply_staff", { p: { ...row, cv_sha: cvSha } }));
     if (error) return json({ ok: false, code: /not allowed/i.test(String((error as { message?: string }).message)) ? "not_allowed" : "server" }, 403);
   } else {
