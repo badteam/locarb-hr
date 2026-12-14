@@ -9,10 +9,14 @@ import { unzipSync, strFromU8 } from "npm:fflate@0.8.2";
 // One step («كون من عائلة لوكارب»): the applicant may send only the CV. Name, phone, email and area are then
 // read from the CV by the AI and filled in. Without a CV, name + phone + a few lines are required.
 // Deployed with verify_jwt = false (public page). Spam guards: hidden trap field, minimum fill time,
-// 3 per device per day, same phone or same CV file once per 30 days, 80 per day in total (in job_apply_submit).
+// 5 saved applications per device per day (refused duplicates do not count), same phone or same CV file once per 30 days,
+// 80 per day in total (in job_apply_submit).
+// Staff bulk upload (Badr, 2026-12-14): HR sends several CVs at once from the portal (السير الذاتية ← المتقدمين من برّا).
+// That path sends staff=1 with the HR user's own login; job_apply_staff checks the person is HR and skips the per-device
+// and daily limits (source 'hr_upload'). Same AI reading, same private bucket.
 const MODEL = Deno.env.get("DOCUMENT_MODEL") ?? "claude-sonnet-5-5";
 const MAX = 5 * 1024 * 1024;
-const ORIGINS = ["https://locarbkw.com", "https://www.locarbkw.com"];
+const ORIGINS = ["https://locarbkw.com", "https://www.locarbkw.com", "https://badteam.github.io"];
 const cors = (req: Request) => {
   const o = req.headers.get("origin") ?? "";
   return {
@@ -163,9 +167,12 @@ Deno.serve(async (req) => {
   let form: FormData;
   try { form = await req.formData(); } catch { return json({ ok: false, code: "bad_input" }, 400); }
 
+  // staff bulk upload: the HR user's own login decides, not the public guards
+  const auth = req.headers.get("authorization") ?? "";
+  const staff = form.get("staff") === "1" && /^Bearer\s+\S+\.\S+\.\S+$/.test(auth);
   // bots: the hidden field is filled, or the form was sent in under 4 seconds → pretend it worked, save nothing
   const took = Number(form.get("t") ?? 0);
-  if (clean(form.get("company"), 10) || !(took >= 4000)) return json({ ok: true });
+  if (!staff && (clean(form.get("company"), 10) || !(took >= 4000))) return json({ ok: true });
 
   const row = {
     full_name: clean(form.get("name"), 80), phone: clean(form.get("phone"), 20), email: clean(form.get("email"), 120),
@@ -185,6 +192,7 @@ Deno.serve(async (req) => {
     if (!type) return json({ ok: false, code: "bad_file" }, 415);
     file = { type, bytes };
   }
+  if (staff && !file) return json({ ok: false, code: "need_cv" }, 400);
   if (!file) {
     // no CV: we need a name, a phone and a few lines to judge
     if (row.message.length < 15) return json({ ok: false, code: "need_cv" }, 400);
@@ -197,7 +205,15 @@ Deno.serve(async (req) => {
   const ipHash = (await sha("locarb-apply|" + ip + "|" + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "").slice(-12))).slice(0, 32);
 
   const cvSha = file ? await shaBytes(file.bytes) : "";
-  const { data: res, error } = await admin.rpc("job_apply_submit", { p: { ...row, cv_sha: cvSha }, p_ip_hash: ipHash });
+  let res: { ok?: boolean; code?: string; id?: string } | null, error: unknown;
+  if (staff) {
+    // called as the HR user, so job_apply_staff can check private.is_hr()
+    const asUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+    ({ data: res, error } = await asUser.rpc("job_apply_staff", { p: { ...row, cv_sha: cvSha } }));
+    if (error) return json({ ok: false, code: /not allowed/i.test(String((error as { message?: string }).message)) ? "not_allowed" : "server" }, 403);
+  } else {
+    ({ data: res, error } = await admin.rpc("job_apply_submit", { p: { ...row, cv_sha: cvSha }, p_ip_hash: ipHash }));
+  }
   if (error) return json({ ok: false, code: "server" }, 500);
   if (!res?.ok) return json({ ok: false, code: res?.code ?? "server" }, res?.code === "duplicate" ? 409 : 429);
   const id = res.id as string;

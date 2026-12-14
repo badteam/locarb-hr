@@ -3,6 +3,8 @@ import { supabase, errMsg } from '../lib/supabase'
 import Icon from './Icon.jsx'
 
 // المتقدمين من برّا: people outside LoCarb who sent a CV (by email, or the form on locarbkw.com/links), with who fits which job. HR only (RPC applicants_list).
+// HR can also upload many CVs at once (from an agent or WhatsApp): each file goes to apply-job with staff=1 and the HR login,
+// skips the website's daily limits, and is read by the AI like a website CV (source 'hr_upload').
 const VERDICT = { fit: ['ينفع', 'ok'], maybe: ['يمكن', 'gray'], no: ['ما ينفع', 'red'] }
 const STATUS = { new: 'جديد', contacted: 'تواصلنا', interview: 'مقابلة', hired: 'توظف', rejected: 'مرفوض' }
 
@@ -31,6 +33,32 @@ export default function Applicants() {
     if (error) setMsg({ ok: false, t: errMsg(error) }); else load()
   }
 
+  // bulk upload: one file at a time, so one bad file does not stop the rest
+  const [up, setUp] = useState(null)
+  const uploadMany = async (files) => {
+    const all = Array.from(files || []).slice(0, 50)
+    if (!all.length) return
+    const { data: { session } } = await supabase.auth.getSession()
+    const done = { ok: 0, dup: 0, bad: [] }
+    for (let i = 0; i < all.length; i++) {
+      const f = all[i]
+      setUp({ at: i + 1, of: all.length })
+      if (f.size > 5 * 1024 * 1024) { done.bad.push(f.name + ' (أكبر من 5 ميغا)'); continue }
+      const fd = new FormData(); fd.set('cv', f); fd.set('staff', '1')
+      try {
+        const r = await fetch(import.meta.env.VITE_SUPABASE_URL + '/functions/v1/apply-job', {
+          method: 'POST', headers: { apikey: import.meta.env.VITE_SUPABASE_KEY, Authorization: 'Bearer ' + session?.access_token }, body: fd })
+        const d = await r.json().catch(() => ({}))
+        if (d.ok) done.ok++
+        else if (d.code === 'duplicate') done.dup++
+        else done.bad.push(f.name + (d.code === 'bad_file' ? ' (نوع الملف مو مدعوم)' : d.code === 'not_allowed' ? ' (ما عندك صلاحية)' : ''))
+      } catch { done.bad.push(f.name + ' (النت)') }
+    }
+    setUp(null)
+    setMsg({ ok: !done.bad.length, t: `انرفعت ${done.ok} سيرة، والذكاء الاصطناعي يقراها الحين.` + (done.dup ? ` ${done.dup} كانت موجودة من قبل.` : '') + (done.bad.length ? ` ما انرفع: ${done.bad.join('، ')}` : '') })
+    load()
+  }
+
   const list = (rows || []).filter((r) => filter === 'all' || r.verdict === filter)
   const count = (v) => (rows || []).filter((r) => r.verdict === v).length
   const day = (d) => (d ? new Date(d).toLocaleDateString('ar-KW', { numberingSystem: 'latn' }) : '')
@@ -46,6 +74,12 @@ export default function Applicants() {
         {[['all', 'الكل'], ['fit', 'ينفع'], ['maybe', 'يمكن'], ['no', 'ما ينفع']].map(([k, t]) =>
           <button key={k} className={'chip' + (filter === k ? ' on' : '')} onClick={() => setFilter(k)}>{t}</button>)}
       </div>
+      <label className="btn primary" style={{ justifyContent: 'center', cursor: up ? 'wait' : 'pointer' }}>
+        <Icon name="doc" size={16} /> {up ? `يرفع ${up.at} من ${up.of}…` : 'ارفع سير ذاتية (أكثر من وحدة)'}
+        <input type="file" multiple hidden disabled={!!up} accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp"
+          onChange={(e) => { uploadMany(e.target.files); e.target.value = '' }} />
+      </label>
+      <div className="sub">للسير اللي توصلكم من مكاتب التوظيف أو على الواتساب. لحد 50 ملف مرة وحدة، كل ملف لحد 5 ميغا.</div>
       {msg && <div className={msg.ok ? 'notice' : 'error'}>{msg.t}</div>}
       {rows === null && <div className="sub">جاري التحميل…</div>}
 
@@ -64,6 +98,7 @@ export default function Applicants() {
                   <span className={'pill ' + vc}>{vt}{r.score != null ? ` ${r.score}/10` : ''}</span>
                   <span className="pill blue">{STATUS[r.status] || r.status}</span>
                   {r.source === 'website' && <span className="pill gray">من الموقع</span>}
+                  {r.source === 'hr_upload' && <span className="pill gray">رفعها الفريق</span>}
                 </span>
               </button>
               {isOpen && (
@@ -82,7 +117,7 @@ export default function Applicants() {
                       {Object.entries(STATUS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
                     </select>
                   </div>
-                  {r.source !== 'website' && <div className="sub">الملف في إيميل لوكارب (locarbkw@gmail.com). لازم تكون داخل عليه عشان يفتح.</div>}
+                  {r.source === 'email' && <div className="sub">الملف في إيميل لوكارب (locarbkw@gmail.com). لازم تكون داخل عليه عشان يفتح.</div>}
                 </div>)}
             </div>)
         })}

@@ -204,7 +204,7 @@
   .send { width: 100%; padding: 14px; border-radius: 16px; background: var(--orange); color: #fff; font-weight: 700; font-size: 1.05rem; }
   .send:disabled { opacity: .6; cursor: wait; }
   .jmsg { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: .9rem; background: #FDECEC; color: #9B1C1C; }
-  .jmsg[hidden] { display: none; }
+  .jmsg[hidden], .jf[hidden], .done[hidden] { display: none; }
   .jfine { margin: 0; color: var(--muted); font-size: .78rem; }
   .drop.big { flex-direction: column; text-align: center; justify-content: center; gap: 10px; padding: 26px 16px; border-width: 2px; }
   .drop.big .ico { width: 56px; height: 56px; border-radius: 16px; }
@@ -495,8 +495,8 @@
     too_big: ['الملف أكبر من 5 ميغا. صوّره صورة أو صغّره وجرب مرة ثانية.', 'The file is over 5 MB. Try a photo or a smaller file.'],
     bad_file: ['نوع الملف مو مدعوم. ارفع PDF أو Word أو صورة.', 'File type not supported. Upload a PDF, Word file or a photo.'],
     duplicate: ['وصلنا طلبك من قبل، وفريق التوظيف بيتواصل معك.', 'We already have your application. Our team will contact you.'],
-    too_many: ['أرسلت طلبات كثيرة اليوم. جرب بكرة.', 'Too many applications today. Please try tomorrow.'],
-    busy: ['الطلبات كثيرة اليوم. جرب بكرة لو سمحت.', 'We are getting a lot of applications today. Please try tomorrow.'],
+    too_many: ['وصلتنا 5 سير من هذا الجهاز اليوم. عندك سير ثانية؟ ارسلها لنا على واتساب 98908087 وفريقنا يرفعها.', 'We got 5 CVs from this device today. Have more? Send them on WhatsApp +965 9890 8087 and our team will add them.'],
+    busy: ['الطلبات كثيرة اليوم. ارسل سيرتك على واتساب 98908087 أو جرب بكرة.', 'We are getting a lot of applications today. Send your CV on WhatsApp +965 9890 8087 or try tomorrow.'],
     net: ['ما قدرنا نرسل الطلب. تأكد من النت وجرب مرة ثانية.', 'We could not send it. Check your connection and try again.']
   };
   var root = document.documentElement, sheet = document.getElementById('jobSheet'), form = document.getElementById('jobForm');
@@ -511,6 +511,8 @@
   }
   function say(code) { msg.textContent = (ERR[code] || ERR.net)[l()]; msg.hidden = false; }
   function open() {
+    // after a send, start clean: the form again, no old file, no thank-you panel
+    if (form.hidden) { form.reset(); form.hidden = false; document.getElementById('jobDone').hidden = true; file.dispatchEvent(new Event('change')); }
     fillRoles(); opened = Date.now(); msg.hidden = true;
     if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', '');
   }
