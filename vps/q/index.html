@@ -101,7 +101,15 @@
   var KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
   var MAX = 15 * 1024 * 1024;
   var T0 = Date.now();
-  var L = localStorage.getItem('lq_lang') === 'en' ? 'en' : 'ar';
+  // language: ?lang=en|ar in the link, else the supplier's last choice, else the phone's own language (Arabic phones get Arabic)
+  var L = (function () {
+    var u = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+    if (u === 'en' || u === 'ar') { try { localStorage.setItem('lq_lang', u); } catch (e) {} return u; }
+    var saved = localStorage.getItem('lq_lang');
+    if (saved === 'en' || saved === 'ar') return saved;
+    var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    return langs.some(function (x) { return /^ar\b/i.test(x || ''); }) ? 'ar' : 'en';
+  })();
   var S = { phone: localStorage.getItem('lq_phone') || '', company: localStorage.getItem('lq_company') || '', contact: localStorage.getItem('lq_contact') || '',
     data: null, cat: '', q: '', busy: false, msg: '', quote: null, poll: null };
   var V = document.getElementById('view');
