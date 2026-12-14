@@ -59,7 +59,9 @@ export default function Applicants() {
     load()
   }
 
-  const list = (rows || []).filter((r) => filter === 'all' || r.verdict === filter)
+  // newest first (Badr, 2026-12-14): website, email and team uploads in one list
+  const when = (r) => new Date(r.applied_at || r.created_at || 0).getTime()
+  const list = (rows || []).filter((r) => filter === 'all' || r.verdict === filter).sort((a, b) => when(b) - when(a))
   const count = (v) => (rows || []).filter((r) => r.verdict === v).length
   const day = (d) => (d ? new Date(d).toLocaleDateString('ar-KW', { numberingSystem: 'latn' }) : '')
 
