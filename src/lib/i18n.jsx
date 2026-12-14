@@ -338,6 +338,8 @@ const D = {
   // CV + photo requests
   nk_cv_request: { ar: 'ارفع سيرتك الذاتية (CV)', en: 'Upload your CV', ne: 'आफ्नो CV अपलोड गर्नुहोस्', hi: 'अपना CV अपलोड करें' },
   nk_cv_request_b: { ar: 'فرصة للترقية والتطوير: ارفع سيرتك الذاتية من الصفحة الرئيسية.', en: 'A chance for promotion and growth: upload your CV from the home page.', ne: 'बढुवा र विकासको अवसर: होम पेजबाट आफ्नो CV अपलोड गर्नुहोस्।', hi: 'प्रमोशन और विकास का मौका: होम पेज से अपना CV अपलोड करें।' },
+  nk_skills_request: { ar: 'عرّفنا على خبرتك (دقيقتين)', en: 'Tell us about your experience (2 minutes)', ne: 'आफ्नो अनुभव बताउनुहोस् (२ मिनेट)', hi: 'अपने अनुभव के बारे में बताएँ (2 मिनट)' },
+  nk_skills_request_b: { ar: 'فرصة للترقية: جاوب ٩ أسئلة سريعة بالضغط من الصفحة الرئيسية.', en: 'A chance for promotion: answer 9 quick tap questions from the home page.', ne: 'बढुवाको अवसर: होम पेजबाट ९ छिटो प्रश्नको जवाफ दिनुहोस् (थिच्ने मात्र)।', hi: 'प्रमोशन का मौका: होम पेज से 9 छोटे सवालों के जवाब दें (सिर्फ़ दबाना है)।' },
   nk_photo_request: { ar: 'ارفع صورتك الشخصية', en: 'Upload your photo', ne: 'आफ्नो फोटो अपलोड गर्नुहोस्', hi: 'अपनी फोटो अपलोड करें' },
   nk_photo_request_b: { ar: 'نحتاج صورتك الشخصية لكرت الموظف. ارفعها من الصفحة الرئيسية.', en: 'We need your photo for your staff ID card. Upload it from the home page.', ne: 'कर्मचारी परिचय-पत्रका लागि तपाईंको फोटो चाहिन्छ। होम पेजबाट अपलोड गर्नुहोस्।', hi: 'स्टाफ ID कार्ड के लिए आपकी फोटो चाहिए। होम पेज से अपलोड करें।' },
   cv_title: { ar: 'عندك CV؟ ارفعه هنا ⭐', en: 'Have a CV? Upload it here ⭐', ne: 'तपाईंसँग CV छ? यहाँ अपलोड गर्नुहोस् ⭐', hi: 'क्या आपके पास CV है? यहाँ अपलोड करें ⭐' },
