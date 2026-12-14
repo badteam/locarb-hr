@@ -460,7 +460,7 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
     if (!outs.length) return false;
     outs.forEach(function (btn) { var o = btn.parentNode && btn.parentNode.querySelector('output'); if (o) o.textContent = n;
       var ln = btn.closest('.line'); if (ln) { var pr = ln.querySelector('small > span.num:not(.szb)'); if (pr) pr.textContent = kd(BYID[k].price * n) + ' ' + T('د.ك', 'KD'); } });
-    var c = count(), tt = kd(total());
+    var c = mealsN(), tt = kd(total());
     $('barN').textContent = c; $('barT').textContent = tt + ' ' + T('د.ك', 'KD');
     var sm = b && b.querySelector('.sum'); if (sm) { var a = sm.querySelector('div .num'); if (a) a.textContent = c; var tot = sm.querySelector('.tot .num'); if (tot) tot.textContent = tt + ' ' + T('د.ك', 'KD'); }
     var sd = $('send'); if (sd) { var sn = sd.querySelector('.num'); if (sn) sn.textContent = tt; }
@@ -469,6 +469,8 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
   }
   function saveCart() { try { localStorage.setItem('lcv-cart-live', JSON.stringify(S.cart)); } catch (e) {} }
   function count() { var n = 0; for (var k in S.cart) if (BYID[k]) n += S.cart[k]; return n; }
+  // meals as the server counts them for the offer, gifts and free delivery: no carb-only items (مكس بمزاجك), sweets, sauces or frozen
+  function mealsN() { var n = 0; for (var k in S.cart) { var x = BYID[k]; if (!x) continue; var c = x.meal.cat; if (c === 'sweets' || c === 'sauces' || c === 'frozen' || (c === 'mix' && /— كارب/.test(x.meal.ar))) continue; n += S.cart[k]; } return n; }
   function total() { var t = 0; for (var k in S.cart) if (BYID[k]) t += S.cart[k] * BYID[k].price; return t; }
   function inCart(m) { var n = 0; Object.keys(m.sizes).forEach(function (sz) { n += S.cart[m.sizes[sz].id] || 0; }); return n; }
   // sales boosters: best sellers, often ordered together, recommended for you. Real counts from paid orders only (vacuum_popularity)
@@ -605,7 +607,7 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
     var isCarb = function (m) { return /— كارب/.test(m.ar) ? 1 : 0; };
     list = list.slice().sort(function (a, b) { return (CO[a.cat] || 8) - (CO[b.cat] || 8) || (a.cat === 'mix' ? isCarb(a) - isCarb(b) : 0) || (POPU[b.key] || 0) - (POPU[a.key] || 0) || (a.cat === 'mix' ? mixRank(a) - mixRank(b) : 0) || String(a.ar).localeCompare(String(b.ar), 'ar'); });
     var SEC = { chicken: ['🍗', 'وجبات دجاج', 'Chicken meals'], beef: ['🥩', 'وجبات لحم', 'Beef meals'], fish: ['🐟', 'سي فود', 'Seafood'],
-      mix: ['🥗', 'مكس بمزاجك', 'Mix your way', 'اختار البروتين لوحده والكارب لوحده، بنفس سعر الوجبة ونفس العرض', 'Pick the protein and the carb separately, same price and same offer'],
+      mix: ['🥗', 'مكس بمزاجك', 'Mix your way', 'اختار البروتين لوحده والكارب لوحده. كل بروتين ينحسب وجبة في العرض، والكارب معاه ما ينحسب وجبة ثانية', 'Pick the protein and the carb separately. Each protein counts as one meal in the offer; the carb with it is not a second meal'],
       sweets: ['🍫', 'حلويات وسناكات', 'Desserts & snacks'], sauces: ['🥫', 'صوصات', 'Sauces'], frozen: ['❄️', 'فروزن', 'Frozen'] };
     var secHead = function (c) { var x = SEC[c]; if (!x) return ''; return '<div class="sec-div' + (c === 'mix' ? ' mix-div' : '') + '" role="heading" aria-level="2"><span class="sec-ic" aria-hidden="true">' + x[0] + '</span><span><b>' + T(x[1], x[2]) + '</b>' + (x[3] ? '<small>' + T(x[3], x[4]) + '</small>' : '') + '</span></div>'; };
     var lastSec = null;
@@ -647,9 +649,9 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
   }
 
   function renderCart() {
-    var b = $('cartBody'), n = count();
+    var b = $('cartBody'), n = mealsN();
     $('barN').textContent = n; $('barT').textContent = kd(total()) + ' ' + T('د.ك', 'KD');
-    $('bar').classList.toggle('on', n > 0 && S.step !== 'done');
+    $('bar').classList.toggle('on', count() > 0 && S.step !== 'done');
     if (S.step === 'done' && S.last) {
       var L = S.last, ps = L.ps;
       // paying online: only a "taking you to the payment page" screen until Tap's page opens
