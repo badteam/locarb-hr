@@ -112,7 +112,7 @@
       phone: 'رقم الهاتف (واتساب)', company: 'اسم الشركة', contact: 'اسم المسؤول', opt: '(اختياري)', enter: 'ادخل',
       badPhone: 'اكتب رقم هاتف صحيح', needCompany: 'اكتب اسم الشركة',
       tProducts: 'منتج نشتريه', tSections: 'قسم', tMeat: 'كغ شهرياً · لحوم ودواجن وأسماك', tVeg: 'كغ شهرياً · خضار وفواكه',
-      search: 'ابحث عن منتج أو ماركة', all: 'الكل',
+      search: 'ابحث عن منتج', all: 'الكل',
       hName: 'المنتج', hBrand: 'الماركة', hUnit: 'الوحدة', hMonth: 'السحب الشهري',
       starsNote: 'الكميات الشهرية تظهر فقط للموردين المعتمدين. تواصل مع المشتريات إذا تحتاجها.',
       legend: 'بعد قراءة عرضك:', lRed: 'أغلى بكثير من سعرنا الحالي', lOrange: 'أغلى بقليل من سعرنا الحالي', lNone: 'بدون لون: سعرك مناسب أو غير موجود في عرضك',
@@ -131,7 +131,7 @@
       dlTitle: 'حمّل القائمة', dlP: 'تنزل القائمة كاملة، أو القسم اللي اخترته فوق فقط ({s}).',
       dlPdf: '🖨 PDF / طباعة', dlPdfS: 'اختر «حفظ PDF» أو اطبعها', dlXls: '📊 ملف Excel', dlXlsS: 'اكتب أسعارك فيه وارفعه هنا',
       allSecs: 'كل الأقسام', upOr: 'أسهل طريقة: حمّل ملف Excel من فوق، اكتب سعرك في العمود الأصفر، وارفعه هنا.',
-      xTitle: 'لوكارب · طلب عرض سعر', xFor: 'الهاتف: +{p} · التاريخ: {d}',
+      xTitle: 'لوكارب · طلب عرض سعر', xFor: 'الشركة: {c} · الهاتف: +{p} · التاريخ: {d}',
       xHelp: 'اكتب سعرك بالدينار الكويتي في العمود الأصفر، لوحدة واحدة كما في عمود «الوحدة». إذا الماركة أو التعبئة مختلفة اكتبها في عمودها. بعدها ارفع الملف في locarbkw.com/q',
       xNo: '#', xSec: 'القسم', xNameAr: 'المنتج', xNameEn: 'Product', xPrice: 'سعرك للوحدة (د.ك)', xYourBrand: 'ماركتك', xPack: 'التعبئة / ملاحظات',
       pHelp: 'اكتب سعرك بالدينار الكويتي لوحدة واحدة كما في عمود الوحدة.', pPrice: 'سعرك (د.ك)' },
@@ -140,7 +140,7 @@
       phone: 'Phone number (WhatsApp)', company: 'Company name', contact: 'Contact person', opt: '(optional)', enter: 'Continue',
       badPhone: 'Enter a valid phone number', needCompany: 'Enter the company name',
       tProducts: 'products we buy', tSections: 'sections', tMeat: 'kg / month · meat, poultry, fish', tVeg: 'kg / month · vegetables, fruit',
-      search: 'Search a product or brand', all: 'All',
+      search: 'Search a product', all: 'All',
       hName: 'Product', hBrand: 'Brand', hUnit: 'Unit', hMonth: 'Monthly use',
       starsNote: 'Monthly quantities are shown to approved suppliers only. Contact our purchasing team if you need them.',
       legend: 'After we read your quote:', lRed: 'Much higher than our current price', lOrange: 'A little higher than our current price', lNone: 'No colour: your price is fine, or not in your quote',
@@ -159,7 +159,7 @@
       dlTitle: 'Download the list', dlP: 'You get the whole list, or only the section chosen above ({s}).',
       dlPdf: '🖨 PDF / Print', dlPdfS: 'Choose “Save as PDF” or print it', dlXls: '📊 Excel file', dlXlsS: 'Fill in your prices and upload it here',
       allSecs: 'all sections', upOr: 'Easiest way: download the Excel file above, write your price in the yellow column, and upload it here.',
-      xTitle: 'LoCarb · Request for quotation', xFor: 'Phone: +{p} · Date: {d}',
+      xTitle: 'LoCarb · Request for quotation', xFor: 'Company: {c} · Phone: +{p} · Date: {d}',
       xHelp: 'Write your price in Kuwaiti dinars in the yellow column, for ONE unit as shown in the Unit column. If your brand or pack is different, write it in its column. Then upload the file at locarbkw.com/q',
       xNo: '#', xSec: 'Section', xNameAr: 'المنتج', xNameEn: 'Product', xPrice: 'Your price per unit (KWD)', xYourBrand: 'Your brand', xPack: 'Pack / notes',
       pHelp: 'Write your price in Kuwaiti dinars for ONE unit as shown in the Unit column.', pPrice: 'Your price (KWD)' }
@@ -211,19 +211,19 @@
     var byCat = {}; d.items.forEach(function (i) { (byCat[i.c] = byCat[i.c] || []).push(i); });
     d.cats.forEach(function (c) {
       if (S.cat && S.cat !== c.id) return;
-      var list = (byCat[c.id] || []).filter(function (i) { return !q || [i.n, i.e, i.b].join(' ').toLowerCase().indexOf(q) >= 0; });
+      var list = (byCat[c.id] || []).filter(function (i) { return !q || [i.n, i.e].join(' ').toLowerCase().indexOf(q) >= 0; });
       if (!list.length) return;
-      out += '<tr class="sec"><td colspan="4">' + esc(L === 'en' && c.e ? c.e : c.n) + ' · ' + list.length + '</td></tr>';
+      out += '<tr class="sec"><td colspan="3">' + esc(L === 'en' && c.e ? c.e : c.n) + ' · ' + list.length + '</td></tr>';
       list.forEach(function (i) {
         n++;
         var band = b[i.id] || '', main = L === 'en' && i.e ? i.e : i.n, other = L === 'en' ? (i.e ? i.n : '') : (i.e || '');
         var flag = band === 'red' ? '<span class="flag red">' + t('fRed') + '</span>' : band === 'orange' ? '<span class="flag orange">' + t('fOrange') + '</span>' : band === 'seen' ? '<span class="flag seen">' + t('fSeen') + '</span>' : '';
         out += '<tr class="' + (band === 'red' || band === 'orange' ? band : '') + '"><td class="n"><b>' + esc(main) + '</b>' + (other ? '<span>' + esc(other) + '</span>' : '') + (flag ? '<br>' + flag : '') + '</td>' +
-          '<td>' + esc(i.b || '—') + '</td><td>' + esc(i.u || '') + '</td>' +
+          '<td>' + esc(i.u || '') + '</td>' +
           (i.m == null ? '<td class="m star">****</td>' : '<td class="m">' + (Number(i.m) > 0 ? fmt(i.m) : '—') + '</td>') + '</tr>';
       });
     });
-    return n ? out : '<tr><td colspan="4" class="empty">' + t('none') + '</td></tr>';
+    return n ? out : '<tr><td colspan="3" class="empty">' + t('none') + '</td></tr>';
   }
 
   function statusBox() {
@@ -349,20 +349,20 @@
     var list = pick(), H = function (k) { return { v: t(k), s: 1 }; };
     var rows = [
       [{ v: t('xTitle') + ' · ' + secLabel(), s: 4 }],
-      [{ v: t('xFor', { p: S.phone, d: today() }), s: 0 }],
-      [{ v: t('xHelp'), s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }],
+      [{ v: t('xFor', { c: S.company, p: S.phone, d: today() }), s: 0 }],
+      [{ v: t('xHelp'), s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }],
       [],
-      [H('xNo'), H('xSec'), H('xNameAr'), H('xNameEn'), H('hBrand'), H('hUnit'), H('hMonth'), H('xPrice'), H('xYourBrand'), H('xPack')]
+      [H('xNo'), H('xSec'), H('xNameAr'), H('xNameEn'), H('hUnit'), H('hMonth'), H('xPrice'), H('xYourBrand'), H('xPack')]
     ];
     list.forEach(function (x, n) {
       rows.push([{ v: n + 1, s: 6 }, { v: L === 'en' && x.c.e ? x.c.e : x.c.n, s: 2 }, { v: x.i.n || '', s: 2 }, { v: x.i.e || '', s: 2 },
-        { v: x.i.b || '', s: 2 }, { v: x.i.u || '', s: 2 }, { v: x.i.m != null && Number(x.i.m) > 0 ? Math.round(Number(x.i.m) * 10) / 10 : monthTxt(x.i), s: 6 }, { v: '', s: 3 }, { v: '', s: 7 }, { v: '', s: 7 }]);
+        { v: x.i.u || '', s: 2 }, { v: x.i.m != null && Number(x.i.m) > 0 ? Math.round(Number(x.i.m) * 10) / 10 : monthTxt(x.i), s: 6 }, { v: '', s: 3 }, { v: '', s: 7 }, { v: '', s: 7 }]);
     });
     return rows;
   }
   function downloadExcel() {
-    var bytes = xlsx({ sheet: 'LoCarb', rtl: L === 'ar', freeze: 5, rows: excelRows(), merges: ['A1:J1', 'A2:J2', 'A3:J3'],
-      heights: { 0: 26, 2: 48, 4: 34 }, widths: [5, 16, 30, 30, 14, 9, 13, 16, 16, 20] });
+    var bytes = xlsx({ sheet: 'LoCarb', rtl: L === 'ar', freeze: 5, rows: excelRows(), merges: ['A1:I1', 'A2:I2', 'A3:I3'],
+      heights: { 0: 26, 2: 48, 4: 34 }, widths: [5, 16, 32, 32, 10, 13, 16, 16, 20] });
     var a = document.createElement('a'), url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.href = url; a.download = fileBase() + '.xlsx'; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
@@ -370,14 +370,14 @@
   function printList() {
     var list = pick(), out = '', cur = null;
     list.forEach(function (x) {
-      if (cur !== x.c.id) { cur = x.c.id; out += '<tr class="sec"><td colspan="5">' + esc(L === 'en' && x.c.e ? x.c.e : x.c.n) + '</td></tr>'; }
+      if (cur !== x.c.id) { cur = x.c.id; out += '<tr class="sec"><td colspan="4">' + esc(L === 'en' && x.c.e ? x.c.e : x.c.n) + '</td></tr>'; }
       var main = L === 'en' && x.i.e ? x.i.e : x.i.n, other = L === 'en' ? (x.i.e ? x.i.n : '') : (x.i.e || '');
-      out += '<tr><td class="n"><b>' + esc(main) + '</b>' + (other ? '<span>' + esc(other) + '</span>' : '') + '</td><td>' + esc(x.i.b || '—') + '</td><td>' + esc(x.i.u || '') +
+      out += '<tr><td class="n"><b>' + esc(main) + '</b>' + (other ? '<span>' + esc(other) + '</span>' : '') + '</td><td>' + esc(x.i.u || '') +
         '</td><td class="m">' + esc(monthTxt(x.i)) + '</td><td class="pr"></td></tr>';
     });
     var pr = document.getElementById('pr');
-    pr.innerHTML = '<h1>' + esc(t('xTitle')) + ' · ' + esc(secLabel()) + '</h1><p>' + esc(t('xFor', { p: S.phone, d: today() })) + '</p><p>' + esc(t('pHelp')) + '</p>' +
-      '<table><thead><tr><th>' + t('hName') + '</th><th>' + t('hBrand') + '</th><th>' + t('hUnit') + '</th><th>' + t('hMonth') + '</th><th>' + t('pPrice') + '</th></tr></thead><tbody>' + out + '</tbody></table>';
+    pr.innerHTML = '<h1>' + esc(t('xTitle')) + ' · ' + esc(secLabel()) + '</h1><p>' + esc(t('xFor', { c: S.company, p: S.phone, d: today() })) + '</p><p>' + esc(t('pHelp')) + '</p>' +
+      '<table><thead><tr><th>' + t('hName') + '</th><th>' + t('hUnit') + '</th><th>' + t('hMonth') + '</th><th>' + t('pPrice') + '</th></tr></thead><tbody>' + out + '</tbody></table>';
     document.body.classList.add('printing');
     var done = function () { document.body.classList.remove('printing'); pr.innerHTML = ''; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
@@ -400,7 +400,7 @@
       d.cats.map(function (c) { return '<button data-cat="' + c.id + '"' + (S.cat === c.id ? ' class="on"' : '') + '>' + esc(L === 'en' && c.e ? c.e : c.n) + '</button>'; }).join('') + '</div>' +
       '<div class="legend"><span>' + t('legend') + '</span><span><i style="background:var(--danger)"></i>' + t('lRed') + '</span><span><i style="background:var(--orange)"></i>' + t('lOrange') + '</span><span>' + t('lNone') + '</span></div></div>' +
       (masked ? '<p class="note" style="margin:0">' + t('starsNote') + '</p>' : '') +
-      '<div style="overflow-x:auto"><table><thead><tr><th>' + t('hName') + '</th><th>' + t('hBrand') + '</th><th>' + t('hUnit') + '</th><th style="text-align:end">' + t('hMonth') + '</th></tr></thead><tbody id="tb">' + rows() + '</tbody></table></div>' +
+      '<div style="overflow-x:auto"><table><thead><tr><th>' + t('hName') + '</th><th>' + t('hUnit') + '</th><th style="text-align:end">' + t('hMonth') + '</th></tr></thead><tbody id="tb">' + rows() + '</tbody></table></div>' +
       upload() +
       '<p style="text-align:center"><button class="pill" id="out">' + t('change') + '</button></p>' +
       '<button class="fab" id="fab">' + t('fab') + '</button>';

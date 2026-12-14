@@ -389,7 +389,8 @@ Deno.serve(async (req) => {
       { k: "meat", v: allowed ? sumKg(catOf(/meat|poultry|fish/i)) : null },
       { k: "veg", v: allowed ? sumKg(catOf(/vegetable|fruit/i)) : null },
     ];
-    const items = (cat.items as any[]).map((i) => ({ id: i.id, n: i.n, e: i.e, b: i.b, u: i.u, c: i.c, m: allowed ? i.m : null }));
+    // no brand: it shows which companies we buy from (Badr, 2026-12-14)
+    const items = (cat.items as any[]).map((i) => ({ id: i.id, n: i.n, e: i.e, u: i.u, c: i.c, m: allowed ? i.m : null }));
     const { data: mine } = await admin.from("supplier_quotes").select("*").eq("phone", phone).neq("status", "rejected").order("created_at", { ascending: false }).limit(5);
     const lastDone = (mine ?? []).find((q: any) => q.status === "done");
     const pending = (mine ?? []).find((q: any) => q.status === "reading" || q.status === "held");
