@@ -131,7 +131,7 @@
       dlTitle: 'حمّل القائمة', dlP: 'تنزل القائمة كاملة، أو القسم اللي اخترته فوق فقط ({s}).',
       dlPdf: '🖨 PDF / طباعة', dlPdfS: 'اختر «حفظ PDF» أو اطبعها', dlXls: '📊 ملف Excel', dlXlsS: 'اكتب أسعارك فيه وارفعه هنا',
       allSecs: 'كل الأقسام', upOr: 'أسهل طريقة: حمّل ملف Excel من فوق، اكتب سعرك في العمود الأصفر، وارفعه هنا.',
-      xTitle: 'لوكارب · طلب عرض سعر', xFor: 'الشركة: {c} · الهاتف: +{p} · التاريخ: {d}',
+      xTitle: 'لوكارب · طلب عرض سعر', xFor: 'الهاتف: +{p} · التاريخ: {d}',
       xHelp: 'اكتب سعرك بالدينار الكويتي في العمود الأصفر، لوحدة واحدة كما في عمود «الوحدة». إذا الماركة أو التعبئة مختلفة اكتبها في عمودها. بعدها ارفع الملف في locarbkw.com/q',
       xNo: '#', xSec: 'القسم', xNameAr: 'المنتج', xNameEn: 'Product', xPrice: 'سعرك للوحدة (د.ك)', xYourBrand: 'ماركتك', xPack: 'التعبئة / ملاحظات',
       pHelp: 'اكتب سعرك بالدينار الكويتي لوحدة واحدة كما في عمود الوحدة.', pPrice: 'سعرك (د.ك)' },
@@ -159,7 +159,7 @@
       dlTitle: 'Download the list', dlP: 'You get the whole list, or only the section chosen above ({s}).',
       dlPdf: '🖨 PDF / Print', dlPdfS: 'Choose “Save as PDF” or print it', dlXls: '📊 Excel file', dlXlsS: 'Fill in your prices and upload it here',
       allSecs: 'all sections', upOr: 'Easiest way: download the Excel file above, write your price in the yellow column, and upload it here.',
-      xTitle: 'LoCarb · Request for quotation', xFor: 'Company: {c} · Phone: +{p} · Date: {d}',
+      xTitle: 'LoCarb · Request for quotation', xFor: 'Phone: +{p} · Date: {d}',
       xHelp: 'Write your price in Kuwaiti dinars in the yellow column, for ONE unit as shown in the Unit column. If your brand or pack is different, write it in its column. Then upload the file at locarbkw.com/q',
       xNo: '#', xSec: 'Section', xNameAr: 'المنتج', xNameEn: 'Product', xPrice: 'Your price per unit (KWD)', xYourBrand: 'Your brand', xPack: 'Pack / notes',
       pHelp: 'Write your price in Kuwaiti dinars for ONE unit as shown in the Unit column.', pPrice: 'Your price (KWD)' }
@@ -349,7 +349,7 @@
     var list = pick(), H = function (k) { return { v: t(k), s: 1 }; };
     var rows = [
       [{ v: t('xTitle') + ' · ' + secLabel(), s: 4 }],
-      [{ v: t('xFor', { c: S.company, p: S.phone, d: today() }), s: 0 }],
+      [{ v: t('xFor', { p: S.phone, d: today() }), s: 0 }],
       [{ v: t('xHelp'), s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }],
       [],
       [H('xNo'), H('xSec'), H('xNameAr'), H('xNameEn'), H('hBrand'), H('hUnit'), H('hMonth'), H('xPrice'), H('xYourBrand'), H('xPack')]
@@ -376,7 +376,7 @@
         '</td><td class="m">' + esc(monthTxt(x.i)) + '</td><td class="pr"></td></tr>';
     });
     var pr = document.getElementById('pr');
-    pr.innerHTML = '<h1>' + esc(t('xTitle')) + ' · ' + esc(secLabel()) + '</h1><p>' + esc(t('xFor', { c: S.company, p: S.phone, d: today() })) + '</p><p>' + esc(t('pHelp')) + '</p>' +
+    pr.innerHTML = '<h1>' + esc(t('xTitle')) + ' · ' + esc(secLabel()) + '</h1><p>' + esc(t('xFor', { p: S.phone, d: today() })) + '</p><p>' + esc(t('pHelp')) + '</p>' +
       '<table><thead><tr><th>' + t('hName') + '</th><th>' + t('hBrand') + '</th><th>' + t('hUnit') + '</th><th>' + t('hMonth') + '</th><th>' + t('pPrice') + '</th></tr></thead><tbody>' + out + '</tbody></table>';
     document.body.classList.add('printing');
     var done = function () { document.body.classList.remove('printing'); pr.innerHTML = ''; window.removeEventListener('afterprint', done); };
