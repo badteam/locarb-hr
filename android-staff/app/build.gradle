@@ -1,0 +1,40 @@
+// LoCarb staff app for Android: a Trusted Web Activity that opens the staff portal (badteam.github.io/locarb-hr)
+// full screen, and lets the portal's own web notifications show as this app's notifications.
+// No app code and no second notification system: the portal and its push-send function stay the only source.
+plugins { id 'com.android.application' }
+
+def env = System.getenv()
+android {
+    namespace 'com.locarb.staff'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.locarb.staff'
+        minSdk 24
+        targetSdk 34
+        versionCode Integer.parseInt(env.APP_VERSION_CODE ?: '1')
+        versionName env.APP_VERSION_NAME ?: '1.0'
+    }
+    signingConfigs {
+        release {
+            // the key never lives in this public repo: the build workflow passes it in
+            storeFile env.KEYSTORE_PATH ? file(env.KEYSTORE_PATH) : null
+            storePassword env.KEYSTORE_PASS
+            keyAlias 'locarb-staff'
+            keyPassword env.KEYSTORE_PASS
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

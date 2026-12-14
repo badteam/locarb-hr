@@ -1,0 +1,56 @@
+# Builds the LoCarb staff app for Android (android-staff/): a Trusted Web Activity around the staff portal.
+# TEST builds only: no secrets, no server access. Each build is signed with a throwaway key and kept as a
+# download on the workflow run. Staff get nothing from this; the real release key is set up with Badr's yes.
+name: Android staff app
+on:
+  push:
+    branches: [claude/staff-android-app]
+    paths: ['android-staff/**', '.github/workflows/android-staff.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-staff
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Test signing key (made fresh for this build, thrown away after)
+        run: |
+          # TEST builds only. The lasting key for the real app is decided with Badr before any staff release.
+          mkdir -p "$RUNNER_TEMP/k"
+          P=$(openssl rand -hex 24); echo "::add-mask::$P"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/k/test.jks" -storetype PKCS12 -alias locarb-staff -keyalg RSA -keysize 3072 \
+            -validity 3650 -storepass "$P" -keypass "$P" -dname "CN=LoCarb Staff TEST, O=LoCarb, C=KW" >/dev/null
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/k/test.jks" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASS=$P" >> "$GITHUB_ENV"
+      - name: Build
+        env:
+          APP_VERSION_CODE: ${{ github.run_number }}
+          APP_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: |
+          set -o pipefail
+          if ! gradle -p android-staff --no-daemon assembleRelease 2>&1 | tee build.log; then
+            msg=$(grep -E "What went wrong|error:|Error|> " build.log | grep -v "^> Task" | head -25 | sed 's/%/%25/g' | tr '\n' '\r' | sed 's/\r/%0A/g')
+            echo "::error title=Gradle build failed::$msg"
+            exit 1
+          fi
+          ls -la android-staff/app/build/outputs/apk/release/
+      - name: Name the file
+        run: |
+          cp android-staff/app/build/outputs/apk/release/app-release.apk locarb-staff-test.apk
+          echo "::notice title=APK::sha256 $(sha256sum locarb-staff-test.apk | cut -d' ' -f1), $(stat -c%s locarb-staff-test.apk) bytes"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: locarb-staff-apk
+          path: locarb-staff-test.apk
+          retention-days: 14
