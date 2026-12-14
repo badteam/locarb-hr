@@ -65,6 +65,23 @@
   html[dir=ltr] .fab { transform:translateX(-50%); }
   .trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .empty { text-align:center; padding:24px; color:var(--muted); }
+  .dl { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .dl button { border:1px solid var(--line); background:#fff; border-radius:12px; padding:12px 10px; font-weight:700; cursor:pointer; display:grid; gap:2px; text-align:center; }
+  .dl button span { font-weight:400; font-size:.78rem; color:var(--muted); }
+  .dl button.x { background:var(--leaf-soft); border-color:#BFD8B0; }
+  @media (max-width:520px) { .dl { grid-template-columns:1fr; } }
+  #pr { display:none; }
+  @media print {
+    @page { size:A4; margin:12mm; }
+    body.printing { background:#fff; padding:0; font-size:11px; }
+    body.printing .wrap, body.printing .fab { display:none !important; }
+    body.printing #pr { display:block; }
+    #pr h1 { font-size:18px; margin:0 0 2px; } #pr p { margin:0 0 6px; color:#333; }
+    #pr table { border-radius:0; } #pr th, #pr td { padding:4px 6px; font-size:10.5px; border:1px solid #999; }
+    #pr thead th { background:#eee !important; color:#000; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    #pr tr.sec td { background:#16190F !important; color:#fff; font-size:12px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    #pr td.pr { width:18%; } #pr tr { break-inside:avoid; }
+  }
 </style>
 </head>
 <body>
@@ -76,6 +93,7 @@
   </header>
   <main id="view"></main>
 </div>
+<div id="pr"></div>
 <script>
 (function () {
   'use strict';
@@ -109,7 +127,14 @@
       failed: 'ما قدرنا نقرأ الملف. جرّب PDF أوضح أو ملف Excel.', dup: 'هذا الملف نفسه وصلنا قبل.',
       tooBig: 'الملف أكبر من 15 ميغا.', badFile: 'نوع الملف غير مدعوم. أرسل PDF أو صورة أو Excel أو Word.', noFile: 'اختر ملف أول.',
       tooMany: 'وصلنا ملفات كثيرة من هذا الجهاز اليوم. جرّب بكرة.', closed: 'استقبال العروض متوقف حالياً.', net: 'صار خطأ في الاتصال، جرّب مرة ثانية.',
-      change: 'تغيير الرقم', loading: 'لحظة...', none: 'ما فيه منتجات بهذا البحث.', lastAt: 'آخر عرض: {d}' },
+      change: 'تغيير الرقم', loading: 'لحظة...', none: 'ما فيه منتجات بهذا البحث.', lastAt: 'آخر عرض: {d}',
+      dlTitle: 'حمّل القائمة', dlP: 'تنزل القائمة كاملة، أو القسم اللي اخترته فوق فقط ({s}).',
+      dlPdf: '🖨 PDF / طباعة', dlPdfS: 'اختر «حفظ PDF» أو اطبعها', dlXls: '📊 ملف Excel', dlXlsS: 'اكتب أسعارك فيه وارفعه هنا',
+      allSecs: 'كل الأقسام', upOr: 'أسهل طريقة: حمّل ملف Excel من فوق، اكتب سعرك في العمود الأصفر، وارفعه هنا.',
+      xTitle: 'لوكارب · طلب عرض سعر', xFor: 'الشركة: {c} · الهاتف: +{p} · التاريخ: {d}',
+      xHelp: 'اكتب سعرك بالدينار الكويتي في العمود الأصفر، لوحدة واحدة كما في عمود «الوحدة». إذا الماركة أو التعبئة مختلفة اكتبها في عمودها. بعدها ارفع الملف في locarbkw.com/q',
+      xNo: '#', xSec: 'القسم', xNameAr: 'المنتج', xNameEn: 'Product', xPrice: 'سعرك للوحدة (د.ك)', xYourBrand: 'ماركتك', xPack: 'التعبئة / ملاحظات',
+      pHelp: 'اكتب سعرك بالدينار الكويتي لوحدة واحدة كما في عمود الوحدة.', pPrice: 'سعرك (د.ك)' },
     en: { ttl: 'Supplier price quotes', sub: 'LoCarb · Kuwait', lang: 'العربية',
       hello: 'Welcome', helloP: 'Enter your phone number and company name to see every product we buy, then upload your price quote in one file.',
       phone: 'Phone number (WhatsApp)', company: 'Company name', contact: 'Contact person', opt: '(optional)', enter: 'Continue',
@@ -130,7 +155,14 @@
       failed: 'We could not read the file. Please try a clearer PDF or an Excel file.', dup: 'We already received this same file.',
       tooBig: 'The file is larger than 15 MB.', badFile: 'File type not supported. Send a PDF, photo, Excel or Word file.', noFile: 'Choose a file first.',
       tooMany: 'Too many files from this device today. Please try tomorrow.', closed: 'Quotes are paused at the moment.', net: 'Connection error, please try again.',
-      change: 'Change number', loading: 'One moment...', none: 'No products match this search.', lastAt: 'Last quote: {d}' }
+      change: 'Change number', loading: 'One moment...', none: 'No products match this search.', lastAt: 'Last quote: {d}',
+      dlTitle: 'Download the list', dlP: 'You get the whole list, or only the section chosen above ({s}).',
+      dlPdf: '🖨 PDF / Print', dlPdfS: 'Choose “Save as PDF” or print it', dlXls: '📊 Excel file', dlXlsS: 'Fill in your prices and upload it here',
+      allSecs: 'all sections', upOr: 'Easiest way: download the Excel file above, write your price in the yellow column, and upload it here.',
+      xTitle: 'LoCarb · Request for quotation', xFor: 'Company: {c} · Phone: +{p} · Date: {d}',
+      xHelp: 'Write your price in Kuwaiti dinars in the yellow column, for ONE unit as shown in the Unit column. If your brand or pack is different, write it in its column. Then upload the file at locarbkw.com/q',
+      xNo: '#', xSec: 'Section', xNameAr: 'المنتج', xNameEn: 'Product', xPrice: 'Your price per unit (KWD)', xYourBrand: 'Your brand', xPack: 'Pack / notes',
+      pHelp: 'Write your price in Kuwaiti dinars for ONE unit as shown in the Unit column.', pPrice: 'Your price (KWD)' }
   };
   function t(k, v) { var s = TX[L][k] || k; if (v) Object.keys(v).forEach(function (x) { s = s.replace('{' + x + '}', v[x]); }); return s; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -207,7 +239,7 @@
 
   function upload() {
     var d = S.data, left = d.uploads_left;
-    return '<section class="box" id="upbox"><h2>' + t('upTitle') + '</h2><p class="quiet">' + t('upP') + '</p>' +
+    return '<section class="box" id="upbox"><h2>' + t('upTitle') + '</h2><p class="quiet">' + t('upP') + '</p><p class="note" style="margin:0 0 10px">' + t('upOr') + '</p>' +
       '<label class="up" for="file"><b>📄 ' + t('upBtn') + '</b><span class="quiet">PDF · JPG · PNG · XLSX · DOCX</span>' +
       '<input id="file" type="file" accept=".pdf,image/*,.xlsx,.docx,.csv,.txt,application/pdf"></label>' +
       '<div class="trap" aria-hidden="true"><input id="website" type="text" tabindex="-1" autocomplete="off"></div>' +
@@ -215,11 +247,154 @@
       '<div id="st" style="margin-top:10px">' + statusBox() + '</div></section>';
   }
 
+
+  // ---------- downloads: the list as Excel (to fill in) or PDF / print (Badr, 2026-12-14) ----------
+  // Built in the browser from what the page already has: names, brand, unit, monthly quantity (stars unless allowed).
+  function pick() {
+    var d = S.data, byCat = {}, out = [];
+    d.items.forEach(function (i) { (byCat[i.c] = byCat[i.c] || []).push(i); });
+    d.cats.forEach(function (c) { if (S.cat && S.cat !== c.id) return; (byCat[c.id] || []).forEach(function (i) { out.push({ c: c, i: i }); }); });
+    return out;
+  }
+  function secLabel() {
+    if (!S.cat) return t('allSecs');
+    var c = S.data.cats.filter(function (x) { return x.id === S.cat; })[0];
+    return c ? (L === 'en' && c.e ? c.e : c.n) : t('allSecs');
+  }
+  function today() { return new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Kuwait' }); }
+  function fileBase() {
+    var sec = S.cat ? secLabel() : 'All';
+    return ('LoCarb-quote-' + sec + '-' + new Date().toISOString().slice(0, 10)).replace(/[\\/:*?"<>|\s]+/g, '-');
+  }
+  function monthTxt(i) { return i.m == null ? '****' : (Number(i.m) > 0 ? fmt(i.m) : '—'); }
+
+  /*XLSX-BEGIN*/
+  var CRC = (function () { var t = [], c; for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  // plain (stored) zip: enough for a small .xlsx, no library needed
+  function zip(files) {
+    var enc = new TextEncoder(), parts = [], cd = [], off = 0;
+    function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+    function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    files.forEach(function (f) {
+      var name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+      var common = [].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0));
+      var lh = new Uint8Array([].concat(u32(0x04034b50), common));
+      parts.push(lh, name, data);
+      cd.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), common, u16(0), u16(0), u16(0), u32(0), u32(off))), name);
+      off += lh.length + name.length + data.length;
+    });
+    var cdLen = cd.reduce(function (s, x) { return s + x.length; }, 0);
+    var end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cdLen), u32(off), u16(0)));
+    var all = parts.concat(cd, [end]), len = all.reduce(function (s, x) { return s + x.length; }, 0), out = new Uint8Array(len), p = 0;
+    all.forEach(function (x) { out.set(x, p); p += x.length; });
+    return out;
+  }
+  function xesc(v) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function colL(n) { var s = ''; n++; while (n) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+  // rows: arrays of { v, s } (s = style index), v number or text; null = empty styled cell
+  function xlsx(o) {
+    var rows = o.rows.map(function (r, ri) {
+      var cells = r.map(function (c, ci) {
+        if (c == null) return '';
+        var ref = colL(ci) + (ri + 1), st = c.s ? ' s="' + c.s + '"' : '';
+        if (c.v === '' || c.v == null) return '<c r="' + ref + '"' + st + '/>';
+        if (typeof c.v === 'number') return '<c r="' + ref + '"' + st + '><v>' + c.v + '</v></c>';
+        return '<c r="' + ref + '"' + st + ' t="inlineStr"><is><t xml:space="preserve">' + xesc(c.v) + '</t></is></c>';
+      }).join('');
+      return '<row r="' + (ri + 1) + '"' + (o.heights && o.heights[ri] ? ' ht="' + o.heights[ri] + '" customHeight="1"' : '') + '>' + cells + '</row>';
+    }).join('');
+    var merges = (o.merges || []).map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('');
+    var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"' + (o.rtl ? ' rightToLeft="1"' : '') + '><pane ySplit="' + o.freeze + '" topLeftCell="A' + (o.freeze + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="18"/>' +
+      '<cols>' + o.widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>' +
+      '<sheetData>' + rows + '</sheetData>' + (merges ? '<mergeCells count="' + o.merges.length + '">' + merges + '</mergeCells>' : '') +
+      '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+    var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts>' +
+      '<fonts count="4"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="15"/><name val="Arial"/></font></fonts>' +
+      '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF16190F"/><bgColor indexed="64"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2B3"/><bgColor indexed="64"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFE9EDE1"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+      '<border><left style="thin"><color rgb="FFB7BCAE"/></left><right style="thin"><color rgb="FFB7BCAE"/></right><top style="thin"><color rgb="FFB7BCAE"/></top><bottom style="thin"><color rgb="FFB7BCAE"/></bottom><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="8">' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +                                                                        // 0 default
+      '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' + // 1 header
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' + // 2 body
+      '<xf numFmtId="164" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' + // 3 price
+      '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +                                                              // 4 title
+      '<xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' + // 5 help
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' + // 6 qty
+      '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' + // 7 input text
+      '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var name = xesc(String(o.sheet || 'Sheet1').replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31));
+    return zip([
+      { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + name + '" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'xl/worksheets/sheet1.xml', data: sheet },
+      { name: 'xl/styles.xml', data: styles }
+    ]);
+  }
+  /*XLSX-END*/
+
+  function excelRows() {
+    var list = pick(), H = function (k) { return { v: t(k), s: 1 }; };
+    var rows = [
+      [{ v: t('xTitle') + ' · ' + secLabel(), s: 4 }],
+      [{ v: t('xFor', { c: S.company, p: S.phone, d: today() }), s: 0 }],
+      [{ v: t('xHelp'), s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }],
+      [],
+      [H('xNo'), H('xSec'), H('xNameAr'), H('xNameEn'), H('hBrand'), H('hUnit'), H('hMonth'), H('xPrice'), H('xYourBrand'), H('xPack')]
+    ];
+    list.forEach(function (x, n) {
+      rows.push([{ v: n + 1, s: 6 }, { v: L === 'en' && x.c.e ? x.c.e : x.c.n, s: 2 }, { v: x.i.n || '', s: 2 }, { v: x.i.e || '', s: 2 },
+        { v: x.i.b || '', s: 2 }, { v: x.i.u || '', s: 2 }, { v: x.i.m != null && Number(x.i.m) > 0 ? Math.round(Number(x.i.m) * 10) / 10 : monthTxt(x.i), s: 6 }, { v: '', s: 3 }, { v: '', s: 7 }, { v: '', s: 7 }]);
+    });
+    return rows;
+  }
+  function downloadExcel() {
+    var bytes = xlsx({ sheet: 'LoCarb', rtl: L === 'ar', freeze: 5, rows: excelRows(), merges: ['A1:J1', 'A2:J2', 'A3:J3'],
+      heights: { 0: 26, 2: 48, 4: 34 }, widths: [5, 16, 30, 30, 14, 9, 13, 16, 16, 20] });
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.href = url; a.download = fileBase() + '.xlsx'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+  }
+  function printList() {
+    var list = pick(), out = '', cur = null;
+    list.forEach(function (x) {
+      if (cur !== x.c.id) { cur = x.c.id; out += '<tr class="sec"><td colspan="5">' + esc(L === 'en' && x.c.e ? x.c.e : x.c.n) + '</td></tr>'; }
+      var main = L === 'en' && x.i.e ? x.i.e : x.i.n, other = L === 'en' ? (x.i.e ? x.i.n : '') : (x.i.e || '');
+      out += '<tr><td class="n"><b>' + esc(main) + '</b>' + (other ? '<span>' + esc(other) + '</span>' : '') + '</td><td>' + esc(x.i.b || '—') + '</td><td>' + esc(x.i.u || '') +
+        '</td><td class="m">' + esc(monthTxt(x.i)) + '</td><td class="pr"></td></tr>';
+    });
+    var pr = document.getElementById('pr');
+    pr.innerHTML = '<h1>' + esc(t('xTitle')) + ' · ' + esc(secLabel()) + '</h1><p>' + esc(t('xFor', { c: S.company, p: S.phone, d: today() })) + '</p><p>' + esc(t('pHelp')) + '</p>' +
+      '<table><thead><tr><th>' + t('hName') + '</th><th>' + t('hBrand') + '</th><th>' + t('hUnit') + '</th><th>' + t('hMonth') + '</th><th>' + t('pPrice') + '</th></tr></thead><tbody>' + out + '</tbody></table>';
+    document.body.classList.add('printing');
+    var done = function () { document.body.classList.remove('printing'); pr.innerHTML = ''; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { window.print(); }, 50);
+  }
+  function dlBox() {
+    return '<section class="box" id="dlbox" style="padding:14px 16px"><h2 style="margin:0">' + t('dlTitle') + '</h2><p class="quiet" id="dlp" style="margin:4px 0 0">' + esc(t('dlP', { s: secLabel() })) + '</p>' +
+      '<div class="dl"><button id="dlx" class="x" type="button">' + t('dlXls') + '<span>' + t('dlXlsS') + '</span></button>' +
+      '<button id="dlp2" type="button">' + t('dlPdf') + '<span>' + t('dlPdfS') + '</span></button></div></section>';
+  }
+
   function main() {
     var d = S.data;
     var masked = !d.allowed;
     return tiles(d) +
       (d.last ? '<p class="quiet" style="margin:0">' + t('lastAt', { d: dt(d.last.created_at) }) + '</p>' : '') +
+      dlBox() +
       '<div class="tools"><input id="q" type="search" placeholder="' + t('search') + '" value="' + esc(S.q) + '">' +
       '<div class="chips"><button data-cat=""' + (S.cat ? '' : ' class="on"') + '>' + t('all') + '</button>' +
       d.cats.map(function (c) { return '<button data-cat="' + c.id + '"' + (S.cat === c.id ? ' class="on"' : '') + '>' + esc(L === 'en' && c.e ? c.e : c.n) + '</button>'; }).join('') + '</div>' +
@@ -304,8 +479,10 @@
       load(); return;
     }
     if (el.id === 'out') { S.data = null; S.quote = null; S.msg = ''; clearTimeout(S.poll); render(); return; }
+    if (el.id === 'dlx') { downloadExcel(); return; }
+    if (el.id === 'dlp2') { printList(); return; }
     if (el.id === 'fab') { document.getElementById('upbox').scrollIntoView({ behavior: 'smooth' }); return; }
-    if (el.hasAttribute('data-cat')) { S.cat = el.getAttribute('data-cat'); document.querySelectorAll('.chips button').forEach(function (b) { b.classList.toggle('on', b === el); }); document.getElementById('tb').innerHTML = rows(); }
+    if (el.hasAttribute('data-cat')) { S.cat = el.getAttribute('data-cat'); document.querySelectorAll('.chips button').forEach(function (b) { b.classList.toggle('on', b === el); }); document.getElementById('tb').innerHTML = rows(); var dp = document.getElementById('dlp'); if (dp) dp.textContent = t('dlP', { s: secLabel() }); }
   });
   V.addEventListener('input', function (e) { if (e.target.id === 'q') { S.q = e.target.value; document.getElementById('tb').innerHTML = rows(); } });
   V.addEventListener('change', function (e) { if (e.target.id === 'file') { send(e.target.files && e.target.files[0]); e.target.value = ''; } });

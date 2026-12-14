@@ -54,7 +54,8 @@ const sniff = (h: Uint8Array) => {
   if (h[0] === 0x50 && h[1] === 0x4b && h[2] === 0x03 && h[3] === 0x04) return "zip";
   return null;
 };
-const unxml = (s: string) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+// numeric references too (&#1604; / &#x644;): some tools save Arabic text that way
+const unxml = (s: string) => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d))).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'");
 // Excel / Word quotes become plain text rows for the reader
 const officeText = (buf: Uint8Array): { type: string; text: string } | null => {
   try {
@@ -70,17 +71,24 @@ const officeText = (buf: Uint8Array): { type: string; text: string } | null => {
       for (const m of strFromU8(files["xl/sharedStrings.xml"]).matchAll(/<si>([\s\S]*?)<\/si>/g)) shared.push(unxml((m[1].match(/<t[^>]*>([\s\S]*?)<\/t>/g) ?? []).map((t) => t.replace(/<[^>]+>/g, "")).join("")));
     }
     const out: string[] = [];
+    // our own request-for-quotation sheet (downloaded from locarbkw.com/q): keep only the rows that have a price
+    const PRICE_HEAD = /^(سعرك للوحدة|your price per unit)/i;
     for (const sh of sheets) {
+      let priceCol: string | null = null;
       for (const row of strFromU8(files[sh]).matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
         const cells: string[] = [];
+        let priced = false;
         for (const c of row[1].matchAll(/<c([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
           const attrs = c[1] ?? "", body = c[2] ?? "";
+          const col = attrs.match(/\sr="([A-Z]+)\d+"/)?.[1] ?? null;
           const v = body.match(/<v>([\s\S]*?)<\/v>/)?.[1];
           const inl = body.match(/<t[^>]*>([\s\S]*?)<\/t>/)?.[1];
           const val = /t="s"/.test(attrs) && v != null ? shared[Number(v)] ?? "" : inl != null ? unxml(inl) : v != null ? unxml(v) : "";
+          if (!priceCol && col && PRICE_HEAD.test(val.trim())) priceCol = col;
+          if (priceCol && col === priceCol && Number(val.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[^\d.]/g, "")) > 0) priced = true;
           if (val.trim()) cells.push(val.trim());
         }
-        if (cells.length) out.push(cells.join(" | "));
+        if (cells.length && (!priceCol || priced || cells.some((x) => PRICE_HEAD.test(x)))) out.push(cells.join(" | "));
       }
     }
     return { type: XLSX, text: out.join("\n").slice(0, 120000) };
