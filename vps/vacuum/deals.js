@@ -243,6 +243,9 @@ paintRewards(Q);
     var tot = sum.querySelector('.tot .num'), total = Number(Q.total);
     if (tot && (Number(Q.discount) > 0 || Number(Q.delivery_fee) > 0)) tot.innerHTML = (Number(Q.discount) > 0 ? '<span class="vd vd-old">' + kd(Number(Q.subtotal) + Number(Q.delivery_fee)) + '</span> ' : '') + kd(total) + ' ' + T('د.ك', 'KD');
     var bt = document.getElementById('barT'); if (bt) bt.textContent = kd(total) + ' ' + T('د.ك', 'KD');
+    // meal count from the server (same count as the offer, gifts and free delivery), so the cart never shows two different numbers
+    var bn = document.getElementById('barN'); if (bn) bn.textContent = nMeals(Q);
+    [].forEach.call(sum.children, function (row) { var s = row.querySelectorAll('span'); if (s.length >= 2 && /عدد الوجبات|Meals/.test(s[0].textContent)) s[1].textContent = nMeals(Q); });
     var send = document.getElementById('send'); if (send) { var sn = send.querySelector('.num'); if (sn) sn.textContent = kd(total); }
     var box = document.createElement('div'); box.className = 'vd rw'; box.innerHTML = rewardsHtml(Q, rw);
     sum.parentNode.insertBefore(box, sum.nextSibling);
