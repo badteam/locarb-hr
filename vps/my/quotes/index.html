@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<!-- Portal side of locarbkw.com/q (Badr, 2026-12-12): quotes received, each line against our price, cheapest per product,
+<!-- Portal side of locarbkw.com/q (Badr, 2026-12-12; analysis, who is best and price watcher 2026-12-14): quotes received, each line against our price, cheapest per product,
      phones allowed to see our monthly quantities, settings. quotes_view = see; quotes_manage = allowed phones, release, settings. -->
 <style>
   :root { --ink:#16190F; --paper:#F4F6EE; --surface:#fff; --sunk:#E9EDE1; --orange:#FF7700; --leaf:#3E8E41; --leaf-soft:#DDEBD3;
@@ -50,6 +50,11 @@
   .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } .kpi { background:var(--sunk); border-radius:14px; padding:10px; text-align:center; }
   .kpi b { display:block; font-family:var(--display); font-weight:400; font-size:1.5rem; } .kpi span { font-size:.75rem; color:var(--muted); }
   .scroll { overflow-x:auto; }
+  .ana { background:#FFFBF4; border:1px solid var(--orange-soft); border-radius:14px; padding:12px 14px; margin-top:12px; }
+  .ana h3 { margin:0 0 6px; font-size:1rem; } .ana p { margin:4px 0; font-size:.9rem; } .ana ul { margin:4px 0; padding-inline-start:20px; font-size:.88rem; }
+  .ana .pick { font-weight:700; color:#24572a; } .ana .bad { font-weight:700; color:var(--danger); }
+  tr.top td { background:var(--leaf-soft); }
+  @media (max-width:600px) { .kpis { grid-template-columns:repeat(2,1fr); } }
   .gate { min-height:60vh; display:grid; place-items:center; text-align:center; }
 </style>
 </head>
@@ -69,7 +74,7 @@
   var FN = URL0 + '/functions/v1/supplier-quote';
   var sb = window.supabase.createClient(URL0, KEY, { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
   var V = document.getElementById('view');
-  var S = { tab: 'list', manage: false, list: [], detail: null, best: [], viewers: [], settings: null, msg: '', msgOk: false, q: '' };
+  var S = { tab: 'list', manage: false, list: [], detail: null, best: [], rank: [], watch: null, monthly: {}, viewers: [], settings: null, msg: '', msgOk: false, q: '', wq: '' };
   var ST = { held: 'ينتظر موافقتك', reading: 'نقرأه', done: 'انقرأ', failed: 'ما انقرأ', rejected: 'مرفوض' };
   var BAND = { red: 'أغلى بكثير', orange: 'أغلى بقليل', ok: 'نفس سعرنا أو أرخص', unsure: 'يحتاج مراجعة', nomatch: 'مو من منتجاتنا', noref: 'ما عندنا سعر' };
   var SRC = { invoice: 'آخر فاتورة', avg_cost: 'متوسط التكلفة', last_price: 'آخر سعر' };
@@ -88,7 +93,7 @@
   function msgHtml() { return S.msg ? '<p class="' + (S.msgOk ? 'okm' : 'err') + '">' + esc(S.msg) + '</p>' : ''; }
 
   function tabs() {
-    var t = [['list', 'العروض'], ['best', 'الأرخص لكل منتج']];
+    var t = [['list', 'العروض'], ['best', 'مين الأفضل'], ['watch', 'مراقب الأسعار']];
     if (S.manage) t.push(['viewers', 'أرقام تشوف الكميات'], ['settings', 'الإعدادات']);
     return '<div class="tabs">' + t.map(function (x) { return '<button data-tab="' + x[0] + '"' + (S.tab === x[0] && !S.detail ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
   }
@@ -132,13 +137,88 @@
       (q.suspicious_text ? '<p class="warn">الملف فيه نص يحاول يوجّه القراءة الذكية، وتجاهلناه: «' + esc(q.suspicious_text) + '»</p>' : '') +
       '<div class="row">' + acts + '</div>' + msgHtml() +
       (q.status === 'done' ? '<div class="kpis" style="margin-top:12px"><div class="kpi"><b>' + (q.lines_matched || 0) + '</b><span>من منتجاتنا</span></div><div class="kpi"><b style="color:var(--danger)">' + (q.n_red || 0) + '</b><span>أغلى بكثير</span></div><div class="kpi"><b style="color:var(--orange)">' + (q.n_orange || 0) + '</b><span>أغلى بقليل</span></div><div class="kpi"><b style="color:var(--leaf)">' + (q.n_ok || 0) + '</b><span>نفس سعرنا أو أرخص</span></div></div>' : '') +
+      (q.status === 'done' ? analysisHtml(q, matched) : '') +
       (matched.length ? '<h2 style="margin-top:16px">منتجاتنا في العرض</h2><p class="quiet">المورد يشوف اللون بس (أحمر أو برتقالي)، وما يشوف أي رقم من أرقامنا. «يحتاج مراجعة» يعني الوحدة أو العملة غير واضحة، والمورد ما يشوف لها لون.</p><div class="scroll"><table>' + head + '<tbody>' + matched.map(tr).join('') + '</tbody></table></div>' : '') +
       (others.length ? '<h2 style="margin-top:16px">بنود مو من منتجاتنا (' + others.length + ')</h2><div class="scroll"><table>' + head + '<tbody>' + others.map(tr).join('') + '</tbody></table></div>' : '') +
       '</section>';
   }
 
+
+  // written read of one quote: money per month if we buy the cheaper products from this supplier, and what to skip
+  function money(n) { return n == null ? '—' : (Math.round(n * 1000) / 1000).toLocaleString('en-US', { maximumFractionDigits: n >= 100 ? 0 : 3 }) + ' د.ك'; }
+  function analysisHtml(q, matched) {
+    var best = {}; (S.best || []).forEach(function (b) { best[b.item_id] = b; });
+    var byItem = {};
+    matched.forEach(function (l) { if (l.price_per_unit > 0 && (!byItem[l.item_id] || l.price_per_unit < byItem[l.item_id].price_per_unit)) byItem[l.item_id] = l; });
+    var rows = Object.keys(byItem).map(function (k) { return byItem[k]; });
+    var cheap = [], dear = [], unsure = 0, beaten = [];
+    rows.forEach(function (l) {
+      var m = Number(S.monthly[l.item_id]) || 0;
+      if (l.band === 'unsure') { unsure++; return; }
+      if (l.ref_price > 0 && l.price_per_unit < l.ref_price && (l.band === 'ok')) cheap.push({ l: l, m: m, save: (l.ref_price - l.price_per_unit) * m });
+      if (l.band === 'red' || l.band === 'orange') dear.push({ l: l, m: m, more: (l.price_per_unit - (l.ref_price || 0)) * m });
+      var b = best[l.item_id];
+      if (b && b.quote_id !== q.id && b.best_price < l.price_per_unit - 0.0005) beaten.push({ l: l, b: b });
+    });
+    cheap.sort(function (a, b) { return b.save - a.save; }); dear.sort(function (a, b) { return b.more - a.more; });
+    var save = cheap.reduce(function (s, x) { return s + x.save; }, 0);
+    var name = function (x) { return esc(x.l.item_name || x.l.raw_name); };
+    var out = '<div class="ana"><h3>تحليلي للعرض</h3>';
+    out += '<p>العرض فيه ' + rows.length + ' من منتجاتنا: ' + cheap.length + ' أرخص من سعرنا، و' + dear.length + ' أغلى' + (unsure ? '، و' + unsure + ' يحتاج مراجعة لأن الوحدة أو العملة مو واضحة' : '') + '.</p>';
+    if (cheap.length) {
+      out += '<p class="pick">لو اشترينا المنتجات الأرخص منه، نوفر تقريبًا ' + money(save) + ' بالشهر على سحبنا الحالي.</p><ul>' +
+        cheap.slice(0, 5).map(function (x) { return '<li>' + name(x) + ': ' + kd(x.l.price_per_unit) + ' بدل ' + kd(x.l.ref_price) + (x.m ? ' · ' + money(x.save) + ' بالشهر' : '') + '</li>'; }).join('') + '</ul>';
+    } else out += '<p class="bad">ما فيه منتج أرخص من اللي ندفعه الحين، فما أنصح نغيّر له شي.</p>';
+    if (dear.length) out += '<p>أغلى منتج عليه مقارنة بسعرنا: ' + name(dear[0]) + ' (' + pct(dear[0].l.diff_pct) + '). نقدر نطلب منه ينزّل الأسعار الحمرا.</p>';
+    if (beaten.length) out += '<p>في ' + beaten.length + ' منتج عندنا عرض أرخص من مورد ثاني، مثل ' + esc(beaten[0].l.item_name) + ' عند ' + esc(beaten[0].b.company) + ' بـ ' + kd(beaten[0].b.best_price) + '.</p>';
+    out += '<p class="quiet">التوفير محسوب على سحبنا الشهري (آخر 60 يوم) وسعرنا من آخر فاتورة. تأكد من الوحدة قبل ما تطلب.</p></div>';
+    return out;
+  }
+
+  // ranking of suppliers + cheapest per product
+  function rankHtml() {
+    if (!S.rank.length) return '';
+    var top = S.rank[0];
+    var line = top.saving_month_best > 0
+      ? '<p class="pick">الأفضل الحين: ' + esc(top.company) + '. أرخص مورد في ' + top.cheapest + ' منتج، ولو اشترينا منه هذي المنتجات نوفر تقريبًا ' + money(top.saving_month_best) + ' بالشهر.</p>'
+      : '<p>ما فيه مورد أرخص من أسعارنا الحالية في أي منتج للحين.</p>';
+    return '<div class="ana" style="margin-top:0;margin-bottom:12px"><h3>مين الأفضل</h3>' + line +
+      '<div class="scroll"><table><thead><tr><th>المورد</th><th>منتجاتنا في عروضه</th><th>الأرخص فيها</th><th>أرخص من سعرنا</th><th>أغلى بكثير</th><th>توفير بالشهر</th><th>آخر عرض</th></tr></thead><tbody>' +
+      S.rank.map(function (r, i) {
+        return '<tr class="' + (i === 0 && r.saving_month_best > 0 ? 'top' : '') + '"><td><b>' + esc(r.company) + '</b><br><span class="quiet num">' + esc(ph(r.phone)) + '</span></td><td class="num">' + r.items + '</td><td class="num">' + r.cheapest + '</td><td class="num">' + r.cheaper_than_us + '</td><td class="num">' + r.much_dearer + '</td><td class="num"><b>' + money(r.saving_month_best) + '</b></td><td class="num">' + dt(r.last_at) + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="quiet">«توفير بالشهر» يحسب المنتجات اللي هو أرخص مورد فيها وأرخص من سعرنا، على سحبنا الشهري.</p></div>';
+  }
+
+  // purchase prices that went up (from approved invoices), the cost per month, and a cheaper quote if we have one
+  function watchView() {
+    var w = S.watch;
+    if (!w) return '<section class="box"><p class="quiet">لحظة...</p></section>';
+    var q = S.wq.trim().toLowerCase();
+    var list = (w.rises || []).filter(function (r) { return !q || [r.item_name, r.supplier, r.category].join(' ').toLowerCase().indexOf(q) >= 0; });
+    var all = w.rises || [];
+    var extra = all.reduce(function (s, r) { return s + (Number(r.extra_month) || 0); }, 0);
+    var alt = all.filter(function (r) { return r.offer_cheaper; }).length;
+    var rows = list.map(function (r) {
+      var cur = r.now_price != null ? r.now_price : r.new;
+      return '<tr class="' + (r.suspicious ? '' : r.pct >= 25 ? 'red' : 'orange') + '"><td><b>' + esc(r.item_name) + '</b><br><span class="quiet">' + esc(r.category || '') + '</span></td>' +
+        '<td class="num">' + kd(r.base) + ' → ' + kd(cur) + '<br><span class="quiet">' + esc(r.unit || '') + '</span></td>' +
+        '<td class="num"><b>' + pct(r.pct) + '</b>' + (r.suspicious ? '<br><span class="tag t-red">تأكد من السعر</span>' : '') + '</td>' +
+        '<td class="num">' + (r.extra_month == null ? '—' : money(r.extra_month)) + '<br><span class="quiet">' + (r.monthly ? r.monthly + ' ' + esc(r.unit || '') + ' بالشهر' : '') + '</span></td>' +
+        '<td>' + esc(r.supplier || '—') + '<br><span class="quiet num">' + esc(r.bought_at || '') + '</span></td>' +
+        '<td>' + (r.offer_cheaper ? '<span class="tag t-ok">أرخص عند ' + esc(r.offer_company) + ': ' + kd(r.offer_price) + '</span>' : r.offer_price ? '<span class="quiet">أرخص عرض ' + kd(r.offer_price) + '</span>' : '<span class="quiet">ما فيه عرض</span>') + '</td>' +
+        '<td class="num">' + dt(r.at) + '</td></tr>';
+    }).join('');
+    return '<section class="box"><h2>مراقب الأسعار</h2>' +
+      '<div class="kpis"><div class="kpi"><b>' + all.length + '</b><span>منتج زاد سعره (آخر ' + w.days + ' يوم)</span></div><div class="kpi"><b style="color:var(--danger)">' + money(extra) + '</b><span>زيادة علينا بالشهر</span></div>' +
+      '<div class="kpi"><b style="color:var(--leaf)">' + alt + '</b><span>لها عرض أرخص</span></div><div class="kpi"><b>' + w.threshold + '%</b><span>حد التنبيه</span></div></div>' +
+      '<p class="note">يطلع هنا كل منتج زاد سعر شرائه ' + w.threshold + '% أو أكثر في الفواتير المعتمدة، وسعره الحين للحين فوق السعر القديم. كل يوم الساعة 8 الصبح يوصل للمُلّاك تنبيه في البوابة بالتغييرات الجديدة. «تأكد من السعر» يعني الزيادة كبيرة بشكل غريب، غالبًا خطأ وحدة.</p>' +
+      '<input type="search" id="wq" placeholder="ابحث عن منتج أو مورد" value="' + esc(S.wq) + '">' +
+      (list.length ? '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>المنتج</th><th>السعر قبل والحين</th><th>الزيادة</th><th>علينا بالشهر</th><th>اشتريناه من</th><th>عرض من مورد</th><th>متى</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="quiet">ما فيه زيادات.</p>') +
+      '</section>';
+  }
+
   function bestView() {
-    if (!S.best.length) return '<section class="box"><h2>الأرخص لكل منتج</h2><p class="quiet">تطلع هنا المنتجات بعد ما تنقرأ عروض الموردين.</p></section>';
+    if (!S.best.length) return '<section class="box"><h2>مين الأفضل</h2><p class="quiet">تطلع هنا المقارنة بين الموردين بعد ما تنقرأ عروضهم.</p></section>';
     var q = S.q.trim().toLowerCase(), cat = null, out = '';
     S.best.filter(function (b) { return !q || [b.item_name, b.company, b.brand].join(' ').toLowerCase().indexOf(q) >= 0; }).forEach(function (b) {
       if (b.category !== cat) { cat = b.category; out += '<tr class="cat"><td colspan="6">' + esc(cat || '') + '</td></tr>'; }
@@ -148,7 +228,7 @@
         '<td>' + esc(b.company) + '<br><span class="quiet">' + esc(b.raw_name || '') + '</span></td>' +
         '<td class="num">' + (b.saving_pct == null ? '—' : '<span class="tag ' + (cheaper ? 't-ok' : 't-red') + '">' + (cheaper ? 'أرخص ' + b.saving_pct + '%' : 'أغلى ' + Math.abs(b.saving_pct) + '%') + '</span>') + '</td><td class="num">' + b.offers + '</td></tr>';
     });
-    return '<section class="box"><h2>الأرخص لكل منتج</h2><p class="quiet">آخر عرض من كل مورد لكل منتج، والأرخص فيهم. الأسعار محوّلة لوحدة المخزون عندنا.</p>' +
+    return '<section class="box">' + rankHtml() + '<h2>الأرخص لكل منتج</h2><p class="quiet">آخر عرض من كل مورد لكل منتج، والأرخص فيهم. الأسعار محوّلة لوحدة المخزون عندنا.</p>' +
       '<input type="search" id="bq" placeholder="ابحث عن منتج أو مورد" value="' + esc(S.q) + '">' +
       '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>المنتج</th><th>سعرنا</th><th>أرخص عرض</th><th>المورد</th><th>مقارنة بسعرنا</th><th>عدد العروض</th></tr></thead><tbody id="btb">' + out + '</tbody></table></div></section>';
   }
@@ -176,14 +256,18 @@
   }
 
   function render() {
-    var body = S.detail ? detailView() : S.tab === 'best' ? bestView() : S.tab === 'viewers' ? viewersView() : S.tab === 'settings' ? settingsView() : listView();
+    var body = S.detail ? detailView() : S.tab === 'best' ? bestView() : S.tab === 'watch' ? watchView() : S.tab === 'viewers' ? viewersView() : S.tab === 'settings' ? settingsView() : listView();
     V.innerHTML = tabs() + body;
   }
 
   async function loadTab() {
     S.msg = '';
     if (S.tab === 'list') { var r = await sb.rpc('quotes_list', { p_limit: 300 }); if (r.error) flash(r.error.message); S.list = r.data || []; }
-    if (S.tab === 'best') { var b = await sb.rpc('quotes_best'); if (b.error) flash(b.error.message); S.best = b.data || []; }
+    if (S.tab === 'best') {
+      var b = await sb.rpc('quotes_best'); if (b.error) flash(b.error.message); S.best = b.data || [];
+      var k = await sb.rpc('quotes_ranking'); S.rank = k.data || [];
+    }
+    if (S.tab === 'watch') { var w = await sb.rpc('quotes_watch', { p_days: 90 }); if (w.error) flash(w.error.message); S.watch = w.data || { rises: [], days: 90, threshold: 10 }; }
     if (S.tab === 'viewers') { var v = await sb.from('quote_viewers').select('*').order('created_at', { ascending: false }); S.viewers = v.data || []; }
     if (S.tab === 'settings') { var s = await sb.from('quote_settings').select('*').eq('id', 1).maybeSingle(); S.settings = s.data; }
     render();
@@ -193,6 +277,11 @@
     var r = await sb.rpc('quote_detail', { p_id: id });
     if (r.error || !r.data) { S.detail = null; flash(r.error ? r.error.message : 'العرض غير موجود'); render(); return; }
     S.detail = r.data;
+    if (r.data.status === 'done') {
+      var ids = (r.data.lines || []).map(function (l) { return l.item_id; }).filter(Boolean);
+      var mm = ids.length ? await sb.rpc('quotes_item_monthly', { p_items: ids }) : { data: {} }; S.monthly = mm.data || {};
+      var bb = await sb.rpc('quotes_best'); S.best = bb.data || [];
+    }
     if (r.data.file_path) { var u = await sb.storage.from('supplier-quotes').createSignedUrl(r.data.file_path, 1800); S.detail.file_url = u.data && u.data.signedUrl; }
     if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     render();
@@ -244,7 +333,10 @@
       render(); return;
     }
   });
-  V.addEventListener('input', function (e) { if (e.target.id === 'bq') { S.q = e.target.value; var pos = e.target.selectionStart; render(); var i = document.getElementById('bq'); i.focus(); i.setSelectionRange(pos, pos); } });
+  V.addEventListener('input', function (e) {
+    if (e.target.id === 'wq') { S.wq = e.target.value; var p0 = e.target.selectionStart; render(); var w = document.getElementById('wq'); w.focus(); w.setSelectionRange(p0, p0); return; }
+    if (e.target.id === 'bq') { S.q = e.target.value; var pos = e.target.selectionStart; render(); var i = document.getElementById('bq'); i.focus(); i.setSelectionRange(pos, pos); }
+  });
 
   (async function start() {
     var s = (await sb.auth.getSession()).data.session;
