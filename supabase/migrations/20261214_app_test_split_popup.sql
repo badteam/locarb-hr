@@ -1,5 +1,5 @@
 -- 14 Dec 2026, Badr: split the remaining new-system trial rounds equally among ALL call-centre staff
--- (Adham, Muhammad Jalil, Muhammad Al-Shammari, Mansour) before tonight's 10 pm deadline, and pop each
+-- (Adham, Muhammad Jalil, Muhammad Al-Shammari, Mansour) before the new deadline, Wednesday 16 Dec 10 pm (moved from 14 Dec), and pop each
 -- person's own list up in the HR app (PopupNotice) and the portal /my (new popup, same branch).
 -- NOT APPLIED. Run it only after Badr says yes. Safe to re-run: moves only untouched rounds, and skips
 -- anyone who already has this popup (trial_key app-test-split-2026-12-14).
@@ -16,7 +16,7 @@ on conflict (employee_id) do nothing;
 --    Every person keeps at least one KNET and one card payment. A round someone already started stays with them.
 update public.app_test_runs u set employee_id = 'e0148265-09eb-489f-9630-5c0557060105', updated_at = now()
 where u.status = 'todo' and (
-     (u.sort in (0, 12, 13, 25) and u.employee_id = 'a4bc1755-2aa2-4484-b8ea-add0cc0e22bf')
+     (u.sort in (12, 13, 24, 25) and u.employee_id = 'a4bc1755-2aa2-4484-b8ea-add0cc0e22bf')
   or (u.sort in (7, 23)         and u.employee_id = '22dbf921-d6d6-4f0f-8f1a-650d54f519d3')
   or (u.sort = 26               and u.employee_id = 'b288148b-d1e5-423d-8db2-23b075334011'));
 
@@ -57,9 +57,9 @@ with words(ar, en_txt) as (values
   group by w.id, w.hi
 )
 insert into public.notifications(employee_id, kind, title, body, link, params)
-select l.id, 'info', 'تجربة النظام الجديد: جولاتك قبل الساعة 10 الليلة',
+select l.id, 'info', 'تجربة النظام الجديد: جولاتك قبل الأربعاء الساعة 10 مساءً',
   'هلا ' || l.hi || '،' || E'\n'
-  || 'آخر موعد لتجربة النظام الجديد الليلة، الاثنين 14 ديسمبر، الساعة 10 مساءً، والإطلاق واقف عليها.' || E'\n'
+  || 'آخر موعد لتجربة النظام الجديد يوم الأربعاء 16 ديسمبر، الساعة 10 مساءً، والإطلاق واقف عليها.' || E'\n'
   || 'وزّعنا الجولات الباقية عليكم الأربعة بالتساوي: أدهم، محمد جليل، محمد الشمري، ومنصور.' || E'\n\n'
   || 'جولاتك (' || l.n || '):' || E'\n' || l.ar_list || E'\n\n'
   || 'افتح صفحة «تجربة النظام الجديد» وخلّصها بالترتيب. الدفع تجريبي وما ينخصم شي.' || E'\n'
@@ -67,10 +67,10 @@ select l.id, 'info', 'تجربة النظام الجديد: جولاتك قبل 
   || 'شكراً لكم',
   '/app-test',
   jsonb_build_object('popup', true, 'trial_key', 'app-test-split-2026-12-14', 'portal_app', 'apptest',
-    'title_tr', jsonb_build_object('en', 'New system trial: your runs before 10 pm tonight'),
+    'title_tr', jsonb_build_object('en', 'New system trial: your runs before Wednesday 10 pm'),
     'tr', jsonb_build_object('en',
       'Hi,' || E'\n'
-      || 'The deadline for the new system trial is tonight, Monday 14 December, at 10 pm, and the launch is waiting on it.' || E'\n'
+      || 'The deadline for the new system trial is Wednesday 16 December at 10 pm, and the launch is waiting on it.' || E'\n'
       || 'We split the remaining runs equally between the four of you: Adham, Muhammad Jalil, Muhammad Al-Shammari and Mansour.' || E'\n\n'
       || 'Your runs (' || l.n || '):' || E'\n' || l.en_list || E'\n\n'
       || 'Open the "New system trial" page and finish them in order. These are test payments and nothing is charged.' || E'\n'
