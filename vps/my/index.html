@@ -144,6 +144,15 @@
   .res .add { color: var(--orange); font-weight: 700; font-size: .82rem; white-space: nowrap; }
   .toast { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); inset-inline: 16px; margin: 0 auto; max-width: 360px; z-index: 30; padding: 12px 16px; border-radius: 14px; background: var(--fg); color: var(--ink); font-weight: 600; text-align: center; box-shadow: 0 12px 30px -10px rgba(0,0,0,.6); }
   .toast.bad { background: var(--bad); color: #fff; }
+  /* popup from management: same notices the HR app pops up (params.popup = true), until "تمام" */
+  .pop-ov { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.62); display: grid; place-items: center; padding: 16px; }
+  .pop { width: min(440px, 100%); max-height: 86vh; overflow: auto; background: var(--ink-2); border: 1px solid var(--line); border-radius: 22px; padding: 20px; box-shadow: 0 24px 50px -18px rgba(0,0,0,.85); }
+  .pop .ico { font-size: 34px; text-align: center; }
+  .pop h2 { font-size: 1.15rem; text-align: center; margin: 6px 0 12px; }
+  .pop p { white-space: pre-wrap; line-height: 1.8; margin: 0; color: var(--fg); overflow-wrap: anywhere; }
+  .pop .row { display: flex; gap: 8px; margin-top: 18px; }
+  .pop .row .btn { flex: 1; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+  .pop .row .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--fg); }
 
   @media (max-width: 420px) {
     .apps { grid-template-columns: repeat(3, 1fr); gap: 14px 6px; }
@@ -288,6 +297,7 @@
     renderDesk();
     show('s-desk');
     loadNotes();
+    popNotice();
   }
 
   function renderDesk() {
@@ -303,6 +313,34 @@
     if (me.is_owner) $('open-perm').addEventListener('click', openPerm);
     $('apps').querySelectorAll('a[data-sso]').forEach(function (a) { a.addEventListener('click', openSso); });
   }
+
+  /* ---------- popup from management (14 Dec 2026, Badr) ----------
+     The HR app already pops up notices with params.popup = true; staff who only open the portal never saw them.
+     Shows the oldest unread one, one at a time, until "تمام". Own notices only: rows for HR (for_hr) or for a
+     permission group (audience_perm) are left to the bell. */
+  async function popNotice() {
+    var r = await sb.from('notifications').select('id,title,body,params')
+      .is('read_at', null).eq('params->>popup', 'true').eq('for_hr', false).is('audience_perm', null).not('employee_id', 'is', null)
+      .gte('created_at', '2026-12-14T00:00:00Z') // older unread popups stay in the HR app only, so nothing old resurfaces here
+      .order('created_at', { ascending: true }).limit(1);
+    var n = r.data && r.data[0];
+    if (r.error || !n || document.getElementById('pop-ov')) return;
+    var app = n.params && n.params.portal_app ? (me.apps || []).filter(function (a) { return a.key === n.params.portal_app; })[0] : null;
+    var ov = document.createElement('div');
+    ov.className = 'pop-ov'; ov.id = 'pop-ov';
+    ov.innerHTML = '<div class="pop" role="dialog" aria-modal="true"><div class="ico">📣</div><h2>' + esc(n.title) + '</h2><p>' + esc(n.body || '') + '</p>' +
+      '<div class="row">' + (app ? '<a class="btn" id="pop-go" href="' + esc(app.url) + '" target="_blank" rel="noopener">افتح</a>' : '') +
+      '<button class="btn' + (app ? ' ghost' : '') + '" id="pop-ok" type="button">تمام</button></div></div>';
+    document.body.appendChild(ov);
+    async function done() {
+      ov.remove();
+      await sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', n.id);
+      loadNotes(); popNotice();
+    }
+    $('pop-ok').addEventListener('click', done);
+    if (app) $('pop-go').addEventListener('click', done);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && me && me.allowed) popNotice(); });
 
   /* ---------- owner alerts (bell) ---------- */
   var NOTES = [];
