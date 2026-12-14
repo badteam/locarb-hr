@@ -12,7 +12,7 @@ select e.id, 1 from public.employees e where e.id = 'e0148265-09eb-489f-9630-5c0
 on conflict (employee_id) do nothing;
 
 -- 2) 7 untouched rounds go to Mansour, so each of the four has 7 rounds left:
---    from Jalil 0, 12, 13, 25 · from Al-Shammari 7, 23 · from Adham 26.
+--    from Jalil 12, 13, 24, 25 (he started 0 on 14 Dec, so it stays with him) · from Al-Shammari 7, 23 · from Adham 26.
 --    Every person keeps at least one KNET and one card payment. A round someone already started stays with them.
 update public.app_test_runs u set employee_id = 'e0148265-09eb-489f-9630-5c0557060105', updated_at = now()
 where u.status = 'todo' and (
