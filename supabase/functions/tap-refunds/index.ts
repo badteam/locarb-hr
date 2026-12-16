@@ -51,6 +51,19 @@ async function tap(slot: string, path: string, method = "GET", body?: unknown) {
   let data: any = null; try { data = await res.json(); } catch { /* ignore */ }
   return { ok: res.ok, status: res.status, data };
 }
+function refundOutcome(row: any, r: { ok: boolean; status: number; data: any }, expectedId?: string) {
+  const d = r.data;
+  const valid = typeof d?.id === "string" && /^re_[A-Za-z0-9_-]+$/.test(d.id) &&
+    (!expectedId || d.id === expectedId) && d.charge_id === row.charge_id &&
+    d.amount != null && Number(d.amount) === Number(row.amount) &&
+    String(d.currency).toUpperCase() === String(row.currency).toUpperCase();
+  const tag = String(d?.status || "").toUpperCase();
+  const tapStatus = valid && /^[A-Z_]{1,32}$/.test(tag) ? tag : "UNKNOWN";
+  let status = "processing";
+  if (valid && r.ok && tapStatus === "REFUNDED") status = "done";
+  if (valid && r.ok && ["DECLINED","FAILED","RESTRICTED","REJECTED","CANCELED","CANCELLED"].includes(tapStatus)) status = "failed";
+  return { status, refundId: valid ? d.id : null, tapStatus };
+}
 const isDenied = (r: { ok: boolean; status: number; data: any }) =>
   !r.ok && (r.status === 401 || r.status === 403 || /2108|access denied/i.test(JSON.stringify(r.data || "")));
 function slim(slot: string, c: any) {
@@ -221,15 +234,34 @@ Deno.serve(async (req) => {
       if (!claimed.length) return j({ error: "الطلب انعالج من قبل" }, 409);
       const r = await tap(row.slot, "/refunds", "POST", {
         charge_id: row.charge_id, amount: Number(row.amount), currency: row.currency, reason: String(row.reason).slice(0, 255),
-        reference: { merchant: "lc-refund-" + id.slice(0, 8) },
+        reference: { merchant: "lc-refund-" + id.slice(0, 8), idempotent: "lc-refund-" + id },
         metadata: { requested_by: row.requested_by_name, approved_by: me.full_name },
-      });
-      const okStatus = r.ok && r.data?.id && !/FAIL|DECLIN|CANCEL/i.test(String(r.data?.status || ""));
-      await sql`update private.tap_refunds set status=${okStatus ? "done" : "failed"}, tap_refund_id=${r.data?.id || null}, tap_status=${r.data?.status || String(r.status)},
-        error=${okStatus ? null : JSON.stringify(r.data?.errors || r.data || {}).slice(0, 500)} where id=${id}`;
-      await notifyOwners(okStatus ? "تم المرتجع" : "فشل المرتجع",
-        `${Number(row.amount).toFixed(3)} د.ك لـ ${row.customer_name || row.customer_phone || row.charge_id} · طلب: ${row.requested_by_name} · وافق: ${me.full_name}`);
-      return j({ ok: okStatus, tap_status: r.data?.status || r.status });
+      }).catch(() => ({ ok: false, status: 0, data: null }));
+      const result = refundOutcome(row, r);
+      await sql`update private.tap_refunds set status=${result.status}, tap_refund_id=${result.refundId}, tap_status=${result.tapStatus},
+        error=null where id=${id} and status='processing'`;
+      await notifyOwners(result.status === "done" ? "Tap أكد المرتجع" : result.status === "failed" ? "Tap رفض أو فشل المرتجع" : "المرتجع بانتظار تأكيد Tap",
+        `${Number(row.amount).toFixed(3)} د.ك · راجع الحالة في صفحة المرتجعات.`);
+      return j({ ok: result.status === "done", outcome: result.status, tap_status: result.tapStatus });
+    }
+
+    // A read-only provider lookup for the refund ID already stored on this authorized row; never creates or retries a refund.
+    if (act === "check_refund") {
+      if (!me.owner) return j({ error: "التحقق للملاك فقط" }, 403);
+      const id = String(b.id || "");
+      if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return j({ error: "رقم الطلب غير صالح" }, 400);
+      const row = (await sql`select id, slot, charge_id, amount, currency, status, tap_refund_id from private.tap_refunds where id=${id}`)[0];
+      if (!row || row.status !== "processing" || !/^re_[A-Za-z0-9_-]+$/.test(row.tap_refund_id || "")) {
+        return j({ error: "ما في رقم مرتجع من Tap للتحقق. راجع Tap يدوياً ولا تعيد الإرسال." }, 409);
+      }
+      const r = await tap(row.slot, "/refunds/" + encodeURIComponent(row.tap_refund_id)).catch(() => ({ ok:false, status:0, data:null }));
+      const result = refundOutcome(row, r, row.tap_refund_id);
+      if (result.status !== "processing") {
+        const changed = await sql`update private.tap_refunds set status=${result.status}, tap_status=${result.tapStatus}, error=null
+          where id=${id} and status='processing' and tap_refund_id=${row.tap_refund_id} returning id`;
+        if (!changed.length) return j({ error: "الحالة اتحدّثت؛ راجع السجل." }, 409);
+      }
+      return j({ ok: result.status === "done", outcome: result.status, tap_status: result.tapStatus });
     }
     return j({ error: "unknown action" }, 400);
   } catch (e) {
