@@ -30,7 +30,8 @@ export default function NewOrder() {
   const { tr, tn, lang } = useLang()
   const [lookups, setLookups] = useState(null)
   const [branch, setBranch] = useState('')
-  const [items, setItems] = useState([])
+  const [allItems, setItems] = useState([])
+  const [allow, setAllow] = useState({})       // item_id -> [branch ids] for items limited to some branches
   const [favs, setFavs] = useState({})        // item_id -> par_qty
   const [stock, setStock] = useState({})      // branch stock item_id -> qty
   const [lines, setLines] = useState({})      // item_id -> { on_hand, qty, touched }
@@ -58,7 +59,11 @@ export default function NewOrder() {
     Promise.all([
       selectAll(() => supabase.from('inv_stock').select('id,name_ar,name_en,unit,unit_pieces,unit_grams,branch_by_piece,category_id,category,active').eq('active', true).order('name_ar').order('id')),
       selectAll(() => supabase.from('inv_items').select('id,branch_order,branch_order_note').neq('branch_order', 'open').order('id')).catch(() => []),
-    ]).then(([data, rules]) => {
+      selectAll(() => supabase.from('inv_item_branch_access').select('item_id,branch_id').order('item_id').order('branch_id')).catch(() => []),
+    ]).then(([data, rules, acc]) => {
+      const a = {}
+      for (const x of acc || []) (a[x.item_id] = a[x.item_id] || []).push(x.branch_id)
+      setAllow(a)
       const m = Object.fromEntries((rules || []).map((x) => [x.id, x]))
       setItems((data || []).filter((i) => m[i.id]?.branch_order !== 'hidden').map((i) => (m[i.id] ? { ...i, paused: true, pause_note: m[i.id].branch_order_note } : i)))
     })
@@ -117,6 +122,8 @@ export default function NewOrder() {
     setVoice(false)
   }
 
+  // items limited to some branches (e.g. raw protein for Jleeb and Qurain) only show to those branches
+  const items = useMemo(() => allItems.filter((i) => !allow[i.id] || allow[i.id].includes(branch)), [allItems, allow, branch])
   const byId = useMemo(() => Object.fromEntries(items.map((i) => [i.id, i])), [items])
   // same order as the kitchen shelves: meat together, vegetables together … (category order, then name)
   const catOrder = useMemo(() => Object.fromEntries((lookups?.categories || []).map((c, n) => [c.id, c.sort_order ?? 1000 + n])), [lookups])

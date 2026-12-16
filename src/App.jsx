@@ -48,6 +48,7 @@ import NewOrder from './pages/inventory/NewOrder.jsx'
 import OrderDetail from './pages/inventory/OrderDetail.jsx'
 import Delivery from './pages/inventory/Delivery.jsx'
 import OrderImport from './pages/inventory/OrderImport.jsx'
+import Production from './pages/inventory/Production.jsx'
 import Devices from './pages/devices/Devices.jsx'
 import DeviceNames from './pages/devices/DeviceNames.jsx'
 import DeviceLog from './pages/devices/DeviceLog.jsx'
@@ -110,7 +111,7 @@ function useBadges(enabled, path) {
   return b
 }
 
-const BRANCH_PATHS = ['/inventory/orders', '/inventory/stock', '/inventory/count', '/equipment/u/', '/equipment/census']
+const BRANCH_PATHS = ['/inventory/orders', '/inventory/stock', '/inventory/count', '/inventory/production', '/equipment/u/', '/equipment/census']
 const ADMIN_PATHS = ['/equipment', '/roster', '/messages', '/id-cards', '/cvs', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
 
 // a page this account can't open (or an old link): say so instead of silently jumping to the home page
@@ -173,6 +174,7 @@ function Shell() {
   const canInv = can('manage_inventory') || can('manage_suppliers') || can('approve_purchases') || can('approve_branch_requests') || can('view_reports')
   const canOrders = can('branch_orders') || can('approve_branch_requests') || can('manage_inventory') || can('view_reports')
   const canCount = can('branch_count') || can('manage_inventory')
+  const canProduce = can('production_run') || can('manage_inventory')
   const canReports = can('view_reports') || can('manage_inventory') || can('approve_branch_requests')
   const canInvoices = can('manage_suppliers') || can('approve_purchases') || can('view_reports') || can('receive_goods') || can('supplier_payments')
   const canSuppliers = canInv || can('supplier_payments')
@@ -222,6 +224,7 @@ function Shell() {
     { to: '/inventory/delivery', icon: 'truck', label: tr('طلبيات اليوم'), show: can('deliver_orders') },
     { to: '/inventory/orders/import', icon: 'download', label: tr('رفع طلبيات إكسل'), show: can('manage_inventory') || can('approve_branch_requests') },
     { to: '/inventory/stock', icon: 'check', label: tr('رصيد الفرع والجرد'), show: canCount },
+    { to: '/inventory/production', icon: 'box', label: tr('التصنيع الداخلي'), show: canProduce },
     { to: '/inventory/monitor', icon: 'shield', label: tr('المراقب'), show: canMonitor },
     { to: '/inventory/sales', icon: 'dash', label: tr('المبيعات وتكلفة المواد'), show: canSales },
     { to: '/inventory/reports', icon: 'dash', label: tr('التقارير'), show: canReports },
@@ -341,6 +344,7 @@ function Shell() {
           {canOrders && <Route path="/inventory/orders" element={<Orders />} />}
           {canCount && <Route path="/inventory/stock" element={<BranchStock />} />}
           {canCount && <Route path="/inventory/count" element={<StockCount />} />}
+          {canProduce && <Route path="/inventory/production" element={<Production />} />}
           {canReports && <Route path="/inventory/reports" element={<Reports />} />}
           {canOrders && <Route path="/inventory/orders/new" element={<NewOrder />} />}
           {(can('manage_inventory') || can('approve_branch_requests')) && <Route path="/inventory/orders/import" element={<OrderImport />} />}

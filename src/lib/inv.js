@@ -16,6 +16,8 @@ export const MOVE_KIND = {
   count_adjust: ['gray', 'تعديل جرد'],
   opening: ['gray', 'رصيد افتتاحي'],
   manual: ['gray', 'تعديل يدوي'],
+  production_use: ['amber', 'صرف للتصنيع'],
+  production_out: ['ok', 'ناتج تصنيع'],
 }
 
 export const INVOICE_STATUS = {
