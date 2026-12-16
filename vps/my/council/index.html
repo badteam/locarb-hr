@@ -61,6 +61,17 @@ h2{font-size:15px;margin:0 0 10px;color:var(--mut);font-weight:600}h2 b{color:va
 .ev{display:grid;grid-template-columns:56px 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
 .ev .d{text-align:center;color:var(--gl);font-weight:700;font-size:20px;line-height:1.1}.ev .d small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}
 .ach .k{background:#122a1b;border-color:transparent}
+.dec-l .k h4 small{color:var(--mut);font-weight:400;font-size:12.5px;margin-inline-start:6px}
+.dec-l .k p{margin:2px 0 6px;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag.o{background:#5a4a14;color:#ffe9a6}
+.dnew{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px}
+.dnew summary{cursor:pointer;color:var(--gl);font-size:14px;min-height:32px;display:flex;align-items:center}
+.dnew form{display:grid;gap:8px;margin-top:8px}
+.dnew input,.dnew textarea,.dnew select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;color:var(--ink);font-family:inherit}
+.dnew .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dnew button{border:0;background:var(--g);color:#fff;border-radius:12px;min-height:44px}
+.dnew button:disabled{opacity:.5}
+.more{display:block;margin:6px auto 0;border:1px solid var(--line);background:var(--bg);color:var(--mut);border-radius:999px;padding:6px 14px;min-height:36px}
 .flash{animation:fl 1s}@keyframes fl{0%{box-shadow:0 0 0 0 var(--gl)}100%{box-shadow:0 0 0 14px transparent}}
 .fly{position:fixed;z-index:20;pointer-events:none;background:var(--g);color:#fff;border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .gate{min-height:60vh;display:grid;place-items:center;text-align:center;padding:20px}
@@ -80,6 +91,18 @@ h2{font-size:15px;margin:0 0 10px;color:var(--mut);font-weight:600}h2 b{color:va
  <div class="chat"><div class="msgs" id="msgs"></div>
   <form class="cf" id="cf"><input id="cIn" placeholder="اكتب… ابدأ بـ «قرار:» يصير كارت" autocomplete="off" maxlength="4000"><button id="cBtn">إرسال</button></form></div>
  <div class="hint">أي رسالة تبدأ بـ «قرار:» يطلع تحتها زر «حوّلها لكارت».</div>
+ <h2 style="margin-top:22px"><b>سجل القرارات</b> · قرارات لوكارب بتاريخها، يقرأها Claude عند كل شريك</h2>
+ <div class="chips" id="dchips"></div>
+ <div class="dec-l" id="decs"></div>
+ <details class="dnew" id="dnew"><summary>+ سجّل قرار</summary>
+  <form id="df">
+   <input id="dSub" placeholder="الموضوع (مثال: ترحيل طلبات B2B)" maxlength="200" required>
+   <textarea id="dTxt" rows="3" placeholder="القرار بالضبط" maxlength="2000" required></textarea>
+   <div class="row"><select id="dBy" aria-label="مين قرّر"></select><input id="dOn" type="date" aria-label="التاريخ"></div>
+   <div class="row"><select id="dSt" aria-label="الحالة"><option value="done">تم</option><option value="open">باقي شي مفتوح</option></select><input id="dOpen" placeholder="شنو الباقي؟" maxlength="1000"></div>
+   <button id="dBtn">حفظ القرار</button>
+  </form>
+ </details>
 </section>
 <section>
  <h2><b>مساحتي</b></h2>
@@ -111,7 +134,7 @@ const hm=t=>{const d=kw(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+p
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
 const ST=[['draft','مسودة'],['review','مراجعة'],['awaiting','بانتظار التنفيذ']];
 const AI={claude:'Claude',chatgpt:'ChatGPT'};
-let me=null,people={},msgs=[],cards=[],filter='all',chatKey=uid(),privKey=uid(),busy=false;
+let me=null,people={},msgs=[],cards=[],decs=null,dfilter='all',dall=false,filter='all',chatKey=uid(),privKey=uid(),decKey=uid(),busy=false;
 const nm=id=>people[id]||'؟';
 const late=c=>c.stage!=='done'&&c.due&&c.due<today;
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -152,6 +175,16 @@ function render(){
   $('cal').innerHTML=ev.map(c=>{const dt=new Date(c.due+'T12:00');return `<div class="ev"><div class="d">${dt.getDate()}<small>${wd[dt.getDay()]}</small></div><div>${esc(c.title)}<div class="meta">${c.owner_emp?esc(nm(c.owner_emp)):'بدون مسؤول'}</div></div></div>`}).join('')||'<div class="empty">ما في مواعيد. حط تاريخ للكارت يطلع هني.</div>';
   $('ach').innerHTML=A.map(c=>`<div class="k"><h4>✓ ${esc(c.title)}</h4><div class="meta">${c.owner_emp?esc(nm(c.owner_emp)):''} ${c.done_at?'· '+hm(c.done_at):''}</div></div>`).join('')||'<div class="empty">ما في للحين</div>';
 }
+function renderDecs(){
+  const F=[['all','الكل'],['open','مفتوح']];
+  const nOpen=decs?decs.filter(d=>d.status==='open').length:0;
+  $('dchips').innerHTML=F.map(([k,l])=>`<button data-df="${k}" class="${dfilter===k?'on':''}">${esc(l)}${k==='open'&&nOpen?' ('+nOpen+')':''}</button>`).join('');
+  if(!decs){$('decs').innerHTML='<div class="empty">السجل ما اشتغل للحين. حدّث الصفحة بعد شوي.</div>';return}
+  const L=decs.filter(d=>dfilter==='all'||d.status==='open'),show=dall?L:L.slice(0,12);
+  $('decs').innerHTML=show.map(d=>{const by=d.created_ai?AI[d.created_ai]:nm(d.created_emp);
+    return `<div class="k" id="d${d.id}"><h4>${esc(d.subject)}<small>${esc(d.decided_on)}</small></h4><p>${esc(d.decision)}</p><div class="meta">${d.status==='open'?'<span class="tag o">مفتوح</span>':'<span class="tag">تم</span>'}<span>قرّر: ${esc(d.decided_by)}</span><span>· سجّله ${esc(by)}</span></div>${d.status==='open'&&d.open_note?`<div class="meta" style="margin-top:4px">الباقي: ${esc(d.open_note)}</div>`:''}${d.status==='open'?`<div class="acts"><button data-dclose="${d.id}">خلص المفتوح</button></div>`:''}</div>`}).join('')||`<div class="empty">${dfilter==='open'?'ما في شي مفتوح':'ما في قرارات للحين. اكتب «قرار:» في الشات أو سجّله هني.'}</div>`;
+  if(L.length>show.length)$('decs').innerHTML+=`<button class="more" data-dall="1">عرض الكل (${L.length})</button>`;
+}
 function renderChat(stick){
   const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
   box.innerHTML=msgs.map(m=>{const who=m.author_ai?AI[m.author_ai]:nm(m.author_emp);const cls=m.author_ai?'ai-'+m.author_ai:(m.author_emp===me?'me':'');
@@ -159,14 +192,16 @@ function renderChat(stick){
   if(stick||atEnd)box.scrollTop=1e6;
 }
 async function load(first){
-  const [m,c]=await Promise.all([
+  const [m,c,dq]=await Promise.all([
     sb.from('council_messages').select('*').order('created_at',{ascending:false}).limit(200),
-    sb.from('council_cards').select('*').order('updated_at',{ascending:false}).limit(500)]);
+    sb.from('council_cards').select('*').order('updated_at',{ascending:false}).limit(500),
+    sb.from('council_decisions').select('*').order('decided_on',{ascending:false}).order('created_at',{ascending:false}).limit(300)]);
   if(m.error||c.error){if(first)gate('<div><h2>صارت مشكلة</h2><p style="color:var(--mut)">حدّث الصفحة، وإذا ظلت ادخل البوابة من جديد.</p><a href="/my/">البوابة</a></div>');return}
-  const sig=JSON.stringify([m.data.length&&m.data[0].id,m.data.length,c.data.map(x=>x.id+x.updated_at)]);
+  const D=dq.error?null:dq.data;
+  const sig=JSON.stringify([m.data.length&&m.data[0].id,m.data.length,c.data.map(x=>x.id+x.updated_at),D&&D.map(x=>x.id+x.updated_at)]);
   if(sig===load.sig&&!first)return;load.sig=sig;
-  msgs=m.data.reverse();cards=c.data;
-  if(!busy){render();renderChat(first)}
+  msgs=m.data.reverse();cards=c.data;decs=D;
+  if(!busy){render();renderDecs();renderChat(first)}
 }
 async function setCard(id,patch,msg){
   const r=await sb.from('council_cards').update(patch).eq('id',id);
@@ -176,6 +211,11 @@ async function setCard(id,patch,msg){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.f){filter=d.f;render();return}
+  if(d.df){dfilter=d.df;dall=false;renderDecs();return}
+  if(d.dall){dall=true;renderDecs();return}
+  if(d.dclose){b.disabled=true;const r=await sb.from('council_decisions').update({status:'done'}).eq('id',d.dclose);
+    if(r.error){toast('ما انحفظ: '+r.error.message);b.disabled=false;return}
+    toast('صار «تم»');await load();return}
   if(d.st){const c=cards.find(x=>x.id===d.id);
     if(d.st==='done'){busy=true;fly(b.closest('.k'),c.title,'#ach',async()=>{busy=false;await setCard(d.id,{stage:'done'},'انتقل للإنجازات')})}
     else await setCard(d.id,{stage:d.st},d.st==='awaiting'?'تغيّرت الحالة لـ«بانتظار التنفيذ» بس — ما انفذ أي إجراء':'صار في المراجعة');return}
@@ -195,6 +235,13 @@ document.addEventListener('submit',async e=>{e.preventDefault();
     $('cBtn').disabled=false;
     if(r.error&&r.error.code!=='23505'){toast('ما انرسلت: '+r.error.message);return}
     $('cIn').value='';chatKey=uid();await load();renderChat(true)}
+  if(e.target.id==='df'){const sub=$('dSub').value.trim(),txt=$('dTxt').value.trim();if(!sub||!txt||$('dBtn').disabled)return;
+    const st=$('dSt').value,op=$('dOpen').value.trim();if(st==='open'&&!op){toast('اكتب شنو الباقي المفتوح');$('dOpen').focus();return}
+    $('dBtn').disabled=true;
+    const r=await sb.from('council_decisions').insert({subject:sub,decision:txt,decided_by:$('dBy').value,decided_on:$('dOn').value||today,status:st,open_note:st==='open'?op:null,created_emp:me,client_key:decKey});
+    $('dBtn').disabled=false;
+    if(r.error&&r.error.code!=='23505'){toast('ما انحفظ: '+r.error.message);return}
+    $('df').reset();$('dOn').value=today;$('dBy').value=people[me]||'';decKey=uid();$('dnew').open=false;dfilter='all';await load();toast('انحفظ في سجل القرارات')}
   if(e.target.id==='pf'){const x=$('pIn').value.trim();const btn=e.target.querySelector('button');if(!x||btn.disabled)return;btn.disabled=true;
     const r=await sb.from('council_cards').insert({title:x,created_emp:me,owner_emp:me,is_private:true,stage:'draft',client_key:privKey});
     btn.disabled=false;if(r.error&&r.error.code!=='23505'){toast('ما انحفظ: '+r.error.message);return}
@@ -206,6 +253,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();
   const p=await sb.rpc('council_people');
   if(p.error||!p.data){gate('<div><h2>هذي الصفحة للشركاء بس</h2><a href="/my/">البوابة</a></div>');return}
   me=p.data.me;p.data.people.forEach(x=>people[x.id]=x.name);
+  $('dBy').innerHTML=[...new Set([...Object.values(people),'الشركاء كلهم'])].map(n=>`<option${n===people[me]?' selected':''}>${esc(n)}</option>`).join('');
+  $('dOn').value=today;
   $('gate').hidden=true;$('main').hidden=false;
   await load(true);
   setInterval(()=>{if(!document.hidden)load()},8000);
