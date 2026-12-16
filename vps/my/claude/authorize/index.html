@@ -12,7 +12,8 @@
 <style>
   /* Consent page of the Supabase OAuth server (Authentication → OAuth Server → Authorization Path = /my/claude/authorize).
      An employee lands here when they tap Connect on the LoCarb connector in their Claude.
-     Allowed only for: an active employee with at least one Claude department, and a return address on claude.ai / claude.com. */
+     Allowed only for: an active employee with at least one Claude department, and a return address on claude.ai / claude.com
+     (owners only: also Meta's agent «Muse», https://agent.meta.ai/api/hatch/oauth/callback). */
   :root { --ink:#16190F; --orange:#FF7700; --fg:#F4F6EE; --fg-soft:rgba(244,246,238,.68); --fg-faint:rgba(244,246,238,.42);
     --line:rgba(244,246,238,.12); --glass:rgba(32,37,26,.78); --bad:#FF6B5B;
     --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; color-scheme:dark; }
@@ -79,6 +80,12 @@
   function claudeHost(u) {
     try { var h = new URL(u).hostname; return /(^|\.)claude\.(ai|com)$/.test(h) && new URL(u).protocol === 'https:'; } catch (e) { return false; }
   }
+  // Badr 16 Dec: Meta's agent «Muse» may connect too, but for owners only (staff stay Claude-only)
+  var OWNER = false;
+  function museCallback(u) {
+    try { var x = new URL(u); return x.protocol === 'https:' && x.hostname === 'agent.meta.ai' && x.pathname === '/api/hatch/oauth/callback'; } catch (e) { return false; }
+  }
+  function okReturn(u) { return claudeHost(u) || (OWNER && museCallback(u)); }
   async function api(method, path, body) {
     var s = (await sb.auth.getSession()).data.session;
     var r = await fetch(SB + '/auth/v1/oauth/authorizations/' + encodeURIComponent(AID) + path, {
@@ -92,7 +99,7 @@
     $('allow').disabled = $('deny').disabled = true;
     try {
       var j = await api('POST', '/consent', { action: action });
-      if (j.redirect_url && claudeHost(j.redirect_url)) { location.replace(j.redirect_url); return; }
+      if (j.redirect_url && okReturn(j.redirect_url)) { location.replace(j.redirect_url); return; }
       if (action === 'deny') { say('تم. ما انربط شي.', 'Done. Nothing was connected.'); $('consent').hidden = true; return; }
       fail('ما رجع رابط صحيح من Claude.', 'No valid return address.');
     } catch (e) { fail('صار خطأ: ' + e.message, 'Error: ' + e.message); $('allow').disabled = $('deny').disabled = false; }
@@ -107,8 +114,9 @@
     var me = (await sb.rpc('mcp_me')).data;
     var d;
     try { d = await api('GET', ''); } catch (e) { say('هذا الطلب خلص أو مو صحيح. ارجع لـ Claude واضغط Connect من جديد.', 'This request expired or is not valid. Go back to Claude and tap Connect again.'); return; }
+    OWNER = !!(me && me.is_owner === true);
     if (d.redirect_url) {   // already allowed before
-      if (claudeHost(d.redirect_url)) location.replace(d.redirect_url); else fail('رابط الرجوع مو تبع Claude.', 'The return address is not Claude.');
+      if (okReturn(d.redirect_url)) location.replace(d.redirect_url); else fail('رابط الرجوع مو تبع Claude.', 'The return address is not Claude.');
       return;
     }
     if (!me || !me.scopes || !me.scopes.length) {
@@ -116,7 +124,7 @@
           'No departments are open for you yet. Ask an owner to open the one you need, then try again.');
       $('consent').hidden = false; $('allow').hidden = true; $('depts').hidden = true; return;
     }
-    if (!claudeHost(d.redirect_uri)) {
+    if (!okReturn(d.redirect_uri)) {
       say('هذا الطلب مو جاي من Claude، فما نقدر نسمح له.', 'This request does not come from Claude, so it cannot be allowed.');
       $('consent').hidden = false; $('allow').hidden = true; $('depts').hidden = true; return;
     }
