@@ -73,7 +73,13 @@
   }
   function kd(x) { return Number(x || 0).toFixed(3) + ' د.ك'; }
   function dt(t) { return t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Kuwait', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; }
-  var ST = { pending: 'بانتظار موافقة', processing: 'جاري التنفيذ', done: 'تم الإرجاع', failed: 'فشل', rejected: 'مرفوض' };
+  var ST = { pending: 'بانتظار موافقة', processing: 'بانتظار تأكيد Tap', done: 'تم الإرجاع', failed: 'فشل', rejected: 'مرفوض' };
+  function outcomeMessage(j) {
+    if (j.outcome === 'done' && j.tap_status === 'REFUNDED') return 'Tap أكد تنفيذ المرتجع ✓';
+    if (j.outcome === 'failed') return 'Tap رفض المرتجع أو فشل التنفيذ. راجع الحالة قبل إعادة المحاولة.';
+    if (j.outcome === 'processing' || j.tap_status) return 'حالة المرتجع لسه غير مؤكدة. راجع Tap ولا تعيد الإرسال.';
+    return 'حالة المرتجع غير مؤكدة. راجع السجل وTap قبل أي محاولة تانية.';
+  }
   async function call(body) {
     var s = (await sb.auth.getSession()).data.session;
     var r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_' }, body: JSON.stringify(body) });
@@ -128,6 +134,9 @@
         '<div class="kv"><span>طلبه</span><span>' + esc(r.requested_by_name) + ' · ' + dt(r.requested_at) + '</span></div>' +
         (r.decided_by_name ? '<div class="kv"><span>' + (r.status === 'rejected' ? 'رفضه' : 'وافق') + '</span><span>' + esc(r.decided_by_name) + ' · ' + dt(r.decided_at) + '</span></div>' : '') +
         (r.error ? '<div class="err">' + (/^DECLINED$/i.test(r.tap_status || '') ? 'Tap رفض المرتجع.' : 'تعذّر إتمام المرتجع.') + ' راجع حالة العملية في Tap قبل إعادة المحاولة.' + '</div>' : '') +
+        (r.status === 'processing' ?
+          '<p class="note">لا تعيد إرسال المرتجع قبل تأكيد حالته في Tap.</p>' +
+          (d.owner && r.tap_refund_id ? '<div class="acts"><button class="btn ghost" data-check="' + esc(r.id) + '">تحقّق من Tap فقط</button></div>' : '') : '') +
         (r.status === 'pending' ? (!d.owner ? '<p class="quiet" style="margin:0">بانتظار موافقة المالك.</p>' :
           '<div class="acts"><button class="btn dark" data-approve="' + r.id + '">وافق ورجّع ' + kd(r.amount) + '</button><button class="btn ghost" data-reject="' + r.id + '">ارفض</button></div>') : '') +
         '</div>';
@@ -151,7 +160,7 @@
     S.data = j; render();
   }
   V.addEventListener('click', async function (e) {
-    var t = e.target.closest('[data-pick],[data-act],[data-approve],[data-reject]'); if (!t || S.busy) return;
+    var t = e.target.closest('[data-pick],[data-act],[data-approve],[data-reject],[data-check]'); if (!t || S.busy) return;
     if (t.hasAttribute('data-pick')) { S.sel = Number(t.getAttribute('data-pick')); render(); return; }
     var act = t.getAttribute('data-act');
     if (act === 'cancel') { S.sel = null; render(); return; }
@@ -178,19 +187,25 @@
         if (j2.error) { alert(j2.error); }
         else if (S.data.owner) {
           var go = confirm('إنت مالك: المبلغ ' + Number(document.getElementById('amt').value).toFixed(3) + ' د.ك بيرجع للزبون الحين وما ينلغى. أكمل؟');
-          if (go) { var jx = await call({ action: 'approve', id: j2.id }); alert(jx.ok ? 'تم ✓ المبلغ انرجع' : ('ما تم: ' + (jx.error || jx.tap_status || ''))); }
+          if (go) { var jx = await call({ action: 'approve', id: j2.id }); alert(outcomeMessage(jx)); }
           S.results = []; S.sel = null; S.warn = ''; S.msg = go ? '' : 'الطلب انحفظ وينتظر موافقتك فوق.'; await load();
         } else { S.results = []; S.sel = null; S.warn = ''; S.msg = 'انرسل الطلب ✓ ينتظر موافقة المالك.'; S.msgErr = false; await load(); }
       } else if (t.hasAttribute('data-approve')) {
         if (!confirm('متأكد؟ المبلغ بيرجع للزبون على طول، وما ينلغى.')) return;
         var j3 = await call({ action: 'approve', id: t.getAttribute('data-approve') });
-        alert(j3.ok ? 'تم ✓ المبلغ انرجع' : ('ما تم: ' + (j3.error || j3.tap_status || ''))); await load();
+        alert(outcomeMessage(j3)); await load();
+      } else if (t.hasAttribute('data-check')) {
+        var check = await call({ action: 'check_refund', id: t.getAttribute('data-check') });
+        alert(outcomeMessage(check)); await load();
       } else if (t.hasAttribute('data-reject')) {
         var note = prompt('سبب الرفض (اختياري):', '') ;
         if (note === null) return;
         var j4 = await call({ action: 'reject', id: t.getAttribute('data-reject'), note: note });
         if (j4.error) alert(j4.error); await load();
       }
+    } catch (err) {
+      if (act === 'request' || t.hasAttribute('data-approve') || t.hasAttribute('data-check')) alert(outcomeMessage({}));
+      else { S.msg = 'تعذّر الاتصال. راجع الشبكة وحاول مرة ثانية.'; S.msgErr = true; }
     } finally { S.busy = false; t.disabled = false; render(); }
   });
   V.addEventListener('input', function (e) {
