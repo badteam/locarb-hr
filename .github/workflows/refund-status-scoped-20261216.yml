@@ -1,0 +1,64 @@
+name: Scoped refund page release
+on:
+  push:
+    branches: [release/refund-status-scoped-20261216]
+    paths: ['.github/workflows/refund-status-scoped-20261216.yml']
+permissions:
+  contents: read
+concurrency:
+  group: vps
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Server details
+        id: srv
+        run: |
+          test -f vps/.server || { echo "vps/.server missing: run the import first"; exit 1; }
+          echo "host=$(sed -n 's/^host=//p' vps/.server)" >> "$GITHUB_OUTPUT"
+          echo "root=$(sed -n 's/^root=//p' vps/.server)" >> "$GITHUB_OUTPUT"
+      - name: SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # rebuild the key file so a paste with lost line breaks, spaces or Windows line ends still works
+          printf '%s' "$VPS_SSH_KEY" | python3 -c "
+          import sys,re
+          t=sys.stdin.read().replace('\\r','')
+          b=re.sub(r'-----(BEGIN|END) OPENSSH PRIVATE KEY-----','',t)
+          b=re.sub(r'\\s+','',b)
+          print('-----BEGIN OPENSSH PRIVATE KEY-----'); [print(b[i:i+70]) for i in range(0,len(b),70)]; print('-----END OPENSSH PRIVATE KEY-----')
+          " > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null && echo "key file ok" || { echo "key file is not a valid key"; exit 1; }
+          ssh-keyscan -T 10 "${{ steps.srv.outputs.host }}" >> ~/.ssh/known_hosts
+      - name: Back up and publish refund page only
+        env:
+          VPS_HOST: ${{ steps.srv.outputs.host }}
+          VPS_ROOT: ${{ steps.srv.outputs.root }}
+        run: |
+          set -euo pipefail
+          [[ "$VPS_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$VPS_ROOT" =~ ^/[a-zA-Z0-9/_.-]+$ ]]
+          target="$VPS_ROOT/my/refunds/index.html"
+          file="vps/my/refunds/index.html"
+          key="${GITHUB_SHA}"
+          git show 1f7f06449db90d1788796aca57ab1718af2c547f:vps/my/refunds/index.html > prior.html
+          before="$(sha256sum prior.html | cut -d' ' -f1)"
+          next="$(sha256sum "$file" | cut -d' ' -f1)"
+          current="$(ssh -o BatchMode=yes "root@$VPS_HOST" "sha256sum '$target'" | cut -d' ' -f1)"
+          if [ "$current" = "$before" ]; then
+            ssh -o BatchMode=yes "root@$VPS_HOST" "install -d -m 700 /root/locarb-deploy-backups && cp -p -- '$target' '/root/locarb-deploy-backups/$key.refunds.html' && cmp -s -- '$target' '/root/locarb-deploy-backups/$key.refunds.html'"
+            rsync -a --checksum --chown=33:33 -e 'ssh -o BatchMode=yes' -- "$file" "root@$VPS_HOST:$target"
+          elif [ "$current" != "$next" ]; then
+            echo 'Live refund page differs from the reviewed baseline; nothing was copied.'
+            exit 1
+          fi
+          deployed="$(ssh -o BatchMode=yes "root@$VPS_HOST" "sha256sum '$target'" | cut -d' ' -f1)"
+          [ "$deployed" = "$next" ]
+          curl -fsS "https://locarbkw.com/my/refunds/?release=$key" -o live.html
+          grep -q 'function outcomeMessage' live.html
+          grep -q 'check_refund' live.html
