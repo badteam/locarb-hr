@@ -15,8 +15,7 @@ import { MonthCard, ProfileCard, GrowCard } from '../components/HomeCards.jsx'
 import OwnerToday, { OwnerGreeting } from '../components/OwnerToday.jsx'
 
 // Owners don't punch: no punch button, punch code, month card or forgot-punch links for them.
-// Their home is the owners' «لوحة اليوم». First shown to Badr only; add the other owners after he tries it.
-const OWNER_HOME = ['647fed4b-0b60-4513-85ed-248632e6ffbf']
+// Their home is the owners' «لوحة اليوم».
 
 // the phone's location is required to punch; tells apart "not allowed" from "couldn't get it"
 const getPosition = () => new Promise((resolve) => {
@@ -46,7 +45,8 @@ export default function Home() {
   const [roster, setRoster] = useState(undefined) // today's published roster shift (null = no roster)
   const emp = access.employee
   const owner = !!access.is_owner
-  const ownerHome = owner && OWNER_HOME.includes(emp.id)
+  // every owner (app_role admin) lands on the owners' today board; owner_today() checks it again in the database
+  const ownerHome = owner
   const [today, setToday] = useState(null)
   const [docAlert, setDocAlert] = useState(null)
   const [missed, setMissed] = useState(0)
