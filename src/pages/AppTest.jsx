@@ -8,7 +8,8 @@ import { useLang } from '../lib/i18n.jsx'
 // Testers see the page in their portal language (Arabic, or English for everyone else); the owners' view stays Arabic.
 // `en` = show this tester the English copy. Answers are saved by station/line position, so both copies share the data.
 
-const CUSTOMER_APP = 'https://locarb-admin.pages.dev/customer.html'
+// app.html = the new customer app (customer.html is the old look)
+const CUSTOMER_APP = 'https://locarb-admin.pages.dev/app.html'
 const ADMIN_APP = 'https://locarb-admin.pages.dev'
 const first = (name) => String(name || '').trim().split(/\s+/)[0] || ''
 const empty = () => ({ f: {}, c: {}, n: {}, q: {}, m: {} })
@@ -148,6 +149,8 @@ function TesterHome({ st, open, reload, en }) {
             <h3 className="at-h">Before you start</h3>
             <ul className="at-ul">
               <li>Customer app: <a href={CUSTOMER_APP} target="_blank" rel="noreferrer">open it here</a>. Admin panel: <a href={ADMIN_APP} target="_blank" rel="noreferrer">here</a>.</li>
+              <li>iPhone: use the LoCarb app from TestFlight and update it to the latest version before you start. No TestFlight invitation? Use the link above, it is the same new app.</li>
+              <li>In your first comment, write what you tested on: the iPhone app (with its version) or the link.</li>
               <li>The system is in test mode: no real money is charged. The test cards are written for you at the payment station. Do not use your own card.</li>
               <li>Each task = one subscription that you take through 12 stations. At each point tap ✓ if it worked and ✗ if it did not, and write what happened.</li>
               <li>Write your comment honestly at every station. What you write is what we will fix.</li>
@@ -166,6 +169,8 @@ function TesterHome({ st, open, reload, en }) {
             <h3 className="at-h">قبل لا تبدأ</h3>
             <ul className="at-ul">
               <li>تطبيق الزبون: <a href={CUSTOMER_APP} target="_blank" rel="noreferrer">افتحه من هني</a>. لوحة الإدارة: <a href={ADMIN_APP} target="_blank" rel="noreferrer">من هني</a>.</li>
+              <li>آيفون: استخدم تطبيق لوكارب من TestFlight، وحدّثه لآخر نسخة قبل لا تبدأ. ما عندك دعوة TestFlight؟ استخدم الرابط اللي فوق، نفس التطبيق الجديد.</li>
+              <li>اكتب في أول تعليق على شنو جربت: تطبيق الآيفون (ورقم نسخته) أو الرابط.</li>
               <li>النظام على وضع التجربة: ما في فلوس حقيقية تنخصم. بطاقات التجربة مكتوبة لك عند محطة الدفع. ممنوع تستخدم بطاقتك.</li>
               <li>كل مهمة = اشتراك واحد تمشي فيه 12 محطة. عند كل نقطة اضغط ✓ إذا مشت و ✗ إذا ما مشت، واكتب شنو صار.</li>
               <li>اكتب تعليقك بصراحة عند كل محطة. اللي تكتبه هو اللي راح نعدّل عليه.</li>
