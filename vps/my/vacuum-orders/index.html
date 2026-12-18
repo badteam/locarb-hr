@@ -338,7 +338,7 @@
   function dlvFieldset(d) {
     DW = { windows: (d.windows || []).map(function (w) { return [w[0], w[1]]; }) };
     return '<fieldset><legend>🚚 مواعيد التوصيل</legend>' +
-      '<label class="row"><input type="checkbox" id="dAsap"' + (d.asap_on !== false ? ' checked' : '') + '> خيار "أقرب وقت": يوصل خلال <input type="number" id="dAsapH" min="1" max="72" value="' + (d.asap_hours || 24) + '" style="width:72px"> ساعة</label>' +
+      '<label class="row"><input type="checkbox" id="dAsap"' + (d.asap_on !== false ? ' checked' : '') + '> خيار "أقرب وقت": اللي يطلب قبل الساعة <input type="number" id="dCut" min="0" max="23" value="' + (d.asap_cutoff != null ? d.asap_cutoff : 18) + '" style="width:72px"> (بنظام 24 ساعة) يوصله باجر، وبعدها بعد يومين. الجمعة تنتقل للسبت.<input type="hidden" id="dAsapH" value="' + (d.asap_hours || 24) + '"></label>' +
       '<label class="row"><input type="checkbox" id="dSched"' + (d.sched_on !== false ? ' checked' : '') + '> خيار "موعد محدد": العميل يختار اليوم والفترة</label>' +
       '<div id="dWins">' + dlvRows() + '</div><div><button type="button" class="pill" id="dAdd">＋ فترة</button></div>' +
       '<label class="row">أقل شي قبل الموعد بـ <input type="number" id="dLead" min="0" max="48" value="' + (d.lead_hours == null ? 3 : d.lead_hours) + '" style="width:72px"> ساعة (وقت التجهيز)</label>' +
@@ -379,7 +379,7 @@
       e.preventDefault(); var b = $('setSave'); b.disabled = true;
       try {
         readDW();
-        var rD = await sb.rpc('vacuum_set_delivery', { p: { asap_on: $('dAsap').checked, asap_hours: Number($('dAsapH').value), sched_on: $('dSched').checked, windows: DW.windows, lead_hours: Number($('dLead').value), max_days: Number($('dMax').value), pickup_on: $('dPick').checked, pickup_branches: [].map.call(document.querySelectorAll('[data-pb]:checked'), function (x) { return x.dataset.pb; }) } });
+        var rD = await sb.rpc('vacuum_set_delivery', { p: { asap_on: $('dAsap').checked, asap_hours: Number($('dAsapH').value), asap_cutoff: Number($('dCut').value), sched_on: $('dSched').checked, windows: DW.windows, lead_hours: Number($('dLead').value), max_days: Number($('dMax').value), pickup_on: $('dPick').checked, pickup_branches: [].map.call(document.querySelectorAll('[data-pb]:checked'), function (x) { return x.dataset.pb; }) } });
         if (rD.error) throw new Error({ bad_window: 'مواعيد التوصيل: كل فترة لازم بدايتها قبل نهايتها، وما تتداخل ويا فترة ثانية.', need_option: 'مواعيد التوصيل: لازم خيار واحد على الأقل، أقرب وقت أو موعد محدد.', need_window: 'مواعيد التوصيل: حط فترة وحدة على الأقل.', bad_value: 'مواعيد التوصيل: في رقم مو مضبوط.', need_branch: 'الاستلام من الفرع: اختار فرع واحد على الأقل.' }[(rD.error.message || '').trim()] || rD.error.message);
         var tsk = $('tsKey').value.trim();
         if (tsk) { var r0 = await sb.rpc('vacuum_set_secret', { p_key: 'turnstile_secret', p_value: tsk }); if (r0.error) throw new Error(r0.error.message === 'bad_ts_key' ? 'مفتاح Turnstile لازم يبدأ بـ 0x' : r0.error.message); }

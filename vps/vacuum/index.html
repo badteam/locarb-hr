@@ -756,7 +756,7 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
   // 13/12: re-drawing the order panel keeps it where the customer was, so picking a day or time doesn't throw them back to the top
   function keepScroll(fn) { var c = $('cart'), st = c ? c.scrollTop : 0, y = window.pageYOffset; fn(); if (c) c.scrollTop = st; if (window.pageYOffset !== y) window.scrollTo(window.pageXOffset, y); }
   var MINO = 0; // minimum order (KD, before discounts), from the vacuum settings
-  var DLV = { asap_on: true, asap_hours: 24, sched_on: true, windows: [[10, 12], [12, 14], [14, 16], [16, 18], [18, 20], [20, 22]], lead_hours: 3, max_days: 14, off_days: [5] };
+  var DLV = { asap_on: true, asap_hours: 24, asap_cutoff: 18, sched_on: true, windows: [[10, 12], [12, 14], [14, 16], [16, 18], [18, 20], [20, 22]], lead_hours: 3, max_days: 14, off_days: [5] };
   var SLOTS = DLV.windows.map(function (w) { return w[0]; });
   function winEnd(h) { var w = DLV.windows.filter(function (x) { return x[0] === h; })[0]; return w ? w[1] : h + 2; }
   function kwNow() { return new Date(Date.now() + 3 * 3600 * 1000); } // Kuwait clock via UTC getters
@@ -764,7 +764,10 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
   function slotTime(day, h) { return new Date(day + 'T' + String(h).padStart(2, '0') + ':00:00+03:00'); }
   function slotOk(day, h) { return slotTime(day, h).getTime() >= Date.now() + DLV.lead_hours * 3600 * 1000; }
   function dayInfo(i) { var n = kwNow(), d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + i)), k = dayKey(d); return { key: k, i: i, d: d, slots: (DLV.off_days || []).indexOf(d.getUTCDay()) >= 0 ? [] : SLOTS.filter(function (h) { return slotOk(k, h); }) }; }
-  function asapNote() { var n = kwNow(), lim = new Date(n.getTime() + DLV.asap_hours * 3600 * 1000), off = DLV.off_days || []; if (off.indexOf(lim.getUTCDay()) < 0 && off.indexOf(n.getUTCDay()) < 0) return ''; var d = new Date(lim.getTime()); for (var k = 0; k < 7 && off.indexOf(d.getUTCDay()) >= 0; k++) d = new Date(d.getTime() + 864e5); return T('يوصلك ' + WD.ar[d.getUTCDay()] + ' (الجمعة ما في توصيل)', 'Arrives ' + WD.en[d.getUTCDay()] + ' (no delivery on Friday)'); }
+  // 18 Dec 2026 (Badr): order before 6 pm -> tomorrow, from 6 pm -> the day after; Friday has no delivery -> next working day
+  function asapDay() { var n = kwNow(), cut = Number(DLV.asap_cutoff) || 18, add = n.getUTCHours() < cut ? 1 : 2, off = DLV.off_days || [], d = new Date(n.getTime() + add * 864e5), moved = false; for (var k = 0; k < 7 && off.indexOf(d.getUTCDay()) >= 0; k++) { d = new Date(d.getTime() + 864e5); moved = true; } return { d: d, days: Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate())) / 864e5), moved: moved }; }
+  function asapNote() { var a = asapDay(), wd = a.d.getUTCDay(); if (a.moved) return T('يوصلك ' + WD.ar[wd] + ' (الجمعة ما في توصيل)', 'Arrives ' + WD.en[wd] + ' (no delivery on Friday)'); return a.days === 1 ? T('يوصلك باجر ' + WD.ar[wd], 'Arrives tomorrow, ' + WD.en[wd]) : T('يوصلك ' + WD.ar[wd], 'Arrives ' + WD.en[wd]); }
+  function cutName() { var c = Number(DLV.asap_cutoff) || 18; return c > 12 ? (c - 12) + ' المسا' : c + ' الصبح'; }
   function dayIndex(k) { var n = kwNow(); return Math.round((Date.parse(k + 'T00:00:00Z') - Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate())) / 864e5); }
   // the next 3 days that still have a free window, plus any other date the customer picked from the calendar
   function days() {
@@ -786,9 +789,9 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
     }
     var cur = ds.filter(function (x) { return x.key === v.when_day; })[0];
     return '<div class="when"><span class="lbl">' + T('وقت التوصيل', 'Delivery time') + '</span>' +
-      '<small class="when-note">' + T('التوصيل خلال ' + DLV.asap_hours + ' ساعة من وقت الطلب. إذا تبيه بوقت معيّن، اختار «موعد محدد».', 'Delivery within ' + DLV.asap_hours + ' hours of ordering. Need a set time? Choose "Pick a time".') + '</small>' +
+      '<small class="when-note">' + T('اطلب قبل الساعة ' + cutName() + ' يوصلك باجر، وبعد الساعة ' + cutName().split(' ')[0] + ' يوصلك بعد يومين. الجمعة ما في توصيل، فطلب الخميس يوصلك السبت. إذا تبيه بوقت معيّن، اختار «موعد محدد».', 'Order before ' + ((Number(DLV.asap_cutoff) || 18) - 12) + ' pm and it arrives tomorrow; after that, in two days. No delivery on Friday, so Thursday orders arrive Saturday. Need a set time? Choose "Pick a time".') + '</small>' +
       '<div class="opts" role="radiogroup" aria-label="' + T('وقت التوصيل', 'Delivery time') + '">' +
-        '<label' + (DLV.asap_on ? '' : ' hidden') + '><input type="radio" name="when" id="w-asap" value="asap"' + (!sched ? ' checked' : '') + '>' + T('أقرب وقت', 'As soon as possible') + '<small>' + (asapNote() || T('خلال ' + DLV.asap_hours + ' ساعة', 'Within ' + DLV.asap_hours + ' hours')) + '</small></label>' +
+        '<label' + (DLV.asap_on ? '' : ' hidden') + '><input type="radio" name="when" id="w-asap" value="asap"' + (!sched ? ' checked' : '') + '>' + T('أقرب وقت', 'As soon as possible') + '<small>' + asapNote() + '</small></label>' +
         '<label' + (DLV.sched_on ? '' : ' hidden') + '><input type="radio" name="when" id="w-sched" value="scheduled"' + (sched ? ' checked' : '') + '>' + T('موعد محدد', 'Pick a time') + '<small>' + T('اختار اليوم والساعة', 'Choose day and time') + '</small></label></div>' +
       (sched && cur ? '<div class="days">' + ds.map(function (x) { return '<button type="button" data-day="' + x.key + '" aria-pressed="' + (x.key === cur.key) + '">' + dayName(x) + '</button>'; }).join('') +
         '<label class="otherday">' + T('تاريخ ثاني', 'Other date') + ' <input type="date" id="w-date" min="' + dayInfo(0).key + '" max="' + dayInfo(DLV.max_days).key + '" value="' + (cur.custom ? cur.key : '') + '"></label></div>' +
@@ -797,7 +800,7 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
     '</div>';
   }
   function whenText(type, iso) {
-    if (type !== 'scheduled') return asapNote() || T('خلال ' + DLV.asap_hours + ' ساعة', 'within ' + DLV.asap_hours + ' hours');
+    if (type !== 'scheduled') return asapNote();
     var d = new Date(new Date(iso).getTime() + 3 * 3600 * 1000), h = d.getUTCHours();
     var x = { i: Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(kwNow().getUTCFullYear(), kwNow().getUTCMonth(), kwNow().getUTCDate())) / 864e5), d: d };
     return dayName(x) + ' ' + slotName(h);
