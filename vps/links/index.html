@@ -323,6 +323,15 @@
     </button>
   </section>
 
+  <section class="sec" id="suppliers">
+    <div class="sec-h rise" style="--i:11"><h2><span data-l="ar">للموردين والمصانع</span><span data-l="en">For suppliers</span></h2></div>
+    <a class="link rise" style="--i:11" href="/q/" id="supOpen">
+      <span class="ico job"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span>
+      <span class="t"><b><span data-l="ar">قدّم عرض سعر</span><span data-l="en">Send us a price quote</span></b><small><span data-l="ar">شوف قائمة منتجاتنا وارفع عرضك</span><span data-l="en">See what we buy and upload your offer</span></small></span>
+      <svg class="go flip" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+  </section>
+
   <section class="sec" id="branches">
     <div class="sec-h"><h2><span data-l="ar">فروعنا</span><span data-l="en">Our branches</span></h2></div>
     <div class="map-stage">
@@ -451,6 +460,7 @@
   }
   function setLang(l) {
     root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+    var sup = document.getElementById('supOpen'); if (sup) sup.href = '/q/?lang=' + l;
     document.getElementById('lang').textContent = T[l].btn;
     render();
     try { localStorage.setItem('locarb-links-lang', l); } catch (e) {}
