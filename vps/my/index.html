@@ -507,7 +507,7 @@
   });
   /* ---------- phone notifications from the portal (19 Dec 2026, Badr: one icon on the staff phone) ----------
      Same messages as the HR app; the database sends each notification to the portal only once a person turns it on here
-     (no double alerts). For now the card shows only on a phone that opened /my/?pushtest=1 once (test on Badr first). */
+     (no double alerts). For now the card shows only to owners, or on a phone that opened /my/?pushtest=1 once (test on Badr first). */
   var PUSH_TEST = (function () {
     try {
       var q = new URLSearchParams(location.search).get('pushtest');
@@ -552,7 +552,8 @@
   };
   async function renderPush(boxId) {
     var box = $(boxId); if (!box) return;
-    if (!PUSH_TEST) { box.hidden = true; return; }
+    // an iPhone home-screen app keeps its own storage apart from Safari, so the ?pushtest=1 mark is lost there: owners always see it
+    if (!PUSH_TEST && !(me && me.is_owner)) { box.hidden = true; return; }
     var lang = (me && me.language && PT[me.language]) ? me.language : (me && me.language && me.language !== 'ar' ? 'en' : 'ar');
     var t = PT[lang], st = await pushStateNow();
     // already allowed on this phone: keep the saved subscription pointing at whoever is signed in now, no new question
