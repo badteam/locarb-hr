@@ -730,14 +730,15 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
     $('back').onclick = function () { readForm(); S.step = 'cart'; renderCart(); };
     $('co').addEventListener('input', readForm);
     $('co').addEventListener('change', function (ev) {
-      if (ev.target.name === 'when' || ev.target.name === 'ful') { readForm(); keepScroll(renderCart); }
+      if (ev.target.name === 'when') { readForm(); keepScroll(redrawWhen); }
+      if (ev.target.name === 'ful') { readForm(); renderCart(); }
       if (ev.target.id === 'f-gov') { readForm(); S.form.area = ''; renderCart(); var a = $('f-area'); if (a && !a.disabled) a.focus(); }
     });
     if ($('locBtn')) $('locBtn').onclick = shareLocation;
     if ($('locClear')) $('locClear').onclick = function () { readForm(); S.form.lat = S.form.lng = null; saveForm(); renderCart(); };
     $('co').addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-day],button[data-slot]'); if (!b) return;
-      readForm(); if (b.dataset.day) S.form.when_day = b.dataset.day; else S.form.when_slot = Number(b.dataset.slot); keepScroll(renderCart);
+      readForm(); if (b.dataset.day) S.form.when_day = b.dataset.day; else S.form.when_slot = Number(b.dataset.slot); keepScroll(redrawWhen);
     });
     // 13/12: a date that can't be delivered (Friday, a full day, too far ahead) now says why instead of silently jumping back
     $('co').addEventListener('change', function (ev) {
@@ -749,7 +750,7 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
       var x = dayInfo(i);
       if (!x.slots.length) return say((DLV.off_days || []).indexOf(x.d.getUTCDay()) >= 0 ? 'هاليوم ما فيه توصيل (الجمعة)، اختار يوم ثاني.' : 'هاليوم ما بقى فيه مواعيد، اختار يوم ثاني.',
                                       (DLV.off_days || []).indexOf(x.d.getUTCDay()) >= 0 ? 'No delivery on that day (Friday). Pick another day.' : 'No times left on that day. Pick another day.');
-      readForm(); S.form.when_day = k; S.form.when_slot = null; keepScroll(renderCart);
+      readForm(); S.form.when_day = k; S.form.when_slot = null; keepScroll(redrawWhen);
     });
     $('co').addEventListener('submit', submit);
     if ($('signOut')) $('signOut').onclick = signOut;
@@ -767,6 +768,9 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
     var fix = function () { var b = document.querySelector(sel); if (!b) return; var d = b.getBoundingClientRect().top - top0; if (Math.abs(d) < 2) return; if (c && c.scrollHeight > c.clientHeight + 2) c.scrollTop += d; else window.scrollBy(0, d); };
     fix(); requestAnimationFrame(function () { fix(); setTimeout(fix, 80); });
   }
+  // 19 Dec 2026: any re-draw of the same step (address, location, background refresh) keeps the page where the customer is
+  var RC_STEP = null, RC_IN = false, renderCart0 = renderCart;
+  renderCart = function () { if (RC_IN || S.step !== RC_STEP) { RC_STEP = S.step; return renderCart0(); } RC_IN = true; try { keepScroll(renderCart0); } finally { RC_IN = false; } };
   var MINO = 0; // minimum order (KD, before discounts), from the vacuum settings
   var DLV = { asap_on: true, asap_hours: 24, asap_cutoff: 18, sched_on: true, windows: [[10, 12], [12, 14], [14, 16], [16, 18], [18, 20], [20, 22]], lead_hours: 3, max_days: 14, off_days: [5] };
   var SLOTS = DLV.windows.map(function (w) { return w[0]; });
@@ -811,6 +815,8 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
         ((DLV.off_days || []).indexOf(5) >= 0 ? '<small style="display:block;margin:4px 0;opacity:.75">' + T('الجمعة ما في توصيل', 'No delivery on Friday') + '</small>' : '') + '<div class="slots">' + cur.slots.map(function (h) { return '<button type="button" class="num" data-slot="' + h + '" aria-pressed="' + (Number(v.when_slot) === h) + '">' + slotName(h) + '</button>'; }).join('') + '</div>' : '') +
     '</div>';
   }
+  // 19 Dec 2026 (Badr, iPhone): changing the delivery time redraws only the time box, so nothing else on the page moves
+  function redrawWhen() { var w = document.querySelector('#co .when'); if (!w) return renderCart(); var t = document.createElement('div'); t.innerHTML = whenHtml(); if (t.firstElementChild) w.replaceWith(t.firstElementChild); }
   function whenText(type, iso) {
     if (type !== 'scheduled') return asapNote();
     var d = new Date(new Date(iso).getTime() + 3 * 3600 * 1000), h = d.getUTCHours();
