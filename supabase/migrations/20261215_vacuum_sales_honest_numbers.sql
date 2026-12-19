@@ -273,12 +273,12 @@ begin
 
   -- sales that came from ad links in the same 7 full days (same rules as vacuum_sales_sources: instagram/snapchat/tiktok ads)
   select coalesce(sum(o.total), 0), count(*) into ad_kd7, ad_n7
-    from vacuum_orders o join vacuum_order_source s on s.order_no = o.no
+    from vacuum_orders o join vacuum_order_source os on os.order_no = o.no
    where o.status <> 'cancel'
      and o.created_at >= ((v_today - 7)::timestamp at time zone 'Asia/Kuwait') and o.created_at < (v_today::timestamp at time zone 'Asia/Kuwait')
-     and lower(coalesce(s.utm_source, '')) not in ('links','bio','linktree','linkinbio')
-     and (lower(coalesce(s.utm_source, '')) in ('instagram','facebook','meta','ig','fb','snapchat','snap','tiktok','tt')
-          or s.fbclid is not null or s.sccid is not null);
+     and lower(coalesce(os.utm_source, '')) not in ('links','bio','linktree','linkinbio')
+     and (lower(coalesce(os.utm_source, '')) in ('instagram','facebook','meta','ig','fb','snapchat','snap','tiktok','tt')
+          or os.fbclid is not null or os.sccid is not null);
 
   res := jsonb_build_object(
     'today', v_today, 'month_end', v_m1, 'days_left', v_m1 - v_today + 1,
