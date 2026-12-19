@@ -173,6 +173,34 @@
   .ann p { margin: 0; white-space: pre-wrap; line-height: 1.8; }
   .ann .btn { justify-self: start; }
 </style>
+<style>
+  /* staff home (19 Dec 2026, Badr): every employee lands here; HR pages open already signed in */
+  .staff { max-width: 560px; margin: 0 auto; display: grid; gap: 18px; }
+  .staff[dir="ltr"] .hello small, .staff[dir="ltr"] .brand small { text-align: left; }
+  .prev { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 14px; background: rgba(255,181,71,.14); border: 1px solid rgba(255,181,71,.45); font-size: .86rem; font-weight: 600; }
+  .punch { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 24px; text-decoration: none; color: #fff; background: linear-gradient(150deg, #FF8A24, #E86A00); box-shadow: 0 18px 30px -18px rgba(0,0,0,.8); transition: transform .2s var(--ease); }
+  .punch:active { transform: scale(.98); }
+  .punch .pi { width: 58px; height: 58px; border-radius: 18px; background: rgba(255,255,255,.2); display: grid; place-items: center; font-size: 30px; flex: none; }
+  .punch b { display: block; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+  .punch small { display: block; opacity: .9; font-size: .86rem; }
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .q { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 6px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); text-decoration: none; color: inherit; text-align: center; font-size: .86rem; font-weight: 600; line-height: 1.3; }
+  .q:hover { border-color: var(--orange); }
+  .q .qi { font-size: 26px; line-height: 1; }
+  .q.soon { opacity: .55; cursor: default; }
+  .q.soon small { color: var(--fg-faint); font-size: .72rem; font-weight: 500; }
+  .q .badge { position: absolute; top: 6px; inset-inline-end: 8px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--bad); color: #fff; font-size: .72rem; display: grid; place-items: center; }
+  .sec h2 { margin: 0 0 10px; font-size: 1rem; font-weight: 700; color: var(--fg-soft); }
+  .msg { padding: 14px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); display: grid; gap: 6px; margin-bottom: 8px; }
+  .msg.unread { border-color: rgba(255,119,0,.6); }
+  .msg b { font-size: .95rem; }
+  .msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; color: var(--fg-soft); line-height: 1.7; }
+  .msg small { color: var(--fg-faint); font-size: .74rem; }
+  .msg .ok { justify-self: start; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: .8rem; font-weight: 600; }
+  .msg .ok:hover { border-color: var(--orange); }
+  .staff .apps { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 360px) { .quick { grid-template-columns: repeat(2, 1fr); } }
+</style>
 </head>
 <body>
 <div class="wall"><div class="grain"></div></div>
@@ -184,8 +212,8 @@
     <form class="card" id="f-login" novalidate>
       <div class="brand"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span><span><b>LoCarb</b><small>locarbkw.com/my</small></span></div>
       <div>
-        <h1>بوابة الإدارة</h1>
-        <p>ادخل بنفس رقم تليفونك وكلمة السر بتوع نظام الموظفين.</p>
+        <h1>بوابة لوكارب · LoCarb Portal</h1>
+        <p>ادخل بنفس رقم تليفونك وكلمة السر بتوع نظام الموظفين.<br><span dir="ltr">Use the same phone number and password as the staff system.</span></p>
       </div>
       <div class="field"><label for="phone">رقم التليفون</label><input id="phone" class="input ltr" inputmode="tel" autocomplete="username" required></div>
       <div class="field"><label for="pw">كلمة السر</label><input id="pw" class="input ltr" type="password" autocomplete="current-password" required></div>
@@ -214,6 +242,18 @@
     <div class="foot"><span>كل نظام بيفتح في صفحة جديدة</span><span dir="ltr">locarbkw.com/my</span></div>
   </section>
 
+  <section class="staff" id="s-staff" hidden>
+    <div class="prev" id="st-prev" hidden><span>معاينة: هذا اللي يشوفه الموظف العادي</span><button class="chip" id="st-back" type="button">رجوع للديسكتوب</button></div>
+    <div class="bar">
+      <div class="hello"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span><span><b id="st-hi"></b><small id="st-line"></small></span></div>
+      <div class="bar-r"><button class="chip" id="st-out" type="button"></button></div>
+    </div>
+    <div id="st-ann"></div>
+    <a class="punch" id="st-punch" data-sso="hr" href="#"><span class="pi">⏱️</span><span><b id="st-punch-t"></b><small id="st-punch-s"></small></span></a>
+    <div class="quick" id="st-quick"></div>
+    <div class="sec" id="st-more-sec" hidden><h2 id="st-more-h"></h2><div class="apps" id="st-apps"></div></div>
+    <div class="sec" id="st-msg-sec"><h2 id="st-msg-h"></h2><div id="st-msgs"></div></div>
+  </section>
   <section class="perm" id="s-perm" hidden>
     <div class="perm-h">
       <h2>الصلاحيات</h2>
@@ -257,7 +297,7 @@
   var sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
   window.__lcSb = sb; // one login client per page: two can lock each other up (seen on iPad)
   var $ = function (id) { return document.getElementById(id); };
-  var screens = ['s-load', 's-login', 's-denied', 's-desk', 's-perm'];
+  var screens = ['s-load', 's-login', 's-denied', 's-desk', 's-perm', 's-staff'];
   function show(id) { screens.forEach(function (s) { $(s).hidden = s !== id; }); $('notes').hidden = true; window.scrollTo(0, 0); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toast(msg, bad) { var t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2800); }
@@ -298,10 +338,12 @@
     }
     if (me.must_change_password) {
       $('denied-title').textContent = 'غيّر كلمة السر الأول';
-      $('denied-text').textContent = 'دي أول مرة تدخل. افتح نظام الموظفين وغيّر كلمة السر، وبعدها ارجع ادخل هنا بكلمة السر الجديدة.';
+      $('denied-text').textContent = 'دي أول مرة تدخل. افتح نظام الموظفين وغيّر كلمة السر، وبعدها ارجع ادخل هنا بكلمة السر الجديدة.\nFirst time here: open the staff system, change your password, then sign in here again.';
+      $('denied-text').style.whiteSpace = 'pre-line';
       $('denied-hr').hidden = false;
       return show('s-denied');
     }
+    if (me.mode === 'staff' || (me.is_owner && me.staff_keys && /[?&]as=staff\b/.test(location.search))) return openStaff();
     renderDesk();
     show('s-desk');
     loadNotes();
@@ -317,9 +359,11 @@
       var same = SAME_TAB.indexOf(a.key) > -1;
       return '<a class="app" href="' + esc(a.url) + '"' + (same ? '' : ' target="_blank" rel="noopener"') + (sso ? ' data-sso="' + esc(a.key) + '"' : '') + '><span class="tile ' + tileCls(a.icon) + (PIC[a.key] ? ' pic' : '') + '">' + (PIC[a.key] ? '<img class="tico" src="' + PIC[a.key] + '" alt="" decoding="async">' : (I[a.icon] || I.web)) + '</span><b>' + esc(a.name) + '</b><small>' + esc(shownUrl(a)) + '</small></a>';
     }).join('');
+    if (me.is_owner && me.staff_keys) html += '<button class="app" type="button" id="open-staff"><span class="tile t-hr">' + I.hr + '</span><b>شوفها كموظف</b><small>staff view</small></button>';
     if (me.is_owner) html += '<button class="app" type="button" id="open-perm"><span class="tile t-perm pic"><img class="tico" src="' + PIC.perm + '" alt=""></span><b>الصلاحيات</b><small>roles</small></button>';
     $('apps').innerHTML = html || '<div class="empty">مفيش أنظمة مفتوحة ليك لسه. كلّم المسؤول.</div>';
     if (me.is_owner) $('open-perm').addEventListener('click', openPerm);
+    if ($('open-staff')) $('open-staff').addEventListener('click', openStaff);
     $('apps').querySelectorAll('a[data-sso]').forEach(function (a) { a.addEventListener('click', openSso); });
   }
 
@@ -352,8 +396,8 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && me && me.allowed) popNotice(); });
   /* ---------- pinned messages from the management (staff_announcements, same as the HR home page) ---------- */
   // the database only returns rows meant for this person; the "turn on notifications" button opens HR, where phone alerts live
-  async function loadAnn() {
-    var box = $('ann'); box.innerHTML = '';
+  async function loadAnn(boxId) {
+    var box = $(boxId || 'ann'); box.innerHTML = '';
     var r = await sb.from('staff_announcements').select('id,kind,title_tr,body_tr').order('created_at', { ascending: false }).limit(3);
     if (r.error || !r.data || !r.data.length) return;
     var lang = me.language;
@@ -361,19 +405,92 @@
     lang = lang || 'ar';
     var pick = function (o) { return (o && (o[lang] || o.ar || o.en)) || ''; };
     var dirOf = lang === 'ar' ? 'rtl' : 'ltr';
-    var btn = { ar: '🔔 افتح نظام الموظفين وشغّل الإشعارات', en: '🔔 Open the staff system and turn on notifications' };
+    var btn = { ar: '🔔 افتح نظام الموظفين وشغّل الإشعارات', en: '🔔 Open the staff system and turn on notifications', hi: '🔔 स्टाफ सिस्टम खोलें और नोटिफिकेशन चालू करें', ne: '🔔 स्टाफ सिस्टम खोल्नुहोस् र सूचना सुरु गर्नुहोस्' };
     box.innerHTML = r.data.map(function (a) {
       return '<div class="ann" dir="' + dirOf + '"><b>' + esc(pick(a.title_tr)) + '</b><p>' + esc(pick(a.body_tr)) + '</p>' +
         (a.kind === 'push' ? '<button class="btn ann-go" type="button">' + esc(btn[lang] || btn.en) + '</button>' : '') + '</div>';
     }).join('');
     box.querySelectorAll('.ann-go').forEach(function (b) {
       b.addEventListener('click', function () {
-        var hr = $('apps').querySelector('a[data-sso="hr"]');
+        var hr = document.querySelector('#s-' + (staffOn ? 'staff' : 'desk') + ' a[data-sso="hr"]');
         if (hr) hr.click(); else window.open('https://hr.locarbkw.com', '_blank', 'noopener');
       });
     });
   }
 
+  /* ---------- staff home (19 Dec 2026, Badr): the portal is every employee's front door ----------
+     Shown when my_portal() says mode = 'staff' (switch in private.portal_rollout), or to an owner as a preview (?as=staff).
+     It adds no permission: HR pages open through the same sign-on, and only apps the database returned are listed. */
+  var staffOn = false;
+  var ST = {
+    ar: { hi: ['صباح الخير', 'مساء الخير'], out: 'خروج', punch: 'البصمة والحضور', punchSub: 'سجّل حضورك وانصرافك', sched: 'جدولي', notes: 'إشعاراتي', leaves: 'إجازاتي', pay: 'رواتبي', docs: 'مستنداتي', bezat: 'بيزات', soon: 'قريباً', more: 'أنظمة ثانية', msgs: 'رسائل الإدارة', none: 'ما في رسائل جديدة.', ok: 'تمام' },
+    en: { hi: ['Good morning', 'Good evening'], out: 'Sign out', punch: 'Attendance', punchSub: 'Check in and check out', sched: 'My schedule', notes: 'Notifications', leaves: 'My leaves', pay: 'My salary', docs: 'My documents', bezat: 'Bezat', soon: 'Coming soon', more: 'Other systems', msgs: 'Messages from management', none: 'No new messages.', ok: 'OK' },
+    hi: { hi: ['सुप्रभात', 'शुभ संध्या'], out: 'बाहर निकलें', punch: 'हाज़िरी', punchSub: 'आना और जाना दर्ज करें', sched: 'मेरा शेड्यूल', notes: 'नोटिफिकेशन', leaves: 'मेरी छुट्टियाँ', pay: 'मेरी सैलरी', docs: 'मेरे दस्तावेज़', bezat: 'बेज़ात', soon: 'जल्द आ रहा है', more: 'दूसरे सिस्टम', msgs: 'मैनेजमेंट के संदेश', none: 'कोई नया संदेश नहीं।', ok: 'ठीक है' },
+    ne: { hi: ['शुभ बिहानी', 'शुभ साँझ'], out: 'बाहिर निस्कनुहोस्', punch: 'हाजिरी', punchSub: 'आउँदा र जाँदा दर्ता गर्नुहोस्', sched: 'मेरो तालिका', notes: 'सूचनाहरू', leaves: 'मेरो बिदा', pay: 'मेरो तलब', docs: 'मेरा कागजात', bezat: 'बेजात', soon: 'छिट्टै आउँदैछ', more: 'अरू सिस्टम', msgs: 'व्यवस्थापनका सन्देश', none: 'नयाँ सन्देश छैन।', ok: 'ठिक छ' }
+  };
+  function stLang() { var l = me && me.language; return ST[l] ? l : (l === 'ar' ? 'ar' : (l ? 'en' : 'ar')); }
+  function openStaff() {
+    staffOn = true;
+    var lang = stLang(), t = ST[lang], rtl = lang === 'ar';
+    var sec = $('s-staff'); sec.setAttribute('dir', rtl ? 'rtl' : 'ltr'); sec.setAttribute('lang', lang);
+    $('st-prev').hidden = me.mode === 'staff';
+    $('st-hi').textContent = t.hi[new Date().getHours() < 12 ? 0 : 1] + ', ' + first(me.full_name);
+    $('st-line').textContent = me.branch_name || '';
+    $('st-out').textContent = t.out;
+    var apps = me.mode === 'staff' ? (me.apps || []) : (me.apps || []).filter(function (a) { return (me.staff_keys || []).indexOf(a.key) > -1; });
+    var hr = apps.filter(function (a) { return a.key === 'hr'; })[0];
+    var hrUrl = hr ? hr.url.replace(/\/?$/, '/') : '';
+    $('st-punch').hidden = !hr;
+    if (hr) { $('st-punch').href = hrUrl; $('st-punch-t').textContent = t.punch; $('st-punch-s').textContent = t.punchSub; }
+    var Q = [['📅', t.sched, 'my-schedule'], ['🔔', t.notes, 'notifications', 'st-unread'], ['🌴', t.leaves, 'leaves'], ['💵', t.pay, 'payslips'], ['📄', t.docs, 'my-documents']];
+    $('st-quick').innerHTML = (hr ? Q.map(function (q) {
+      return '<a class="q" data-sso="hr" href="' + esc(hrUrl + q[2]) + '"><span class="qi">' + q[0] + '</span>' + esc(q[1]) + (q[3] ? '<span class="badge" id="' + q[3] + '" hidden></span>' : '') + '</a>';
+    }).join('') : '') + '<div class="q soon" aria-disabled="true"><span class="qi">🪙</span>' + esc(t.bezat) + '<small>' + esc(t.soon) + '</small></div>';
+    var other = apps.filter(function (a) { return a.key !== 'hr'; });
+    $('st-more-sec').hidden = !other.length; $('st-more-h').textContent = t.more;
+    $('st-apps').innerHTML = other.map(function (a) {
+      var sso = SSO_APPS.indexOf(a.key) > -1;
+      return '<a class="app" href="' + esc(a.url) + '" target="_blank" rel="noopener"' + (sso ? ' data-sso="' + esc(a.key) + '"' : '') + '><span class="tile ' + tileCls(a.icon) + (PIC[a.key] ? ' pic' : '') + '">' + (PIC[a.key] ? '<img class="tico" src="' + PIC[a.key] + '" alt="" decoding="async">' : (I[a.icon] || I.web)) + '</span><b>' + esc(a.name) + '</b></a>';
+    }).join('');
+    $('s-staff').querySelectorAll('a[data-sso]').forEach(function (a) { a.addEventListener('click', openSso); });
+    $('st-msg-h').textContent = t.msgs;
+    show('s-staff');
+    loadAnn('st-ann');
+    loadStaffMsgs();
+    popNotice();
+  }
+  // own rows only: the database returns a person's own notifications; for_hr / permission-group rows are left out here
+  function ownNotes(q) { return q.eq('for_hr', false).is('audience_perm', null).not('employee_id', 'is', null); }
+  async function loadStaffMsgs() {
+    var lang = stLang(), t = ST[lang];
+    var r = await ownNotes(sb.from('notifications').select('id,title,body,params,read_at,created_at').eq('kind', 'message'))
+      .order('created_at', { ascending: false }).limit(5);
+    var list = (!r.error && r.data) || [];
+    $('st-msgs').innerHTML = list.length ? list.map(function (n) {
+      var p = n.params || {};
+      var title = (p.title_tr && p.title_tr[lang]) || p.title || n.title || '';
+      var body = (p.tr && p.tr[lang]) || p.text || n.body || '';
+      return '<div class="msg' + (n.read_at ? '' : ' unread') + '" dir="auto"><b>' + esc(title) + '</b><p>' + esc(body) + '</p><small>' + (p.from ? esc(p.from) + ' · ' : '') +
+        new Date(n.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) + '</small>' +
+        (n.read_at ? '' : '<button class="ok" type="button" data-id="' + esc(n.id) + '">' + esc(t.ok) + '</button>') + '</div>';
+    }).join('') : '<p class="hint" style="text-align:start">' + esc(t.none) + '</p>';
+    $('st-msgs').querySelectorAll('.ok').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        b.disabled = true;
+        await sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', b.dataset.id);
+        loadStaffMsgs();
+      });
+    });
+    var c = await ownNotes(sb.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null));
+    var bd = $('st-unread');
+    if (bd && !c.error && c.count) { bd.textContent = c.count > 99 ? '99+' : c.count; bd.hidden = false; }
+  }
+  $('st-out').addEventListener('click', function () { staffOn = false; logout(); });
+  $('st-back').addEventListener('click', function () {
+    staffOn = false;
+    if (/[?&]as=staff\b/.test(location.search)) history.replaceState(null, '', location.pathname);
+    renderDesk(); show('s-desk'); loadAnn();
+  });
   /* ---------- owner alerts (bell) ---------- */
   var NOTES = [];
   async function loadNotes() {
