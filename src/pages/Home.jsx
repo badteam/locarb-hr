@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import KudosCard from '../components/KudosCard.jsx'
+import AnnouncementCard from '../components/AnnouncementCard.jsx'
 import { Link } from 'react-router-dom'
 import { supabase, todayKuwait, errMsg } from '../lib/supabase'
 import { useAccess } from '../lib/access.jsx'
@@ -182,6 +183,7 @@ export default function Home() {
       {photoMsg && <div className={photoMsg.ok ? 'notice' : 'error'}>{photoMsg.t}</div>}
       {!photoMsg && emp.pending_pic_path && <div className="notice">{t('photo_pending')}</div>}
       {!photoMsg && !emp.pending_pic_path && emp.pic_note && <div className="warn">{t('photo_rejected_note', { note: emp.pic_note })}</div>}
+      <AnnouncementCard />
       <LangPicker />
       {ownerHome && <OwnerToday />}
 

@@ -166,6 +166,13 @@
   .tile .tico { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
 </style>
 <link rel="stylesheet" href="/my/magic.css?v=1">
+<style>
+  #ann { display: grid; gap: 12px; margin: 0 0 18px; }
+  .ann { background: rgba(255,255,255,.92); color: #1d2b22; border-radius: 18px; padding: 16px 18px; border-inline-start: 6px solid #2ea05a; box-shadow: 0 8px 24px rgba(0,0,0,.12); display: grid; gap: 10px; }
+  .ann b { font-size: 1.1rem; }
+  .ann p { margin: 0; white-space: pre-wrap; line-height: 1.8; }
+  .ann .btn { justify-self: start; }
+</style>
 </head>
 <body>
 <div class="wall"><div class="grain"></div></div>
@@ -202,6 +209,7 @@
       <div class="hello"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span><span><b id="hi"></b><small id="role-line"></small></span></div>
       <div class="bar-r"><span class="clock" id="clock"></span><button class="chip bell" id="bell" type="button" hidden aria-label="التنبيهات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>التنبيهات<span class="dot" id="bell-dot" hidden></span></button><button class="chip" id="out" type="button">خروج</button></div>
     </div>
+    <div id="ann"></div>
     <div class="apps" id="apps"></div>
     <div class="foot"><span>كل نظام بيفتح في صفحة جديدة</span><span dir="ltr">locarbkw.com/my</span></div>
   </section>
@@ -298,6 +306,7 @@
     show('s-desk');
     loadNotes();
     popNotice();
+    loadAnn();
   }
 
   function renderDesk() {
@@ -341,6 +350,29 @@
     if (app) $('pop-go').addEventListener('click', done);
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && me && me.allowed) popNotice(); });
+  /* ---------- pinned messages from the management (staff_announcements, same as the HR home page) ---------- */
+  // the database only returns rows meant for this person; the "turn on notifications" button opens HR, where phone alerts live
+  async function loadAnn() {
+    var box = $('ann'); box.innerHTML = '';
+    var r = await sb.from('staff_announcements').select('id,kind,title_tr,body_tr').order('created_at', { ascending: false }).limit(3);
+    if (r.error || !r.data || !r.data.length) return;
+    var lang = me.language;
+    if (!lang) { try { var u = (await sb.auth.getUser()).data.user; var l = await sb.from('employees').select('language').eq('user_id', u.id).maybeSingle(); lang = l.data && l.data.language; } catch (e) {} }
+    lang = lang || 'ar';
+    var pick = function (o) { return (o && (o[lang] || o.ar || o.en)) || ''; };
+    var dirOf = lang === 'ar' ? 'rtl' : 'ltr';
+    var btn = { ar: '🔔 افتح نظام الموظفين وشغّل الإشعارات', en: '🔔 Open the staff system and turn on notifications' };
+    box.innerHTML = r.data.map(function (a) {
+      return '<div class="ann" dir="' + dirOf + '"><b>' + esc(pick(a.title_tr)) + '</b><p>' + esc(pick(a.body_tr)) + '</p>' +
+        (a.kind === 'push' ? '<button class="btn ann-go" type="button">' + esc(btn[lang] || btn.en) + '</button>' : '') + '</div>';
+    }).join('');
+    box.querySelectorAll('.ann-go').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var hr = $('apps').querySelector('a[data-sso="hr"]');
+        if (hr) hr.click(); else window.open('https://hr.locarbkw.com', '_blank', 'noopener');
+      });
+    });
+  }
 
   /* ---------- owner alerts (bell) ---------- */
   var NOTES = [];
