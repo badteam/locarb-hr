@@ -94,7 +94,7 @@
 
   function tabs() {
     var t = [['list', 'العروض'], ['best', 'مين الأفضل'], ['watch', 'مراقب الأسعار']];
-    if (S.manage) t.push(['viewers', 'أرقام تشوف الكميات'], ['settings', 'الإعدادات']);
+    if (S.manage) t.push(['lists', 'قوائم الموردين' + (S.pend ? ' (' + S.pend + ')' : '')], ['viewers', 'أرقام تشوف الكميات'], ['settings', 'الإعدادات']);
     return '<div class="tabs">' + t.map(function (x) { return '<button data-tab="' + x[0] + '"' + (S.tab === x[0] && !S.detail ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
   }
 
@@ -243,6 +243,70 @@
         '</tbody></table></div>' : '<p class="quiet">ما فيه أرقام للحين.</p>') + '</section>';
   }
 
+  // ---------- private list per supplier + monthly-quantity requests (Badr, 2026-12-19) ----------
+  function stockById() { var m = {}; ((S.stock && S.stock.items) || []).forEach(function (i) { m[i.id] = i; }); return m; }
+  function linkOf(l) { return 'https://locarbkw.com/q/#k=' + l.key; }
+  function listsView() {
+    var L = S.lists; if (!L) return '<section class="box"><p class="quiet">لحظة...</p></section>';
+    if (S.edit) return editView();
+    var st = stockById(), pend = L.requests.filter(function (r) { return r.status === 'pending'; });
+    var byList = {}; pend.forEach(function (r) { (byList[r.list_id] = byList[r.list_id] || { name: r.list, rows: [] }).rows.push(r); });
+    var reqHtml = pend.length ? Object.keys(byList).map(function (k) {
+      var g = byList[k];
+      return '<h3 style="margin:12px 0 6px">' + esc(g.name) + ' · ' + g.rows.length + ' منتج</h3><div class="scroll"><table><thead><tr><th>المنتج</th><th>سحبنا الشهري</th><th>طلب</th><th></th></tr></thead><tbody>' +
+        g.rows.map(function (r) { var i = st[r.stock_id] || {}; return '<tr><td>' + esc(r.item) + '</td><td class="num">' + (i.m != null ? esc(i.m) + ' ' + esc(r.unit || '') : '—') + '</td><td class="num">' + dt(r.requested_at) + '</td>' +
+          '<td class="row"><button class="pill dark" data-qok="' + r.id + '">وافق</button><button class="pill danger" data-qno="' + r.id + '">ارفض</button></td></tr>'; }).join('') +
+        '</tbody></table></div><div class="row" style="margin-top:6px"><button class="pill or" data-qokall="' + esc(g.rows.map(function (r) { return r.id; }).join(',')) + '">وافق على الكل لـ ' + esc(g.name) + '</button></div>';
+    }).join('') : '<p class="quiet">ما فيه طلبات تنتظر.</p>';
+    var past = L.requests.filter(function (r) { return r.status !== 'pending'; }).slice(0, 30);
+    return '<section class="box"><h2>طلبات معرفة السحب الشهري</h2><p class="quiet">المورد يطلب من قائمته الخاصة. إذا وافقت، يشوف الكمية مرة وحدة لمدة ' + esc(L.view_minutes) + ' دقيقة من أول ما يفتح الصفحة، وبعدها تختفي، وكل مرة تنعرض تنسجل. يقدر يصوّر الشاشة، فالموافقة تقلل التسريب وما تمنعه.</p>' + reqHtml +
+      (past.length ? '<details style="margin-top:10px"><summary class="quiet">آخر القرارات</summary><div class="scroll"><table><tbody>' + past.map(function (r) {
+        return '<tr><td>' + esc(r.list) + '</td><td>' + esc(r.item) + '</td><td>' + (r.status === 'approved' ? (r.first_seen_at ? 'انعرضت ' + dt(r.first_seen_at) : 'موافق، ما فتحها للحين') : 'مرفوض') + '</td></tr>'; }).join('') + '</tbody></table></div></details>' : '') + '</section>' +
+      '<section class="box"><div class="row" style="justify-content:space-between"><h2 style="margin:0">قوائم الموردين</h2><button class="pill dark" data-lnew>قائمة جديدة</button></div>' +
+      '<p class="quiet">كل مورد له رابط خاص يفتح له المنتجات اللي اخترتها له بس. أرسل الرابط له بنفسك.</p>' + msgHtml() +
+      (L.lists.length ? '<div class="scroll"><table><thead><tr><th>المورد</th><th>الرقم</th><th>منتجات</th><th>الكميات</th><th>آخر فتح</th><th>عروضه</th><th></th></tr></thead><tbody>' +
+        L.lists.map(function (l) { return '<tr' + (l.active ? '' : ' style="opacity:.55"') + '><td>' + esc(l.name) + (l.active ? '' : ' (موقوفة)') + '</td><td class="num">' + esc(ph(l.phone)) + '</td><td class="num">' + l.items.length + '</td><td>' + (l.show_qty ? 'يشوفها دايماً' : 'بطلب') + '</td><td class="num">' + (l.last_open_at ? dt(l.last_open_at) : '—') + '</td><td class="num">' + l.quotes + '</td>' +
+          '<td class="row"><button class="pill or" data-lcopy="' + l.id + '">نسخ الرابط</button><button class="pill" data-ledit="' + l.id + '">تعديل</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="quiet">ما فيه قوائم للحين.</p>') + '</section>' +
+      '<section class="box"><h2>الموردين بدون رابط خاص</h2>' +
+      '<label><input type="radio" name="lmode" value="all"' + (L.mode === 'all' ? ' checked' : '') + '> يشوفون كل منتجاتنا (الكميات نجوم) ويرفعون عرضهم</label>' +
+      '<label><input type="radio" name="lmode" value="listed_only"' + (L.mode === 'listed_only' ? ' checked' : '') + '> ما يشوفون أي منتج، بس يرفعون قائمة منتجاتهم وأسعارهم</label>' +
+      '<div class="grid"><div><label>كم دقيقة تبقى الكمية ظاهرة بعد الموافقة</label><input id="lmin" type="number" min="1" max="1440" value="' + esc(L.view_minutes) + '"></div></div>' +
+      '<div class="row" style="margin-top:8px"><button class="pill dark" id="lmodesave">حفظ</button></div></section>';
+  }
+  function editView() {
+    var e = S.edit, items = (S.stock && S.stock.items) || [], cats = (S.stock && S.stock.cats) || [], q = (e.q || '').trim().toLowerCase();
+    var shown = items.filter(function (i) { return (!e.cat || i.c === e.cat) && (!e.onlySel || e.sel[i.id]) && (!q || [i.n, i.e].join(' ').toLowerCase().indexOf(q) >= 0); });
+    var n = Object.keys(e.sel).filter(function (k) { return e.sel[k]; }).length;
+    var catName = {}; cats.forEach(function (c) { catName[c.id] = c.n; });
+    return '<section class="box"><div class="row" style="justify-content:space-between"><h2 style="margin:0">' + (e.id ? 'تعديل قائمة ' + esc(e.name) : 'قائمة مورد جديدة') + '</h2><button class="pill" data-lback>رجوع</button></div>' +
+      '<div class="grid" style="margin-top:10px"><div><label>اسم المورد</label><input id="ln" type="text" maxlength="120" value="' + esc(e.name || '') + '"></div>' +
+      '<div><label>رقمه <small>(اختياري، يربط عروضه بالقائمة)</small></label><input id="lp" type="tel" dir="ltr" value="' + esc(e.phone || '') + '"></div>' +
+      '<div><label>ملاحظة <small>(اختياري)</small></label><input id="lo" type="text" maxlength="200" value="' + esc(e.note || '') + '"></div></div>' +
+      '<label><input type="checkbox" id="lq"' + (e.show_qty ? ' checked' : '') + '> يشوف السحب الشهري لمنتجات قائمته دايماً <small>(بدونها يطلبها وإنت توافق)</small></label>' +
+      '<label><input type="checkbox" id="la"' + (e.active !== false ? ' checked' : '') + '> الرابط شغال</label>' +
+      '<h3 style="margin:14px 0 6px">المنتجات اللي يشوفها: ' + n + '</h3>' +
+      '<div class="row"><input type="search" id="lsq" placeholder="ابحث عن منتج" value="' + esc(e.q || '') + '" style="flex:1;min-width:180px">' +
+      '<select id="lcat"><option value="">كل الأقسام</option>' + cats.map(function (c) { return '<option value="' + c.id + '"' + (e.cat === c.id ? ' selected' : '') + '>' + esc(c.n) + '</option>'; }).join('') + '</select>' +
+      '<label style="margin:0"><input type="checkbox" id="lonly"' + (e.onlySel ? ' checked' : '') + '> المختار بس</label></div>' +
+      '<div class="row" style="margin:6px 0"><button class="pill" data-lall="1">اختر الظاهر (' + shown.length + ')</button><button class="pill" data-lall="0">شيل الظاهر</button></div>' +
+      '<div class="scroll" style="max-height:420px;overflow:auto"><table><thead><tr><th></th><th>المنتج</th><th>القسم</th><th>سحبنا الشهري</th></tr></thead><tbody id="ltb">' +
+      shown.slice(0, 400).map(function (i) { return '<tr><td><input type="checkbox" data-lsel="' + i.id + '"' + (e.sel[i.id] ? ' checked' : '') + '></td><td>' + esc(i.n) + (i.e ? '<br><span class="quiet">' + esc(i.e) + '</span>' : '') + '</td><td>' + esc(catName[i.c] || '') + '</td><td class="num">' + (i.m != null ? esc(i.m) + ' ' + esc(i.u || '') : '—') + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' + (shown.length > 400 ? '<p class="quiet">يظهر أول 400. ضيّق البحث.</p>' : '') +
+      '<div class="row" style="margin-top:10px"><button class="pill dark" id="lsave">حفظ القائمة</button>' + (e.id ? '<button class="pill" data-lkey="' + e.id + '">رابط جديد (القديم يوقف)</button><button class="pill danger" data-ldel="' + e.id + '">حذف القائمة</button>' : '') + '</div>' + msgHtml() + '</section>';
+  }
+  function editRead() {
+    var e = S.edit; if (!e) return;
+    ['ln:name', 'lp:phone', 'lo:note'].forEach(function (x) { var p = x.split(':'), el = document.getElementById(p[0]); if (el) e[p[1]] = el.value; });
+    var q = document.getElementById('lq'); if (q) e.show_qty = q.checked;
+    var a = document.getElementById('la'); if (a) e.active = a.checked;
+  }
+  async function loadLists() {
+    var r = await sb.rpc('quote_lists_get'); if (r.error) { flash(r.error.message); S.lists = { lists: [], requests: [], mode: 'all', view_minutes: 10 }; }
+    else S.lists = r.data;
+    S.pend = S.lists.requests.filter(function (x) { return x.status === 'pending'; }).length;
+    if (!S.stock) { var k = await sb.rpc('quote_lists_stock'); S.stock = k.data || { cats: [], items: [] }; }
+  }
+
   function settingsView() {
     var s = S.settings || {};
     return '<section class="box"><h2>الإعدادات</h2>' +
@@ -256,7 +320,7 @@
   }
 
   function render() {
-    var body = S.detail ? detailView() : S.tab === 'best' ? bestView() : S.tab === 'watch' ? watchView() : S.tab === 'viewers' ? viewersView() : S.tab === 'settings' ? settingsView() : listView();
+    var body = S.detail ? detailView() : S.tab === 'lists' ? listsView() : S.tab === 'best' ? bestView() : S.tab === 'watch' ? watchView() : S.tab === 'viewers' ? viewersView() : S.tab === 'settings' ? settingsView() : listView();
     V.innerHTML = tabs() + body;
   }
 
@@ -269,6 +333,7 @@
     }
     if (S.tab === 'watch') { var w = await sb.rpc('quotes_watch', { p_days: 90 }); if (w.error) flash(w.error.message); S.watch = w.data || { rises: [], days: 90, threshold: 10 }; }
     if (S.tab === 'viewers') { var v = await sb.from('quote_viewers').select('*').order('created_at', { ascending: false }); S.viewers = v.data || []; }
+    if (S.tab === 'lists') await loadLists();
     if (S.tab === 'settings') { var s = await sb.from('quote_settings').select('*').eq('id', 1).maybeSingle(); S.settings = s.data; }
     render();
   }
@@ -291,7 +356,7 @@
   V.addEventListener('click', async function (e) {
     var el = e.target.closest('button, tr[data-open]'); if (!el) return;
     S.msg = '';
-    if (el.dataset.tab) { S.tab = el.dataset.tab; S.detail = null; history.replaceState(null, '', location.pathname); V.innerHTML = tabs() + '<p class="quiet">لحظة...</p>'; loadTab(); return; }
+    if (el.dataset.tab) { S.tab = el.dataset.tab; S.detail = null; S.edit = null; history.replaceState(null, '', location.pathname + (S.tab === 'lists' ? '#lists' : '')); V.innerHTML = tabs() + '<p class="quiet">لحظة...</p>'; loadTab(); return; }
     if (el.dataset.open) { openQuote(el.dataset.open); return; }
     if (el.hasAttribute('data-back')) { S.detail = null; history.replaceState(null, '', location.pathname); S.tab = 'list'; loadTab(); return; }
     if (el.dataset.release) {
@@ -323,6 +388,56 @@
       var d = await sb.from('quote_viewers').delete().eq('phone', el.dataset.vdel); if (d.error) flash(d.error.message); else flash('انشال الرقم', true);
       loadTab(); return;
     }
+    // supplier lists
+    if (el.hasAttribute('data-lnew')) { S.edit = { id: null, name: '', phone: '', note: '', show_qty: false, active: true, sel: {}, q: '', cat: '' }; render(); return; }
+    if (el.dataset.ledit) {
+      var l0 = S.lists.lists.filter(function (x) { return x.id === el.dataset.ledit; })[0]; if (!l0) return;
+      var sel = {}; l0.items.forEach(function (i) { sel[i] = true; });
+      S.edit = { id: l0.id, name: l0.name, phone: l0.phone ? (l0.phone.indexOf('965') === 0 && l0.phone.length === 11 ? l0.phone.slice(3) : l0.phone) : '', note: l0.note || '', show_qty: l0.show_qty, active: l0.active, sel: sel, q: '', cat: '', onlySel: true };
+      render(); return;
+    }
+    if (el.hasAttribute('data-lback')) { S.edit = null; render(); return; }
+    if (el.dataset.lall) { editRead(); var on = el.dataset.lall === '1', e0 = S.edit, qq = (e0.q || '').trim().toLowerCase();
+      S.stock.items.forEach(function (i) { if ((!e0.cat || i.c === e0.cat) && (!e0.onlySel || e0.sel[i.id]) && (!qq || [i.n, i.e].join(' ').toLowerCase().indexOf(qq) >= 0)) e0.sel[i.id] = on; });
+      render(); return; }
+    if (el.id === 'lsave') {
+      editRead(); var e1 = S.edit;
+      if (!e1.name.trim()) { flash('اكتب اسم المورد'); render(); return; }
+      var ids = Object.keys(e1.sel).filter(function (k) { return e1.sel[k]; });
+      if (!ids.length) { flash('اختر منتج واحد على الأقل'); render(); return; }
+      el.disabled = true;
+      var sv = await sb.rpc('quote_list_save', { p_id: e1.id, p_name: e1.name, p_phone: norm(e1.phone) || null, p_show_qty: !!e1.show_qty, p_active: e1.active !== false, p_note: e1.note || null, p_items: ids });
+      if (sv.error) { flash(sv.error.message); el.disabled = false; render(); return; }
+      S.edit = null; await loadLists(); flash('انحفظت القائمة. انسخ الرابط وأرسله للمورد.', true); render(); return;
+    }
+    if (el.dataset.lcopy) {
+      var l1 = S.lists.lists.filter(function (x) { return x.id === el.dataset.lcopy; })[0];
+      try { await navigator.clipboard.writeText(linkOf(l1)); flash('نسخت رابط ' + l1.name, true); } catch (er) { prompt('انسخ الرابط:', linkOf(l1)); }
+      render(); return;
+    }
+    if (el.dataset.lkey) {
+      if (!confirm('تسوي رابط جديد؟ الرابط القديم يوقف، ولازم ترسل الجديد للمورد.')) return;
+      var nk = await sb.rpc('quote_list_new_key', { p_id: el.dataset.lkey }); if (nk.error) flash(nk.error.message); else flash('صار له رابط جديد. انسخه من القائمة.', true);
+      S.edit = null; await loadLists(); render(); return;
+    }
+    if (el.dataset.ldel) {
+      if (!confirm('تحذف القائمة؟ رابطه يوقف وطلباته تنحذف.')) return;
+      var dl = await sb.rpc('quote_list_delete', { p_id: el.dataset.ldel }); if (dl.error) flash(dl.error.message); else flash('انحذفت', true);
+      S.edit = null; await loadLists(); render(); return;
+    }
+    if (el.dataset.qok || el.dataset.qno || el.dataset.qokall) {
+      var qids = el.dataset.qokall ? el.dataset.qokall.split(',') : [el.dataset.qok || el.dataset.qno];
+      el.disabled = true;
+      var dc = await sb.rpc('quote_qty_decide', { p_ids: qids, p_ok: !el.dataset.qno });
+      if (dc.error) flash(dc.error.message); else flash(el.dataset.qno ? 'انرفض' : 'وافقت. يشوفها أول ما يفتح صفحته.', true);
+      await loadLists(); render(); return;
+    }
+    if (el.id === 'lmodesave') {
+      var md = (document.querySelector('input[name=lmode]:checked') || {}).value || 'all';
+      var mn = Math.max(1, Math.min(1440, parseInt(document.getElementById('lmin').value, 10) || 10));
+      var ms = await sb.rpc('quote_lists_mode', { p_mode: md, p_view_minutes: mn }); if (ms.error) flash(ms.error.message); else flash('انحفظ', true);
+      await loadLists(); render(); return;
+    }
     if (el.id === 'ssave') {
       var phones = document.getElementById('sn').value.split(/[,،\s]+/).map(norm).filter(Boolean);
       var row = { active: document.getElementById('sa').checked, orange_max_pct: Math.max(1, Number(document.getElementById('so').value) || 15),
@@ -333,7 +448,14 @@
       render(); return;
     }
   });
+  V.addEventListener('change', function (e) {
+    if (!S.edit) return;
+    if (e.target.dataset && e.target.dataset.lsel) { S.edit.sel[e.target.dataset.lsel] = e.target.checked; var h = V.querySelector('h3'); if (h) h.textContent = 'المنتجات اللي يشوفها: ' + Object.keys(S.edit.sel).filter(function (k) { return S.edit.sel[k]; }).length; return; }
+    if (e.target.id === 'lcat') { editRead(); S.edit.cat = e.target.value; render(); return; }
+    if (e.target.id === 'lonly') { editRead(); S.edit.onlySel = e.target.checked; render(); return; }
+  });
   V.addEventListener('input', function (e) {
+    if (e.target.id === 'lsq' && S.edit) { editRead(); S.edit.q = e.target.value; var p1 = e.target.selectionStart; render(); var x = document.getElementById('lsq'); x.focus(); x.setSelectionRange(p1, p1); return; }
     if (e.target.id === 'wq') { S.wq = e.target.value; var p0 = e.target.selectionStart; render(); var w = document.getElementById('wq'); w.focus(); w.setSelectionRange(p0, p0); return; }
     if (e.target.id === 'bq') { S.q = e.target.value; var pos = e.target.selectionStart; render(); var i = document.getElementById('bq'); i.focus(); i.setSelectionRange(pos, pos); }
   });
@@ -346,6 +468,8 @@
     S.list = r.data || [];
     var m = await sb.rpc('quotes_can_manage'); S.manage = m.data === true;
     var id = location.hash.slice(1);
+    if (S.manage) { var pr = await sb.rpc('quote_lists_get'); if (!pr.error && pr.data) { S.lists = pr.data; S.pend = pr.data.requests.filter(function (x) { return x.status === 'pending'; }).length; } }
+    if (id === 'lists' && S.manage) { S.tab = 'lists'; loadTab(); return; }
     if (/^[0-9a-f-]{36}$/.test(id)) openQuote(id); else render();
   })();
 })();

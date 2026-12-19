@@ -66,6 +66,13 @@
   html[dir=ltr] .fab { transform:translateX(-50%); }
   .trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .empty { text-align:center; padding:24px; color:var(--muted); }
+  .ask { display:inline-flex; align-items:center; gap:5px; font-size:.72rem; font-weight:700; color:var(--orange-deep,#B85400); cursor:pointer; letter-spacing:0; white-space:nowrap; }
+  .ask input { width:16px; height:16px; accent-color:var(--orange); margin:0; }
+  .rq { display:block; font-size:.7rem; font-weight:700; letter-spacing:0; color:var(--muted); white-space:nowrap; }
+  .rq.open { color:#24572a; } td.m .rq { margin-top:2px; }
+  .mine { background:var(--leaf-soft); color:#24572a; border-radius:14px; padding:12px 14px; font-weight:600; }
+  .askbar { position:sticky; bottom:72px; z-index:4; display:flex; justify-content:center; }
+  .askbar button { border:0; border-radius:999px; background:var(--ink); color:#fff; font-weight:700; padding:11px 20px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.18); }
   .dl { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
   .dl button { border:1px solid var(--line); background:#fff; border-radius:12px; padding:12px 10px; font-weight:700; cursor:pointer; display:grid; gap:2px; text-align:center; }
   .dl button span { font-weight:400; font-size:.78rem; color:var(--muted); }
@@ -111,7 +118,12 @@
     var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
     return langs.some(function (x) { return /^ar\b/i.test(x || ''); }) ? 'ar' : 'en';
   })();
-  var S = { phone: localStorage.getItem('lq_phone') || '', company: localStorage.getItem('lq_company') || '', contact: localStorage.getItem('lq_contact') || '',
+  // private link of one supplier: locarbkw.com/q/#k=KEY (Badr, 2026-12-19). Kept on this device until sign out.
+  (function () {
+    var m = /(?:^|[#&])k=([0-9a-f]{16,64})/i.exec(location.hash || '');
+    if (m) { try { localStorage.setItem('lq_key', m[1].toLowerCase()); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
+  })();
+  var S = { key: localStorage.getItem('lq_key') || '', ask: {}, phone: localStorage.getItem('lq_phone') || '', company: localStorage.getItem('lq_company') || '', contact: localStorage.getItem('lq_contact') || '',
     data: null, cat: '', q: '', busy: false, msg: '', quote: null, poll: null };
   var V = document.getElementById('view');
 
@@ -143,7 +155,12 @@
       xTitle: 'لوكارب · طلب عرض سعر', xFor: 'الشركة: {c} · الهاتف: +{p} · التاريخ: {d}',
       xHelp: 'اكتب سعرك بالدينار الكويتي في العمود الأصفر، لوحدة واحدة كما في عمود «الوحدة». إذا الماركة أو التعبئة مختلفة اكتبها في عمودها. بعدها ارفع الملف في locarbkw.com/q',
       xNo: '#', xSec: 'القسم', xNameAr: 'المنتج', xNameEn: 'Product', xPrice: 'سعرك للوحدة (د.ك)', xYourBrand: 'ماركتك', xPack: 'التعبئة / ملاحظات',
-      pHelp: 'اكتب سعرك بالدينار الكويتي لوحدة واحدة كما في عمود الوحدة.', pPrice: 'سعرك (د.ك)' },
+      pHelp: 'اكتب سعرك بالدينار الكويتي لوحدة واحدة كما في عمود الوحدة.', pPrice: 'سعرك (د.ك)',
+      mine: 'هذي قائمتك الخاصة يا {n}: المنتجات اللي نبي عرض سعرك فيها.', badKey: 'الرابط الخاص انتهى أو تغيّر. اطلب رابط جديد من فريق المشتريات.',
+      noList: 'أرسل لنا قائمة منتجاتك وأسعارك بملف، وفريق المشتريات يراجعها ويتواصل معك.',
+      ask: 'اطلب', askBtn: 'اطلب معرفة السحب الشهري ({n})', askSent: 'وصل طلبك لـ {n} منتج. لما نوافق، تظهر الكمية مرة وحدة لمدة قصيرة.',
+      askNone: 'هذي المنتجات طلبتها قبل وهي بانتظار الموافقة.', askNote: 'تبي تعرف السحب الشهري لمنتج؟ علّم «اطلب» جنبه وأرسل الطلب. لما نوافق، تظهر الكمية مرة وحدة لمدة قصيرة.',
+      rPending: 'بانتظار الموافقة', rRejected: 'ما انوافق', rSeen: 'انعرضت قبل', rOpen: 'تختفي بعد {m} د' },
     en: { ttl: 'Supplier price quotes', sub: 'LoCarb · Kuwait', lang: 'العربية',
       hello: 'Welcome', helloP: 'Enter your phone number and company name to see every product we buy, then upload your price quote in one file.',
       phone: 'Phone number (WhatsApp)', company: 'Company name', contact: 'Contact person', opt: '(optional)', enter: 'Continue',
@@ -171,7 +188,12 @@
       xTitle: 'LoCarb · Request for quotation', xFor: 'Company: {c} · Phone: +{p} · Date: {d}',
       xHelp: 'Write your price in Kuwaiti dinars in the yellow column, for ONE unit as shown in the Unit column. If your brand or pack is different, write it in its column. Then upload the file at locarbkw.com/q',
       xNo: '#', xSec: 'Section', xNameAr: 'المنتج', xNameEn: 'Product', xPrice: 'Your price per unit (KWD)', xYourBrand: 'Your brand', xPack: 'Pack / notes',
-      pHelp: 'Write your price in Kuwaiti dinars for ONE unit as shown in the Unit column.', pPrice: 'Your price (KWD)' }
+      pHelp: 'Write your price in Kuwaiti dinars for ONE unit as shown in the Unit column.', pPrice: 'Your price (KWD)',
+      mine: 'This is your private list, {n}: the products we want your price for.', badKey: 'This private link has expired or changed. Please ask our purchasing team for a new one.',
+      noList: 'Send us your product list and prices in one file. Our purchasing team will review it and contact you.',
+      ask: 'Ask', askBtn: 'Ask for the monthly use ({n})', askSent: 'Your request for {n} products was sent. Once we approve, the quantity shows once, for a short time.',
+      askNone: 'You already asked for these products; they are waiting for approval.', askNote: 'Want to know the monthly use of a product? Tick “Ask” next to it and send. Once we approve, the quantity shows once, for a short time.',
+      rPending: 'Waiting for approval', rRejected: 'Not approved', rSeen: 'Already shown', rOpen: 'Hides in {m} min' }
   };
   function t(k, v) { var s = TX[L][k] || k; if (v) Object.keys(v).forEach(function (x) { s = s.replace('{' + x + '}', v[x]); }); return s; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -231,10 +253,39 @@
         var flag = band === 'red' ? '<span class="flag red">' + t('fRed') + '</span>' : band === 'orange' ? '<span class="flag orange">' + t('fOrange') + '</span>' : band === 'seen' ? '<span class="flag seen">' + t('fSeen') + '</span>' : '';
         out += '<tr class="' + (band === 'red' || band === 'orange' ? band : '') + '"><td class="n"><b>' + esc(main) + '</b>' + (other ? '<span>' + esc(other) + '</span>' : '') + (flag ? '<br>' + flag : '') + '</td>' +
           '<td>' + esc(i.u || '') + '</td>' +
-          (i.m == null ? '<td class="m star">****</td>' : '<td class="m">' + (Number(i.m) > 0 ? fmt(i.m) : '—') + '</td>') + '</tr>';
+          monthCell(i) + '</tr>';
       });
     });
     return n ? out : '<tr><td colspan="3" class="empty">' + t('none') + '</td></tr>';
+  }
+
+  // monthly use cell: the number, or stars + (on a private list) the request state or an "Ask" tick box
+  function monthCell(i) {
+    var r = i.r || '', extra = '';
+    if (i.m != null) {
+      if (i.s != null) extra = '<span class="rq open">' + t('rOpen', { m: Math.max(1, Math.ceil(i.s / 60)) }) + '</span>';
+      return '<td class="m">' + (Number(i.m) > 0 ? fmt(i.m) : '—') + extra + '</td>';
+    }
+    if (!S.data.list) return '<td class="m star">****</td>';
+    if (r === 'pending') return '<td class="m star">****<span class="rq">' + t('rPending') + '</span></td>';
+    var note = r === 'rejected' ? '<span class="rq">' + t('rRejected') + '</span>' : r === 'seen' ? '<span class="rq">' + t('rSeen') + '</span>' : '';
+    return '<td class="m star">****' + note + '<label class="ask"><input type="checkbox" data-ask="' + esc(i.id) + '"' + (S.ask[i.id] ? ' checked' : '') + '>' + t('ask') + '</label></td>';
+  }
+  function askBar() {
+    var n = Object.keys(S.ask).filter(function (k) { return S.ask[k]; }).length;
+    return n ? '<div class="askbar"><button id="askgo" type="button">' + t('askBtn', { n: n }) + '</button></div>' : '';
+  }
+  async function sendAsk() {
+    var ids = Object.keys(S.ask).filter(function (k) { return S.ask[k]; });
+    if (!ids.length) return;
+    var b = document.getElementById('askgo'); if (b) b.disabled = true;
+    var d = await call({ action: 'request_qty', phone: S.phone, key: S.key, ids: ids }).catch(function () { return null; });
+    S.ask = {};
+    if (d && d.ok) {
+      S.data.items.forEach(function (i) { if (ids.indexOf(i.id) >= 0 && i.m == null) i.r = 'pending'; });
+      S.askMsg = d.added ? t('askSent', { n: d.added }) : t('askNone');
+    } else S.askMsg = d && d.code === 'bad_key' ? t('badKey') : t('net');
+    render();
   }
 
   function statusBox() {
@@ -403,16 +454,20 @@
   function main() {
     var d = S.data;
     var masked = !d.allowed;
-    return tiles(d) +
+    if (d.no_list) return (S.keyMsg ? '<p class="status bad">' + esc(S.keyMsg) + '</p>' : '') + '<p class="mine">' + t('noList') + '</p>' + upload() +
+      '<p style="text-align:center"><button class="pill" id="out">' + t('change') + '</button></p>';
+    return (S.keyMsg ? '<p class="status bad">' + esc(S.keyMsg) + '</p>' : '') +
+      (d.list ? '<p class="mine">' + t('mine', { n: esc(d.list.name) }) + '</p>' : '') +
+      (S.askMsg ? '<p class="status done">' + esc(S.askMsg) + '</p>' : '') + tiles(d) +
       (d.last ? '<p class="quiet" style="margin:0">' + t('lastAt', { d: dt(d.last.created_at) }) + '</p>' : '') +
       dlBox() +
       '<div class="tools"><input id="q" type="search" placeholder="' + t('search') + '" value="' + esc(S.q) + '">' +
       '<div class="chips"><button data-cat=""' + (S.cat ? '' : ' class="on"') + '>' + t('all') + '</button>' +
       d.cats.map(function (c) { return '<button data-cat="' + c.id + '"' + (S.cat === c.id ? ' class="on"' : '') + '>' + esc(L === 'en' && c.e ? c.e : c.n) + '</button>'; }).join('') + '</div>' +
       '<div class="legend"><span>' + t('legend') + '</span><span><i style="background:var(--danger)"></i>' + t('lRed') + '</span><span><i style="background:var(--orange)"></i>' + t('lOrange') + '</span><span>' + t('lNone') + '</span></div></div>' +
-      (masked ? '<p class="note" style="margin:0">' + t('starsNote') + '</p>' : '') +
+      (d.list ? (d.items.some(function (i) { return i.m == null; }) ? '<p class="note" style="margin:0">' + t('askNote') + '</p>' : '') : masked ? '<p class="note" style="margin:0">' + t('starsNote') + '</p>' : '') +
       '<div style="overflow-x:auto"><table><thead><tr><th>' + t('hName') + '</th><th>' + t('hUnit') + '</th><th style="text-align:end">' + t('hMonth') + '</th></tr></thead><tbody id="tb">' + rows() + '</tbody></table></div>' +
-      upload() +
+      '<div id="askwrap">' + askBar() + '</div>' + upload() +
       '<p style="text-align:center"><button class="pill" id="out">' + t('change') + '</button></p>' +
       '<button class="fab" id="fab">' + t('fab') + '</button>';
   }
@@ -426,8 +481,10 @@
   async function load() {
     V.innerHTML = '<p class="quiet">' + t('loading') + '</p>';
     try {
-      var d = await call({ action: 'catalog', phone: S.phone });
+      var d = await call({ action: 'catalog', phone: S.phone, key: S.key || undefined });
+      if (!d.ok && d.code === 'bad_key') { S.key = ''; try { localStorage.removeItem('lq_key'); } catch (e) {} S.keyMsg = t('badKey'); d = await call({ action: 'catalog', phone: S.phone }); }
       if (!d.ok) { S.data = null; S.msg = d.code === 'bad_phone' ? t('badPhone') : d.code === 'closed' ? t('closed') : t('net'); render(); return; }
+      S.ask = {};
       S.data = d; S.msg = '';
       if (d.pending) { S.quote = d.pending; poll(); }
       render();
@@ -481,9 +538,9 @@
   // Sign out: forget this supplier on this device (phone, company, contact). Keeps the language choice.
   // Touches only the lq_* keys: the staff portal session on the same site is not affected.
   document.getElementById('signout').addEventListener('click', function () {
-    ['lq_phone', 'lq_company', 'lq_contact'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    ['lq_phone', 'lq_company', 'lq_contact', 'lq_key'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     clearTimeout(S.poll);
-    S.phone = ''; S.company = ''; S.contact = ''; S.data = null; S.quote = null; S.msg = ''; S.cat = ''; S.q = ''; S.dup = false; S.bye = true;
+    S.key = ''; S.ask = {}; S.askMsg = ''; S.keyMsg = ''; S.phone = ''; S.company = ''; S.contact = ''; S.data = null; S.quote = null; S.msg = ''; S.cat = ''; S.q = ''; S.dup = false; S.bye = true;
     render(); window.scrollTo(0, 0);
   });
   document.getElementById('lang').addEventListener('click', function () { L = L === 'ar' ? 'en' : 'ar'; localStorage.setItem('lq_lang', L); render(); });
@@ -499,13 +556,16 @@
       load(); return;
     }
     if (el.id === 'out') { S.data = null; S.quote = null; S.msg = ''; clearTimeout(S.poll); render(); return; }
+    if (el.id === 'askgo') { sendAsk(); return; }
     if (el.id === 'dlx') { downloadExcel(); return; }
     if (el.id === 'dlp2') { printList(); return; }
     if (el.id === 'fab') { document.getElementById('upbox').scrollIntoView({ behavior: 'smooth' }); return; }
     if (el.hasAttribute('data-cat')) { S.cat = el.getAttribute('data-cat'); document.querySelectorAll('.chips button').forEach(function (b) { b.classList.toggle('on', b === el); }); document.getElementById('tb').innerHTML = rows(); var dp = document.getElementById('dlp'); if (dp) dp.textContent = t('dlP', { s: secLabel() }); }
   });
   V.addEventListener('input', function (e) { if (e.target.id === 'q') { S.q = e.target.value; document.getElementById('tb').innerHTML = rows(); } });
-  V.addEventListener('change', function (e) { if (e.target.id === 'file') { send(e.target.files && e.target.files[0]); e.target.value = ''; } });
+  V.addEventListener('change', function (e) {
+    if (e.target.hasAttribute && e.target.hasAttribute('data-ask')) { S.ask[e.target.getAttribute('data-ask')] = e.target.checked; var w = document.getElementById('askwrap'); if (w) w.innerHTML = askBar(); return; }
+    if (e.target.id === 'file') { send(e.target.files && e.target.files[0]); e.target.value = ''; } });
   V.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !S.data && (e.target.id === 'ph' || e.target.id === 'co' || e.target.id === 'ct')) document.getElementById('go').click(); });
 
   if (S.phone && S.company) load(); else render();
