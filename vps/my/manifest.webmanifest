@@ -1,0 +1,13 @@
+{
+  "name": "بوابة لوكارب · LoCarb",
+  "short_name": "LoCarb",
+  "start_url": "/my/",
+  "scope": "/my/",
+  "display": "standalone",
+  "dir": "auto",
+  "background_color": "#16190F",
+  "theme_color": "#16190F",
+  "icons": [
+    { "src": "https://locarbkw.com/images/lor.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
