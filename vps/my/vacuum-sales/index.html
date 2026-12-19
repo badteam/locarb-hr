@@ -188,11 +188,17 @@
     return '<span class="delta ' + (p > 0 ? 'up' : 'down') + '">' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '% عن ' + label + '</span>';
   }
 
+  // prev = the same stretch of the earlier period up to the same hour (Kuwait), so a day/week/month that just started
+  // is not compared with a full one. With fewer than 3 orders on both sides the % is noise, so show the amount instead.
   function tile(title, k, prev, prevLabel, hl) {
+    var cmp = '';
+    if (prev) cmp = (Number(k.orders) < 3 && Number(prev.orders) < 3)
+      ? '<span class="delta">بدري على المقارنة · ' + prevLabel + ' ' + kd(prev.revenue) + '</span>'
+      : deltaHtml(Number(k.revenue), Number(prev.revenue), prevLabel);
     return '<div class="tile' + (hl ? ' hl' : '') + '"><span class="lbl">' + title + '</span>' +
       '<div class="big num">' + kd(k.revenue) + '<small>د.ك</small></div>' +
-      '<div class="sub num"><span>' + int(k.orders) + ' طلب</span><span>' + int(k.meals) + ' وجبة</span><span>ربح ' + kd(k.profit) + '</span></div>' +
-      (prev ? deltaHtml(Number(k.revenue), Number(prev.revenue), prevLabel) : '') + '</div>';
+      '<div class="sub num"><span>' + int(k.orders) + ' طلب</span><span>' + int(k.meals) + ' وجبة</span><span>ربح قبل المصاريف ' + kd(k.profit) + '</span></div>' +
+      cmp + '</div>';
   }
 
   function chart(daily) {
@@ -342,10 +348,10 @@
 
     V.innerHTML =
       '<div class="tiles">' +
-        tile('اليوم', K.today, K.yesterday, 'أمس', true) +
+        tile('اليوم', K.today, K.yesterday_sofar || K.yesterday, K.yesterday_sofar ? 'أمس لنفس الساعة' : 'أمس', true) +
         tile('أمس', K.yesterday) +
-        tile('هالأسبوع (من الأحد)', K.week, K.last_week, 'الأسبوع اللي طاف') +
-        tile('هالشهر', K.month, K.last_month, 'الشهر اللي طاف') +
+        tile('هالأسبوع (من الأحد)', K.week, K.last_week_sofar || K.last_week, K.last_week_sofar ? 'نفس الأيام من الأسبوع اللي طاف' : 'الأسبوع اللي طاف') +
+        tile('هالشهر', K.month, K.last_month_sofar || K.last_month, K.last_month_sofar ? 'نفس الأيام من الشهر اللي طاف' : 'الشهر اللي طاف') +
       '</div>' +
       insightsHtml(D, products) +
 
@@ -366,7 +372,7 @@
       ((R.cancelled || R.unpaid || R.cost_missing) ? '<div class="warn">' + [
           R.cancelled ? 'انلغى <b class="num">' + R.cancelled + '</b> طلب بقيمة <b class="num">' + kd(R.cancelled_value) + '</b> د.ك (مو محسوبة بالمبيعات).' : '',
           R.unpaid ? '<b class="num">' + R.unpaid + '</b> طلب أونلاين للحين ما اندفع.' : '',
-          R.cost_missing ? '<b class="num">' + R.cost_missing + '</b> وجبة تكلفتها ناقصة في صفحة حساب التكلفة، يعني الربح أعلى من الحقيقي.' : ''
+          R.cost_missing ? '<b class="num">' + R.cost_missing + '</b> وجبة تكلفتها ناقصة في صفحة حساب التكلفة' + (R.cost_missing_kd != null ? ' (مبيعاتها <b class="num">' + kd(R.cost_missing_kd) + '</b> د.ك)، فالربح ممكن يكون أعلى من الحقيقي بـ <b class="num">' + kd(R.cost_missing_kd) + '</b> د.ك كحد أقصى.' : '، يعني الربح أعلى من الحقيقي.') : ''
         ].filter(Boolean).join(' ') + '</div>' : '') +
       '</section>' +
 
@@ -455,10 +461,10 @@
 })();
 </script>
 <script src="/my/vacuum-ui.js?v=2"></script>
-<script src="/my/vacuum-sales/sources.js?v=3"></script>
+<script src="/my/vacuum-sales/sources.js?v=4"></script>
 <script src="/my/vacuum-sales/paystate.js?v=2"></script>
 <script src="/my/vacuum-sales/invoices.js?v=2"></script>
-<script src="/my/vacuum-sales/forecast.js?v=3"></script>
+<script src="/my/vacuum-sales/forecast.js?v=4"></script>
 <script src="/my/vacuum-sales/drawers.js?v=1"></script>
 </body>
 </html>

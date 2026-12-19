@@ -1,11 +1,23 @@
 /* مبيعات الفاكيوم: قسم "الطلبات جاية منين" (من البكسل / روابط الإعلانات).
-   Add-on: loaded after the page script; re-inserts itself after every re-render of #view. */
+   Add-on: loaded after the page script; re-inserts itself after every re-render of #view.
+   15 Dec: % only over tracked orders, no-link orders split into returning/new, campaign codes shown as ad names. */
 (function () {
   var V = document.getElementById('view'); if (!V || !window.supabase) return;
   var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
     { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
-  var NAMES = { instagram: 'إعلانات انستقرام', snapchat: 'إعلانات سناب', google: 'جوجل', instagram_free: 'انستقرام (مش إعلان)', snapchat_free: 'سناب (مش إعلان)', whatsapp: 'واتساب', links: 'صفحة الروابط (لينك البايو)', other: 'مواقع ثانية', unknown: 'مش معروف (دخلوا مباشرة أو قبل التتبع)' };
-  var CAMP = { vacuum_video: 'الفيديو', vacuum_carousel: 'الكاروسيل', vacuum_story: 'الستوري' };
+  var NAMES = { instagram: 'إعلانات انستقرام', snapchat: 'إعلانات سناب', tiktok: 'إعلانات تيك توك', google: 'جوجل', instagram_free: 'انستقرام (مش إعلان)', snapchat_free: 'سناب (مش إعلان)', whatsapp: 'واتساب', links: 'صفحة الروابط (لينك البايو)', other: 'مواقع ثانية',
+    direct_return: 'زبون قديم رجع بدون رابط', direct_new: 'زبون جديد بدون رابط معروف', before_tracking: 'قبل بدء التتبع',
+    unknown: 'مش معروف (دخلوا مباشرة أو قبل التتبع)' };
+  // Campaign codes (utm_campaign) in words, used when the ads page has no ad with that code.
+  var KIND = { sales: 'حملة المبيعات', story: 'ستوري كلام بدر', yadda: 'فيديو اليدّة (البرجر والجيم)', video: 'فيديو البافلو', carousel: 'الكاروسيل' };
+  var MON = { jan: 'يناير', feb: 'فبراير', mar: 'مارس', apr: 'أبريل', may: 'مايو', jun: 'يونيو', jul: 'يوليو', aug: 'أغسطس', sep: 'سبتمبر', oct: 'أكتوبر', nov: 'نوفمبر', dec: 'ديسمبر' };
+  function campName(c) {
+    var names = c.names || [];
+    if (!c.campaign) return 'بدون اسم حملة';
+    if (names.length === 1) return esc(names[0]);
+    var m = /^vacuum_([a-z]+?)(?:_([a-z]{3}))?$/.exec(c.campaign), base = m && KIND[m[1]] ? KIND[m[1]] + (m[2] && MON[m[2]] ? ' · ' + MON[m[2]] : '') : esc(c.campaign);
+    return names.length > 1 ? base + ' <span class="quiet" title="' + esc(names.join('، ')) + '">(' + names.length + ' إعلانات: ' + esc(names.join('، ')) + ')</span>' : base;
+  }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var kd = function (n) { return Number(n || 0).toFixed(3); };
   var cache = {}, busy = null;
@@ -24,16 +36,20 @@
   }
 
   function html(D) {
-    var rows = D.by_source || [], max = Math.max.apply(null, rows.map(function (r) { return Number(r.kd); }).concat([0])) || 1;
-    var total = rows.reduce(function (a, r) { return a + Number(r.kd); }, 0) || 1;
+    // Shares only over orders from the day tracking started; orders before it get their own line with no %.
+    var all = D.by_source || [], pre = all.filter(function (r) { return r.src === 'before_tracking'; })[0];
+    var rows = all.filter(function (r) { return r.src !== 'before_tracking'; });
+    var max = Math.max.apply(null, all.map(function (r) { return Number(r.kd); }).concat([0])) || 1;
+    var total = (D.tracked_kd != null ? Number(D.tracked_kd) : rows.reduce(function (a, r) { return a + Number(r.kd); }, 0)) || 1;
+    var bar = function (r, share) {
+      return '<div class="bar"><span>' + esc(NAMES[r.src] || r.src) + '</span><div class="meter"><i style="width:' + Math.max(2, Number(r.kd) / max * 100) + '%"></i></div><b class="num">' + kd(r.kd) + ' · ' + r.orders + ' طلب' + (share ? ' · ' + Math.round(Number(r.kd) / total * 100) + '%' : '') + '</b></div>';
+    };
     return '<h2>الطلبات جاية منين</h2>' +
-      (rows.length ? '<div class="bars">' + rows.map(function (r) {
-        return '<div class="bar"><span>' + esc(NAMES[r.src] || r.src) + '</span><div class="meter"><i style="width:' + Math.max(2, Number(r.kd) / max * 100) + '%"></i></div><b class="num">' + kd(r.kd) + ' · ' + r.orders + ' طلب · ' + Math.round(Number(r.kd) / total * 100) + '%</b></div>';
-      }).join('') + '</div>' : '<p class="empty">ما في طلبات بهالفترة.</p>') +
+      (all.length ? '<div class="bars">' + rows.map(function (r) { return bar(r, true); }).join('') + (pre ? bar(pre, false) : '') + '</div>' : '<p class="empty">ما في طلبات بهالفترة.</p>') +
       ((D.by_campaign || []).length ? '<div class="tblwrap"><table><thead><tr><th>الإعلان</th><th class="n">الطلبات</th><th class="n">المبيعات</th></tr></thead><tbody>' +
-        D.by_campaign.map(function (c) { return '<tr><td>' + esc(NAMES[c.src] || c.src) + ' · ' + esc(CAMP[c.campaign] || c.campaign || '—') + '</td><td class="n num">' + c.orders + '</td><td class="n num">' + kd(c.kd) + '</td></tr>'; }).join('') +
+        D.by_campaign.map(function (c) { return '<tr><td>' + esc(NAMES[c.src] || c.src) + ' · ' + campName(c) + '</td><td class="n num">' + c.orders + '</td><td class="n num">' + kd(c.kd) + '</td></tr>'; }).join('') +
         '</tbody></table></div>' : '') +
-      '<p class="quiet">التتبع شغّال صح من ١٢ نوفمبر. الطلبات اللي قبله بتظهر "مش معروف". تفاصيل كل إعلان وصرفه في <a href="/my/ads/">صفحة الحملات الإعلانية</a>.</p>';
+      '<p class="quiet">التتبع شغّال من ١٢ نوفمبر، والنسب محسوبة من بعده بس' + (pre ? ' (طلبات "قبل بدء التتبع" ظاهرة تحت بدون نسبة)' : '') + '. "بدون رابط" يعني الزبون فتح الموقع من غير رابط إعلان أو رابط البايو، مثل رابط منسوخ أو من الواتساب. تفاصيل كل إعلان وصرفه في <a href="/my/ads/">صفحة الحملات الإعلانية</a>.</p>';
   }
 
   function place() {
