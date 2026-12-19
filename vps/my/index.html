@@ -7,6 +7,11 @@
 <meta name="robots" content="noindex, nofollow">
 <title>My LoCarb</title>
 <link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="manifest" href="/my/manifest.webmanifest">
+<link rel="apple-touch-icon" href="https://locarbkw.com/images/lor.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LoCarb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -199,6 +204,11 @@
   .msg .ok { justify-self: start; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: .8rem; font-weight: 600; }
   .msg .ok:hover { border-color: var(--orange); }
   .staff .apps { grid-template-columns: repeat(3, 1fr); }
+  .pushc { display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; background: rgba(62,142,65,.16); border: 1px solid rgba(87,196,107,.45); }
+  .pushc b { font-size: 1rem; }
+  .pushc p { margin: 0; color: var(--fg-soft); font-size: .88rem; line-height: 1.7; white-space: pre-line; }
+  .pushc .btn { justify-self: start; padding: 11px 18px; font-size: .92rem; }
+  .pushc.on { background: rgba(87,196,107,.10); }
   @media (max-width: 360px) { .quick { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
@@ -238,6 +248,7 @@
       <div class="bar-r"><span class="clock" id="clock"></span><button class="chip bell" id="bell" type="button" hidden aria-label="التنبيهات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>التنبيهات<span class="dot" id="bell-dot" hidden></span></button><button class="chip" id="out" type="button">خروج</button></div>
     </div>
     <div id="ann"></div>
+    <div id="push" hidden></div>
     <div class="apps" id="apps"></div>
     <div class="foot"><span>كل نظام بيفتح في صفحة جديدة</span><span dir="ltr">locarbkw.com/my</span></div>
   </section>
@@ -249,6 +260,7 @@
       <div class="bar-r"><button class="chip" id="st-out" type="button"></button></div>
     </div>
     <div id="st-ann"></div>
+    <div id="st-push" hidden></div>
     <a class="punch" id="st-punch" data-sso="hr" href="#"><span class="pi">⏱️</span><span><b id="st-punch-t"></b><small id="st-punch-s"></small></span></a>
     <div class="quick" id="st-quick"></div>
     <div class="sec" id="st-more-sec" hidden><h2 id="st-more-h"></h2><div class="apps" id="st-apps"></div></div>
@@ -343,12 +355,14 @@
       $('denied-hr').hidden = false;
       return show('s-denied');
     }
-    if (me.mode === 'staff' || (me.is_owner && me.staff_keys && /[?&]as=staff\b/.test(location.search))) return openStaff();
+    if (await goFromNotification()) return;
+    if (me.mode === 'staff' || (me.is_owner && me.staff_keys && /[?&]as=staff\b/.test(location.search))) { openStaff(); return renderPush('st-push'); }
     renderDesk();
     show('s-desk');
     loadNotes();
     popNotice();
     loadAnn();
+    renderPush('push');
   }
 
   function renderDesk() {
@@ -491,6 +505,92 @@
     if (/[?&]as=staff\b/.test(location.search)) history.replaceState(null, '', location.pathname);
     renderDesk(); show('s-desk'); loadAnn();
   });
+  /* ---------- phone notifications from the portal (19 Dec 2026, Badr: one icon on the staff phone) ----------
+     Same messages as the HR app; the database sends each notification to the portal only once a person turns it on here
+     (no double alerts). For now the card shows only on a phone that opened /my/?pushtest=1 once (test on Badr first). */
+  var PUSH_TEST = (function () {
+    try {
+      var q = new URLSearchParams(location.search).get('pushtest');
+      if (q === '1') localStorage.setItem('portalpush', '1');
+      if (q === '0') localStorage.removeItem('portalpush');
+      return localStorage.getItem('portalpush') === '1';
+    } catch (e) { return false; }
+  })();
+  var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  function standalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function pushOk() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  async function pushReg() { try { return await navigator.serviceWorker.register('/my/sw.js', { scope: '/my/' }); } catch (e) { return null; } }
+  function b64(s) { var pad = '='.repeat((4 - (s.length % 4)) % 4); var raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); }); }
+  async function pushStateNow() {
+    if (!pushOk()) return IOS && !standalone() ? 'need_install' : 'unsupported';
+    if (Notification.permission === 'denied') return 'denied';
+    var reg = await navigator.serviceWorker.getRegistration('/my/');
+    var sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    return sub && Notification.permission === 'granted' ? 'on' : 'off';
+  }
+  async function savePush(reg) {
+    var k = await sb.rpc('vapid_public_key'); if (k.error || !k.data) throw new Error('no_key');
+    var sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.data) });
+    var j = sub.toJSON();
+    var r = await sb.rpc('save_portal_push_subscription', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent });
+    if (r.error) throw r.error;
+  }
+  var PT = {
+    ar: { off: ['🔔 شغّل إشعارات البوابة', 'عشان توصلك رسائل الإدارة وجدولك على جوالك من هنا.'], btn: 'شغّل الإشعارات', on: ['✅ الإشعارات شغالة', 'توصلك الإشعارات من البوابة.'],
+      need_install: ['📲 ثبّت البوابة أول', 'في الآيفون: اضغط زر المشاركة تحت، بعدين «إضافة إلى الشاشة الرئيسية». افتح البوابة من الأيقونة الجديدة وارجع هنا.'],
+      denied: ['🔕 الإشعارات مقفولة', 'افتح إعدادات الجوال ← الإشعارات ← LoCarb وشغّلها، وبعدين ارجع هنا.'], unsupported: ['🔕 الجوال ما يدعم الإشعارات هنا', 'افتح البوابة من Chrome أو Safari.'], err: 'ما قدرت أشغّلها، جرّب مرة ثانية.' },
+    en: { off: ['🔔 Turn on portal notifications', 'So messages from management and your schedule reach your phone from here.'], btn: 'Turn on notifications', on: ['✅ Notifications are on', 'You get notifications from the portal.'],
+      need_install: ['📲 Install the portal first', 'On iPhone: tap Share below, then "Add to Home Screen". Open the portal from the new icon and come back here.'],
+      denied: ['🔕 Notifications are blocked', 'Open phone Settings → Notifications → LoCarb, turn them on, then come back here.'], unsupported: ['🔕 This phone can\'t get notifications here', 'Open the portal in Chrome or Safari.'], err: 'Could not turn them on, please try again.' },
+    hi: { off: ['🔔 पोर्टल नोटिफिकेशन चालू करें', 'ताकि मैनेजमेंट के संदेश और आपका शेड्यूल यहीं से आपके फ़ोन पर आएँ।'], btn: 'नोटिफिकेशन चालू करें', on: ['✅ नोटिफिकेशन चालू हैं', 'आपको पोर्टल से नोटिफिकेशन मिलेंगे।'],
+      need_install: ['📲 पहले पोर्टल इंस्टॉल करें', 'iPhone पर: नीचे Share दबाएँ, फिर "Add to Home Screen"। नए आइकन से पोर्टल खोलें और यहाँ वापस आएँ।'],
+      denied: ['🔕 नोटिफिकेशन बंद हैं', 'फ़ोन Settings → Notifications → LoCarb खोलकर चालू करें, फिर यहाँ वापस आएँ।'], unsupported: ['🔕 इस फ़ोन पर यहाँ नोटिफिकेशन नहीं आ सकते', 'पोर्टल Chrome या Safari में खोलें।'], err: 'चालू नहीं हो पाया, फिर से कोशिश करें।' },
+    ne: { off: ['🔔 पोर्टल सूचना सुरु गर्नुहोस्', 'व्यवस्थापनका सन्देश र तपाईंको तालिका यहीँबाट फोनमा आओस्।'], btn: 'सूचना सुरु गर्नुहोस्', on: ['✅ सूचना सुरु छ', 'तपाईंलाई पोर्टलबाट सूचना आउँछ।'],
+      need_install: ['📲 पहिले पोर्टल इन्स्टल गर्नुहोस्', 'iPhone मा: तल Share थिच्नुहोस्, अनि "Add to Home Screen"। नयाँ आइकनबाट पोर्टल खोलेर यहाँ फर्कनुहोस्।'],
+      denied: ['🔕 सूचना बन्द छ', 'फोनको Settings → Notifications → LoCarb खोलेर सुरु गर्नुहोस्, अनि यहाँ फर्कनुहोस्।'], unsupported: ['🔕 यो फोनमा यहाँ सूचना आउँदैन', 'पोर्टल Chrome वा Safari मा खोल्नुहोस्।'], err: 'सुरु गर्न सकिएन, फेरि प्रयास गर्नुहोस्।' }
+  };
+  async function renderPush(boxId) {
+    var box = $(boxId); if (!box) return;
+    if (!PUSH_TEST) { box.hidden = true; return; }
+    var lang = (me && me.language && PT[me.language]) ? me.language : (me && me.language && me.language !== 'ar' ? 'en' : 'ar');
+    var t = PT[lang], st = await pushStateNow();
+    // already allowed on this phone: keep the saved subscription pointing at whoever is signed in now, no new question
+    if (st === 'on') { try { var rg = await navigator.serviceWorker.getRegistration('/my/'); if (rg) await savePush(rg); } catch (e) {} }
+    var txt = t[st] || t.off;
+    box.innerHTML = '<div class="pushc' + (st === 'on' ? ' on' : '') + '" dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '"><b>' + esc(txt[0]) + '</b><p>' + esc(txt[1]) + '</p>' +
+      (st === 'off' ? '<button class="btn" type="button" id="' + boxId + '-go">' + esc(t.btn) + '</button>' : '') + '</div>';
+    box.hidden = false;
+    var go = $(boxId + '-go');
+    if (go) go.addEventListener('click', async function () {
+      go.disabled = true;
+      try {
+        var perm = await Notification.requestPermission();
+        if (perm !== 'granted') return renderPush(boxId);
+        var reg = (await pushReg()) || (await navigator.serviceWorker.ready);
+        await navigator.serviceWorker.ready;
+        await savePush(reg);
+        renderPush(boxId);
+      } catch (e) { go.disabled = false; toast(t.err, true); }
+    });
+  }
+  // a tapped notification opens /my/?go=/notifications (an HR page): open it here, already signed in, like the HR tile does
+  async function goFromNotification() {
+    var go = new URLSearchParams(location.search).get('go');
+    if (!go) return false;
+    history.replaceState(null, '', location.pathname);
+    if (!/^\/[A-Za-z0-9\-\/]*$/.test(go) || go.indexOf('//') > -1) return false;
+    var hr = (me.apps || []).filter(function (a) { return a.key === 'hr'; })[0];
+    if (!hr) return false;
+    try {
+      var r = await sb.functions.invoke('portal-handoff', { body: { app: 'hr' } });
+      var x = r.data; if (r.error || !x || !x.access_token) return false;
+      var hash = 'access_token=' + encodeURIComponent(x.access_token) + '&refresh_token=' + encodeURIComponent(x.refresh_token) +
+        '&expires_in=' + x.expires_in + '&expires_at=' + x.expires_at + '&token_type=bearer&type=magiclink';
+      location.replace(hr.url.replace(/\/?$/, '') + go + '#' + hash);
+      return true;
+    } catch (e) { return false; }
+  }
   /* ---------- owner alerts (bell) ---------- */
   var NOTES = [];
   async function loadNotes() {
