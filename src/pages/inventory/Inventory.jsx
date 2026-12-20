@@ -138,6 +138,7 @@ function AdjustForm({ item, lookups, onClose, onSaved }) {
     e.preventDefault(); setErr('')
     const n = Number(qty)
     if (!n) { setErr(tr('اكتب الكمية')); return }
+    if (!note.trim()) { setErr(tr('اكتب سبب التعديل')); return }
     const signed = kind === 'waste' ? -Math.abs(n) : n
     const { error } = await supabase.from('stock_movements').insert({ branch_id: branch, item_id: item.id, qty: signed, kind, note: note || null, unit_cost: item.avg_cost, created_by: access.employee.id })
     if (error) setErr(tr(invErr(error))); else { onSaved(); onClose() }
@@ -159,7 +160,8 @@ function AdjustForm({ item, lookups, onClose, onSaved }) {
         <div className="field"><label htmlFor="q">{tr('الكمية')} {item.unit ? `(${tn(item.unit)})` : ''}</label>
           <input id="q" type="number" step="any" className="input" value={qty} onChange={(e) => setQty(e.target.value)} required autoFocus />
           {kind === 'manual' && <div className="sub">{tr('اكتب رقم بالسالب للخصم، مثلاً −2')}</div>}</div>
-        <div className="field"><label htmlFor="nt">{tr('ملاحظة')}</label><input id="nt" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={kind === 'waste' ? tr('مثلاً: خربان، انتهت صلاحيته') : ''} /></div>
+        <div className="field"><label htmlFor="nt">{tr('السبب')}</label><input id="nt" className="input" value={note} onChange={(e) => setNote(e.target.value)} required placeholder={kind === 'waste' ? tr('مثلاً: خربان، انتهت صلاحيته') : tr('مثلاً: لقينا كرتون زيادة في الفريزر')} />
+          <div className="sub">{tr('التعديل اللي قيمته أكثر من ٢٥٠ د.ك يحتاج المالك')}</div></div>
         {err && <div className="error">{err}</div>}
         <button className="btn primary block">{tr('حفظ')}</button>
       </form>
