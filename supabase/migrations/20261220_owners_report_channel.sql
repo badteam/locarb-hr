@@ -1,4 +1,4 @@
--- Owners report channel (14 Dec 2026) — NOT APPLIED. Apply only after Badr says yes.
+-- Owners report channel — APPLIED 20 Dec 2026 on Badr's yes. Topic «📊 تقرير الملاك» = thread 1189, registered in private.tg_topics key owners_report.
 -- Lets Claude's nightly owners report reach the owners' Telegram group (both Badr and Abdullah are linked
 -- to the owners bot there) and lets Claude read the owners' replies back. Reuses the existing DB-side send
 -- pipeline (private.tg_notify_parts + tg_send_part + the tg-notify-retry cron). No new bot, no new token.
