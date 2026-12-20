@@ -107,7 +107,14 @@ export default function OrderDetail() {
       Promise.all([
         selectAll(() => supabase.from('inv_stock').select('id,name_ar,name_en,unit,category_id').eq('active', true).order('name_ar').order('id')),
         selectAll(() => supabase.from('inv_items').select('id,branch_order').neq('branch_order', 'open').order('id')).catch(() => []),
-      ]).then(([it, rules]) => { const no = new Set((rules || []).map((x) => x.id)); setPick((it || []).filter((i) => !no.has(i.id))) })
+        selectAll(() => supabase.from('inv_item_branch_access').select('item_id,branch_id').order('item_id').order('branch_id')).catch(() => []),
+      ]).then(([it, rules, acc]) => {
+        const no = new Set((rules || []).map((x) => x.id))
+        // items limited to other branches are not offered to this branch
+        const lim = {}
+        for (const x of acc || []) (lim[x.item_id] = lim[x.item_id] || new Set()).add(x.branch_id)
+        setPick((it || []).filter((i) => !no.has(i.id) && (!lim[i.id] || lim[i.id].has(r.branch_id))))
+      })
     }
   }
   const saveEdit = async () => {

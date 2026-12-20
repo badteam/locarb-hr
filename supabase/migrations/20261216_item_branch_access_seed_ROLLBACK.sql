@@ -1,0 +1,2 @@
+delete from public.inv_item_branch_access where item_id in ('3f9b40fa-5cc9-4844-be2c-b1d5a1800e12','221a338f-5ee8-415f-807e-3ef00cb300cf','7e292f48-8303-490d-ac2d-d1921e4f430c','a85c5689-9ab3-4256-a570-bfcacfdfd52d');
+update public.inv_items set branch_order = 'hidden' where id in ('3f9b40fa-5cc9-4844-be2c-b1d5a1800e12','221a338f-5ee8-415f-807e-3ef00cb300cf','7e292f48-8303-490d-ac2d-d1921e4f430c','a85c5689-9ab3-4256-a570-bfcacfdfd52d');

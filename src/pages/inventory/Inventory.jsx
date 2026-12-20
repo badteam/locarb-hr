@@ -138,6 +138,7 @@ function AdjustForm({ item, lookups, onClose, onSaved }) {
     e.preventDefault(); setErr('')
     const n = Number(qty)
     if (!n) { setErr(tr('اكتب الكمية')); return }
+    if (!note.trim()) { setErr(tr('اكتب سبب التعديل')); return }
     const signed = kind === 'waste' ? -Math.abs(n) : n
     const { error } = await supabase.from('stock_movements').insert({ branch_id: branch, item_id: item.id, qty: signed, kind, note: note || null, unit_cost: item.avg_cost, created_by: access.employee.id })
     if (error) setErr(tr(invErr(error))); else { onSaved(); onClose() }
@@ -159,7 +160,8 @@ function AdjustForm({ item, lookups, onClose, onSaved }) {
         <div className="field"><label htmlFor="q">{tr('الكمية')} {item.unit ? `(${tn(item.unit)})` : ''}</label>
           <input id="q" type="number" step="any" className="input" value={qty} onChange={(e) => setQty(e.target.value)} required autoFocus />
           {kind === 'manual' && <div className="sub">{tr('اكتب رقم بالسالب للخصم، مثلاً −2')}</div>}</div>
-        <div className="field"><label htmlFor="nt">{tr('ملاحظة')}</label><input id="nt" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={kind === 'waste' ? tr('مثلاً: خربان، انتهت صلاحيته') : ''} /></div>
+        <div className="field"><label htmlFor="nt">{tr('السبب')}</label><input id="nt" className="input" value={note} onChange={(e) => setNote(e.target.value)} required placeholder={kind === 'waste' ? tr('مثلاً: خربان، انتهت صلاحيته') : tr('مثلاً: لقينا كرتون زيادة في الفريزر')} />
+          <div className="sub">{tr('التعديل اللي قيمته أكثر من ٢٥٠ د.ك يحتاج المالك')}</div></div>
         {err && <div className="error">{err}</div>}
         <button className="btn primary block">{tr('حفظ')}</button>
       </form>
@@ -461,6 +463,54 @@ function BranchOrderCard({ itemId, canEdit, onChanged }) {
   )
 }
 
+// which branches can see and order this item: every branch (no rows) or only the ticked ones
+function BranchAccessCard({ itemId, canEdit, branches, onChanged }) {
+  const { tr, tn } = useLang()
+  const [sel, setSel] = useState(null)      // saved branch ids: [] = every branch
+  const [pick, setPick] = useState(null)    // ticked while editing "only some"
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [msg, setMsg] = useState('')
+  useEffect(() => {
+    supabase.from('inv_item_branch_access').select('branch_id').eq('item_id', itemId)
+      .then(({ data }) => setSel((data || []).map((x) => x.branch_id)))
+  }, [itemId])
+  if (sel === null) return null
+  const limited = pick !== null || sel.length > 0
+  const ticks = pick ?? sel
+  const save = async (ids) => {
+    setBusy(true); setErr(''); setMsg('')
+    const { error } = await supabase.rpc('set_item_branch_access', { p_item: itemId, p_branches: ids })
+    setBusy(false)
+    if (error) { setErr(tr(invErr(error))); return }
+    setSel(ids); setPick(null); setMsg(ids.length ? tr('انحفظ. بس الفروع المختارة تشوفه وتطلبه.') : tr('انحفظ. كل الفروع تشوفه.')); onChanged?.()
+  }
+  const toggle = (id) => setPick((s) => { const t = s ?? sel; return t.includes(id) ? t.filter((x) => x !== id) : [...t, id] })
+  return (
+    <div className="card form" style={{ gap: 8 }}>
+      <strong style={{ fontSize: 14 }}>{tr('مين يقدر يطلبه من الفروع')}</strong>
+      {canEdit ? <>
+        <div className="seg" style={{ maxWidth: 460 }}>
+          <a href="#all" className={!limited ? 'on' : ''} aria-disabled={busy} onClick={(e) => { e.preventDefault(); if (busy) return; if (sel.length) save([]); else setPick(null) }}>{tr('كل الفروع')}</a>
+          <a href="#some" className={limited ? 'on' : ''} aria-disabled={busy} onClick={(e) => { e.preventDefault(); if (!limited) setPick([]) }}>{tr('فروع معينة بس')}</a>
+        </div>
+        {limited && <>
+          <div className="chips">{branches.map((b) => {
+            const on = ticks.includes(b.id)
+            return <button type="button" key={b.id} className={'chip' + (on ? ' on' : '')} disabled={busy} onClick={() => toggle(b.id)}>{tn(b.name)}</button>
+          })}</div>
+          <div className="row" style={{ gap: 6 }}>
+            <button className="btn primary" disabled={busy || !ticks.length || pick === null} onClick={() => save(ticks)}>{tr('احفظ الفروع')}</button>
+          </div>
+        </>}
+      </> : <span className={'pill ' + (limited ? 'amber' : 'ok')}>{limited ? tr('فروع معينة بس') : tr('كل الفروع')}</span>}
+      <div className="sub">{limited ? tr('الفروع الثانية ما تشوفه ولا تقدر تطلبه. المطبخ يقدر يرسله لأي فرع.') : tr('أي فرع يقدر يشوفه ويطلبه (حسب الحالة فوق).')}</div>
+      {msg && <div className="notice">{msg}</div>}
+      {err && <div className="error">{err}</div>}
+    </div>
+  )
+}
+
 function ItemSheet({ item, lookups, canEdit, onClose, onChanged }) {
   const { tr, fmtDate, lang, tn } = useLang()
   const [levels, setLevels] = useState([])
@@ -510,6 +560,7 @@ function ItemSheet({ item, lookups, canEdit, onClose, onChanged }) {
           <button className="btn" onClick={() => setAdjust(true)}>{tr('تالف أو تعديل كمية')}</button>
         </div>}
         <BranchOrderCard itemId={item.id} canEdit={canEdit} onChanged={onChanged} />
+        <BranchAccessCard itemId={item.id} canEdit={canEdit} branches={(lookups?.branches || []).filter((b) => !b.is_central_kitchen)} onChanged={onChanged} />
         <NutritionCard key={nutVer} itemId={item.id} canEdit={canEdit} onChanged={onChanged} />
         {levels.length > 0 && <div className="card"><strong style={{ fontSize: 14 }}>{tr('الكمية في كل مكان')}</strong>
           <div className="list">{levels.map((l) => { const n = branchPieces(item, l.branches?.is_central_kitchen); return <div key={l.branch_id} className="list-item"><span className="grow">{tn(l.branches?.name)}</span><span className="num">{n ? tr('{v} حبة', { v: qtyFmt(toPieces(l.qty, n)) }) : `${qtyFmt(l.qty)} ${tn(item.unit) || ''}`}</span></div> })}</div></div>}
