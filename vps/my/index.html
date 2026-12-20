@@ -356,7 +356,8 @@
       return show('s-denied');
     }
     if (await goFromNotification()) return;
-    if (me.mode === 'staff' || (me.is_owner && me.staff_keys && /[?&]as=staff\b/.test(location.search))) { openStaff(); return renderPush('st-push'); }
+    // 20 Dec 2026 (Badr): every employee lands on the same home (punch, schedule, messages); managers also get their systems under it. Owners keep the desk.
+    if (me.mode === 'staff' || (me.mode === 'admin' && !me.is_owner) || (me.is_owner && me.staff_keys && /[?&]as=staff\b/.test(location.search))) { openStaff(); return renderPush('st-push'); }
     renderDesk();
     show('s-desk');
     loadNotes();
@@ -447,11 +448,11 @@
     staffOn = true;
     var lang = stLang(), t = ST[lang], rtl = lang === 'ar';
     var sec = $('s-staff'); sec.setAttribute('dir', rtl ? 'rtl' : 'ltr'); sec.setAttribute('lang', lang);
-    $('st-prev').hidden = me.mode === 'staff';
-    $('st-hi').textContent = t.hi[new Date().getHours() < 12 ? 0 : 1] + ', ' + first(me.full_name);
+    $('st-prev').hidden = !me.is_owner;
+    $('st-hi').textContent = t.hi[new Date().getHours() < 12 ? 0 : 1] + (lang === 'ar' ? '، ' : ', ') + first(me.full_name);
     $('st-line').textContent = me.branch_name || '';
     $('st-out').textContent = t.out;
-    var apps = me.mode === 'staff' ? (me.apps || []) : (me.apps || []).filter(function (a) { return (me.staff_keys || []).indexOf(a.key) > -1; });
+    var apps = !me.is_owner ? (me.apps || []) : (me.apps || []).filter(function (a) { return (me.staff_keys || []).indexOf(a.key) > -1; });
     var hr = apps.filter(function (a) { return a.key === 'hr'; })[0];
     var hrUrl = hr ? hr.url.replace(/\/?$/, '/') : '';
     $('st-punch').hidden = !hr;
