@@ -139,7 +139,7 @@ begin
 
   select * into v_f from prod_formulas where site_branch_id = p_site and output_item_id = p_output and active;
   insert into prod_runs(site_branch_id, dest_branch_id, output_item_id, output_qty, formula_id, note, short_confirmed, created_by)
-  values (p_site, v_dest, p_output, p_output_qty, v_f.id, nullif(trim(p_note),''), array_length(v_short, 1) > 0, v_me)
+  values (p_site, v_dest, p_output, p_output_qty, v_f.id, nullif(trim(p_note),''), coalesce(array_length(v_short, 1), 0) > 0, v_me)
   returning id into v_run;
 
   for x in select * from jsonb_array_elements(p_lines) loop
