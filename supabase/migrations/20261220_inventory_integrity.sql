@@ -18,7 +18,7 @@ alter table public.stock_movements add constraint stock_movements_kind_check
 alter table public.branches add column if not exists consumes_on_receipt boolean not null default false;
 comment on column public.branches.consumes_on_receipt is
   'A kitchen that cooks what it receives the same day (subscriptions). Each receipt is booked as consumption at once.';
-update public.branches set consumes_on_receipt = true where name = 'القرين';
+update public.branches set consumes_on_receipt = true where id = 'd1771227-75b4-4b68-9f0f-9b57ab14015f';
 
 create or replace function private.auto_consume_on_receipt()
 returns trigger language plpgsql security definer set search_path = public as $$
