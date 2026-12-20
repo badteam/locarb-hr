@@ -522,7 +522,9 @@
   async function pushReg() { try { return await navigator.serviceWorker.register('/my/sw.js', { scope: '/my/' }); } catch (e) { return null; } }
   function b64(s) { var pad = '='.repeat((4 - (s.length % 4)) % 4); var raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); }); }
   async function pushStateNow() {
-    if (!pushOk()) return IOS && !standalone() ? 'need_install' : 'unsupported';
+    // iPhone: only the home-screen icon gets notifications; a browser tab (Safari or an app's browser) would be a second subscription on the same phone
+    if (IOS && !standalone()) return 'need_install';
+    if (!pushOk()) return 'unsupported';
     if (Notification.permission === 'denied') return 'denied';
     var reg = await navigator.serviceWorker.getRegistration('/my/');
     var sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
@@ -556,6 +558,8 @@
     if (!PUSH_TEST && !(me && me.is_owner)) { box.hidden = true; return; }
     var lang = (me && me.language && PT[me.language]) ? me.language : (me && me.language && me.language !== 'ar' ? 'en' : 'ar');
     var t = PT[lang], st = await pushStateNow();
+    // iPhone browser tab that subscribed before this rule: drop that subscription so the phone gets each notification once
+    if (IOS && !standalone()) { try { var rx = await navigator.serviceWorker.getRegistration('/my/'); var sx = rx && rx.pushManager ? await rx.pushManager.getSubscription() : null; if (sx) { await sb.rpc('remove_push_subscription', { p_endpoint: sx.endpoint }); await sx.unsubscribe(); } } catch (e) {} }
     // already allowed on this phone: keep the saved subscription pointing at whoever is signed in now, no new question
     if (st === 'on') { try { var rg = await navigator.serviceWorker.getRegistration('/my/'); if (rg) await savePush(rg); } catch (e) {} }
     var txt = t[st] || t.off;
