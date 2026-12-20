@@ -237,5 +237,5 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 insert into public.permission_catalog(key, label, sort_order, app)
-values ('inventory_alerts', 'تنبيهات المخزون (أرقام كبيرة وتعديلات يدوية)', 245, 'portal')
+values ('inventory_alerts', 'تنبيهات المخزون (أرقام كبيرة وتعديلات يدوية)', 20, 'stock')
 on conflict (key) do nothing;
