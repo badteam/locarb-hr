@@ -59,6 +59,7 @@ import FleetVehicles from './pages/fleet/FleetVehicles.jsx'
 import SanadMonitor from './pages/monitor/Monitor.jsx'
 import Roster from './pages/Roster.jsx'
 import Legal from './pages/legal/Legal.jsx'
+import Resignation from './pages/Resignation.jsx'
 import LegalCase from './pages/legal/LegalCase.jsx'
 import Messages from './pages/Messages.jsx'
 import MySchedule from './pages/MySchedule.jsx'
@@ -196,6 +197,7 @@ function Shell() {
     { to: '/corrections', icon: 'finger', label: t('nav_corrections'), show: true },
     { to: '/payslips', icon: 'doc', label: t('nav_payslips'), show: true },
     { to: '/notices', icon: 'warn', label: t('nav_notices'), show: true },
+    { to: '/resignation', icon: 'doc', label: t('nav_resignation'), show: !access.is_owner },
     { to: '/equipment/census', icon: 'camera', label: censusLabel(lang), show: can('equipment_census') },
     { to: '/app-test', icon: 'check', label: tr('تجربة النظام الجديد'), show: access.is_owner || can('app_test') },
     { to: '/dashboard', icon: 'dash', label: tr('لوحة اليوم'), show: isManager, group: 'الإدارة' },
@@ -312,6 +314,7 @@ function Shell() {
           {(can('manage_employees') || can('view_employees')) && <Route path="/cvs" element={<Cvs />} />}
           <Route path="/corrections" element={<Corrections />} />
           <Route path="/notices" element={<Notices />} />
+          <Route path="/resignation" element={<Resignation />} />
           <Route path="/payslips" element={<Payslips />} />
           {can('manage_payroll') && <Route path="/payroll" element={<Payroll />} />}
           {can('approve_overtime') && <Route path="/overtime" element={<Overtime />} />}

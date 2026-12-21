@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase, errMsg, fmtDate } from '../../lib/supabase'
 import { useAccess } from '../../lib/access.jsx'
 import Icon from '../../components/Icon.jsx'
+import LegalForms from './LegalForms.jsx'
+import LegalResignations from './LegalResignations.jsx'
 import { AREA, STATUS, RISK, ROLE, kd, daysTo, days, uploadLegalFile, pasteLegalText, readLegalFile, aiError } from '../../lib/legal'
 
 // «الشؤون القانونية» — owners only. The list: totals, the next dates, the smart upload, one card per case.
@@ -13,6 +15,9 @@ export default function Legal() {
   const [reminders, setReminders] = useState([])
   const [err, setErr] = useState('')
   const [filter, setFilter] = useState('open')
+  const [sp, setSp] = useSearchParams()
+  const tab = sp.get('tab') || 'cases'
+  const [pending, setPending] = useState(0)
   const load = useCallback(async () => {
     const [{ data, error }, { data: rem }] = await Promise.all([
       supabase.from('legal_case_cards').select('*').order('next_hearing', { ascending: true, nullsFirst: false }),
@@ -22,6 +27,8 @@ export default function Legal() {
     if (error) setErr(errMsg(error))
     setCases(data || [])
     setReminders(rem || [])
+    const { count } = await supabase.from('resignations').select('id', { count: 'exact', head: true }).eq('status', 'pending')
+    setPending(count || 0)
   }, [])
   useEffect(() => { load() }, [load])
 
@@ -48,6 +55,14 @@ export default function Legal() {
       </div>
       {err && <div className="error">{err}</div>}
 
+      <div className="seg no-print" role="tablist">
+        {[['cases', 'القضايا'], ['forms', 'النماذج'], ['resign', 'الاستقالات']].map(([k, l]) => (
+          <a key={k} href="#" className={tab === k ? 'on' : ''} onClick={(e) => { e.preventDefault(); setSp(k === 'cases' ? {} : { tab: k }) }}>{l}{k === 'resign' && pending ? <span className="badge">{pending}</span> : null}</a>
+        ))}
+      </div>
+      {tab === 'forms' && <LegalForms me={access.employee.id} />}
+      {tab === 'resign' && <LegalResignations me={access.employee.id} />}
+      {tab === 'cases' && <>
       <div className="grid stats">
         <div className="card stat primary"><div className="label">قضايا مفتوحة</div><div className="value">{totals.open}</div></div>
         <div className="card stat red"><div className="label">المطالب علينا</div><div className="value" style={{ fontSize: 22 }}>{kd(totals.against)}</div></div>
@@ -95,6 +110,7 @@ export default function Legal() {
           {shown.map((c) => <CaseCard key={c.id} c={c} />)}
         </div>
       )}
+      </>}
     </div>
   )
 }

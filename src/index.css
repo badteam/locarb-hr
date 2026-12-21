@@ -445,3 +445,10 @@ td { padding: 12px 8px; border-bottom: 1px solid #EEF1EC; }
 .pn-stars span { position: absolute; left: 50%; top: 62px; color: #F6B73C; font-size: 22px; opacity: 0; transform: translate(-50%, -50%); animation: pnburst 1.4s ease-out var(--d) 1 forwards; }
 @keyframes pnburst { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-120px) scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .pn-stars span { animation: none; } }
+
+/* legal forms (owners): print only the form */
+@media print {
+  .legal-doc, .legal-doc * { visibility: visible !important; }
+  .legal-doc { position: absolute; inset: 0 0 auto 0; border: 0 !important; box-shadow: none !important; }
+  .legal-doc .no-print { display: none !important; }
+}
