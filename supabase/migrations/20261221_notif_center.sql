@@ -1,4 +1,4 @@
--- 21 Dec 2026 (Badr): owners' phones ring only for what matters. NOT APPLIED: waits for Badr's yes.
+-- 21 Dec 2026 (Badr): owners' phones ring only for what matters. Applied live 21 Dec on Badr's «نزّله».
 -- Everything still shows in the alerts center (/my/alerts/) and the HR notifications page; only the phone push is skipped.
 -- The sorting rules match cat() in vps/my/alerts/index.html. Staff and managers are not touched (owners = app_role 'admin').
 -- Rollback: re-run the previous push_targets (kept below the change as push_targets_bak_20261221).
