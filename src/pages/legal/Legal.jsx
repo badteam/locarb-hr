@@ -1,0 +1,203 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { supabase, errMsg, fmtDate } from '../../lib/supabase'
+import { useAccess } from '../../lib/access.jsx'
+import Icon from '../../components/Icon.jsx'
+import { AREA, STATUS, RISK, ROLE, kd, daysTo, days, uploadLegalFile, pasteLegalText, readLegalFile, aiError } from '../../lib/legal'
+
+// «الشؤون القانونية» — owners only. The list: totals, the next dates, the smart upload, one card per case.
+export default function Legal() {
+  const { access } = useAccess()
+  const nav = useNavigate()
+  const [cases, setCases] = useState(null)
+  const [reminders, setReminders] = useState([])
+  const [err, setErr] = useState('')
+  const [filter, setFilter] = useState('open')
+  const load = useCallback(async () => {
+    const [{ data, error }, { data: rem }] = await Promise.all([
+      supabase.from('legal_case_cards').select('*').order('next_hearing', { ascending: true, nullsFirst: false }),
+      supabase.from('legal_reminders').select('id,case_id,due_date,title,confirmed,from_ai').eq('done', false)
+        .gte('due_date', new Date().toISOString().slice(0, 10)).order('due_date').limit(8),
+    ])
+    if (error) setErr(errMsg(error))
+    setCases(data || [])
+    setReminders(rem || [])
+  }, [])
+  useEffect(() => { load() }, [load])
+
+  const open = useMemo(() => (cases || []).filter((c) => c.status !== 'closed'), [cases])
+  const totals = useMemo(() => ({
+    open: open.length,
+    against: open.filter((c) => c.our_role !== 'plaintiff').reduce((a, c) => a + Number(c.claimed_amount || 0), 0),
+    likely: open.reduce((a, c) => a + Number(c.likely_amount || 0), 0),
+    fees: (cases || []).reduce((a, c) => a + Number(c.fees_paid || 0), 0),
+    review: (cases || []).filter((c) => c.needs_review).length,
+  }), [open, cases])
+  const shown = (cases || []).filter((c) => filter === 'all' ? true : filter === 'open' ? c.status !== 'closed' : filter === 'closed' ? c.status === 'closed' : c.area === filter)
+  const title = (id) => cases?.find((c) => c.id === id)?.title || 'قضية'
+
+  if (!access?.is_owner) return <div className="empty">هذا القسم للملاك بس.</div>
+
+  return (
+    <div className="grid" style={{ gap: 16 }}>
+      <div className="page-head">
+        <div>
+          <h1>الشؤون القانونية</h1>
+          <div className="sub">للملاك بس · كل قضية بملفاتها ومواعيدها وتحليل مجلس الخبراء. التحليل يساعد المحامي وما يغني عنه.</div>
+        </div>
+      </div>
+      {err && <div className="error">{err}</div>}
+
+      <div className="grid stats">
+        <div className="card stat primary"><div className="label">قضايا مفتوحة</div><div className="value">{totals.open}</div></div>
+        <div className="card stat red"><div className="label">المطالب علينا</div><div className="value" style={{ fontSize: 22 }}>{kd(totals.against)}</div></div>
+        <div className="card stat"><div className="label">تقديرنا لو خسرنا (تقدير)</div><div className="value" style={{ fontSize: 22 }}>{kd(totals.likely)}</div></div>
+        <div className="card stat"><div className="label">أتعاب مدفوعة</div><div className="value" style={{ fontSize: 22 }}>{kd(totals.fees)}</div></div>
+      </div>
+
+      <SmartUpload employeeId={access.employee.id} onDone={load} caseTitle={title} />
+
+      {totals.review > 0 && <div className="warn"><Icon name="warn" /> {totals.review} قضية فتحها الذكاء من ورقة: افتحها وتأكد من تفاصيلها.</div>}
+
+      {reminders.length > 0 && (
+        <div className="card">
+          <div style={{ fontWeight: 600, marginBottom: 8 }}>المواعيد الجاية</div>
+          <div className="list">
+            {reminders.map((r) => {
+              const d = daysTo(r.due_date)
+              return (
+                <Link key={r.id} to={`/legal/${r.case_id}`} className="list-item" style={{ color: 'inherit', textDecoration: 'none' }}>
+                  <span className={`pill ${d <= 2 ? 'red' : d <= 7 ? 'amber' : 'gray'}`}>{d === 0 ? 'اليوم' : d === 1 ? 'باچر' : `بعد ${days(d)}`}</span>
+                  <span className="grow">{r.title}<div className="sub">{title(r.case_id)} · {fmtDate(r.due_date)}</div></span>
+                  {!r.confirmed && <span className="pill amber">للتأكيد</span>}
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {[['open', 'المفتوحة'], ['closed', 'المقفلة'], ['all', 'الكل'], ...Object.entries(AREA).map(([k, v]) => [k, v[1]])].map(([k, l]) => (
+          <button key={k} type="button" className={'chip' + (filter === k ? ' on' : '')} onClick={() => setFilter(k)}>{l}</button>
+        ))}
+        <button type="button" className="chip" onClick={async () => {
+          const { data, error } = await supabase.from('legal_cases').insert({ title: 'قضية جديدة', created_by: access.employee.id, status: 'pre' }).select('id').single()
+          if (error) return setErr(errMsg(error))
+          nav(`/legal/${data.id}?edit=1`)
+        }}><Icon name="plus" size={16} /> قضية يدوي</button>
+      </div>
+
+      {cases === null ? <div className="center"><div className="spinner" /></div> : shown.length === 0 ? (
+        <div className="empty">ما في قضايا هني لين الحين. ارفع أوراق القضية فوق، والنظام يفتح القضية بنفسه.</div>
+      ) : (
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))' }}>
+          {shown.map((c) => <CaseCard key={c.id} c={c} />)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function CaseCard({ c }) {
+  const d = daysTo(c.next_hearing)
+  const risk = RISK[c.risk]
+  return (
+    <Link to={`/legal/${c.id}`} className="card" style={{ color: 'inherit', textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: 8, borderInlineStart: `4px solid ${c.risk === 'high' ? 'var(--red)' : c.risk === 'medium' ? '#D97706' : c.risk === 'low' ? 'var(--ok)' : 'var(--line)'}` }}>
+      <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+        <span className={`pill ${AREA[c.area]?.[0] || 'gray'}`}>{AREA[c.area]?.[1]}</span>
+        <span className="pill gray">{STATUS[c.status]}</span>
+        {risk && <span className={`pill ${risk[0]}`}>{risk[1]}</span>}
+        {c.needs_review && <span className="pill amber">راجع التفاصيل</span>}
+      </div>
+      <div style={{ fontWeight: 600, fontSize: 16 }}>{c.title}</div>
+      <div className="sub">{[c.case_number && `رقم ${c.case_number}`, c.court, c.opponent && `ضد/من: ${c.opponent}`, c.our_role && ROLE[c.our_role]].filter(Boolean).join(' · ') || 'التفاصيل ناقصة'}</div>
+      {c.employee_name && <div className="sub">الموظف: {c.employee_name}</div>}
+      <div className="row" style={{ justifyContent: 'space-between', marginTop: 'auto' }}>
+        <span className="sub">{c.claimed_amount ? `المطلوب ${kd(c.claimed_amount)}` : ''}</span>
+        {c.next_hearing && <span className={`pill ${d !== null && d <= 3 ? 'red' : 'blue'}`}>الجلسة {fmtDate(c.next_hearing)}</span>}
+      </div>
+      <div className="sub">📎 {c.files_count} · 💬 {c.comments_count}{c.analysed_at ? ` · آخر تحليل ${fmtDate(c.analysed_at)}` : ' · ما انحلّلت'}</div>
+    </Link>
+  )
+}
+
+// Drop 5, 6, 7 papers at once (or paste a chat): each is saved privately, read by the AI and sorted into its case.
+export function SmartUpload({ employeeId, caseId, onDone, caseTitle }) {
+  const input = useRef(null)
+  const [items, setItems] = useState([])
+  const [busy, setBusy] = useState(false)
+  const [paste, setPaste] = useState(null)
+  const [over, setOver] = useState(false)
+  const set = (i, p) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, ...p } : x)))
+
+  const run = async (entries) => {
+    if (!entries.length) return
+    setBusy(true)
+    const batchId = crypto.randomUUID()
+    const start = items.length
+    setItems((xs) => [...xs, ...entries.map((e) => ({ name: e.name, state: 'رفع…' }))])
+    for (let k = 0; k < entries.length; k++) {
+      const i = start + k
+      try {
+        const row = entries[k].text
+          ? await pasteLegalText(entries[k].text, { batchId, caseId, employeeId })
+          : await uploadLegalFile(entries[k].file, { batchId, caseId, employeeId })
+        set(i, { state: 'يقرأ…' })
+        const r = await readLegalFile(row.id)
+        if (!r.ok) set(i, { state: aiError(r.error), bad: true })
+        else set(i, { state: r.opened ? 'فتح قضية جديدة' : `انضاف: ${caseTitle?.(r.case_id) || 'القضية'}`, note: r.summary, link: r.case_id,
+          extra: [r.events && `${r.events} حدث`, r.reminders && `${r.reminders} تذكير للتأكيد`].filter(Boolean).join(' · ') })
+      } catch (e) { set(i, { state: errMsg(e), bad: true }) }
+    }
+    setBusy(false)
+    onDone?.()
+  }
+
+  return (
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div
+        className={'drop card' + (over ? ' on' : '')}
+        onClick={() => !busy && input.current?.click()}
+        onDragOver={(e) => { e.preventDefault(); setOver(true) }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) run([...e.dataTransfer.files].map((file) => ({ file, name: file.name }))) }}
+      >
+        <Icon name="download" size={28} />
+        <div className="grow">
+          <div style={{ fontWeight: 600 }}>رفع ذكي: ارفع كل الأوراق مرة وحدة</div>
+          <div className="sub">صحف دعوى، أحكام، محاضر جلسات، تقارير خبير، صور محادثات المحامي، فواتير الأتعاب. النظام يعرف كل ورقة لأي قضية، ويطلع المواعيد.</div>
+        </div>
+        {busy && <div className="spinner" />}
+      </div>
+      <input ref={input} type="file" multiple hidden accept="image/*,application/pdf,text/plain,.txt"
+        onChange={(e) => { run([...e.target.files].map((file) => ({ file, name: file.name }))); e.target.value = '' }} />
+      {paste === null
+        ? <button type="button" className="btn" disabled={busy} onClick={() => setPaste('')}><Icon name="chat" /> لصق محادثة المحامي (نص)</button>
+        : (
+          <div className="grid" style={{ gap: 8 }}>
+            <textarea className="input" style={{ height: "auto", padding: 12 }} rows={6} placeholder="الصق هني كلام المحادثة مع المحامية (من الواتساب: تصدير الدردشة، أو نسخ الرسائل)" value={paste} onChange={(e) => setPaste(e.target.value)} />
+            <div className="row">
+              <button type="button" className="btn primary" disabled={busy || paste.trim().length < 10} onClick={() => { const t = paste; setPaste(null); run([{ text: t, name: 'محادثة ملصوقة' }]) }}>اقرأها ورتّبها</button>
+              <button type="button" className="btn" onClick={() => setPaste(null)}>إلغاء</button>
+            </div>
+          </div>
+        )}
+      {items.length > 0 && (
+        <div className="list">
+          {items.map((x, i) => (
+            <div key={i} className="list-item" style={{ alignItems: 'flex-start' }}>
+              <Icon name={x.bad ? 'warn' : x.link ? 'check' : 'doc'} />
+              <div className="grow">
+                <div style={{ fontWeight: 500 }}>{x.name}</div>
+                <div className="sub" style={{ color: x.bad ? 'var(--red)' : undefined }}>{x.state}{x.extra ? ` · ${x.extra}` : ''}</div>
+                {x.note && <div className="sub">{x.note}</div>}
+              </div>
+              {x.link && !caseId && <Link className="chip" to={`/legal/${x.link}`}>افتح</Link>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

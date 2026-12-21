@@ -58,6 +58,8 @@ import FleetAlerts from './pages/fleet/FleetAlerts.jsx'
 import FleetVehicles from './pages/fleet/FleetVehicles.jsx'
 import SanadMonitor from './pages/monitor/Monitor.jsx'
 import Roster from './pages/Roster.jsx'
+import Legal from './pages/legal/Legal.jsx'
+import LegalCase from './pages/legal/LegalCase.jsx'
 import Messages from './pages/Messages.jsx'
 import MySchedule from './pages/MySchedule.jsx'
 import IdCards from './pages/IdCards.jsx'
@@ -112,7 +114,7 @@ function useBadges(enabled, path) {
 }
 
 const BRANCH_PATHS = ['/inventory/orders', '/inventory/stock', '/inventory/count', '/inventory/production', '/equipment/u/', '/equipment/census']
-const ADMIN_PATHS = ['/equipment', '/roster', '/messages', '/id-cards', '/cvs', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
+const ADMIN_PATHS = ['/legal', '/equipment', '/roster', '/messages', '/id-cards', '/cvs', '/monitor', '/fleet', '/branch-location', '/devices', '/smart-upload', '/branch-docs', '/maintenance', '/transactions', '/settings', '/overtime', '/dashboard', '/payroll', '/attendance', '/documents', '/employees', '/branches', '/roles']
 
 // a page this account can't open (or an old link): say so instead of silently jumping to the home page
 function NotAllowed() {
@@ -211,6 +213,8 @@ function Shell() {
     { to: '/maintenance', icon: 'gear', label: tr('الصيانة'), show: canBranchDocs },
     { to: '/equipment', icon: 'tablet', label: tr('المعدات والأعطال'), show: canEquip },
     { to: '/transactions', icon: 'list', label: tr('المعاملات الحكومية'), show: canTx },
+    // owners only (21 Dec 2026): case files and lawyer chats, no permission key so nobody else can be given it
+    { to: '/legal', icon: 'shield', label: 'الشؤون القانونية', show: !!access.is_owner },
     { to: '/employees', icon: 'users', label: tr('الموظفين'), show: can('view_employees') || can('manage_employees') },
     { to: '/branches', icon: 'branch', label: tr('الفروع'), show: can('manage_branches') },
     { to: '/branch-location', icon: 'pin', label: tr('موقع الفرع'), show: canLocation && !can('manage_branches') },
@@ -324,6 +328,8 @@ function Shell() {
           {(can('equipment_census') || canEquip) && <Route path="/equipment/census" element={<EquipmentCensus />} />}
           {canEquip && <Route path="/equipment/census-review" element={<CensusReview />} />}
           {canTx && <Route path="/transactions" element={<Transactions />} />}
+          {access.is_owner && <Route path="/legal" element={<Legal />} />}
+          {access.is_owner && <Route path="/legal/:id" element={<LegalCase />} />}
           {canSmart && <Route path="/smart-upload" element={<SmartUpload />} />}
           {canLocation && <Route path="/branch-location" element={<BranchLocation />} />}
           {(can('view_employees') || can('manage_employees')) && <Route path="/employees" element={<Employees />} />}

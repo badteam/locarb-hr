@@ -1,0 +1,83 @@
+import { supabase } from './supabase'
+import { compressImage, ext } from './docs'
+
+// «الشؤون القانونية» — owners only (RLS private.is_owner()). Files go to the private bucket «legal», never to git.
+export const AREA = {
+  commercial: ['blue', 'تجاري وعدل'],
+  labour: ['amber', 'عمالي وموظفين'],
+  health: ['ok', 'صحة وغذاء'],
+  other: ['gray', 'أمور أخرى'],
+}
+export const STATUS = {
+  pre: 'قبل الرفع', filed: 'مرفوعة', hearing: 'جلسات', expert: 'عند الخبير', judgment: 'حكم', appeal: 'استئناف', execution: 'تنفيذ', closed: 'مقفلة',
+}
+export const FLOW = ['filed', 'hearing', 'expert', 'judgment', 'appeal', 'execution', 'closed']
+export const ROLE = { plaintiff: 'لوكارب مدّعية', defendant: 'لوكارب مدّعى عليها', other: 'طرف آخر' }
+export const KIND = {
+  pleading: 'صحيفة / مذكرة', judgment: 'حكم', hearing: 'محضر جلسة', notice: 'إعلان / إنذار', expert: 'تقرير خبير',
+  chat: 'محادثة المحامي', contract: 'عقد', invoice: 'أتعاب / فاتورة', evidence: 'دليل', other: 'ورقة',
+}
+export const EVENT = {
+  filing: 'رفع الدعوى', hearing: 'جلسة', postponement: 'تأجيل', expert: 'الخبير', judgment: 'حكم', appeal: 'استئناف',
+  execution: 'تنفيذ', update: 'تحديث', payment: 'دفعة', other: 'أخرى',
+}
+export const LEVEL = { high: ['red', '🔴 مهم'], medium: ['amber', '🟠 متوسط'], low: ['ok', '🟢 بسيط'] }
+export const RISK = { high: ['red', 'خطر عالي'], medium: ['amber', 'خطر متوسط'], low: ['ok', 'خطر منخفض'] }
+
+export const kd = (v) => (v === null || v === undefined || v === '' ? '—' : `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} د.ك`)
+export const days = (n) => (n === 1 ? 'يوم' : n === 2 ? 'يومين' : n >= 3 && n <= 10 ? `${n} أيام` : `${n} يوم`)
+export const daysTo = (d) => (d ? Math.round((new Date(d) - new Date(new Date().toISOString().slice(0, 10))) / 86400000) : null)
+
+const MAX = 25 * 1024 * 1024
+
+// Upload one paper (image/PDF/text) to the private bucket and register it. Returns the legal_files row.
+export async function uploadLegalFile(file, { batchId, caseId, employeeId }) {
+  const isImg = /^image\//.test(file.type) && !/heic/i.test(file.type)
+  const f = isImg ? await compressImage(file) : file
+  if (f.size > MAX) throw new Error(`الملف «${file.name}» أكبر من 25 ميغا`)
+  const e = /pdf/i.test(f.type) ? 'pdf' : /text\/plain/i.test(f.type) || /\.txt$/i.test(file.name) ? 'txt' : ext(f)
+  const path = `${caseId || 'inbox/' + batchId}/${crypto.randomUUID()}.${e}`
+  const { error } = await supabase.storage.from('legal').upload(path, f, { contentType: f.type || (e === 'txt' ? 'text/plain' : 'application/octet-stream') })
+  if (error) throw error
+  const { data, error: e2 } = await supabase.from('legal_files').insert({
+    path, file_name: file.name, mime: f.type || null, size_bytes: f.size, batch_id: batchId, case_id: caseId || null, uploaded_by: employeeId,
+  }).select('*').single()
+  if (e2) throw e2
+  return data
+}
+
+// A lawyer chat pasted as text (WhatsApp «export chat» text or copied lines)
+export async function pasteLegalText(text, { batchId, caseId, employeeId }) {
+  const { data, error } = await supabase.from('legal_files').insert({
+    pasted_text: text.slice(0, 200000), kind: 'chat', file_name: 'محادثة ملصوقة', batch_id: batchId, case_id: caseId || null, uploaded_by: employeeId,
+  }).select('*').single()
+  if (error) throw error
+  return data
+}
+
+async function callAi(body) {
+  const { data, error } = await supabase.functions.invoke('legal-ai', { body })
+  if (error) {
+    let b = {}
+    try { b = await error.context?.json() } catch { /* ignore */ }
+    return { ok: false, error: b?.error || 'network' }
+  }
+  return data || { ok: false, error: 'network' }
+}
+export const readLegalFile = (fileId) => callAi({ action: 'read', file_id: fileId })
+export const runCouncil = (caseId) => callAi({ action: 'analyze', case_id: caseId })
+
+export const aiError = (e) => ({
+  not_configured: 'مفتاح الذكاء الاصطناعي مو محفوظ في الإعدادات.',
+  invalid_key: 'مفتاح الذكاء الاصطناعي غلط.',
+  no_credit: 'رصيد الذكاء الاصطناعي خلص.',
+  unreadable: 'ما قدرنا نقرأ الورقة. جرّب صورة أوضح أو PDF.',
+  'owners only': 'هذا القسم للملاك بس.',
+  network: 'ما وصلنا للخادم. حاول مرة ثانية.',
+}[e] || `صار خطأ: ${e}`)
+
+// open a file for 60 seconds only (the link dies after a minute)
+export async function openLegalFile(path) {
+  const { data } = await supabase.storage.from('legal').createSignedUrl(path, 60)
+  if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener')
+}
