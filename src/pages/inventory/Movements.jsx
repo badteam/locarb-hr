@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { qtyFmt, kwd, MOVE_KIND, loadLookups } from '../../lib/inv'
 import { useLang } from '../../lib/i18n.jsx'
+import { useMoney } from '../../lib/access.jsx'
 
 export default function Movements() {
   const { tr, fmtDate, fmtTime, tn } = useLang()
+  const money = useMoney()
   const [rows, setRows] = useState([])
   const [lookups, setLookups] = useState(null)
   const [branch, setBranch] = useState('')
@@ -38,7 +40,7 @@ export default function Movements() {
       </div>
       <div className="card table-wrap" style={{ padding: '4px 10px' }}>
         <table>
-          <thead><tr><th>{tr('الوقت')}</th><th>{tr('الصنف')}</th><th>{tr('النوع')}</th><th>{tr('المكان')}</th><th>{tr('الكمية')}</th><th>{tr('التكلفة')}</th><th>{tr('بواسطة')}</th></tr></thead>
+          <thead><tr><th>{tr('الوقت')}</th><th>{tr('الصنف')}</th><th>{tr('النوع')}</th><th>{tr('المكان')}</th><th>{tr('الكمية')}</th>{money && <th>{tr('التكلفة')}</th>}<th>{tr('بواسطة')}</th></tr></thead>
           <tbody>{rows.map((m) => (
             <tr key={m.id}>
               <td className="sub">{fmtDate(m.created_at)}<div>{fmtTime(m.created_at)}</div></td>
@@ -46,7 +48,7 @@ export default function Movements() {
               <td><span className={'pill ' + (MOVE_KIND[m.kind]?.[0] || 'gray')}>{tr(MOVE_KIND[m.kind]?.[1] || m.kind)}</span></td>
               <td className="sub">{tn(m.branches?.name)}</td>
               <td><span className="num" style={{ fontWeight: 600, color: m.qty < 0 ? 'var(--red)' : 'var(--ok)' }}>{m.qty > 0 ? '+' : ''}{qtyFmt(m.qty)}</span> <span className="sub">{tn(m.inv_items?.inv_units?.name)}</span></td>
-              <td className="num">{m.unit_cost != null ? kwd(Math.abs(m.qty) * m.unit_cost) : '—'}</td>
+              {money && <td className="num">{m.unit_cost != null ? kwd(Math.abs(m.qty) * m.unit_cost) : '—'}</td>}
               <td className="sub">{m.employees?.full_name || '—'}</td>
             </tr>))}
           </tbody>

@@ -25,6 +25,8 @@
   var METHODS = [['knet_door', '💳 كي نت عند الباب'], ['cash', '💵 كاش'], ['restaurant', '🏪 دفع بالمطعم'], ['link', '🔗 دفع بالرابط']];
   var METHOD_NAME = { knet_door: 'كي نت عند الباب', cash: 'كاش', restaurant: 'بالمطعم', link: 'بالرابط' };
   var ME = null, meP = null;
+  // 21 Dec 2026: amounts only for owners and roles with 'see_money'. The page may set window.__vacMoney first (orders board).
+  function money() { return ME ? !!ME.money : window.__vacMoney === true; }
 
   function state(o) {
     if (o.state) return o.state;
@@ -42,15 +44,15 @@
   }
   // text on the kitchen/driver board card
   function boardText(o) {
-    return badge(o) + (isPaid(o) ? ' لا تاخذ فلوس' : state(o) === 'cancel' ? '' : ' · حصّل <b class="num">' + kd(o.total) + '</b>');
+    return badge(o) + (isPaid(o) ? ' لا تاخذ فلوس' : state(o) === 'cancel' ? '' : money() ? ' · حصّل <b class="num">' + kd(o.total) + '</b>' : ' · حصّل المبلغ');
   }
   function me() {
     if (ME) return Promise.resolve(ME);
     if (!meP) meP = sb.rpc('my_portal').then(function (r) {
-      var d = r.data || {}; ME = { owner: !!d.is_owner, perms: d.perms || [] };
+      var d = r.data || {}; ME = { owner: !!d.is_owner, perms: d.perms || [], money: !!d.is_owner || d.see_money === true };
       ME.orders = ME.owner || (d.apps || []).some(function (a) { return a.key === 'vacuum'; });
       return ME;
-    }, function () { meP = null; return { owner: false, orders: false }; });
+    }, function () { meP = null; return { owner: false, orders: false, money: false }; });
     return meP;
   }
   me();
@@ -88,7 +90,7 @@
   }
   function markPaid(o, done) {
     var sel = o.pay === 'knet' ? 'knet_door' : o.pay === 'cash' ? 'cash' : o.fulfil === 'pickup' ? 'restaurant' : null;
-    var ov = dialog('<h3>✓ تم الدفع · الطلب <span class="num">' + esc(o.no) + '</span></h3><p>المبلغ <b class="num">' + kd(o.total) + '</b> د.ك · ' + esc(o.customer_name || '') + '</p>' +
+    var ov = dialog('<h3>✓ تم الدفع · الطلب <span class="num">' + esc(o.no) + '</span></h3><p>' + (money() ? 'المبلغ <b class="num">' + kd(o.total) + '</b> د.ك · ' : '') + esc(o.customer_name || '') + '</p>' +
       '<p>كيف دفع العميل؟</p><div class="vp-m">' + METHODS.map(function (m) { return '<button type="button" data-m="' + m[0] + '"' + (m[0] === sel ? ' class="on"' : '') + '>' + m[1] + '</button>'; }).join('') + '</div>' +
       '<input type="text" maxlength="200" placeholder="ملاحظة (اختياري): رقم إيصال الكي نت مثلاً" id="vpNote">' +
       '<div class="vp-err" id="vpErr" hidden></div><div class="vp-act"><button type="button" class="vp-ok" id="vpOk"' + (sel ? '' : ' disabled') + '>تأكيد</button><button type="button" class="vp-no" id="vpNo">رجوع</button></div>');
@@ -133,6 +135,7 @@
     if (!o) { var r = await sb.from('vacuum_orders').select('id,no,total,customer_name,pay,pay_method,pay_status,paid_method,status,fulfil,tap_charge_id').eq('id', id).maybeSingle(); o = r.data; }
     if (!o) return toast('الطلب ما انفتح', true);
     var done = function (x) { pill(); if (window.VacPay.onChange) window.VacPay.onChange(x); };
+    await me();
     if (b.dataset.vpay) markPaid(o, done); else undo(o, done);
   });
   // orders board: "💰 لم يُدفع (N)" opens the unpaid list (no money totals here: totals live in the sales area)
@@ -147,6 +150,7 @@
   }
   async function openUnpaid() {
     var ov = dialog('<h3>💰 لم يُدفع بعد</h3><p>جاري التحميل…</p>');
+    await me();
     ov.querySelector('.vp-dlg').style.cssText = 'max-width:760px;max-height:88vh;overflow:auto';
     var r = await sb.rpc('vacuum_unpaid_list');
     if (r.error || !r.data) { ov.querySelector('.vp-dlg').innerHTML = '<h3>💰 لم يُدفع بعد</h3><p class="vp-err">' + errText(r.error) + '</p>'; return; }
@@ -156,7 +160,7 @@
       '<p>كل طلب مو ملغي وللحين ما انسجل دفعه. إذا العميل دفع، اضغط "✓ تم الدفع" واختار الطريقة.</p>' +
       (rows.length ? rows.map(function (o) {
         return '<div style="border:1px solid rgba(22,25,15,.12);border-radius:14px;padding:10px;display:grid;gap:6px">' +
-          '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b class="num">' + esc(o.no) + '</b><span>' + esc(o.customer_name || '') + ' <span class="num" dir="ltr" style="color:#5C6352">' + esc(o.phone || '') + '</span></span><b class="num">' + kd(o.total) + ' د.ك</b></div>' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b class="num">' + esc(o.no) + '</b><span>' + esc(o.customer_name || '') + ' <span class="num" dir="ltr" style="color:#5C6352">' + esc(o.phone || '') + '</span></span>' + (money() ? '<b class="num">' + kd(o.total) + ' د.ك</b>' : '') + '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.85rem"><span style="color:#5C6352">من ' + ago(o.created_at) + '</span>' + badge(o) +
           (payUrl(o) ? '<button type="button" class="vp-undo" style="border-style:solid;color:#16190F;border-color:rgba(22,25,15,.2)" data-ucopy="' + o.id + '">📋 نسخ رابط الدفع</button><button type="button" class="vp-undo" style="border-style:solid;color:#16190F;border-color:rgba(22,25,15,.2)" data-uqr="' + o.id + '">QR</button>' : '') +
           btn(o) + '</div><div data-qrbox="' + o.id + '"></div></div>';

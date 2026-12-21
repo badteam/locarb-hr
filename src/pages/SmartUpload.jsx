@@ -17,6 +17,7 @@ const ext = (p) => (p.endsWith('.pdf') ? 'pdf' : 'jpg')
 const findType = (types, name) => types.find((t) => fold(t.name) === fold(name)) || types.find((t) => name && (fold(t.name).includes(fold(name)) || fold(name).includes(fold(t.name))))
 
 function Card({ item, lk, onUpdate, onReview, saveAllTick }) {
+  const { canMoney } = useAccess()
   const d = item.data || {}, m = item.match || {}
   const [cat, setCat] = useState(d.category || 'other')
   const [emp, setEmp] = useState(m.employee?.id || '')
@@ -120,7 +121,7 @@ function Card({ item, lk, onUpdate, onReview, saveAllTick }) {
         {item.invoiceId && <Link className="btn" style={{ minHeight: 34 }} to={`/inventory/invoices/${item.invoiceId}`}>افتح الفاتورة</Link>}</div> : item.data && (
         <>
           <div className="sub">{[d.document_type, d.document_number && `رقم ${d.document_number}`, d.holder_name, d.expiry_date && `ينتهي ${fmtDate(d.expiry_date)}`,
-            d.total ? `${Number(d.total).toFixed(3)} د.ك` : null, d.date && fmtDate(d.date)].filter(Boolean).join(' · ')}</div>
+            d.total && canMoney ? `${Number(d.total).toFixed(3)} د.ك` : null, d.date && fmtDate(d.date)].filter(Boolean).join(' · ')}</div>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
             <select className="input" value={cat} onChange={(e) => setCat(e.target.value)} aria-label="نوع الورقة">
               {Object.entries(CATS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
@@ -150,7 +151,7 @@ function Card({ item, lk, onUpdate, onReview, saveAllTick }) {
 }
 
 export default function SmartUpload() {
-  const { access, can } = useAccess()
+  const { access, can, canMoney } = useAccess()
   // the list survives leaving the page (e.g. opening one invoice and coming back)
   const [items, setItems] = useState(() => {
     try { return (JSON.parse(sessionStorage.getItem('smart-upload') || '[]')).filter((x) => x.data || x.done || x.error) } catch { return [] }
@@ -200,7 +201,7 @@ export default function SmartUpload() {
   return (
     <div style={{ maxWidth: 900 }}>
       <div className="page-head"><div><h1>رفع ذكي</h1><div className="sub">ارفع أي ورقة: بطاقة، رخصة، فاتورة، إيصال. النظام يعرف وش هي ولمين، وأنت تأكد وتحفظ.</div></div>
-        {can('manage_inventory') && <Link className="btn" to="/inventory/price-fill">فواتير قديمة للأسعار بس</Link>}</div>
+        {can('manage_inventory') && canMoney && <Link className="btn" to="/inventory/price-fill">فواتير قديمة للأسعار بس</Link>}</div>
       <label className="upload" style={{ height: 150, marginBottom: 16 }}>
         <input type="file" accept={ACCEPT} multiple onChange={(e) => { add([...e.target.files]); e.target.value = '' }} />
         <Icon name="camera" size={30} /><strong style={{ fontSize: 15, color: 'var(--ink)' }}>اختار صور أو ملفات PDF</strong><span>تقدر تختار أكثر من ملف مرة وحدة</span>

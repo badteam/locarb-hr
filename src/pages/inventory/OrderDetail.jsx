@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase, selectAll } from '../../lib/supabase'
-import { useAccess } from '../../lib/access.jsx'
+import { useAccess, useMoney } from '../../lib/access.jsx'
 import { useLang } from '../../lib/i18n.jsx'
 import { qtyFmt, kwd, ORDER_STATUS, invErr, itemNames, loadLookups, branchPieces, toPieces } from '../../lib/inv'
 import Icon from '../../components/Icon.jsx'
@@ -11,6 +11,7 @@ import { qtySuspect, QtyWarn, KgHint } from '../../components/QtyCheck.jsx'
 export default function OrderDetail() {
   const { id } = useParams()
   const { can, access } = useAccess()
+  const money = useMoney()
   const { tr, tn, lang, fmtDate, fmtTime } = useLang()
   const [r, setR] = useState(null)
   const [lines, setLines] = useState([])
@@ -89,7 +90,7 @@ export default function OrderDetail() {
       await load(); setErr(tr('الفرع عدّل الطلب الحين. راجع الكميات الجديدة وبعدين اضغط "موافقة وإرسال" مرة ثانية.')); return
     }
     const d = await act('dispatch', () => supabase.rpc('dispatch_branch_request', { p_id: id, p_lines: payload('sent_qty'), p_note: note || null }))
-    if (d) setMsg(tr('انرسل {n} صنف بقيمة {v} د.ك وانخصم من مخزون المطبخ', { n: d.lines, v: kwd(d.value) }))
+    if (d) setMsg(money ? tr('انرسل {n} صنف بقيمة {v} د.ك وانخصم من مخزون المطبخ', { n: d.lines, v: kwd(d.value) }) : tr('انرسل {n} صنف وانخصم من مخزون المطبخ', { n: d.lines }))
   }
   const receive = async () => {
     if (!guard()) return
@@ -228,7 +229,7 @@ export default function OrderDetail() {
             </div>))}
         </div>)}
 
-      {(r.status === 'dispatched' || r.status === 'received') && kitchen && value > 0 && <div className="sub" style={{ marginTop: 10 }}>{tr('قيمة المرسل بالتكلفة:')} <span className="num">{kwd(value)}</span> {tr('د.ك')}</div>}
+      {(r.status === 'dispatched' || r.status === 'received') && kitchen && money && value > 0 && <div className="sub" style={{ marginTop: 10 }}>{tr('قيمة المرسل بالتكلفة:')} <span className="num">{kwd(value)}</span> {tr('د.ك')}</div>}
 
       {editable && (
         <div className="card form" style={{ marginTop: 14, gap: 10 }}>

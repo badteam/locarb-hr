@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback } from 'react'
 import { supabase, selectAll } from '../../lib/supabase'
 import { kwd, qtyFmt, loadLookups, invErr } from '../../lib/inv'
-import { useAccess } from '../../lib/access.jsx'
+import { useAccess, useMoney } from '../../lib/access.jsx'
 import { useLang } from '../../lib/i18n.jsx'
 
 // Internal production: a site (Jleeb, Sweets Department…) turns raw items into a finished item.
@@ -31,6 +31,7 @@ function ItemSearch({ items, exclude = [], placeholder, onPick }) {
 
 export default function Production() {
   const { access, can } = useAccess()
+  const money = useMoney()
   const { tr, tn, fmtDate } = useLang()
   const manager = can('manage_inventory')
   const [lookups, setLookups] = useState(null)
@@ -128,7 +129,7 @@ export default function Production() {
   return (
     <div style={{ display: 'grid', gap: 14, maxWidth: 760 }}>
       <div className="page-head">
-        <div><h1>{tr('التصنيع الداخلي')}</h1><div className="sub">{tr('سجّل اللي صنعته: الخام ينخصم من رصيدكم، والناتج ينضاف للمخزون بتكلفته وتقدر الفروع تطلبه.')}</div></div>
+        <div><h1>{tr('التصنيع الداخلي')}</h1><div className="sub">{money ? tr('سجّل اللي صنعته: الخام ينخصم من رصيدكم، والناتج ينضاف للمخزون بتكلفته وتقدر الفروع تطلبه.') : tr('سجّل اللي صنعته: الخام ينخصم من رصيدكم، والناتج ينضاف للمخزون وتقدر الفروع تطلبه.')}</div></div>
         {options.length > 1
           ? <select className="input" style={{ width: 'auto' }} value={site} onChange={(e) => { setSite(e.target.value); setOutput(null); setLines([]); setDone(null) }} aria-label={tr('مكان التصنيع')}>
               {options.map((b) => <option key={b.id} value={b.id}>{tn(b.name)}</option>)}
@@ -136,7 +137,7 @@ export default function Production() {
           : <span className="pill gray">{siteName || tr('ما لك فرع')}</span>}
       </div>
 
-      {done && <div className="notice">{tr('انسجل')}: {tn(done.name)} {qtyFmt(done.qty)} {tn(done.unit || '')} · {tr('تكلفة الوحدة')} {kwd(done.unit_cost)}</div>}
+      {done && <div className="notice">{tr('انسجل')}: {tn(done.name)} {qtyFmt(done.qty)} {tn(done.unit || '')}{money && <> · {tr('تكلفة الوحدة')} {kwd(done.unit_cost)}</>}</div>}
       {err && <div className="error">{err}</div>}
 
       {site && <div className="card form" style={{ gap: 10 }}>
@@ -165,7 +166,7 @@ export default function Production() {
             <div key={l.item_id} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap', borderBottom: '1px solid var(--line)', paddingBottom: 8 }}>
               <div style={{ flex: '1 1 180px' }}>
                 <div>{tn(it.name_ar)}</div>
-                <div className={'sub' + (over ? ' error' : '')}>{tr('عندكم')} {qtyFmt(have)} {tn(it.unit || '')}{Number(it.avg_cost) > 0 ? ` · ${kwd(it.avg_cost)}` : ` · ${tr('بدون تكلفة')}`}</div>
+                <div className={'sub' + (over ? ' error' : '')}>{tr('عندكم')} {qtyFmt(have)} {tn(it.unit || '')}{money ? (Number(it.avg_cost) > 0 ? ` · ${kwd(it.avg_cost)}` : ` · ${tr('بدون تكلفة')}`) : ''}</div>
               </div>
               <input className="input" style={{ width: 110 }} inputMode="decimal" value={l.qty} onChange={(e) => setLine(l.item_id, e.target.value)} aria-label={tr('الكمية')} />
               <span className="sub">{tn(it.unit || '')}</span>
@@ -177,12 +178,12 @@ export default function Production() {
       </div>}
 
       {output && <div className="card form" style={{ gap: 8 }}>
-        <strong>{tr('٣. التكلفة')}</strong>
-        <div className="row" style={{ gap: 16, flexWrap: 'wrap' }}>
+        <strong>{money ? tr('٣. التكلفة') : tr('٣. الحفظ')}</strong>
+        {money && <div className="row" style={{ gap: 16, flexWrap: 'wrap' }}>
           <div><div className="sub">{tr('تكلفة الخام')}</div><strong>{kwd(cost)}</strong></div>
           <div><div className="sub">{tr('تكلفة الوحدة')} ({tn(output.unit || '')})</div><strong>{kwd(unitCost)}</strong></div>
-        </div>
-        {missingCost.length > 0 && <div className="sub">{tr('أصناف بدون تكلفة تنحسب صفر')}: {missingCost.map((l) => tn(byId[l.item_id]?.name_ar)).join('، ')}</div>}
+        </div>}
+        {money && missingCost.length > 0 && <div className="sub">{tr('أصناف بدون تكلفة تنحسب صفر')}: {missingCost.map((l) => tn(byId[l.item_id]?.name_ar)).join('، ')}</div>}
         <label className="row" style={{ gap: 8, alignItems: 'center' }}>
           <input type="checkbox" checked={saveRecipe} onChange={(e) => setSaveRecipe(e.target.checked)} />
           {formula ? tr('حدّث الوصفة بهالكميات') : tr('احفظها كوصفة لهالمنتج')}
@@ -208,7 +209,7 @@ export default function Production() {
             <div key={r.id} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap', borderBottom: '1px solid var(--line)', paddingBottom: 6, opacity: r.status === 'reversed' ? 0.55 : 1 }}>
               <div style={{ flex: '1 1 200px' }}>
                 <div>{tn(byId[r.output_item_id]?.name_ar || '')} · {qtyFmt(r.output_qty)} {tn(byId[r.output_item_id]?.unit || '')}</div>
-                <div className="sub">{fmtDate(r.created_at)} · {tr('تكلفة الوحدة')} {kwd(r.unit_cost)}{(r.prod_run_lines || []).length ? ` · ${(r.prod_run_lines || []).length} ${tr('مواد خام')}` : ''}</div>
+                <div className="sub">{fmtDate(r.created_at)}{money && <> · {tr('تكلفة الوحدة')} {kwd(r.unit_cost)}</>}{(r.prod_run_lines || []).length ? ` · ${(r.prod_run_lines || []).length} ${tr('مواد خام')}` : ''}</div>
               </div>
               {yieldPct !== null && <span className={'pill ' + (yieldPct < 90 ? 'amber' : 'ok')}>{tr('المردود')} {yieldPct}%</span>}
               {r.short_confirmed && <span className="pill amber">{tr('فوق الرصيد')}</span>}

@@ -25,7 +25,7 @@
     side.innerHTML =
       '<a class="vx-brand" href="/my/vacuum-orders/"><img src="https://locarbkw.com/images/lor.png" alt=""><span><b>لو كارب</b><small>برودكتس آند فاكيوم</small></span></a>' +
       '<a class="vx-nav" data-nav="orders" href="/my/vacuum-orders/">' + svg('orders') + 'الطلبات<span class="vx-count" id="vxNew" hidden></span></a>' +
-      '<a class="vx-nav" data-nav="products" href="/my/vacuum-products/">' + svg('products') + 'المنتجات</a>' +
+      '<a class="vx-nav vx-money" data-nav="products" href="/my/vacuum-products/">' + svg('products') + 'المنتجات</a>' +
       (PAGE === 'sales' ? '<a class="vx-nav" data-nav="sales" href="/my/vacuum-sales/">' + svg('sales') + 'المبيعات</a><a class="vx-nav" href="/my/vacuum-history/">' + svg('orders') + 'سجل الطلبات والفواتير</a>' : '<a class="vx-nav" href="/my/vacuum-kitchen/">' + svg('products') + 'تجهيزات المطبخ</a>') +
       '<a class="vx-nav" data-nav="settings" href="/my/vacuum-orders/#settings">' + svg('settings') + 'الإعدادات</a>' +
       '<div class="vx-sep"></div>' +

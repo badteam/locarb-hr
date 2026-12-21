@@ -81,3 +81,5 @@ body.vx form.set .acts .pill { min-height: 44px; background: transparent; color:
   body.vx > .wrap { padding: 16px; }
   .vx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* 21 Dec 2026: links to money pages (products/prices) hide for staff without see_money (the page sets body.vx-nomoney) */
+body.vx-nomoney .vx-money { display: none !important; }

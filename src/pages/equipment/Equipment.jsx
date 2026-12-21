@@ -404,7 +404,7 @@ export function EquipmentReports() {
 // ---------- one report ----------
 export function EquipmentReport() {
   const { id } = useParams()
-  const { can } = useAccess()
+  const { can, canMoney } = useAccess()
   const [r, setR] = useState(undefined)
   const [ev, setEv] = useState([])
   const [act, setAct] = useState(null)
@@ -483,12 +483,12 @@ export function EquipmentReport() {
         </div>}
         {err && <div className="error" style={{ marginTop: 8 }}>{err}</div>}
       </div>}
-      {done && (r.fix_cost != null || r.fix_vendor || r.fix_notes) && <div className="card" style={{ marginBottom: 12 }}>
-        <div className="sub">{r.fix_cost != null ? `التكلفة ${money(r.fix_cost)} د.ك` : ''}{r.fix_vendor ? ` · ${r.fix_vendor}` : ''}{r.fix_notes ? ` · ${r.fix_notes}` : ''}</div></div>}
+      {done && ((r.fix_cost != null && (canMoney || manage)) || r.fix_vendor || r.fix_notes) && <div className="card" style={{ marginBottom: 12 }}>
+        <div className="sub">{r.fix_cost != null && (canMoney || manage) ? `التكلفة ${money(r.fix_cost)} د.ك` : ''}{r.fix_vendor ? ` · ${r.fix_vendor}` : ''}{r.fix_notes ? ` · ${r.fix_notes}` : ''}</div></div>}
 
       <div className="card">
         <div style={{ fontWeight: 600, marginBottom: 6 }}>السجل</div>
-        {ev.map((e) => <div key={e.id} className="sub" style={{ padding: '3px 0' }}>• {fmtDate(e.at)} {fmtTime(e.at)} · {({ reported: 'بلاغ', reported_again: 'بلاغ مكرر', repair: 'في الصيانة', fixed: 'تصلّح', closed: 'انقفل', open: 'انفتح من جديد', food_moved: 'الأكل انتقل' })[e.kind] || e.kind}{e.by?.full_name ? ` · ${e.by.full_name}` : ''}{e.note ? ` · ${e.note}` : ''}</div>)}
+        {ev.map((e) => <div key={e.id} className="sub" style={{ padding: '3px 0' }}>• {fmtDate(e.at)} {fmtTime(e.at)} · {({ reported: 'بلاغ', reported_again: 'بلاغ مكرر', repair: 'في الصيانة', fixed: 'تصلّح', closed: 'انقفل', open: 'انفتح من جديد', food_moved: 'الأكل انتقل' })[e.kind] || e.kind}{e.by?.full_name ? ` · ${e.by.full_name}` : ''}{(() => { const n = canMoney || manage ? e.note : String(e.note || '').replace(/^-?[\d.]+ د\.ك(?: · )?/, ''); return n ? ` · ${n}` : '' })()}</div>)}
       </div>
     </div>
   )

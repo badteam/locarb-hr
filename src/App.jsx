@@ -137,7 +137,7 @@ export default function App() {
 }
 
 function Shell() {
-  const { session, access, loading, can } = useAccess()
+  const { session, access, loading, can, canMoney } = useAccess()
   const { t, tr, dir, lang } = useLang()
   const location = useLocation()
   const unread = useUnread(!!access, notifPrefix(location.pathname))
@@ -175,11 +175,11 @@ function Shell() {
   const canOrders = can('branch_orders') || can('approve_branch_requests') || can('manage_inventory') || can('view_reports')
   const canCount = can('branch_count') || can('manage_inventory')
   const canProduce = can('production_run') || can('manage_inventory')
-  const canReports = can('view_reports') || can('manage_inventory') || can('approve_branch_requests')
+  const canReports = canMoney && (can('view_reports') || can('manage_inventory') || can('approve_branch_requests'))
   const canInvoices = can('manage_suppliers') || can('approve_purchases') || can('view_reports') || can('receive_goods') || can('supplier_payments')
-  const canSuppliers = canInv || can('supplier_payments')
+  const canSuppliers = canMoney && (canInv || can('supplier_payments'))
   const canMonitor = can('monitor_alerts')
-  const canSales = can('view_reports') || can('manage_inventory')
+  const canSales = canMoney && (can('view_reports') || can('manage_inventory'))
   const canDev = can('view_devices') || can('open_doors') || can('manage_devices')
   const canFleet = can('fleet_view') || can('fleet_manage')
   const canSanad = can('monitor_view') || can('monitor_manage')
@@ -231,7 +231,7 @@ function Shell() {
     { to: '/inventory/invoices', icon: 'receipt', label: tr('فواتير الموردين'), show: canInvoices },
     { to: '/inventory/suppliers', icon: 'truck', label: tr('الموردين'), show: canSuppliers },
     { to: '/inventory/movements', icon: 'arrows', label: tr('حركة المخزون'), show: canInv },
-    { to: '/inventory/prices', icon: 'receipt', label: tr('أسعار الأصناف'), show: can('manage_inventory') },
+    { to: '/inventory/prices', icon: 'receipt', label: tr('أسعار الأصناف'), show: canMoney && can('manage_inventory') },
     { to: '/settings', icon: 'gear', label: tr('الإعدادات'), show: access.is_owner },
     { to: '/notifications', icon: 'bell', label: t('nav_notifications'), show: true, badge: unread },
   ]
@@ -331,8 +331,8 @@ function Shell() {
           {(access.is_owner || can('manage_roles')) && <Route path="/roles" element={<Roles />} />}
           {access.is_owner && <Route path="/settings" element={<Settings />} />}
           {canInv && <Route path="/inventory" element={<Inventory />} />}
-          {can('manage_inventory') && <Route path="/inventory/opening" element={<OpeningBalance />} />}
-          {can('manage_inventory') && <Route path="/inventory/price-fill" element={<PriceFill />} />}
+          {canMoney && can('manage_inventory') && <Route path="/inventory/opening" element={<OpeningBalance />} />}
+          {canMoney && can('manage_inventory') && <Route path="/inventory/price-fill" element={<PriceFill />} />}
           {canInvoices && <Route path="/inventory/invoices" element={<Invoices />} />}
           {canInvoices && <Route path="/inventory/invoices/:id" element={<InvoiceDetail />} />}
           {canMonitor && <Route path="/inventory/monitor" element={<Monitor />} />}
@@ -340,7 +340,7 @@ function Shell() {
           {canSuppliers && <Route path="/inventory/suppliers" element={<Suppliers />} />}
           {canSuppliers && <Route path="/inventory/suppliers/:id" element={<SupplierProfile />} />}
           {canInv && <Route path="/inventory/movements" element={<Movements />} />}
-          {can('manage_inventory') && <Route path="/inventory/prices" element={<Prices />} />}
+          {canMoney && can('manage_inventory') && <Route path="/inventory/prices" element={<Prices />} />}
           {canOrders && <Route path="/inventory/orders" element={<Orders />} />}
           {canCount && <Route path="/inventory/stock" element={<BranchStock />} />}
           {canCount && <Route path="/inventory/count" element={<StockCount />} />}

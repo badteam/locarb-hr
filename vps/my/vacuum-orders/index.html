@@ -112,7 +112,7 @@
   @media (prefers-reduced-motion: reduce) { .alertbar, .ko.fresh { animation: none; } }
   .klbl{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;text-decoration:none;color:inherit;white-space:nowrap;display:inline-flex;align-items:center}
 </style>
-<link rel="stylesheet" href="/my/vacuum-ui.css?v=1">
+<link rel="stylesheet" href="/my/vacuum-ui.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -125,7 +125,7 @@
       <button class="kbtn" id="soundBtn" type="button" hidden></button>
       <button class="pill" id="setBtn" type="button" hidden>⚙️ إعدادات الفاكيوم</button>
       <a class="pill" href="https://locarbkw.com/vacuum" target="_blank" rel="noopener">صفحة البيع</a>
-      <a class="pill" href="/my/vacuum-products/">📦 المنتجات</a>
+      <a class="pill vx-money" href="/my/vacuum-products/">📦 المنتجات</a>
       <button class="pill" type="button" id="unpaidPill">💰 لم يُدفع</button>
       <a class="pill" href="/my/vacuum-kitchen/">🍳 تجهيزات المطبخ</a>
       <a class="pill" href="/my/">البوابة</a>
@@ -138,7 +138,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/my/vacuum-pay.js?v=2"></script>
+<script src="/my/vacuum-pay.js?v=3"></script>
 <script>
 (function () {
   var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
@@ -153,6 +153,8 @@
   var NEXT = { new: ['prep', 'ابدأ التحضير'], prep: ['ready', 'جاهز'], ready: ['out', 'سلّم للمندوب'], out: ['done', 'تم التوصيل'] };
   var STN = { new: 'جديد', prep: 'قيد التحضير', ready: 'جاهز', out: 'مع المندوب', done: 'تم التوصيل', cancel: 'ملغي' };
   var ORD = {}, SEEN = null, PENDING = {}, SOUND = false, AC = null, beepTimer = null, wake = null, busy = {};
+  // 21 Dec 2026: amounts show only to owners and roles with 'see_money' (my_portal().see_money); set at boot
+  var MONEY = false;
   try { SOUND = localStorage.getItem('vac-sound') === '1'; } catch (e) {}
 
   function ago(iso) {
@@ -198,7 +200,7 @@
   function waBtn(o) {
     if (o.pay !== 'link' || o.pay_status === 'paid' || o.status === 'done' || o.status === 'cancel' || !o.pay_token) return '';
     var url = 'https://locarbkw.com/vacuum/pay/?no=' + encodeURIComponent(o.no) + '&t=' + o.pay_token;
-    var msg = 'هلا ' + (o.customer_name || '') + '، هذا رابط دفع طلبك رقم ' + o.no + ' من لو كارب برودكتس آند فاكيوم بمبلغ ' + kd(o.total) + ' د.ك:\n' + url;
+    var msg = 'هلا ' + (o.customer_name || '') + '، هذا رابط دفع طلبك رقم ' + o.no + ' من لو كارب برودكتس آند فاكيوم' + (MONEY ? ' بمبلغ ' + kd(o.total) + ' د.ك' : '') + ':\n' + url;
     var ph = String(o.phone || '').replace(/\D/g, ''); if (ph.length === 8) ph = '965' + ph;
     return '<a class="kwa" target="_blank" rel="noopener" href="https://wa.me/' + ph + '?text=' + encodeURIComponent(msg) + '" title="أرسل رابط الدفع على الواتساب">💳 أرسل رابط الدفع</a>';
   }
@@ -241,7 +243,7 @@
         '<div class="needs">' + nk.map(function (k) { var x = need[k]; return '<div class="need"><b class="num">' + x.q + '×</b><span>' + esc(nm(x.i)) + '</span><em class="num">' + sz(x.i.size) + '</em></div>'; }).join('') + '</div>'
         : '<p class="quiet">ما في شي مطلوب الحين. أول ما يوصل طلب بيطلع هني ويصفّر.</p>') + '</section>' +
       (waiting.length ? '<section class="unpaid"><h2>⏳ بانتظار الدفع أونلاين (' + waiting.length + ')</h2><p class="quiet">لا تجهّز هالطلبات. أول ما يدفع العميل، الطلب ينزل بروحه في "جديد" ويصفّر.</p><div class="ups">' +
-        waiting.map(function (o) { return '<div class="up"><b class="num">' + esc(o.no) + '</b><span>' + esc(o.customer_name) + '</span><span class="num">' + kd(o.total) + ' د.ك</span>' +
+        waiting.map(function (o) { return '<div class="up"><b class="num">' + esc(o.no) + '</b><span>' + esc(o.customer_name) + '</span>' + (MONEY ? '<span class="num">' + kd(o.total) + ' د.ك</span>' : '') +
           (o.pay_status === 'failed' ? '<span class="pb bad">الدفع فشل</span>' : '<span class="pb wait">للحين ما دفع</span>') + '<span class="quiet num">' + ago(o.created_at) + '</span></div>'; }).join('') + '</div></section>' : '') +
       '<div class="cols">' + COLS.map(function (c) {
         var lst = active.filter(function (o) { return o.status === c[0]; });
@@ -249,9 +251,9 @@
           (lst.length ? lst.map(card).join('') : '<p class="quiet">فاضي</p>') + '</section>';
       }).join('') + '</div>' +
       '<details class="hist"><summary>طلبات اليوم اللي خلصت (' + doneToday.length + ' تم توصيله)</summary>' +
-        (hist.length ? '<div class="tblwrap"><table class="htable"><thead><tr><th>رقم</th><th>الوقت</th><th>العميل</th><th>الوجبات</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>' +
+        (hist.length ? '<div class="tblwrap"><table class="htable"><thead><tr><th>رقم</th><th>الوقت</th><th>العميل</th><th>الوجبات</th>' + (MONEY ? '<th>الإجمالي</th>' : '') + '<th>الحالة</th></tr></thead><tbody>' +
           hist.map(function (o) { return '<tr><td class="num">' + esc(o.no) + '</td><td class="num">' + hm(o.created_at) + '</td><td>' + esc(o.customer_name) + '<div class="quiet num" dir="ltr" style="text-align:end">' + esc(o.phone) + '</div></td><td>' +
-            (o.items || []).map(function (i) { return i.qty + '× ' + esc(nm(i)) + ' ' + sz(i.size); }).join('<br>') + '</td><td class="num">' + kd(o.total) + '</td><td><span class="st' + (o.status === 'cancel' ? ' cancel' : '') + '">' + STN[o.status] + '</span></td></tr>'; }).join('') +
+            (o.items || []).map(function (i) { return i.qty + '× ' + esc(nm(i)) + ' ' + sz(i.size); }).join('<br>') + '</td>' + (MONEY ? '<td class="num">' + kd(o.total) + '</td>' : '') + '<td><span class="st' + (o.status === 'cancel' ? ' cancel' : '') + '">' + STN[o.status] + '</span></td></tr>'; }).join('') +
           '</tbody></table></div>' : '<p class="quiet" style="margin-top:8px">للحين ما في شي.</p>') + '</details>' +
     '</div>';
     var open = document.querySelector('details.hist') && document.querySelector('details.hist').open;
@@ -268,7 +270,7 @@
       (o.notes ? '<div class="kn">ملاحظة: ' + esc(o.notes) + '</div>' : '') +
       '<div class="kc">' + esc(o.customer_name) + ' · <span class="num" dir="ltr">' + esc(o.phone) + '</span><br>' +
         (o.fulfil === 'pickup' ? '<b style="color:var(--orange-deep)">🏪 بيك أب من فرع ' + esc(o.pickup_branch || o.area) + '</b>' : esc((o.governorate ? o.governorate + ' · ' : '') + o.area + '، ق ' + o.block + '، ش ' + o.street + '، م ' + o.house)) +
-        (o.lat && o.lng ? ' · <a href="https://www.google.com/maps?q=' + Number(o.lat) + ',' + Number(o.lng) + '" target="_blank" rel="noopener" style="color:var(--orange-deep);font-weight:700">📍 الخريطة</a>' : '') + '<br>' + payText(o) + ' · <b class="num">' + kd(o.total) + '</b> د.ك</div>' +
+        (o.lat && o.lng ? ' · <a href="https://www.google.com/maps?q=' + Number(o.lat) + ',' + Number(o.lng) + '" target="_blank" rel="noopener" style="color:var(--orange-deep);font-weight:700">📍 الخريطة</a>' : '') + '<br>' + payText(o) + (MONEY ? ' · <b class="num">' + kd(o.total) + '</b> د.ك' : '') + '</div>' +
       '<div class="ka">' + (nx ? '<button type="button" class="kgo" data-id="' + o.id + '" data-st="' + nx[0] + '"' + (busy[o.id] ? ' disabled' : '') + '>' + nx[1] + '</button>' : '') +
         (o.status !== 'done' && o.status !== 'cancel' ? '<button type="button" class="kx" data-id="' + o.id + '" data-st="cancel"' + (o.pay_status === 'paid' ? ' data-paid="1"' : '') + '>إلغاء</button>' : '') + (window.VacPay ? window.VacPay.btn(o) : '') + waBtn(o) + '<a class="klbl" href="/my/vacuum-labels/?order=' + o.id + '" target="_blank" rel="noopener" title="اطبع ستيكرات وجبات الطلب">🏷 ستيكرات + 📦 بوكس</a></div>' +
     '</article>';
@@ -407,6 +409,7 @@
     if (!ok) { V.innerHTML = '<div class="gate"><div class="card"><h2 style="margin:0;font-family:var(--display);font-weight:400">ما عندك صلاحية</h2><p class="quiet">هالشاشة تحتاج صلاحية "استقبال طلبات الفاكيوم". المالك يعطيها من شاشة الصلاحيات في البوابة.</p><a class="btn" href="/my/">رجوع للبوابة</a></div></div>'; return; }
     renderSoundBtn(); keepAwake();
     IS_OWNER = !!me.data.is_owner; $('setBtn').hidden = !IS_OWNER;
+    MONEY = IS_OWNER || me.data.see_money === true; window.__vacMoney = MONEY; document.body.classList.toggle('vx-nomoney', !MONEY);
     try { await loadAll(); } catch (e) { V.innerHTML = '<div class="gate"><div class="card"><p>الطلبات ما تحمّلت: ' + esc(e.message) + '</p><button class="btn" onclick="location.reload()">حاول مرة ثانية</button></div></div>'; return; }
     sb.channel('vacuum-orders').on('postgres_changes', { event: '*', schema: 'public', table: 'vacuum_orders' }, function (p) {
       if (p.eventType === 'DELETE') { delete ORD[p.old.id]; } else { take(p.new, false); }
@@ -419,7 +422,7 @@
 })();
 </script>
 <script src="/my/vacuum-orders/print.js?v=9"></script>
-<script src="/my/vacuum-ui.js?v=2"></script>
+<script src="/my/vacuum-ui.js?v=3"></script>
 <script src="/my/vacuum-arrange.js?v=5"></script>
 <script src="/my/pw-eye.js" defer></script>
 </body>

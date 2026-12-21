@@ -292,6 +292,8 @@
   #print-area { display: none; }
   body.embed header { display: none; }
   body.embed .wrap { padding-top: 10px; }
+  /* 21 Dec 2026: staff without see_money don't see the price on screen; the printed label still follows the owner's setting */
+  @media screen { body.nomoney .lbl .pr { display: none !important; } }
   @media print {
     @page { margin: 0; }
     html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
@@ -343,6 +345,7 @@
   var SIZES = [['100x80', '10×8 سم (بالعرض)'], ['100x150', '10×15 سم'], ['100x100', '10×10 سم'], ['80x120', '8×12 سم'], ['60x100', '6×10 سم']];
   var S = { cfg: null, owner: false, items: [], q: '', sel: {}, cur: null, size: '100x150', color: true, price: false, layout: 'roll', theme: 'brand', pal: 'orange', prod: today(), fil: 'all' };
   var PREF_KEY = 'lcv-labels-ui';
+  var MONEY = false; // owners and roles with 'see_money' (my_portal().see_money), set at boot
 
   function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3200); }
@@ -483,7 +486,7 @@
           '<div class="f"><span class="lab">الألوان</span><div class="seg" id="color"><button type="button" data-v="1" class="' + (S.color ? 'on' : '') + '">ملوّن (طابعة ألوان)</button><button type="button" data-v="0" class="' + (S.color ? '' : 'on') + '">أبيض وأسود (طابعة حرارية)</button></div></div>' +
           '<div class="f"><span class="lab">الورق</span><div class="seg" id="layout"><button type="button" data-v="roll" class="' + (S.layout === 'roll' ? 'on' : '') + '">رول ستيكر (ليبل لكل صفحة)</button><button type="button" data-v="sheet" class="' + (S.layout === 'sheet' ? 'on' : '') + '">ورق A4 (كذا ليبل في الصفحة)</button></div></div>' +
           '<div class="two"><div class="f"><label for="prod">تاريخ الإنتاج</label><input type="date" id="prod" value="' + S.prod + '"></div>' +
-          '<div class="f"><span class="lab">السعر على الليبل</span><label class="row" style="font-weight:600"><input type="checkbox" class="chk" id="price"' + (S.price ? ' checked' : '') + '> يطلع السعر</label></div></div>' +
+          (MONEY ? '<div class="f"><span class="lab">السعر على الليبل</span><label class="row" style="font-weight:600"><input type="checkbox" class="chk" id="price"' + (S.price ? ' checked' : '') + '> يطلع السعر</label></div>' : '') + '</div>' +
           warn.map(function (w) { return '<div class="warn">⚠️ ' + esc(w) + '</div>'; }).join('') +
           '<button type="button" class="btn" id="print"' + (nSel ? '' : ' disabled') + '>🖨️ اطبع ' + nSel + ' ليبل</button>' +
           '<p class="quiet">في نافذة الطباعة: اختار طابعة الليبل، وخلّي المقاس نفس مقاس الستيكر، والهوامش "بدون" والتكبير 100%.</p>' +
@@ -671,6 +674,7 @@
     if (r.error) throw r.error;
     S.cfg = r.data.cfg || {}; S.owner = !!r.data.is_owner; S.items = r.data.items || [];
     if (!localStorage.getItem(PREF_KEY)) { S.size = S.cfg.size || S.size; S.color = S.cfg.color !== false; S.price = !!S.cfg.show_price; S.theme = S.cfg.theme || 'brand'; S.pal = S.cfg.pal || 'orange'; }
+    if (!MONEY) S.price = !!S.cfg.show_price; // no price switch for them: the label prints as the owner set it
     if (S.rmode && S.items.length) { S.sel = {}; S.sel[key(S.items[0])] = 1; S.cur = key(S.items[0]); S.fil = 'sel'; document.body.classList.add('rmode'); var h1 = document.querySelector('header h1'); if (h1) h1.textContent = 'ليبل الطبق'; document.title = 'ليبل ' + (S.items[0].name_ar || ''); }
     if (!S.cur && S.items.length) S.cur = key(S.items[0]);
     fromHash();
@@ -683,6 +687,8 @@
     loadPrefs();
     var s = (await sb.auth.getSession()).data.session;
     if (!s) { V.innerHTML = '<div class="gate"><div class="box" style="max-width:380px"><h2>سجّل دخول أول</h2><p class="quiet">ادخل البوابة وافتح "منتجات الفاكيوم" من هناك.</p><a class="btn" href="/my/">فتح البوابة</a></div></div>'; return; }
+    try { var me = await sb.rpc('my_portal'); MONEY = !!(me.data && (me.data.is_owner || me.data.see_money === true)); } catch (e) { MONEY = false; }
+    document.body.classList.toggle('nomoney', !MONEY);
     try { await load(); await fromOrder(); }
     catch (e) {
       V.innerHTML = '<div class="gate"><div class="box" style="max-width:420px">' + ((e.message || '').indexOf('not allowed') >= 0

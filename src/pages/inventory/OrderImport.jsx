@@ -8,6 +8,7 @@ import ProductImage from '../../components/ProductImage.jsx'
 import Icon from '../../components/Icon.jsx'
 import ItemSearchSheet from '../../components/ItemSearchSheet.jsx'
 import { useLang } from '../../lib/i18n.jsx'
+import { useMoney } from '../../lib/access.jsx'
 
 // Branch orders written in Excel (one sheet per branch) entered into stock on their own date.
 // Names are linked to items (saved links first, then the AI, then the manager), and items counted
@@ -23,6 +24,7 @@ const CONF = { saved: ['ok', 'مربوط من قبل'], manual: ['ok', 'ربطت
 
 export default function OrderImport() {
   const { tr, tn, lang } = useLang()
+  const money = useMoney()
   const [lookups, setLookups] = useState(null)
   const [items, setItems] = useState([])
   const [aliases, setAliases] = useState({})
@@ -270,7 +272,7 @@ export default function OrderImport() {
       catch (e) { bad.push(`${fmtDay(x.date)}: ${/already imported/.test(e.message) ? tr('انرفع من قبل') : postErr(e)}`) }
     }
     setBusy(''); setConfirm(null); loadHistory()
-    setMsg(`${tr('{label}: تسجّل {ok} يوم ({n} سطر بقيمة {value} د.ك)، كل يوم بتاريخه', { label: g.label, ok, n, value: kwd(value) })}.`)
+    setMsg(`${money ? tr('{label}: تسجّل {ok} يوم ({n} سطر بقيمة {value} د.ك)، كل يوم بتاريخه', { label: g.label, ok, n, value: kwd(value) }) : tr('{label}: تسجّل {ok} يوم ({n} سطر)، كل يوم بتاريخه', { label: g.label, ok, n })}.`)
     if (bad.length) setErr(tr('ما تسجّل: ') + bad.join(' — '))
     const next = groups.find((x) => x.key !== g.key && x.sheets.some((y) => !done[y.key] && !list.includes(y)))
     if (next) setGsel(next.key)
@@ -334,7 +336,8 @@ export default function OrderImport() {
     try {
       const data = await postSheet(s, force)
       setConfirm(null)
-      setMsg(`${tr('تسجّلت طلبية {name} ({date}): {lines} صنف بقيمة {value} د.ك. انخصم من المطبخ {kitchen} صنف، وانضاف للفرع {branch} صنف', { name: s.name, date: fmtDay(s.date), lines: data.lines, value: kwd(data.value), kitchen: data.kitchen, branch: data.branch })}.`)
+      const pp = { name: s.name, date: fmtDay(s.date), lines: data.lines, value: kwd(data.value), kitchen: data.kitchen, branch: data.branch }
+      setMsg(`${money ? tr('تسجّلت طلبية {name} ({date}): {lines} صنف بقيمة {value} د.ك. انخصم من المطبخ {kitchen} صنف، وانضاف للفرع {branch} صنف', pp) : tr('تسجّلت طلبية {name} ({date}): {lines} صنف. انخصم من المطبخ {kitchen} صنف، وانضاف للفرع {branch} صنف', pp)}.`)
       loadHistory()
       const nextOpen = sheets.findIndex((x, i) => i !== active && !done[x.key])
       if (nextOpen >= 0) { setActive(nextOpen); setFilter('todo') }
@@ -356,7 +359,8 @@ export default function OrderImport() {
       catch (e) { if (/already imported/.test(e.message)) skipped.push(`${x.name} ${fmtDay(x.date)}`); else failed.push(`${x.name} ${fmtDay(x.date)}: ${postErr(e)}`) }
     }
     setBusy(''); setConfirm(null); loadHistory()
-    setMsg(tr('تسجّل {ok} شيت ({lines} سطر بقيمة {value} د.ك).{v}', { ok, lines, value: kwd(value), v: skipped.length ? ` ${tr('ما سجّلت {n} عشان انرفعوا من قبل: {v}', { n: skipped.length, v: skipped.join(tr('، ')) })}.` : '' }))
+    const sk = skipped.length ? ` ${tr('ما سجّلت {n} عشان انرفعوا من قبل: {v}', { n: skipped.length, v: skipped.join(tr('، ')) })}.` : ''
+    setMsg(money ? tr('تسجّل {ok} شيت ({lines} سطر بقيمة {value} د.ك).{v}', { ok, lines, value: kwd(value), v: sk }) : tr('تسجّل {ok} شيت ({lines} سطر).{v}', { ok, lines, v: sk }))
     if (failed.length) setErr(tr('ما تسجّل: ') + failed.join(' — '))
     const nextOpen = sheets.findIndex((x) => !done[x.key] && !list.includes(x))
     if (nextOpen >= 0) { setActive(nextOpen); setFilter('todo') }
@@ -520,7 +524,7 @@ export default function OrderImport() {
             </div>
           </>}
           {gOpen.length > 0 && <div className="order-bar">
-            <div className="grow"><strong>{grp.label}</strong> · {tr('{n} يوم', { n: gOpen.length })} · <span className="num">{kwd(value)}</span> {tr('د.ك')}
+            <div className="grow"><strong>{grp.label}</strong> · {tr('{n} يوم', { n: gOpen.length })}{money && <> · <span className="num">{kwd(value)}</span> {tr('د.ك')}</>}
               {need ? <span className="sub"> · {tr('باقي {need} صنف محتاج مراجعة', { need })}</span> : gReady.length < gOpen.length ? <span className="sub"> · {tr('{v} يوم ناقص فرع أو تاريخ', { v: gOpen.length - gReady.length })}</span> : null}</div>
             <button className="btn primary" disabled={!gReady.length || !!busy} onClick={() => setConfirm({ group: grp.key })}>{tr('اعتماد {label} ({n} يوم)', { label: grp.label, n: gReady.length })}</button>
           </div>}
@@ -654,7 +658,7 @@ export default function OrderImport() {
             {history.map((h) => (
               <div key={h.id} className="list-item" style={{ flexWrap: 'wrap' }}>
                 <span className="grow"><div style={{ fontWeight: 600 }}>{tn(h.branches?.name)} · {fmtDay(h.order_date)}</div>
-                  <div className="sub">{tr('{lines_count} صنف · {value} د.ك', { lines_count: h.lines_count, value: kwd(h.value) })} · {h.file_name} / {h.sheet_name}</div></span>
+                  <div className="sub">{money ? tr('{lines_count} صنف · {value} د.ك', { lines_count: h.lines_count, value: kwd(h.value) }) : tr('{v} صنف', { v: h.lines_count })} · {h.file_name} / {h.sheet_name}</div></span>
                 {h.status === 'undone' ? <span className="pill gray">{tr('انلغت')}</span> : <>
                   {h.request_id && <Link className="btn" style={{ minHeight: 36 }} to={`/inventory/orders/${h.request_id}`}>{tr('عرض')}</Link>}
                   <button className="btn danger" style={{ minHeight: 36 }} disabled={!!busy} onClick={() => undo(h)}>{busy === 'undo:' + h.id ? <span className="spinner" /> : null} {tr('تراجع')}</button></>}
@@ -666,7 +670,7 @@ export default function OrderImport() {
 
       {mode === 'day' && sheet && !isDone && (
         <div className="order-bar">
-          <div className="grow"><strong>{sheet.name}</strong> · {tr('{v} صنف', { v: t.ok + t.review })} · <span className="num">{kwd(total)}</span> {tr('د.ك')}
+          <div className="grow"><strong>{sheet.name}</strong> · {tr('{v} صنف', { v: t.ok + t.review })}{money && <> · <span className="num">{kwd(total)}</span> {tr('د.ك')}</>}
             {blocking ? <span className="sub"> · {tr('باقي {blocking} سطر محتاج مراجعة', { blocking })}</span> : null}</div>
           <button className="btn primary" disabled={!canPost || !!busy} onClick={() => setConfirm({})}>{tr('اعتماد الشيت')}</button>
         </div>
@@ -708,11 +712,11 @@ export default function OrderImport() {
               <div className="warn"><Icon name="warn" /> {tr('هالشيت من نفس الملف انرفع من قبل. لو سجّلته مرة ثانية الكميات بتنخصم مرتين.')}</div>
               <button className="btn danger block" disabled={!!busy} onClick={() => post(true)}>{busy ? <span className="spinner" /> : null} {tr('سجّله مرة ثانية على كل حال')}</button>
             </> : <>
-              <div>{tr('بتاريخ')} <strong>{fmtDay(sheet.date)}</strong> · {tr('{ok} صنف بقيمة', { ok: t.ok })} <strong className="num">{kwd(total)}</strong> {tr('د.ك')}</div>
+              <div>{tr('بتاريخ')} <strong>{fmtDay(sheet.date)}</strong> · {money ? <>{tr('{ok} صنف بقيمة', { ok: t.ok })} <strong className="num">{kwd(total)}</strong> {tr('د.ك')}</> : tr('{v} صنف', { v: t.ok })}</div>
               <div className="sub" style={{ lineHeight: 1.8 }}>
                 • {tr('ينخصم من المطبخ المركزي: {v} صنف', { v: t.ok - t.skipK })}{t.skipK ? ` ${tr('(وما بينخصم {skipK} صنف انجردوا بعدها)', { skipK: t.skipK })}` : ''}<br />
                 • {tr('ينضاف لمخزن الفرع: {v} صنف', { v: t.ok - t.skipB })}{t.skipB ? ` ${tr('(وما بينضاف {skipB} صنف انجردوا بعدها)', { skipB: t.skipB })}` : ''}<br />
-                • {tr('الطلبية تظهر في طلبات الفروع وتقرير تكلفة الفرع بتاريخها، والربط ينحفظ للمرات الجاية.')}
+                • {money ? tr('الطلبية تظهر في طلبات الفروع وتقرير تكلفة الفرع بتاريخها، والربط ينحفظ للمرات الجاية.') : tr('الطلبية تظهر في طلبات الفروع بتاريخها، والربط ينحفظ للمرات الجاية.')}
               </div>
               <button className="btn primary block" disabled={!!busy} onClick={() => post(false)}>{busy ? <span className="spinner" /> : null} {tr('اعتماد')}</button>
             </>}

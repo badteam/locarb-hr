@@ -166,7 +166,7 @@ export default function InvoiceDetail() {
   const { tr, fmtDate, tn } = useLang()
   const { id } = useParams()
   const nav = useNavigate()
-  const { can } = useAccess()
+  const { can, canMoney: money } = useAccess()
   const [inv, setInv] = useState(null)
   const [head, setHead] = useState({})
   const [lines, setLines] = useState([])
@@ -219,10 +219,10 @@ export default function InvoiceDetail() {
     if (data.status !== 'approved' && data.status !== 'rejected' && data.supplier_id && data.invoice_no) {
       supabase.rpc('check_invoice_duplicate', { p_invoice: id }).then(({ data: d }) => setDup(d || null))
     } else setDup(null)
-    if (data.status === 'approved') {
+    if (data.status === 'approved' && money) {
       supabase.from('supplier_payments').select('*').eq('invoice_id', id).order('paid_at').then(({ data: p }) => setPayments(p || []))
     }
-  }, [id])
+  }, [id, money])
 
   useEffect(() => { load(); loadLookups(true).then(setLookups) }, [load])
 
@@ -242,8 +242,8 @@ export default function InvoiceDetail() {
     const ids = [...new Set(lines.map((l) => l.item?.id).filter(Boolean))]
     if (!ids.length) { setPrev({}); return }
     Promise.all([
-      supabase.from('inv_items').select('id,last_price,unit_grams,unit_pieces,unit_measure,inv_units(name),inv_categories(name)').in('id', ids),
-      head.supplier_id ? supabase.from('supplier_items').select('item_id,last_price,pack_factor').eq('supplier_id', head.supplier_id).in('item_id', ids) : Promise.resolve({ data: [] }),
+      supabase.from('inv_items').select(money ? 'id,last_price,unit_grams,unit_pieces,unit_measure,inv_units(name),inv_categories(name)' : 'id,unit_grams,unit_pieces,unit_measure,inv_units(name),inv_categories(name)').in('id', ids),
+      head.supplier_id && money ? supabase.from('supplier_items').select('item_id,last_price,pack_factor').eq('supplier_id', head.supplier_id).in('item_id', ids) : Promise.resolve({ data: [] }),
     ]).then(([a, b]) => {
       const p = Object.fromEntries((a.data || []).map((x) => [x.id, { unit: Number(x.last_price) }]))
       setItemInfo(Object.fromEntries((a.data || []).map((x) => [x.id, { unit: x.inv_units?.name, unit_grams: x.unit_grams, unit_pieces: x.unit_pieces, unit_measure: x.unit_measure, nonfood: NONFOOD_CATS.includes(x.inv_categories?.name || '') }])))
@@ -328,6 +328,7 @@ export default function InvoiceDetail() {
     const { data, error } = await supabase.rpc('review_purchase_invoice', { p_invoice: id, p_note: reviewNote || null })
     if (error) throw error
     await load()
+    if (!money) { setMsg(tr('تمت المراجعة')); return }
     setMsg(tr('تمت المراجعة. المستحق للمورد {total} د.ك{v}', { total: kwd(data.total), v: data.price_rises?.length ? ` · ${tr('زيادة أسعار: {v}', { v: data.price_rises.join(tr('، ')) })}` : '' }))
   })
   const onReject = () => run('reject', async () => {
@@ -377,13 +378,13 @@ export default function InvoiceDetail() {
           <div className="sub">{names[inv.created_by] ? `${tr('أدخلها {v}', { v: names[inv.created_by] })} · ` : ''}{fmtDate(inv.created_at)}</div></div>
         <div className="row" style={{ gap: 6 }}>
           <span className={'pill ' + stg[0]} style={{ fontSize: 14, padding: '6px 14px' }}>{inv.status === 'failed' ? tr('ما انقرت') : tr(stg[1])}</span>
-          {inv.status === 'approved' && <span className={'pill ' + (late ? 'red' : PAY_STATUS[inv.payment_status][0])} style={{ fontSize: 14, padding: '6px 14px' }}>{late ? tr('متأخرة الدفع') : tr(PAY_STATUS[inv.payment_status][1])}</span>}
+          {inv.status === 'approved' && money && <span className={'pill ' + (late ? 'red' : PAY_STATUS[inv.payment_status][0])} style={{ fontSize: 14, padding: '6px 14px' }}>{late ? tr('متأخرة الدفع') : tr(PAY_STATUS[inv.payment_status][1])}</span>}
         </div>
       </div>
 
       {/* where the invoice is in the flow */}
       <div className="chips" style={{ marginBottom: 14, pointerEvents: 'none' }}>
-        {[['receive', tr('١ الاستلام')], ['review', tr('٢ مراجعة المحاسب')], ['approved', tr('٣ الدفع')]].map(([k, l]) => {
+        {[['receive', tr('١ الاستلام')], ['review', tr('٢ مراجعة المحاسب')], ...(money ? [['approved', tr('٣ الدفع')]] : [])].map(([k, l]) => {
           const order = { receive: 0, reading: 0, review: 1, approved: 2, rejected: -1 }
           const done = order[stage] > order[k], on = order[stage] === order[k] || (k === 'receive' && stage === 'reading')
           return <span key={k} className={'chip' + (on ? ' on' : '')} style={done ? { opacity: 0.7 } : undefined}>{done ? '✓ ' : ''}{l}</span>
@@ -475,31 +476,32 @@ export default function InvoiceDetail() {
                 </div>
                 <ItemPicker line={l} supplierId={head.supplier_id} disabled={!editable} canCreate={can('manage_inventory')} lookups={lookups}
                   onPick={(it) => setL(i, { item: it, auto: false, match_score: null, ...(l.pack_source !== 'manual' && Number(l.posted_qty) === 0 ? { pack_factor: 1, pack_source: null } : {}) })} />
-                <div className="grid" style={{ gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+                <div className="grid" style={{ gridTemplateColumns: money ? '1fr 1fr 1fr' : '1fr', gap: 8 }}>
                   <div className="field"><span className="lbl" style={{ fontSize: 12 }}>{tr('الكمية بالفاتورة')}</span>
                     <input className="input num" type="number" step="any" min="0" value={l.qty} disabled={!editable} onChange={(e) => setL(i, { qty: e.target.value })} aria-label={tr('الكمية')} /></div>
-                  <div className="field"><span className="lbl" style={{ fontSize: 12 }}>{tr('سعر الوحدة')}</span>
-                    <input className="input num" type="number" step="any" min="0" value={l.unit_price} disabled={!editable} onChange={(e) => setL(i, { unit_price: e.target.value })} aria-label={tr('سعر الوحدة')} /></div>
-                  <div className="field"><span className="lbl" style={{ fontSize: 12 }}>{tr('المجموع')}</span>
-                    <div className="input num" style={{ display: 'flex', alignItems: 'center', background: '#F7F9F5' }}>{kwd((Number(l.qty) || 0) * (Number(l.unit_price) || 0))}</div></div>
+                  {money && <div className="field"><span className="lbl" style={{ fontSize: 12 }}>{tr('سعر الوحدة')}</span>
+                    <input className="input num" type="number" step="any" min="0" value={l.unit_price} disabled={!editable} onChange={(e) => setL(i, { unit_price: e.target.value })} aria-label={tr('سعر الوحدة')} /></div>}
+                  {money && <div className="field"><span className="lbl" style={{ fontSize: 12 }}>{tr('المجموع')}</span>
+                    <div className="input num" style={{ display: 'flex', alignItems: 'center', background: '#F7F9F5' }}>{kwd((Number(l.qty) || 0) * (Number(l.unit_price) || 0))}</div></div>}
                 </div>
 
                 {(editable || issue !== 'none') && (
                   <div className="chips" style={{ gap: 6 }}>
-                    {Object.entries(ISSUES).map(([k, [lbl]]) => (
+                    {Object.entries(ISSUES).filter(([k]) => money || k !== 'discount' || issue === 'discount').map(([k, [lbl]]) => (
                       <button type="button" key={k} disabled={!editable} className={'chip' + (issue === k ? ' on' : '')} style={{ minHeight: 32, fontSize: 13 }} onClick={() => setIssue(i, k)}>{tr(lbl)}</button>))}
                   </div>)}
                 {issue !== 'none' && (
                   <div className="form" style={{ gap: 8, background: '#FFFBEB', borderRadius: 10, padding: 10 }}>
                     <div className="sub">{tr(ISSUES[issue][1])}</div>
-                    <div className="grid" style={{ gridTemplateColumns: issue === 'discount' ? '1fr 1fr' : '1fr', gap: 8 }}>
+                    <div className="grid" style={{ gridTemplateColumns: issue === 'discount' && money ? '1fr 1fr' : '1fr', gap: 8 }}>
                       <div className="field"><span className="lbl" style={{ fontSize: 12 }}>{issue === 'return' ? tr('كم خلّيت عندك') : tr('استلمت فعلاً')}</span>
                         <input className="input num" type="number" step="any" min="0" placeholder={String(l.qty)} value={l.received_qty} disabled={!editable} onChange={(e) => setL(i, { received_qty: e.target.value })} aria-label={tr('الكمية المستلمة')} /></div>
-                      {issue === 'discount' && <div className="field"><span className="lbl" style={{ fontSize: 12 }}>{tr('السعر بعد الخصم')}</span>
+                      {issue === 'discount' && money && <div className="field"><span className="lbl" style={{ fontSize: 12 }}>{tr('السعر بعد الخصم')}</span>
                         <input className="input num" type="number" step="any" min="0" value={l.charge_price} disabled={!editable} onChange={(e) => setL(i, { charge_price: e.target.value })} aria-label={tr('السعر بعد الخصم')} /></div>}
                     </div>
                     <input className="input" placeholder={tr('ملاحظة: ايش المشكلة؟')} value={l.issue_note || ''} disabled={!editable} onChange={(e) => setL(i, { issue_note: e.target.value })} aria-label={tr('ملاحظة المشكلة')} />
-                    <div className="sub">{tr('ندفع عليه')}: <strong className="num">{kwd(linePayable(l))}</strong>{issue === 'return' && Number(l.qty) - recv > 0 ? ` · ${tr('رجّعنا {v}', { v: Number(l.qty) - recv })}` : ''}</div>
+                    {money ? <div className="sub">{tr('ندفع عليه')}: <strong className="num">{kwd(linePayable(l))}</strong>{issue === 'return' && Number(l.qty) - recv > 0 ? ` · ${tr('رجّعنا {v}', { v: Number(l.qty) - recv })}` : ''}</div>
+                      : issue === 'return' && Number(l.qty) - recv > 0 ? <div className="sub">{tr('رجّعنا {v}', { v: Number(l.qty) - recv })}</div> : null}
                   </div>)}
 
                 {l.item && (editable || f !== 1) && (
@@ -517,7 +519,7 @@ export default function InvoiceDetail() {
                   onFactor={(n) => setL(i, { pack_factor: n })}
                   onSaved={(patch) => setItemInfo((m) => ({ ...m, [l.item.id]: { ...m[l.item.id], ...patch } }))} />
 
-                {pSupplierUnit != null && (
+                {money && pSupplierUnit != null && (
                   <div className="sub">{tr('آخر سعر')} <span className="num">{kwd(pSupplierUnit)}</span>
                     {ch != null && Math.abs(ch) >= 0.5 && <span className={'pill ' + (ch > 5 ? 'red' : ch > 0 ? 'amber' : 'ok')} style={{ marginInlineStart: 8 }}>
                       {ch > 0 ? tr('زاد') : tr('نزل')} {tr('{v}٪', { v: Math.abs(ch).toFixed(0) })}</span>}</div>)}
@@ -527,7 +529,7 @@ export default function InvoiceDetail() {
           {lines.length === 0 && inv.status !== 'reading' && <div className="card empty">{tr('ما فيه أصناف للحين')}</div>}
           {editable && <button className="btn" onClick={addLine}><Icon name="plus" /> {tr('إضافة سطر')}</button>}
 
-          <div className="card form" style={{ gap: 10 }}>
+          {money && <div className="card form" style={{ gap: 10 }}>
             <div className="row"><span className="grow">{tr('مجموع الأصناف بالفاتورة')}</span><span className="num">{kwd(sum)}</span></div>
             <div className="row"><label className="grow" htmlFor="ds">{tr('خصم الفاتورة')}</label>
               <input id="ds" className="input num" style={{ width: 130 }} type="number" step="any" min="0" value={head.discount} onChange={setH('discount')} disabled={!editable} /></div>
@@ -537,9 +539,9 @@ export default function InvoiceDetail() {
             <div className="row"><label className="grow" htmlFor="ex">{tr('مصاريف إضافية (توصيل وغيره)')} <span className="sub">{tr('تتوزع على تكلفة الأصناف')}</span></label>
               <input id="ex" className="input num" style={{ width: 130 }} type="number" step="any" min="0" value={head.extra_charges} onChange={setH('extra_charges')} disabled={!editable} /></div>
             <div className="row" style={{ fontWeight: 700, fontSize: 18 }}><span className="grow">{tr('المستحق للمورد')}</span><span className="num">{tr('{v} د.ك', { v: kwd(inv.status === 'approved' ? due : payable) })}</span></div>
-          </div>
+          </div>}
 
-          {inv.status === 'approved' && (
+          {inv.status === 'approved' && money && (
             <div className="card form" style={{ gap: 10 }}>
               <strong>{tr('الدفع')}</strong>
               <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
