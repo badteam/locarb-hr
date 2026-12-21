@@ -75,3 +75,8 @@ as $function$
     'staff_keys', case when m.is_owner then coalesce((select json_agg(a.key) from portal_apps a where a.active and a.for_staff), '[]'::json) end
   ) from m
 $function$;
+
+-- 4. Mustafa joins the full «شيف المطبخ المركزي» role now that stock and vacuum hide money (Badr «نزّلها», 21 Dec).
+--    Rollback: back to «شيف المطبخ المركزي (مؤقت)».
+update public.employees set role_id = (select id from public.roles where name = 'شيف المطبخ المركزي')
+ where id = '5ee04163-aa99-49e8-83bf-5768d259cc23';
