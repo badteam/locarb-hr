@@ -603,34 +603,19 @@
       return true;
     } catch (e) { return false; }
   }
-  /* ---------- owner alerts (bell) ---------- */
-  var NOTES = [];
+  /* ---------- owner alerts (bell) ----------
+     21 Dec 2026 (Badr): the bell opens the alerts center (/my/alerts/), every alert in its section with a filter on top.
+     The dot counts this person's own unread alerts of the last week (before, it counted meal-price alerts only). */
   async function loadNotes() {
-    var r = await sb.rpc('my_notifications', { p_limit: 30 });
-    if (r.error) { $('bell').hidden = true; return; }
-    NOTES = r.data || [];
-    var unread = NOTES.filter(function (n) { return !n.read_at; }).length;
-    $('bell').hidden = !NOTES.length && !me.is_owner;
-    $('bell-dot').hidden = !unread; $('bell-dot').textContent = unread;
+    var since = new Date(Date.now() - 7 * 864e5).toISOString();
+    var r = await sb.from('notifications').select('id', { count: 'exact', head: true })
+      .is('read_at', null).not('employee_id', 'is', null).gte('created_at', since);
+    if (r.error) { $('bell').hidden = !me.is_owner; return; }
+    var unread = r.count || 0;
+    $('bell').hidden = false;
+    $('bell-dot').hidden = !unread; $('bell-dot').textContent = unread > 99 ? '99+' : unread;
   }
-  $('bell').addEventListener('click', async function (e) {
-    e.stopPropagation();
-    var p = $('notes');
-    if (!p.hidden) { p.hidden = true; return; }
-    p.innerHTML = NOTES.length ? NOTES.map(function (n) {
-      var tgt = n.params && n.params.target, src = n.params && n.params.source;
-      var link = tgt && src === 'meals' ? '/my/meals/' + tgt : '';
-      return '<div class="note-i' + (n.read_at ? '' : ' unread') + '"><b>' + esc(n.title) + '</b><p>' + esc(n.body) + '</p><small>' +
-        new Date(n.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) + (link ? ' · <a href="' + esc(link) + '">افتح</a>' : '') + '</small></div>';
-    }).join('') : '<p class="hint" style="padding:14px 0">مفيش تنبيهات.</p>';
-    p.hidden = false;
-    var ids = NOTES.filter(function (n) { return !n.read_at; }).map(function (n) { return n.id; });
-    if (ids.length) {
-      await sb.from('notifications').update({ read_at: new Date().toISOString() }).in('id', ids);
-      NOTES.forEach(function (n) { n.read_at = n.read_at || 'read'; });
-      $('bell-dot').hidden = true;
-    }
-  });
+  $('bell').addEventListener('click', function (e) { e.stopPropagation(); location.href = '/my/alerts/'; });
   document.addEventListener('click', function (e) { var p = $('notes'); if (!p.hidden && !p.contains(e.target)) p.hidden = true; });
 
   /* ---------- single sign-on: HR and inventory open already signed in ---------- */

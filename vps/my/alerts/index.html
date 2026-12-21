@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>مركز التنبيهات · LoCarb</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  :root { --ink:#16190F; --paper:#F4F6EE; --surface:#fff; --sunk:#E9EDE1; --orange:#FF7700; --leaf:#3E8E41; --leaf-soft:#DDEBD3;
+    --muted:#5C6352; --line:rgba(22,25,15,.12); --danger:#B3261E; --warn:#B26A00;
+    --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif; --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5;
+    padding:0 max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left)); }
+  button { font:inherit; }
+  .wrap { max-width:820px; margin:0 auto; padding-top:max(16px,env(safe-area-inset-top)); display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+  header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .brand { display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; min-width:0; }
+  .mark { width:42px; height:42px; border-radius:13px; background:#fff; display:grid; place-items:center; box-shadow:0 0 0 2px var(--orange); overflow:hidden; flex:none; }
+  .mark img { width:80%; }
+  h1 { margin:0; font-family:var(--display); font-weight:400; font-size:1.6rem; line-height:1.05; }
+  header p { margin:2px 0 0; color:var(--muted); font-size:.82rem; }
+  .pill { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 13px; font-weight:600; font-size:.82rem; text-decoration:none; color:inherit; cursor:pointer; white-space:nowrap; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; position:sticky; top:0; background:var(--paper); z-index:2; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 12px; font-weight:600; font-size:.85rem; cursor:pointer; display:flex; gap:6px; align-items:center; }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .chip .n { background:var(--orange); color:#fff; border-radius:999px; font-size:.72rem; padding:0 7px; font-variant-numeric:tabular-nums; }
+  .chip.on .n { background:#fff; color:var(--ink); }
+  .sec { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:12px 14px; }
+  .sec-h { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .sec-h h2 { margin:0; font-family:var(--display); font-weight:400; font-size:1.2rem; display:flex; gap:8px; align-items:center; }
+  .sec-h p { margin:2px 0 0; color:var(--muted); font-size:.8rem; }
+  .bell { font-size:.7rem; border-radius:999px; padding:1px 8px; font-weight:700; white-space:nowrap; }
+  .bell.on { background:#FFE6CF; color:#8A3F00; } .bell.off { background:var(--sunk); color:var(--muted); }
+  .it { display:block; width:100%; text-align:start; background:none; border:0; border-top:1px solid var(--line); padding:10px 2px; cursor:pointer; color:inherit; }
+  .it:first-of-type { margin-top:8px; }
+  .it b { display:block; font-weight:600; } .it.new b { font-weight:700; }
+  .it.new b::before { content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--orange); margin-inline-end:6px; vertical-align:middle; }
+  .it span { display:block; color:var(--muted); font-size:.85rem; white-space:pre-line; overflow-wrap:anywhere; }
+  .it small { color:var(--muted); font-size:.75rem; }
+  .it .go { color:var(--orange); font-weight:700; }
+  .more { margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+  .quiet { color:var(--muted); font-size:.85rem; text-align:center; padding:20px 0; }
+  .note { font-size:.8rem; color:var(--muted); background:var(--sunk); border-radius:12px; padding:10px 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/my/"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span>
+      <span><h1>مركز التنبيهات</h1><p>كل تنبيه في قسمه، والضغطة تفتح مكانه</p></span></a>
+    <a class="pill" href="/my/">البوابة</a>
+  </header>
+  <nav class="chips" id="chips"></nav>
+  <main id="view"><p class="quiet">ثانية بنحمّل...</p></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  // 21 Dec 2026 (Badr): one place for every alert, a filter by type on top, a line on each section saying what it is,
+  // and every alert opens its own page. Same rows as the HR notifications page (the database shows each person only theirs).
+  // The sorting rules here match private.notif_category() in supabase/pending/20261221_notif_center.sql.
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // phone: true = this kind still rings the owners' phones (after the change waiting for Badr's yes)
+  var CATS = [
+    { key: 'receiving', icon: '📦', name: 'فروقات الاستلام', what: 'الفرع استلم أقل أو أكثر من اللي انرسل له، أو السواق لقى نقص وهو يستلم.', phone: true },
+    { key: 'money', icon: '💸', name: 'المرتجعات والفلوس', what: 'طلبات استرجاع تنتظر موافقة المالك.', phone: true },
+    { key: 'council', icon: '💬', name: 'المجلس والرسائل', what: 'رسائل مجلس الشركاء ورسائل الإدارة.', phone: true },
+    { key: 'sales', icon: '🥗', name: 'الفاكيوم والوجبات والموردين', what: 'طلبات خدمة عملاء الفاكيوم، تغيّر أسعار الوجبات، عروض أسعار الموردين، الحلويات.', phone: true },
+    { key: 'monitor', icon: '⚠️', name: 'مراقبة المخزون', what: 'حركات غريبة: تعديل يدوي كبير، حركة بوقت غريب، فاتورة أكبر من العادة، دفعة متأخرة. تنزل كلها مرة وحدة الصبح.', phone: false },
+    { key: 'orders', icon: '🚚', name: 'طلبات التوريد', what: 'طلب جديد من فرع، الفرع عدّل طلبه، الطلب في الطريق.', phone: false },
+    { key: 'invoices', icon: '🧾', name: 'فواتير الموردين', what: 'فاتورة تنتظر المراجعة أو الموافقة، فاتورة انفتحت للتعديل، زيادة أسعار عند مورد.', phone: false },
+    { key: 'staff', icon: '👥', name: 'الموظفين والمستندات', what: 'صور ومستندات تنتظر موافقة، طلبات نقل فرع، إجازات، نماذج مهارات وسير ذاتية.', phone: false },
+    { key: 'fleet', icon: '🚗', name: 'السيارات', what: 'تنبيهات كاميرات السيارات مثل السرعة الزايدة.', phone: false },
+    { key: 'attendance', icon: '🕐', name: 'البصمة والحضور', what: 'بصمة برا الفرع، نسيان بصمة، طلبات تصحيح. هذي شغل الموارد البشرية.', phone: false },
+    { key: 'other', icon: '🔔', name: 'تنبيهات ثانية', what: 'أي تنبيه ما ينطبق على الأقسام فوق.', phone: false }
+  ];
+  var BY = {}; CATS.forEach(function (c) { BY[c.key] = c; });
+  // the HR app writes these by kind and fills the text in the reader's language; here a short Arabic title is enough
+  var KIND_T = { missed_no_punch: 'ما في بصمة دخول', missed_no_checkout: 'ما في بصمة خروج', correction_approved: 'تصحيح بصمة انقبل', correction_rejected: 'تصحيح بصمة انرفض',
+    shift_soon: 'الشفت قرّب', shift_late: 'تأخير عن الشفت', shift_out: 'خروج من الشفت', doc_expiring: 'مستند قرب ينتهي', doc_expired: 'مستند انتهى',
+    leave_approved: 'إجازة انقبلت', leave_rejected: 'إجازة انرفضت', payslip_ready: 'كشف الراتب جاهز', photo_approved: 'صورة انقبلت', photo_rejected: 'صورة انرفضت',
+    roster_published: 'الجدول نزل', roster_changed: 'الجدول تغيّر', message: 'رسالة من الإدارة' };
+
+  function cat(n) {
+    var l = n.link || '', t = n.title || '', k = n.kind || '', src = n.params && n.params.source;
+    if (/^(فرق في استلام|نقص عند استلام)/.test(t)) return 'receiving';
+    if (t.charAt(0) === '⚠' || /^تنبيه مخزون/.test(t) || l.indexOf('/inventory/movements') === 0 || l.indexOf('/inventory/monitor') === 0) return 'monitor';
+    if (l.indexOf('/my/refunds') > -1) return 'money';
+    if (k === 'message' || l.indexOf('/my/council') > -1 || /^مجلس الشركاء/.test(t)) return 'council';
+    if (src === 'meals' || src === 'vacuum' || /\/my\/(vacuum|pastry|quotes|meals)/.test(l) || /^تغيّر أسعار/.test(t)) return 'sales';
+    if (l.indexOf('/inventory/orders') === 0) return 'orders';
+    if (l.indexOf('/inventory/invoices') === 0) return 'invoices';
+    if (l.indexOf('/inventory') === 0) return 'orders';
+    if (l.indexOf('/fleet') === 0) return 'fleet';
+    if (/^\/(attendance|corrections|roster|overtime)/.test(l) || /^(missed_|correction_|shift_|roster_)/.test(k)) return 'attendance';
+    if (/^\/(employees|documents|leaves|cvs|payroll|notices|transactions|branch)/.test(l) || /^(doc_|photo_|leave_|cv_|skills_|payslip|notice)/.test(k)) return 'staff';
+    return 'other';
+  }
+  // where a tap goes: portal pages open as they are, HR pages open signed in through the portal (same as a phone notification)
+  function target(link, n) {
+    if (n && n.params && n.params.source === 'meals' && n.params.target) return '/my/meals/' + encodeURIComponent(n.params.target);
+    if (!link || link === '/') return null;
+    if (link.indexOf(location.origin + '/') === 0 || link.indexOf('/my/') === 0) return link;
+    if (/^https?:\/\//.test(link)) return null;
+    return '/my/?go=' + encodeURIComponent(link);
+  }
+  function when(t) {
+    var d = new Date(t), m = Math.round((Date.now() - d) / 60000);
+    if (m < 1) return 'الحين'; if (m < 60) return 'قبل ' + m + ' دقيقة';
+    var h = Math.round(m / 60); if (h < 24) return 'قبل ' + h + ' ساعة';
+    return d.toLocaleString('en-GB', { timeZone: 'Asia/Kuwait', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+
+  var ROWS = [], SEL = new URLSearchParams(location.search).get('c') || 'all', OPEN = {};
+  async function load() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { location.replace('/my/'); return; }
+    var since = new Date(Date.now() - 7 * 864e5).toISOString();
+    var r = await sb.from('notifications').select('id,title,body,link,kind,params,read_at,created_at,employee_id')
+      .gte('created_at', since).order('created_at', { ascending: false }).limit(1500);
+    if (r.error) { $('view').innerHTML = '<p class="quiet">ما قدرت أحمّل التنبيهات. جرّب مرة ثانية.</p>'; return; }
+    ROWS = (r.data || []).map(function (n) { n.c = cat(n); return n; });
+    render();
+  }
+  function counts() {
+    var u = {}; ROWS.forEach(function (n) { if (!n.read_at) u[n.c] = (u[n.c] || 0) + 1; }); return u;
+  }
+  function render() {
+    var u = counts(), has = {};
+    ROWS.forEach(function (n) { has[n.c] = true; });
+    var important = CATS.filter(function (c) { return c.phone; }).reduce(function (a, c) { return a + (u[c.key] || 0); }, 0);
+    $('chips').innerHTML = '<button class="chip' + (SEL === 'all' ? ' on' : '') + '" data-c="all">الكل' + (important ? '<span class="n">' + important + '</span>' : '') + '</button>' +
+      CATS.filter(function (c) { return has[c.key]; }).map(function (c) {
+        return '<button class="chip' + (SEL === c.key ? ' on' : '') + '" data-c="' + c.key + '">' + c.icon + ' ' + esc(c.name) + (u[c.key] ? '<span class="n">' + u[c.key] + '</span>' : '') + '</button>';
+      }).join('');
+    var list = SEL === 'all' ? CATS.filter(function (c) { return has[c.key]; }) : [BY[SEL]].filter(Boolean);
+    if (!list.length) { $('view').innerHTML = '<p class="quiet">ما في تنبيهات آخر أسبوع.</p>'; bind(); return; }
+    $('view').innerHTML = list.map(function (c) {
+      var items = ROWS.filter(function (n) { return n.c === c.key; });
+      var lim = SEL === 'all' && !OPEN[c.key] ? 4 : 200;
+      return '<section class="sec"><div class="sec-h"><div><h2>' + c.icon + ' ' + esc(c.name) + '</h2><p>' + esc(c.what) + '</p></div>' +
+        '<span class="bell ' + (c.phone ? 'on">يرن على الجوال' : 'off">هنا بس') + '</span></div>' +
+        items.slice(0, lim).map(function (n) {
+          var go = target(n.link, n);
+          return '<button class="it' + (n.read_at ? '' : ' new') + '" data-id="' + n.id + '" type="button"><b>' + esc(n.title || KIND_T[n.kind] || 'تنبيه') + '</b>' +
+            (n.body ? '<span>' + esc(n.body) + '</span>' : '') + '<small>' + when(n.created_at) + (go ? ' · <span class="go">افتح ←</span>' : '') + '</small></button>';
+        }).join('') +
+        '<div class="more">' + (items.length > lim ? '<button class="pill" data-more="' + c.key + '">عرض الكل (' + items.length + ')</button>' : '') +
+        (u[c.key] ? '<button class="pill" data-read="' + c.key + '">علّم الكل مقروء</button>' : '') + '</div></section>';
+    }).join('') + (SEL === 'all' ? '<p class="note">«يرن على الجوال» = يوصلك على الجوال. «هنا بس» = تلقاه هني بدون ما يرن. آخر أسبوع.</p>' : '');
+    bind();
+  }
+  function bind() {
+    document.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { SEL = b.dataset.c; history.replaceState(null, '', SEL === 'all' ? location.pathname : '?c=' + SEL); render(); window.scrollTo(0, 0); }; });
+    document.querySelectorAll('[data-more]').forEach(function (b) { b.onclick = function () { OPEN[b.dataset.more] = true; render(); }; });
+    document.querySelectorAll('[data-read]').forEach(function (b) {
+      b.onclick = async function () {
+        b.disabled = true;
+        var ids = ROWS.filter(function (n) { return n.c === b.dataset.read && !n.read_at; }).map(function (n) { return n.id; });
+        for (var i = 0; i < ids.length; i += 200) await sb.from('notifications').update({ read_at: new Date().toISOString() }).in('id', ids.slice(i, i + 200));
+        ROWS.forEach(function (n) { if (ids.indexOf(n.id) > -1) n.read_at = 'read'; });
+        render();
+      };
+    });
+    document.querySelectorAll('.it').forEach(function (b) {
+      b.onclick = async function () {
+        var n = ROWS.filter(function (x) { return x.id === b.dataset.id; })[0]; if (!n) return;
+        if (!n.read_at) { n.read_at = 'read'; sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', n.id).then(function () {}); }
+        var go = target(n.link, n);
+        if (go) location.href = go; else render();
+      };
+    });
+  }
+  load();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') load(); });
+})();
+</script>
+</body>
+</html>
