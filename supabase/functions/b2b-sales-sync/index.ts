@@ -68,10 +68,17 @@ Deno.serve(async (req) => {
     const fromUtc = `${addDays(from, -1)} 21:00:00`;
     const orders: any[] = await odoo("object", "execute_kw", [B2B_DB, uid, key, "pos.order", "search_read",
       [[["date_order", ">=", fromUtc], ["state", "in", ["paid", "done", "invoiced"]]]],
-      { fields: ["date_order", "amount_total", "config_id", "is_grubtech", "grubtech_order_source", "grubtech_cancel_source"], limit: 50000, order: "id asc" }]);
+      { fields: ["date_order", "amount_total", "config_id", "is_grubtech", "grubtech_order_source", "grubtech_cancel_source", "grubtech_original_order_id", "refunded_order_ids"], limit: 50000, order: "id asc" }]);
+    // B2B books a cancelled app order as a negative counter order that points back to it.
+    // We skip the cancelled order, so we must skip that refund too, or it is taken off twice.
+    const origOf = (o: any) => (Array.isArray(o.grubtech_original_order_id) ? o.grubtech_original_order_id[0] : null) ?? (o.refunded_order_ids?.[0] ?? null);
+    const origIds = [...new Set(orders.filter((o) => Number(o.amount_total) < 0).map(origOf).filter(Boolean))];
+    const origs: any[] = origIds.length ? await odoo("object", "execute_kw", [B2B_DB, uid, key, "pos.order", "read", [origIds], { fields: ["grubtech_cancel_source"] }]) : [];
+    const cancelled = new Set(origs.filter((o) => o.grubtech_cancel_source).map((o) => o.id));
     const agg: Record<string, any> = {};
     for (const o of orders) {
       if (o.grubtech_cancel_source) continue; // cancelled by the delivery app
+      if (Number(o.amount_total) < 0 && cancelled.has(origOf(o))) continue; // its refund
       const d = kwDate(o.date_order), till = Array.isArray(o.config_id) ? String(o.config_id[1]) : "?", ch = channel(o);
       const k = `${d}|${till}|${ch}`;
       const a = agg[k] ||= { d, till, ch, n: 0, net: 0, ref: 0 };
