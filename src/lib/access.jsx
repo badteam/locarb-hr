@@ -34,9 +34,13 @@ export function AccessProvider({ children }) {
   }, [userId, load])
 
   const can = useCallback((perm) => !!access && (access.is_owner || (access.permissions || []).includes(perm)), [access])
-  const value = useMemo(() => ({ session, access, loading, can, reload: load }), [session, access, loading, can, load])
+  // 21 Dec 2026: prices, costs, values and sales show only to owners and roles with 'see_money'
+  const canMoney = !!access && (access.is_owner || (access.permissions || []).includes('see_money'))
+  const value = useMemo(() => ({ session, access, loading, can, canMoney, reload: load }), [session, access, loading, can, canMoney, load])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
 export const useAccess = () => useContext(Ctx)
+// true when this account may see money figures (prices, costs, values, totals, sales)
+export const useMoney = () => !!useContext(Ctx)?.canMoney

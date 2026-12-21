@@ -1458,6 +1458,16 @@ const P = {
   'مثلاً: لقينا كرتون زيادة في الفريزر': { en: 'e.g. found an extra carton in the freezer', ne: 'जस्तै: फ्रिजरमा एउटा कार्टन बढी भेटियो', hi: 'जैसे: फ्रीज़र में एक कार्टन ज़्यादा मिला' },
   'التعديل اللي قيمته أكثر من ٢٥٠ د.ك يحتاج المالك': { en: 'A change worth more than 250 KD needs an owner', ne: '२५० KD भन्दा बढीको परिवर्तनलाई मालिक चाहिन्छ', hi: '250 KD से ज़्यादा के बदलाव के लिए मालिक चाहिए' },
   'استهلاك مطبخ الاشتراكات': { en: 'Subscriptions kitchen use', ne: 'सदस्यता किचनको प्रयोग', hi: 'सब्सक्रिप्शन किचन की खपत' },
+  // 21 Dec 2026: the same screens without money (no see_money)
+  'التعديل كبير ويحتاج موافقة المالك': { en: 'This change is large and needs an owner', ne: 'यो परिवर्तन ठूलो छ, मालिक चाहिन्छ', hi: 'यह बदलाव बड़ा है, मालिक की मंज़ूरी चाहिए' },
+  'استلام ← مراجعة المحاسب': { en: 'Receive → accountant review', ne: 'प्राप्ति → लेखापाल जाँच', hi: 'प्राप्ति → अकाउंटेंट जाँच' },
+  'انرسل {n} صنف وانخصم من مخزون المطبخ': { en: '{n} items sent and taken out of kitchen stock', ne: '{n} वस्तु पठाइयो र किचन स्टकबाट घटाइयो', hi: '{n} आइटम भेजे गए और किचन स्टॉक से घटाए गए' },
+  '{label}: تسجّل {ok} يوم ({n} سطر)، كل يوم بتاريخه': { en: '{label}: saved {ok} days ({n} lines), each day on its own date', ne: '{label}: {ok} दिन सेभ भयो ({n} लाइन), हरेक दिन आफ्नै मितिमा', hi: '{label}: {ok} दिन सेव हुए ({n} लाइन), हर दिन अपनी तारीख पर' },
+  'تسجّلت طلبية {name} ({date}): {lines} صنف. انخصم من المطبخ {kitchen} صنف، وانضاف للفرع {branch} صنف': { en: 'Saved the {name} order ({date}): {lines} items. Taken from the kitchen: {kitchen} items; added to the branch: {branch} items', ne: '{name} अर्डर ({date}) सेभ भयो: {lines} वस्तु। किचनबाट घटाइयो: {kitchen} वस्तु; शाखामा थपियो: {branch} वस्तु', hi: '{name} ऑर्डर ({date}) सेव हुआ: {lines} आइटम। किचन से घटाए: {kitchen} आइटम; शाखा में जोड़े: {branch} आइटम' },
+  'تسجّل {ok} شيت ({lines} سطر).{v}': { en: 'Saved {ok} sheets ({lines} lines).{v}', ne: '{ok} शिट सेभ भयो ({lines} लाइन)।{v}', hi: '{ok} शीट सेव हुईं ({lines} लाइन)।{v}' },
+  'الطلبية تظهر في طلبات الفروع بتاريخها، والربط ينحفظ للمرات الجاية.': { en: 'The order shows in branch orders on its date, and the links are saved for next time.', ne: 'अर्डर शाखा अर्डरमा आफ्नो मितिमा देखिन्छ, र जोडाइ अर्को पटकका लागि सेभ हुन्छ।', hi: 'ऑर्डर शाखा ऑर्डर में अपनी तारीख पर दिखेगा, और जोड़ अगली बार के लिए सेव रहेंगे।' },
+  'سجّل اللي صنعته: الخام ينخصم من رصيدكم، والناتج ينضاف للمخزون وتقدر الفروع تطلبه.': { en: 'Record what you made: the raw items leave your stock, and the finished item enters stock so branches can order it.', ne: 'तपाईंले बनाएको लेख्नुहोस्: कच्चा सामान तपाईंको स्टकबाट घट्छ, तयार सामान स्टकमा थपिन्छ र शाखाले अर्डर गर्न सक्छ।', hi: 'जो बनाया वो लिखें: कच्चा माल आपके स्टॉक से घटेगा, और तैयार सामान स्टॉक में जुड़ेगा ताकि शाखाएँ ऑर्डर कर सकें।' },
+  '٣. الحفظ': { en: '3. Save', ne: '३. सेभ', hi: '3. सेव' },
 }
 
 export default P

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
-import { useAccess } from '../../lib/access.jsx'
+import { useAccess, useMoney } from '../../lib/access.jsx'
 import { kwd, qtyFmt, loadLookups, clearLookups, invErr, MOVE_KIND, nutSource, branchPieces, toPieces, itemNames } from '../../lib/inv'
 import { selectAll } from '../../lib/supabase'
 import Icon from '../../components/Icon.jsx'
@@ -129,6 +129,7 @@ export function ItemForm({ item, lookups, onClose, onSaved, presetName }) {
 function AdjustForm({ item, lookups, onClose, onSaved }) {
   const { tr, lang, tn } = useLang()
   const { access } = useAccess()
+  const money = useMoney()
   const [kind, setKind] = useState('waste')
   const [branch, setBranch] = useState(lookups.kitchen?.id || '')
   const [qty, setQty] = useState('')
@@ -141,7 +142,8 @@ function AdjustForm({ item, lookups, onClose, onSaved }) {
     if (!note.trim()) { setErr(tr('اكتب سبب التعديل')); return }
     const signed = kind === 'waste' ? -Math.abs(n) : n
     const { error } = await supabase.from('stock_movements').insert({ branch_id: branch, item_id: item.id, qty: signed, kind, note: note || null, unit_cost: item.avg_cost, created_by: access.employee.id })
-    if (error) setErr(tr(invErr(error))); else { onSaved(); onClose() }
+    // the server's "over 250 KD" refusal states the value: without see_money say it without the amount
+    if (error) setErr(!money && /٢٥٠/.test(error.message || '') ? tr('التعديل كبير ويحتاج موافقة المالك') : tr(invErr(error))); else { onSaved(); onClose() }
   }
   return (
     <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -161,7 +163,7 @@ function AdjustForm({ item, lookups, onClose, onSaved }) {
           <input id="q" type="number" step="any" className="input" value={qty} onChange={(e) => setQty(e.target.value)} required autoFocus />
           {kind === 'manual' && <div className="sub">{tr('اكتب رقم بالسالب للخصم، مثلاً −2')}</div>}</div>
         <div className="field"><label htmlFor="nt">{tr('السبب')}</label><input id="nt" className="input" value={note} onChange={(e) => setNote(e.target.value)} required placeholder={kind === 'waste' ? tr('مثلاً: خربان، انتهت صلاحيته') : tr('مثلاً: لقينا كرتون زيادة في الفريزر')} />
-          <div className="sub">{tr('التعديل اللي قيمته أكثر من ٢٥٠ د.ك يحتاج المالك')}</div></div>
+          {money && <div className="sub">{tr('التعديل اللي قيمته أكثر من ٢٥٠ د.ك يحتاج المالك')}</div>}</div>
         {err && <div className="error">{err}</div>}
         <button className="btn primary block">{tr('حفظ')}</button>
       </form>
@@ -513,6 +515,7 @@ function BranchAccessCard({ itemId, canEdit, branches, onChanged }) {
 
 function ItemSheet({ item, lookups, canEdit, onClose, onChanged }) {
   const { tr, fmtDate, lang, tn } = useLang()
+  const money = useMoney()
   const [levels, setLevels] = useState([])
   const [moves, setMoves] = useState([])
   const [prices, setPrices] = useState([])
@@ -536,8 +539,8 @@ function ItemSheet({ item, lookups, canEdit, onClose, onChanged }) {
   const load = useCallback(() => {
     supabase.from('stock_levels').select('qty, branch_id, branches(name,is_central_kitchen)').eq('item_id', item.id).then(({ data }) => setLevels(data || []))
     supabase.from('stock_movements').select('id,qty,kind,note,created_at,unit_cost,branches(name),employees:created_by(full_name)').eq('item_id', item.id).order('created_at', { ascending: false }).limit(20).then(({ data }) => setMoves(data || []))
-    supabase.from('supplier_items').select('last_price,last_date,suppliers(name)').eq('item_id', item.id).order('last_date', { ascending: false }).then(({ data }) => setPrices(data || []))
-  }, [item.id])
+    if (money) supabase.from('supplier_items').select('last_price,last_date,suppliers(name)').eq('item_id', item.id).order('last_date', { ascending: false }).then(({ data }) => setPrices(data || []))
+  }, [item.id, money])
   useEffect(() => { load() }, [load])
 
   return (
@@ -549,10 +552,10 @@ function ItemSheet({ item, lookups, canEdit, onClose, onChanged }) {
         <ItemGallery item={item} canEdit={canEdit} onChanged={() => { setNutVer((v) => v + 1); onChanged() }} />
         <div className="grid stats">
           <div className="card stat"><div className="label">{tr('في المطبخ')}</div><div className="value num">{qtyFmt(item.kitchen_qty)}</div><div className="sub">{tn(item.unit)}</div></div>
-          <div className="card stat"><div className="label">{tr('آخر سعر')}</div><div className="value num" style={{ fontSize: 22 }}>{kwd(item.last_price)}</div><div className="sub">{tr('د.ك /')} {tn(item.unit) || tr('وحدة')}</div></div>
-          <div className="card stat"><div className="label">{tr('متوسط التكلفة')}</div><div className="value num" style={{ fontSize: 22 }}>{kwd(item.avg_cost)}</div><div className="sub">{tr('د.ك')}</div></div>
+          {money && <div className="card stat"><div className="label">{tr('آخر سعر')}</div><div className="value num" style={{ fontSize: 22 }}>{kwd(item.last_price)}</div><div className="sub">{tr('د.ك /')} {tn(item.unit) || tr('وحدة')}</div></div>}
+          {money && <div className="card stat"><div className="label">{tr('متوسط التكلفة')}</div><div className="value num" style={{ fontSize: 22 }}>{kwd(item.avg_cost)}</div><div className="sub">{tr('د.ك')}</div></div>}
         </div>
-        <PriceBreakdown item={item} onFix={canEdit ? () => setEdit(true) : null} />
+        {money && <PriceBreakdown item={item} onFix={canEdit ? () => setEdit(true) : null} />}
         {canEdit && <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
           <button className="btn" onClick={() => setEdit(true)}>{tr('تعديل الصنف')}</button>
           {item.active ? <button className="btn danger" onClick={() => setRemoving(true)}><Icon name="trash" /> {tr('حذف الصنف')}</button>
@@ -564,9 +567,9 @@ function ItemSheet({ item, lookups, canEdit, onClose, onChanged }) {
         <NutritionCard key={nutVer} itemId={item.id} canEdit={canEdit} onChanged={onChanged} />
         {levels.length > 0 && <div className="card"><strong style={{ fontSize: 14 }}>{tr('الكمية في كل مكان')}</strong>
           <div className="list">{levels.map((l) => { const n = branchPieces(item, l.branches?.is_central_kitchen); return <div key={l.branch_id} className="list-item"><span className="grow">{tn(l.branches?.name)}</span><span className="num">{n ? tr('{v} حبة', { v: qtyFmt(toPieces(l.qty, n)) }) : `${qtyFmt(l.qty)} ${tn(item.unit) || ''}`}</span></div> })}</div></div>}
-        <div className="card"><strong style={{ fontSize: 14 }}>{tr('أسعار الموردين')}</strong>
+        {money && <div className="card"><strong style={{ fontSize: 14 }}>{tr('أسعار الموردين')}</strong>
           {prices.length === 0 ? <div className="empty">{tr('ما انشرى من أي مورد في النظام الجديد للحين')}</div> :
-            <div className="list">{prices.map((p, i) => <div key={i} className="list-item"><span className="grow">{p.suppliers?.name}<div className="sub">{fmtDate(p.last_date)}</div></span><span className="num">{kwd(p.last_price)}</span></div>)}</div>}</div>
+            <div className="list">{prices.map((p, i) => <div key={i} className="list-item"><span className="grow">{p.suppliers?.name}<div className="sub">{fmtDate(p.last_date)}</div></span><span className="num">{kwd(p.last_price)}</span></div>)}</div>}</div>}
         <div className="card"><strong style={{ fontSize: 14 }}>{tr('آخر الحركات')}</strong>
           {moves.length === 0 ? <div className="empty">{tr('ما فيه حركات')}</div> :
             <div className="list">{moves.map((m) => <div key={m.id} className="list-item">
@@ -729,6 +732,7 @@ function ResetStock({ lookups, onClose, onDone }) {
 export default function Inventory() {
   const { tr, tn, lang } = useLang()
   const { can, access } = useAccess()
+  const money = useMoney()
   const [items, setItems] = useState([])
   const [resetOpen, setResetOpen] = useState(false)
   const [notice, setNotice] = useState('')
@@ -814,8 +818,8 @@ export default function Inventory() {
         <div><h1>{tr('المخزون')}</h1><div className="sub">{tr('المطبخ المركزي والفروع')}</div></div>
         <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
           {access.is_owner && <button className="btn danger" onClick={() => setResetOpen(true)}><Icon name="trash" /> {tr('مسح المخزون')}</button>}
-          {canEdit && <Link className="btn" to="/inventory/price-fill"><Icon name="receipt" /> {tr('تسعير من فواتير قديمة')}</Link>}
-          {canEdit && <Link className="btn" to="/inventory/opening"><Icon name="doc" /> {tr('رصيد أول المدة')}</Link>}
+          {canEdit && money && <Link className="btn" to="/inventory/price-fill"><Icon name="receipt" /> {tr('تسعير من فواتير قديمة')}</Link>}
+          {canEdit && money && <Link className="btn" to="/inventory/opening"><Icon name="doc" /> {tr('رصيد أول المدة')}</Link>}
           {canEdit && noNut.length > 0 && <button className="btn" disabled={!!filling} onClick={fillAll}>{filling ? <><span className="spinner" /> {filling.done}/{filling.total}</> : <>{tr('تعبئة السعرات الناقصة')} ({noNut.length})</>}</button>}
           {canEdit && <button className="btn" onClick={() => setCatsOpen(true)}><Icon name="list" /> {tr('التصنيفات')}</button>}
           {canEdit && <button className="btn" onClick={() => setUnitsOpen(true)}><Icon name="list" /> {tr('الوحدات')}</button>}
@@ -832,7 +836,7 @@ export default function Inventory() {
           <div className="label">{tr('تحت الحد الأدنى')}</div><div className="value num" style={{ color: low ? 'var(--amber)' : undefined }}>{low}</div></button>
         <Link className="card stat" to="/inventory/invoices" style={{ textDecoration: 'none', color: 'inherit' }}>
           <div className="label">{tr('فواتير مفتوحة (استلام أو مراجعة)')}</div><div className="value num">{pending}</div></Link>
-        <div className="card stat"><div className="label">{tr('قيمة المخزون')}: {placeName}</div><div className="value num" style={{ fontSize: 24 }}>{kwd(value)}</div><div className="sub">{tr('د.ك')}</div></div>
+        {money && <div className="card stat"><div className="label">{tr('قيمة المخزون')}: {placeName}</div><div className="value num" style={{ fontSize: 24 }}>{kwd(value)}</div><div className="sub">{tr('د.ك')}</div></div>}
       </div>
 
       <div className="toolbar">
@@ -854,7 +858,7 @@ export default function Inventory() {
 
       <div className="card table-wrap" style={{ padding: '4px 10px' }}>
         <table>
-          <thead><tr><th>{tr('الصنف')}</th><th>{tr('التصنيف')}</th><th>{tr('في')} {placeName}</th><th>{tr('الحد الأدنى')}</th><th>{tr('آخر سعر')}</th><th></th></tr></thead>
+          <thead><tr><th>{tr('الصنف')}</th><th>{tr('التصنيف')}</th><th>{tr('في')} {placeName}</th><th>{tr('الحد الأدنى')}</th>{money && <th>{tr('آخر سعر')}</th>}<th></th></tr></thead>
           <tbody>
             {shown.slice(0, limit).map((i) => {
               const isLow = Number(i.min_qty) > 0 && Number(i.kitchen_qty) < Number(i.min_qty)
@@ -870,7 +874,7 @@ export default function Inventory() {
                   <td className="sub">{tn(i.category)}</td>
                   <td><span className="num" style={{ fontWeight: 600, color: qtyOf(i) < 0 ? 'var(--red)' : undefined }}>{qtyFmt(qtyOf(i))}</span> <span className="sub">{tn(i.unit)}</span></td>
                   <td className="num sub">{Number(i.min_qty) ? qtyFmt(i.min_qty) : '—'}</td>
-                  <td className="num">{kwd(i.last_price)}</td>
+                  {money && <td className="num">{kwd(i.last_price)}</td>}
                   <td>{isLow ? <span className="pill amber">{tr('ناقص')}</span> : i.is_critical ? <span className="pill gray">{tr('يومي')}</span> : null}</td>
                 </tr>
               )

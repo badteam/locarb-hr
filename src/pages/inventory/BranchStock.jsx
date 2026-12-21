@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, selectAll } from '../../lib/supabase'
-import { useAccess } from '../../lib/access.jsx'
+import { useAccess, useMoney } from '../../lib/access.jsx'
 import { useLang } from '../../lib/i18n.jsx'
 import { qtyFmt, kwd, loadLookups, invErr, MOVE_KIND, itemNames, branchPieces, toPieces } from '../../lib/inv'
 import Icon from '../../components/Icon.jsx'
@@ -89,6 +89,7 @@ export function WasteSheet({ branch, items, onClose, onSaved, isKitchen = false 
 
 export default function BranchStock() {
   const { can } = useAccess()
+  const money = useMoney()
   const { tr, lang, fmtDate, fmtTime, tn } = useLang()
   const bc = useBranchChoice()
   const { branch } = bc
@@ -131,10 +132,10 @@ export default function BranchStock() {
 
       <div className="grid stats" style={{ marginBottom: 16 }}>
         <div className="card stat"><div className="label">{tr('أصناف عندها رصيد')}</div><div className="value num">{Object.values(levels).filter((l) => Number(l.qty) > 0).length}</div></div>
-        <div className="card stat"><div className="label">{tr('القيمة التقريبية')}</div><div className="value num" style={{ fontSize: 24 }}>{kwd(value)}</div><div className="sub">{tr('د.ك')}</div></div>
+        {money && <div className="card stat"><div className="label">{tr('القيمة التقريبية')}</div><div className="value num" style={{ fontSize: 24 }}>{kwd(value)}</div><div className="sub">{tr('د.ك')}</div></div>}
         <div className="card stat"><div className="label">{tr('آخر جرد')}</div>
           <div className="value" style={{ fontSize: 18 }}>{lastCount ? fmtDate(lastCount.created_at) : tr('ما فيه')}</div>
-          {lastCount && <div className="sub">{lastCount.employees?.full_name} · {tr('نقص')} <span className="num">{kwd(lastCount.short_value)}</span></div>}</div>
+          {lastCount && <div className="sub">{lastCount.employees?.full_name}{money && <> · {tr('نقص')} <span className="num">{kwd(lastCount.short_value)}</span></>}</div>}</div>
       </div>
 
       <div className="toolbar">

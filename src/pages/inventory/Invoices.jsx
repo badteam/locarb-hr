@@ -115,16 +115,19 @@ const OPEN_ST = ['draft', 'reading', 'review', 'failed']
 
 export default function Invoices() {
   const { tr, fmtDate } = useLang()
-  const { can } = useAccess()
+  const { can, canMoney: money } = useAccess()
   const [params, setParams] = useSearchParams()
-  const [tab, setTab] = useState(params.get('tab') || (can('approve_purchases') ? 'review' : can('supplier_payments') ? 'unpaid' : 'receive'))
+  const [tab, setTab] = useState((money || params.get('tab') !== 'unpaid' ? params.get('tab') : null) || (can('approve_purchases') ? 'review' : can('supplier_payments') && money ? 'unpaid' : 'receive'))
   const [counts, setCounts] = useState({})
   const [creating, setCreating] = useState(params.get('new') === '1')
   const canCreate = can('manage_suppliers') || can('approve_purchases') || can('receive_goods')
 
   // one page at a time from the server, so older invoices are always reachable
   const pg = usePaged((from, to) => {
-    let q = supabase.from('purchase_invoices').select('id,invoice_no,invoice_date,status,received_at,created_at,supplier_name_read,total_due,paid_amount,payment_status,due_date,suppliers(name),employees:created_by(full_name),purchase_invoice_lines(qty,unit_price),discount', { count: 'exact' })
+    // without see_money the list asks for no amounts at all
+    let q = supabase.from('purchase_invoices').select(money
+      ? 'id,invoice_no,invoice_date,status,received_at,created_at,supplier_name_read,total_due,paid_amount,payment_status,due_date,suppliers(name),employees:created_by(full_name),purchase_invoice_lines(qty,unit_price),discount'
+      : 'id,invoice_no,invoice_date,status,received_at,created_at,supplier_name_read,suppliers(name),employees:created_by(full_name),purchase_invoice_lines(id)', { count: 'exact' })
       .eq('price_only', false)
     if (tab === 'receive') q = q.in('status', OPEN_ST).is('received_at', null)
     else if (tab === 'review') q = q.eq('status', 'review').not('received_at', 'is', null)
@@ -133,7 +136,7 @@ export default function Invoices() {
     // unpaid: nearest due date first (no due date last)
     if (tab === 'unpaid') q = q.order('due_date', { ascending: true, nullsFirst: false })
     return q.order('created_at', { ascending: false }).order('id').range(from, to)
-  }, [tab])
+  }, [tab, money])
   const rows = pg.rows
 
   useEffect(() => {
@@ -144,14 +147,14 @@ export default function Invoices() {
       head().is('received_at', null).then(({ count }) => count || 0),
       head().not('received_at', 'is', null).then(({ count }) => count || 0),
       // what we owe needs the amounts: every unpaid approved invoice (all pages)
-      selectAll(() => supabase.from('purchase_invoices').select('id,total_due,paid_amount,due_date').eq('price_only', false)
-        .eq('status', 'approved').neq('payment_status', 'paid').order('id')).catch(() => []),
+      money ? selectAll(() => supabase.from('purchase_invoices').select('id,total_due,paid_amount,due_date').eq('price_only', false)
+        .eq('status', 'approved').neq('payment_status', 'paid').order('id')).catch(() => []) : [],
     ]).then(([receive, review, unpaid]) => {
       const c = { receive, review, unpaid: unpaid.length, owed: 0, overdue: 0 }
       for (const r of unpaid) { c.owed += Number(r.total_due || 0) - Number(r.paid_amount || 0); if (r.due_date && r.due_date < now) c.overdue++ }
       setCounts(c)
     })
-  }, [tab])
+  }, [tab, money])
 
   const total = (v) => v.total_due != null ? Number(v.total_due) : (v.purchase_invoice_lines || []).reduce((a, l) => a + l.qty * l.unit_price, 0) - Number(v.discount || 0)
   const today = todayKuwait()
@@ -163,13 +166,13 @@ export default function Invoices() {
 
   return (
     <div>
-      <div className="page-head"><div><h1>{tr('فواتير الموردين')}</h1><div className="sub">{tr('استلام ← مراجعة المحاسب ← الدفع')}</div></div>
+      <div className="page-head"><div><h1>{tr('فواتير الموردين')}</h1><div className="sub">{money ? tr('استلام ← مراجعة المحاسب ← الدفع') : tr('استلام ← مراجعة المحاسب')}</div></div>
         {canCreate && <button className="btn primary" onClick={() => setCreating(true)}><Icon name="camera" /> {tr('استلام بضاعة')}</button>}</div>
-      {(counts.owed > 0 || counts.overdue > 0) && (can('supplier_payments') || can('approve_purchases')) && (
+      {money && (counts.owed > 0 || counts.overdue > 0) && (can('supplier_payments') || can('approve_purchases')) && (
         <div className={counts.overdue ? 'warn' : 'notice'} style={{ marginBottom: 12 }}>
           {counts.overdue ? <Icon name="warn" /> : null}<span>{tr('علينا للموردين')} <strong className="num">{kwd(counts.owed)}</strong> {tr('د.ك')}</span>{counts.overdue ? <span>· {tr('{overdue} فاتورة فات موعد دفعها', { overdue: counts.overdue })}</span> : null}</div>)}
       <div className="chips" style={{ marginBottom: 8 }}>
-        {TABS.map(([k, l]) => <button key={k} className={'chip' + (tab === k ? ' on' : '')} onClick={() => setTab(k)}>
+        {TABS.filter(([k]) => money || k !== 'unpaid').map(([k, l]) => <button key={k} className={'chip' + (tab === k ? ' on' : '')} onClick={() => setTab(k)}>
           {tr(l)}{counts[k] ? <span className="badge" style={{ marginInlineStart: 6 }}>{counts[k]}</span> : null}</button>)}
       </div>
       {hint && <div className="sub" style={{ marginBottom: 12 }}>{tr(hint)}</div>}
@@ -184,10 +187,10 @@ export default function Invoices() {
               <span className="avatar"><Icon name="receipt" /></span>
               <span className="grow"><div style={{ fontWeight: 600 }}>{v.suppliers?.name || v.supplier_name_read || tr('مورد غير محدد')}</div>
                 <div className="sub">{v.invoice_no ? `${tr('رقم {invoice_no}', { invoice_no: v.invoice_no })} · ` : ''}{fmtDate(v.invoice_date || v.created_at)} · {tr('{n} صنف', { n: (v.purchase_invoice_lines || []).length })}{v.employees?.full_name ? ` · ${v.employees.full_name}` : ''}
-                  {v.status === 'approved' && v.due_date ? ` · ${tr('الاستحقاق {due_date}', { due_date: fmtDate(v.due_date) })}` : ''}</div></span>
-              <span className="num" style={{ fontWeight: 600 }}>{kwd(total(v))}
-                {v.status === 'approved' && Number(v.paid_amount) > 0 && v.payment_status !== 'paid' && <div className="sub">{tr('باقي {v}', { v: kwd(total(v) - Number(v.paid_amount)) })}</div>}</span>
-              {v.status === 'approved'
+                  {money && v.status === 'approved' && v.due_date ? ` · ${tr('الاستحقاق {due_date}', { due_date: fmtDate(v.due_date) })}` : ''}</div></span>
+              {money && <span className="num" style={{ fontWeight: 600 }}>{kwd(total(v))}
+                {v.status === 'approved' && Number(v.paid_amount) > 0 && v.payment_status !== 'paid' && <div className="sub">{tr('باقي {v}', { v: kwd(total(v) - Number(v.paid_amount)) })}</div>}</span>}
+              {v.status === 'approved' && money
                 ? <span className={'pill ' + (late ? 'red' : PAY_STATUS[v.payment_status][0])}>{late ? tr('متأخرة') : tr(PAY_STATUS[v.payment_status][1])}</span>
                 : <span className={'pill ' + stg[0]}>{v.status === 'failed' ? tr('ما انقرت') : tr(stg[1])}</span>}
             </Link>

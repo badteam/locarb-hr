@@ -3,7 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom'
 import { supabase, selectAll } from '../../lib/supabase'
 import { qtyFmt, kwd, invErr, itemNames, packPieces, packTotal, branchPieces, toPieces } from '../../lib/inv'
 import { useLang } from '../../lib/i18n.jsx'
-import { useAccess } from '../../lib/access.jsx'
+import { useAccess, useMoney } from '../../lib/access.jsx'
 import { useBranchChoice, BranchPicker } from './BranchStock.jsx'
 import Icon from '../../components/Icon.jsx'
 import ProductImage from '../../components/ProductImage.jsx'
@@ -35,6 +35,7 @@ export default function StockCount() {
   const bc = useBranchChoice()
   const { tr, lang, tn } = useLang()
   const { can } = useAccess()
+  const money = useMoney()
   const { branch, setBranch, lookups } = bc
   const [items, setItems] = useState([])
   const [levels, setLevels] = useState({})
@@ -138,14 +139,14 @@ export default function StockCount() {
         <BranchPicker {...bc} />
       </div>
       {result && <div className="notice" style={{ marginBottom: 14 }}>{tr('انحفظ الجرد: {n} صنف، {d} فيهم فرق.', { n: result.lines, d: result.differences })}
-        {Number(result.short_value) > 0 ? ' ' + tr('قيمة النقص {v} د.ك.', { v: kwd(result.short_value) }) : ''}{Number(result.over_value) > 0 ? ' ' + tr('الزيادة {v} د.ك.', { v: kwd(result.over_value) }) : ''}</div>}
+        {money && Number(result.short_value) > 0 ? ' ' + tr('قيمة النقص {v} د.ك.', { v: kwd(result.short_value) }) : ''}{money && Number(result.over_value) > 0 ? ' ' + tr('الزيادة {v} د.ك.', { v: kwd(result.over_value) }) : ''}</div>}
       {err && <div className="error" style={{ marginBottom: 14 }}>{err}</div>}
 
       <div className="chips" style={{ marginBottom: 10 }}>
         {SCOPES.map(([k, l]) => <button key={k} className={'chip' + (scope === k ? ' on' : '')} onClick={() => setScope(k)}>{k === 'fav' ? '★ ' : ''}{tr(l)}</button>)}
       </div>
       <div className="sub" style={{ marginBottom: 10 }}>{tr(SCOPE_HINT[scope])}</div>
-      {can('manage_inventory') && <div className="sub" style={{ marginBottom: 10 }}>{tr('أول مرة تدخل المخزون بالأسعار؟')} <Link to="/inventory/opening">{tr('رصيد أول المدة')}</Link></div>}
+      {can('manage_inventory') && money && <div className="sub" style={{ marginBottom: 10 }}>{tr('أول مرة تدخل المخزون بالأسعار؟')} <Link to="/inventory/opening">{tr('رصيد أول المدة')}</Link></div>}
       <div className="toolbar">
         {scope === 'cat' && <select className="input" style={{ width: 'auto' }} value={cat} onChange={(e) => setCat(e.target.value)} aria-label={tr('التصنيف')}>
           <option value="">{tr('اختار تصنيف')}</option>{lookups.categories.map((c) => <option key={c.id} value={c.id}>{tn(c.name)}</option>)}</select>}
@@ -223,7 +224,7 @@ export default function StockCount() {
                 {diffs.map((d) => <div key={d.id} className="list-item"><span className="grow">{itemNames(d.item, lang)[0]}<div className="cell-sub">{tr('المتوقع {n}', { n: qtyFmt(d.exp) })} · {tr('انعدّ {n}', { n: qtyFmt(d.got) })}</div></span>
                   <span className="num" style={{ fontWeight: 600, color: d.got < d.exp ? 'var(--red)' : 'var(--amber)' }}>{d.got > d.exp ? '+' : ''}{qtyFmt(d.got - d.exp)}</span></div>)}
               </div>)}
-            {shortVal > 0 && <div className="warn">{tr('قيمة النقص التقريبية {v} د.ك', { v: kwd(shortVal) })}</div>}
+            {money && shortVal > 0 && <div className="warn">{tr('قيمة النقص التقريبية {v} د.ك', { v: kwd(shortVal) })}</div>}
             {large.size > 0 && <div className="sub">{tr('{n} صنف رقمه كبير وأكدته إنه صحيح.', { n: large.size })}</div>}
             <button className="btn primary block" disabled={busy || unconfirmed.length > 0} onClick={submit}>{busy ? <span className="spinner" /> : null} {tr('حفظ الجرد')}</button>
           </div>
