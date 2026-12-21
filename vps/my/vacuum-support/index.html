@@ -148,7 +148,7 @@
   function toast(m, bad) { var t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3800); }
 
   var STN = { new: 'جديد', prep: 'قيد التحضير', ready: 'جاهز', out: 'مع المندوب', done: 'تم التوصيل', cancel: 'ملغي' };
-  var PMN = { knet: 'كي نت', apple_pay: 'Apple Pay', card: 'بطاقة', cash: 'كاش', link: 'رابط' };
+  var PMN = { knet: 'كي نت', apple_pay: 'Apple Pay', card: 'بطاقة', cash: 'كاش', link: 'رابط', knet_door: 'كي نت' };
   var ERR = {
     not_allowed: 'ما عندك صلاحية خدمة عملاء الفاكيوم', no_order: 'الطلب مو موجود', order_locked: 'الطلب منتهي أو ملغي، ما يتعدل',
     addr_locked: 'الطلب طلع مع المندوب، العنوان والموعد ما يتعدلون', bad_name: 'الاسم لازم حرفين على الأقل', bad_phone: 'رقم الموبايل غلط (8 أرقام يبدأ بـ 5 أو 6 أو 9 أو 4 أو 2)',
@@ -265,7 +265,7 @@
       : esc([o.governorate, o.area, 'ق ' + (o.block || ''), 'ش ' + (o.street || ''), 'م ' + (o.house || '')].filter(Boolean).join(' · '));
     var h = head('طلب <span class="num">' + esc(o.no) + '</span>')
       + '<div class="sec"><div style="display:flex;gap:6px;flex-wrap:wrap">' + stChip(o.status) + payChip(o) + (o.pay_method && o.pay_status === 'paid' && !o.paid_method ? '<span class="chip">' + esc(PMN[o.pay_method] || o.pay_method) + '</span>' : '') + '</div>'
-      + (o.refund_needed ? '<div class="banner red">الطلب ملغي ومدفوع: يحتاج استرجاع المبلغ (المالك يرجّعه من Tap)</div>' : '')
+      + (o.refund_needed ? '<div class="banner red">الطلب ملغي ومدفوع: يحتاج استرجاع المبلغ' + (o.charge_id && o.can_refund ? '. اضغط «طلب استرجاع» تحت، والطلب يروح صفحة المرتجعات وينتظر موافقة المالك.' : ' (المالك يرجّعه من Tap)') + '</div>' : '')
       + '<div class="kv"><span>الزبون</span><b>' + esc(o.customer_name) + '</b></div><div class="kv"><span>الموبايل</span><b class="num">' + esc(o.phone) + '</b></div>'
       + '<div class="kv"><span>تاريخ الطلب</span><span>' + esc(dstr(o.created_at)) + '</span></div>'
       + '<div class="acts"><a class="btn dark" href="tel:+965' + esc(o.phone) + '">📞 اتصال</a>'
@@ -281,7 +281,9 @@
       + '<div class="sec"><div class="acts">'
       + (c.contact ? '<button class="btn" type="button" id="ed">✏️ تعديل</button>' : '')
       + (c.cancel ? '<button class="btn red" type="button" id="cn">إلغاء الطلب</button>' : '')
-      + (c.owner_request ? '<button class="btn ghost" type="button" id="orq">طلب تعديل للمالك</button>' : '') + '</div>'
+      + (c.owner_request ? '<button class="btn ghost" type="button" id="orq">طلب تعديل للمالك</button>' : '')
+      + (o.charge_id && o.can_refund ? '<button class="btn ghost" type="button" id="rf">↩️ طلب استرجاع</button>' : '') + '</div>'
+      + (o.pay_status === 'paid' && !o.charge_id && o.paid_method ? '<p class="muted" style="margin:0">مدفوع ' + esc(PMN[o.paid_method] || o.paid_method) + ' عند الاستلام: الاسترجاع يدوي، مو من Tap.</p>' : '')
       + (!c.contact ? '<p class="muted" style="margin:0">الطلب ' + esc(STN[o.status] || o.status) + '، ما يتعدل.</p>' : '') + '</div>'
       + '<div class="sec"><h3>سجل التغييرات</h3>' + logHtml(CUR) + '</div>';
     var keep = P.scrollTop; P.innerHTML = h; P.scrollTop = keep;
@@ -289,6 +291,7 @@
     if ($('ed')) $('ed').addEventListener('click', openEdit);
     if ($('cn')) $('cn').addEventListener('click', openCancel);
     if ($('orq')) $('orq').addEventListener('click', function () { openOwnerReq(''); });
+    if ($('rf')) $('rf').addEventListener('click', openRefund);
   }
   function copy(t) {
     var ok = function () { toast('انسخ رابط الفاتورة'); };
@@ -447,6 +450,80 @@
       } catch (e) { E.textContent = errText(e); E.hidden = false; b.disabled = false; b.dataset.c = ''; b.textContent = 'إلغاء الطلب'; }
     });
     $('cr').focus();
+  }
+
+  /* ---------- refund request (Badr, 20 Dec): full or partial, lands in /my/refunds/ as pending; an owner approves there ---------- */
+  var RF_FN = 'https://kuvccaqlyyskuvwoykbs.supabase.co/functions/v1/tap-refunds';
+  var RF_ST = { pending: 'بانتظار موافقة المالك', processing: 'بانتظار تأكيد Tap', done: 'انرجع', failed: 'فشل', rejected: 'مرفوض' };
+  async function rfCall(body) {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) throw new Error('سجّل دخول مرة ثانية');
+    var r = await fetch(RF_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_' }, body: JSON.stringify(body) });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok || j.error) throw new Error(j.error || ('خطأ ' + r.status));
+    return j;
+  }
+  async function openRefund() {
+    var o = CUR.order;
+    P.innerHTML = head('طلب استرجاع · <span class="num">' + esc(o.no) + '</span>') + '<div class="sec"><p class="muted" style="margin:0">ثانية أتأكد من الدفعة في Tap…</p></div>';
+    var info;
+    try { info = await rfCall({ action: 'lookup', q: o.charge_id }); }
+    catch (e) {
+      P.innerHTML = head('طلب استرجاع · <span class="num">' + esc(o.no) + '</span>') + '<div class="sec"><div class="banner red">' + esc(e.message) + '</div></div>'
+        + '<div class="bar"><button class="btn ghost" type="button" id="xb">رجوع</button></div>';
+      $('xb').addEventListener('click', renderDetail); return;
+    }
+    if (!CUR || CUR.order.no !== o.no) return;
+    var ch = (info.results || [])[0];
+    var hist = (info.history || []).filter(function (x) { return ch && x.charge_id === ch.charge_id; });
+    var open = hist.filter(function (x) { return x.status === 'pending' || x.status === 'processing'; });
+    var paid = ch ? Number(ch.amount) : 0, back = ch ? Number(ch.refunded || 0) : 0;
+    var left = Math.max(0, Math.round((paid - back) * 1000) / 1000);
+    var h = head('طلب استرجاع · <span class="num">' + esc(o.no) + '</span>') + '<div class="sec">'
+      + '<div class="kv"><span>الزبون</span><b>' + esc(o.customer_name) + '</b></div>'
+      + '<div class="kv"><span>المدفوع في Tap</span><b class="num">' + kd(paid) + ' د.ك</b></div>'
+      + (back > 0 ? '<div class="kv"><span>انرجع منه قبل</span><b class="num">' + kd(back) + ' د.ك</b></div>' : '')
+      + '<div class="kv"><span>الباقي اللي ينرجع</span><b class="num">' + kd(left) + ' د.ك</b></div>'
+      + (hist.length ? '<ul class="log">' + hist.map(function (x) { return '<li><b class="num">' + kd(x.amount) + ' د.ك</b> · ' + esc(RF_ST[x.status] || x.status) + '<br>' + esc(x.reason || '') + '<br><small>' + esc(x.requested_by_name || '') + ' · ' + esc(dstr(x.requested_at)) + '</small></li>'; }).join('') + '</ul>' : '')
+      + '</div>';
+    var why = !ch ? 'ما لقيت الدفعة في Tap. كلّم المالك.' : ch.status !== 'CAPTURED' ? 'الدفعة مو مكتملة في Tap (' + esc(ch.status) + ')، ما تنرجع.'
+      : open.length ? 'في طلب استرجاع مفتوح على هالطلب، ينتظر المالك في صفحة المرتجعات. ما ينفع طلب ثاني لين يخلص.' : !(left > 0) ? 'المبلغ كله انرجع قبل.' : '';
+    if (why) {
+      P.innerHTML = h + '<div class="sec"><div class="banner amber">' + why + '</div></div><div class="bar"><button class="btn ghost" type="button" id="xb">رجوع</button></div>';
+      $('xb').addEventListener('click', renderDetail); return;
+    }
+    var mode = 'full';
+    P.innerHTML = h + '<div class="sec"><div class="seg" role="group" aria-label="نوع الاسترجاع"><button type="button" data-m="full">كامل</button><button type="button" data-m="part">جزئي</button></div>'
+      + '<label class="f" id="rfAw" hidden><span>المبلغ اللي ينرجع (د.ك)</span><input id="rfA" inputmode="decimal" dir="ltr" class="num" placeholder="مثال 5.000"></label>'
+      + '<label class="f"><span>السبب (لازم، يوصل للمالك)</span><textarea id="rfR" maxlength="300" placeholder="مثال: وجبتين ناقصة من الطلب"></textarea></label>'
+      + '<div class="banner amber" id="rfS"></div><p class="err" id="rfE" hidden></p></div>'
+      + '<div class="bar"><button class="btn ghost" type="button" id="rfB">رجوع</button><button class="btn" type="button" id="rfG">أرسل للموافقة</button></div>';
+    function amt() { return mode === 'full' ? left : Math.round(Number(String($('rfA').value).replace(/[^\d.]/g, '')) * 1000) / 1000; }
+    function sync() {
+      P.querySelectorAll('.seg button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === mode); b.setAttribute('aria-pressed', b.dataset.m === mode); });
+      $('rfAw').hidden = mode === 'full';
+      var a = amt();
+      $('rfS').textContent = a > 0 ? 'الفلوس ما ترجع الحين. الطلب (' + kd(a) + ' د.ك) يروح صفحة المرتجعات، ويرجع للزبون بس لما المالك يوافق.' : 'اكتب المبلغ.';
+      var g = $('rfG'); g.dataset.c = ''; g.textContent = 'أرسل للموافقة';
+    }
+    P.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { mode = b.dataset.m; sync(); if (mode === 'part') $('rfA').focus(); }); });
+    $('rfA').addEventListener('input', sync);
+    $('rfB').addEventListener('click', renderDetail);
+    $('rfG').addEventListener('click', async function () {
+      var b = this, E = $('rfE'), a = amt(), r = $('rfR').value.trim(); E.hidden = true;
+      if (!(a > 0)) { E.textContent = 'اكتب المبلغ'; E.hidden = false; $('rfA').focus(); return; }
+      if (a > left + 0.0005) { E.textContent = 'المبلغ أكبر من الباقي (' + kd(left) + ' د.ك)'; E.hidden = false; return; }
+      if (mode === 'part' && a >= left) { E.textContent = 'هذا المبلغ كامل، اختار «كامل»'; E.hidden = false; return; }
+      if (r.length < 3) { E.textContent = 'اكتب السبب'; E.hidden = false; $('rfR').focus(); return; }
+      if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'متأكد؟ ' + kd(a) + ' د.ك · اضغط مرة ثانية'; setTimeout(function () { if (b.isConnected && b.dataset.c === '1') { b.dataset.c = ''; b.textContent = 'أرسل للموافقة'; } }, 4000); return; }
+      b.disabled = true; b.textContent = 'يرسل…';
+      try {
+        await rfCall({ action: 'request', charge_id: o.charge_id, amount: a.toFixed(3), reason: 'فاكيوم ' + o.no + ' · ' + (mode === 'full' ? 'استرجاع كامل' : 'استرجاع جزئي') + ': ' + r });
+        toast('انرسل طلب الاسترجاع ✓ ينتظر موافقة المالك');
+        openRefund();
+      } catch (e) { E.textContent = e.message === 'Failed to fetch' ? 'النت فاصل، جرّب مرة ثانية' : e.message; E.hidden = false; b.disabled = false; b.dataset.c = ''; b.textContent = 'أرسل للموافقة'; }
+    });
+    sync();
   }
 
   /* ---------- ask the owner ---------- */
