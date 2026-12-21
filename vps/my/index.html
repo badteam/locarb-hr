@@ -520,6 +520,12 @@
   var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   function standalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
   function pushOk() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  // a tapped phone notification while the portal is already open: the service worker asks this page to open it (21 Dec 2026)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) {
+    var d = ev.data || {};
+    if (d.type !== 'open' || typeof d.url !== 'string') return;
+    try { var u = new URL(d.url, location.origin); if (u.origin === location.origin && u.pathname.indexOf('/my/') === 0) location.href = u.href; } catch (x) {}
+  });
   async function pushReg() { try { return await navigator.serviceWorker.register('/my/sw.js', { scope: '/my/' }); } catch (e) { return null; } }
   function b64(s) { var pad = '='.repeat((4 - (s.length % 4)) % 4); var raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); }); }
   async function pushStateNow() {
