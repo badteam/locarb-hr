@@ -292,7 +292,8 @@
   .opts label:has(input:checked) { border-color: var(--orange); background: rgba(255,119,0,.08); }
   .otherday { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; font-weight: 600; border: 1px dashed var(--line); border-radius: 10px; padding: 4px 8px; }
   .otherday input { border: 0; background: transparent; font: inherit; color: inherit; }
-  .opts input { position: absolute; opacity: 0; pointer-events: none; }
+  .opts label { position: relative; }
+  .opts input { position: absolute; opacity: 0; pointer-events: none; top: 0; inset-inline-start: 0; width: 1px; height: 1px; margin: 0; }
   .days, .slots { display: flex; gap: 6px; flex-wrap: wrap; }
   .days button, .slots button { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: .84rem; font-weight: 600; background: var(--paper); }
   .days button[aria-pressed="true"], .slots button[aria-pressed="true"] { border-color: var(--orange); background: rgba(255,119,0,.10); color: var(--orange-deep); }
@@ -804,7 +805,7 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
       if (d && d.slots.indexOf(Number(v.when_slot)) < 0) v.when_slot = d.slots[0];
     }
     var cur = ds.filter(function (x) { return x.key === v.when_day; })[0];
-    return '<div class="when"><span class="lbl">' + T('وقت التوصيل', 'Delivery time') + '</span>' +
+    return '<div class="when" id="whenBox"><span class="lbl">' + T('وقت التوصيل', 'Delivery time') + '</span>' +
       '<small class="when-note">' + T('اطلب قبل الساعة ' + cutName() + ' يوصلك باجر، وبعد الساعة ' + cutName().split(' ')[0] + ' يوصلك بعد يومين. الجمعة ما في توصيل، فطلب الخميس يوصلك السبت. إذا تبيه بوقت معيّن، اختار «موعد محدد».', 'Order before ' + ((Number(DLV.asap_cutoff) || 18) - 12) + ' pm and it arrives tomorrow; after that, in two days. No delivery on Friday, so Thursday orders arrive Saturday. Need a set time? Choose "Pick a time".') + '</small>' +
       '<div class="opts" role="radiogroup" aria-label="' + T('وقت التوصيل', 'Delivery time') + '">' +
         '<label' + (DLV.asap_on ? '' : ' hidden') + '><input type="radio" name="when" id="w-asap" value="asap"' + (!sched ? ' checked' : '') + '>' + T('أقرب وقت', 'As soon as possible') + '<small>' + asapNote() + '</small></label>' +
@@ -816,7 +817,7 @@ details.refd summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(-
     '</div>';
   }
   // 19 Dec 2026 (Badr, iPhone): changing the delivery time redraws only the time box, so nothing else on the page moves
-  function redrawWhen() { var w = document.querySelector('#co .when'); if (!w) return renderCart(); var t = document.createElement('div'); t.innerHTML = whenHtml(); if (t.firstElementChild) w.replaceWith(t.firstElementChild); }
+  function redrawWhen() { var w = document.getElementById('whenBox'); if (!w) return renderCart(); var t = document.createElement('div'); t.innerHTML = whenHtml(); if (t.firstElementChild) w.replaceWith(t.firstElementChild); }
   function whenText(type, iso) {
     if (type !== 'scheduled') return asapNote();
     var d = new Date(new Date(iso).getTime() + 3 * 3600 * 1000), h = d.getUTCHours();
@@ -1306,6 +1307,65 @@ else if (SESS && ME && !ME.linked && S.step !== 'done') { S.step = 'orders'; doc
 <script src="/vacuum/deals.js?v=15"></script>
 <script src="/vacuum/bezat.js?v=8"></script>
 <script src="/vacuum/look.js?v=2"></script>
+<script>
+/* 21 Dec 2026 (Badr, iPhone): Safari has no scroll anchoring, so when prices, gifts or banners arrive a moment later
+   and push things down, the page jumps. This keeps whatever the customer is looking at (or just tapped) in the same
+   place on screen, for the page and for the order panel, on every browser. */
+(function () {
+  var st = document.createElement('style'); st.textContent = 'html,body,#cart{overflow-anchor:none}'; document.head.appendChild(st);
+  var TAP = null, TAPT = 0;
+  document.addEventListener('pointerdown', function (e) { TAP = e.target; TAPT = Date.now(); }, true);
+  function key(el) {
+    if (!el || el.nodeType !== 1) return null;
+    if (el.id) return '#' + el.id;
+    var d = el.dataset || {};
+    if (d.day) return '[data-day="' + d.day + '"]'; if (d.slot) return '[data-slot="' + d.slot + '"]'; if (d.inc) return '[data-inc="' + d.inc + '"]'; if (d.f) return '[data-f="' + d.f + '"]';
+    if (el.name && el.value != null && el.tagName === 'INPUT') return 'input[name="' + el.name + '"][value="' + el.value + '"]';
+    return null;
+  }
+  function stable(el, root) { // climb to something we can find again after a re-draw
+    for (var e = el; e && e !== root && e !== document.body; e = e.parentElement) {
+      if (e.tagName === 'LABEL') { var i = e.querySelector('input[id],input[name]'); if (i && key(i)) return i; }
+      if (key(e)) return e;
+    }
+    return el;
+  }
+  function mk(getRoot, isWin) {
+    var A = { el: null, sel: null, top: 0, busy: false };
+    function view() { var r = getRoot(); if (!r) return null; if (isWin) return { top: 0, h: innerHeight, x: innerWidth / 2 }; var b = r.getBoundingClientRect(); return { top: b.top, h: b.height, x: b.left + b.width / 2 }; }
+    function usable() { var r = getRoot(); if (!r) return false; if (isWin) return !document.body.classList.contains('open'); return document.body.classList.contains('open') && r.scrollHeight > r.clientHeight + 2; }
+    function pick() {
+      if (!usable()) { A.el = null; return; }
+      var r = getRoot(), v = view(), el = null;
+      if (TAP && Date.now() - TAPT < 6000 && TAP.isConnected && (isWin ? !TAP.closest('#cart') : r.contains(TAP))) el = stable(TAP, r);
+      if (!el) { var p = document.elementFromPoint(v.x, v.top + Math.min(v.h * 0.35, 260)); if (p && (isWin ? !p.closest('#cart') : r.contains(p))) el = stable(p, r); }
+      if (!el) { A.el = null; return; }
+      A.el = el; A.sel = key(el); A.top = el.getBoundingClientRect().top;
+    }
+    function fix() {
+      if (!A.el || !usable()) return;
+      var el = A.el; if (!el.isConnected && A.sel) el = (isWin ? document : getRoot()).querySelector(A.sel); if (!el) { pick(); return; }
+      A.el = el; var d = el.getBoundingClientRect().top - A.top; if (Math.abs(d) < 1) return;
+      A.busy = true; if (isWin) window.scrollBy(0, d); else getRoot().scrollTop += d;
+      requestAnimationFrame(function () { A.busy = false; });
+    }
+    var q = false; function later() { if (q) return; q = true; requestAnimationFrame(function () { q = false; fix(); }); }
+    var sq = false; function onScroll() { if (A.busy || sq) return; sq = true; requestAnimationFrame(function () { sq = false; pick(); }); }
+    return { pick: pick, fix: fix, later: later, onScroll: onScroll };
+  }
+  var W = mk(function () { return document.documentElement; }, true), C = mk(function () { return document.getElementById('cart'); }, false);
+  addEventListener('scroll', W.onScroll, { passive: true });
+  document.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'cart') C.onScroll(); }, { passive: true, capture: true });
+  document.addEventListener('pointerdown', function () { setTimeout(function () { W.pick(); C.pick(); }, 0); }, true);
+  var mo = new MutationObserver(function () { W.later(); C.later(); });
+  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { W.later(); C.later(); }); ro.observe(document.body); var cb = document.getElementById('cartBody'); if (cb) ro.observe(cb); }
+  addEventListener('load', function () { W.pick(); });
+  // the order panel opening or a new step: start from what is on screen now
+  new MutationObserver(function () { setTimeout(function () { C.pick(); }, 50); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  W.pick();
+})();
+</script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/vacuum/sw.js', { scope: '/vacuum/' }).catch(function () {});</script>
 </body>
 </html>
