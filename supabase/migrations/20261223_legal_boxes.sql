@@ -5,7 +5,7 @@
 alter table public.legal_cases add column if not exists box text not null default 'other'
   check (box in ('municipality','manpower','labour','misdemeanor','commercial_misdemeanor','traffic','other'));
 update public.legal_cases set box = case
-    when coalesce(circuit,'') || ' ' || coalesce(case_number,'') || ' ' || coalesce(court,'') ~ 'بلدي' then 'municipality'
+    when coalesce(circuit,'') || ' ' || coalesce(case_number,'') || ' ' || coalesce(court,'') || ' ' || coalesce(title,'') ~ 'بلدي' then 'municipality'
     when coalesce(circuit,'') || ' ' || coalesce(case_number,'') ~ 'جنح\s*تجاري' then 'commercial_misdemeanor'
     when coalesce(circuit,'') || ' ' || coalesce(case_number,'') ~ 'مرور' then 'traffic'
     when coalesce(circuit,'') || ' ' || coalesce(case_number,'') ~ 'جنح' then 'misdemeanor'
