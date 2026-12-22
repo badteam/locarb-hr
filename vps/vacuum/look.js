@@ -50,8 +50,8 @@
   hero.innerHTML =
     '<div class="lk-track">' +
       '<div class="lk-s lk-food" style="background-image:url(\'' + PHOTO + '\')"><div class="lk-txt">' +
-        '<h2><span data-l="ar">أكل بيتي مطبوخ، جاهز بدقيقة</span><span data-l="en">Home-cooked, ready in a minute</span></h2>' +
-        '<p><span data-l="ar">١٠٠ أو ١٥٠ أو ٢٠٠ جم بروتين وكارب. سخّنه دقيقة بالمايكرويف وكُله.</span><span data-l="en">100, 150 or 200 g of protein and carbs. One minute in the microwave.</span></p>' +
+        '<h2><span data-l="ar">أكل بيتي مطبوخ، جاهز بدقيقتين</span><span data-l="en">Home-cooked, ready in 2 minutes</span></h2>' +
+        '<p><span data-l="ar">١٠٠ أو ١٥٠ أو ٢٠٠ جم بروتين وكارب. سخّنه دقيقتين بالمايكرويف وكُله.</span><span data-l="en">100, 150 or 200 g of protein and carbs. Two minutes in the microwave.</span></p>' +
         '<div class="lk-row"><span class="lk-price"><span data-l="ar">تبدأ من</span><span data-l="en">From</span><b id="lkFrom"></b><span data-l="ar">د.ك للوجبة</span><span data-l="en">KD a meal</span></span>' +
         '<button type="button" class="lk-go"><span data-l="ar">اطلب الحين</span><span data-l="en">Order now</span></button></div>' +
       '</div></div>' +
