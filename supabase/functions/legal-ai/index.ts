@@ -77,7 +77,7 @@ const READ_TOOL = {
       },
       summary_ar: { type: "string", description: "Two or three short Arabic sentences: what this paper says and what changed" },
       suspicious_text: { type: "string" },
-      full_text: { type: "string", description: "All readable text, original language, line by line" },
+      full_text: { type: "string", description: "The paper's important text word for word in its original language: requests, defences, facts, dates, amounts, judgment wording. Keep it under about 6000 characters; skip headers, stamps and repeated boilerplate." },
     },
     required: ["kind", "summary_ar"],
   },
@@ -129,23 +129,30 @@ const ANALYZE_TOOL = {
   },
 };
 
+// This model rejects a forced tool_choice ("tool"/"any" → 400), so we ask for the tool in the prompt with tool_choice auto,
+// and ask once more if it answered in plain text.
 async function callClaude(admin: any, key: string, fn: string, content: unknown[], tool: any, maxTokens: number) {
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
+  const call = () => fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, tools: [tool], tool_choice: { type: "tool", name: tool.name }, messages: [{ role: "user", content }] }),
+    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, tools: [tool], tool_choice: { type: "auto" }, messages: [{ role: "user", content }] }),
   });
-  if (!res.ok) {
-    const t = await res.text();
-    await logAi(admin, fn, res.status, t, null);
-    const reason = res.status === 401 ? "invalid_key" : /credit|balance|billing/i.test(t) ? "no_credit" : `reader error ${res.status}`;
-    throw new Error(reason);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await call();
+    if (!res.ok) {
+      const t = await res.text();
+      await logAi(admin, fn, res.status, t, null);
+      throw new Error(res.status === 401 ? "invalid_key" : /credit|balance|billing/i.test(t) ? "no_credit"
+        : res.status === 413 || /too large|too long|maximum/i.test(t) ? "too_large"
+        : res.status === 429 || res.status >= 500 ? "busy" : `ai_${res.status}`);
+    }
+    const out = await res.json();
+    await logAi(admin, fn, res.status, out.stop_reason === "max_tokens" ? "stop: max_tokens" : null, out);
+    if (out.stop_reason === "max_tokens") throw new Error("too_large");
+    const r = out.content?.find((c: any) => c.type === "tool_use" && c.name === tool.name)?.input;
+    if (r) return r;
   }
-  const out = await res.json();
-  await logAi(admin, fn, res.status, null, out);
-  const r = out.content?.find((c: any) => c.type === "tool_use")?.input;
-  if (!r) throw new Error("no_answer");
-  return r;
+  throw new Error("no_answer");
 }
 
 Deno.serve(async (req) => {
@@ -166,6 +173,8 @@ Deno.serve(async (req) => {
   if (body.action === "read") {
     const { data: f } = await db.from("legal_files").select("*").eq("id", body.file_id).maybeSingle();
     if (!f) return json({ error: "not found" }, 404);
+    // already read (e.g. the phone lost the answer and «أعد القراءة» was pressed): no second reading, no duplicate dates
+    if (f.ai_status === "done" && f.case_id) return json({ ok: true, case_id: f.case_id, opened: false, events: 0, reminders: 0, summary: f.ai_data?.summary_ar ?? null, already: true });
     const setF = (p: Record<string, unknown>) => db.from("legal_files").update(p).eq("id", f.id);
     if (!key) { await setF({ ai_status: "no_key" }); return json({ ok: false, error: "not_configured" }); }
     await setF({ ai_status: "reading", ai_error: null });
@@ -192,8 +201,8 @@ Rules:
 - In a chat, take what the lawyer reports (new hearing date, postponement, judgment, request for papers or fees) as events, and say in details that it is the lawyer's word.
 - Never invent a value. Leave a field out if it is not in the paper.
 ${SAFETY}
-Answer only by calling save_paper once.` });
-      const r: any = await callClaude(admin, key, "legal-read", content, READ_TOOL, 8000);
+Answer only by calling the save_paper tool once. Do not answer in plain text.` });
+      const r: any = await callClaude(admin, key, "legal-read", content, READ_TOOL, 12000);
       if (r.unreadable) { await setF({ ai_status: "failed", ai_error: "unreadable", ai_data: r }); return json({ ok: false, error: "unreadable" }); }
 
       // which case: the AI's match (must be one we sent), else a case already opened from this same batch with the same number, else a new one
@@ -305,7 +314,7 @@ ${hr ? `<employee_hr_file note="LoCarb's own HR records for the employee in this
 <papers>
 ${papers || "(no papers yet)"}
 </papers>
-Answer only by calling save_council once.`;
+Answer only by calling the save_council tool once. Do not answer in plain text.`;
     try {
       const r: any = await callClaude(admin, key, "legal-council", [{ type: "text", text: prompt }], ANALYZE_TOOL, 12000);
       const { data: row, error } = await db.from("legal_analyses").insert({ case_id: c.id, result: r, model: MODEL, files_used: (files ?? []).length, asked_by: me ?? null }).select("id,created_at").single();

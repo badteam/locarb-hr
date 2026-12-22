@@ -5,7 +5,7 @@ import { useAccess } from '../../lib/access.jsx'
 import Icon from '../../components/Icon.jsx'
 import LegalForms from './LegalForms.jsx'
 import LegalResignations from './LegalResignations.jsx'
-import { AREA, STATUS, RISK, ROLE, kd, daysTo, days, uploadLegalFile, pasteLegalText, readLegalFile, aiError } from '../../lib/legal'
+import { AREA, STATUS, RISK, ROLE, kd, daysTo, days, uploadLegalFile, pasteLegalText, readLegalFile, aiError, unreadLegalFiles } from '../../lib/legal'
 
 // «الشؤون القانونية» — owners only. The list: totals, the next dates, the smart upload, one card per case.
 export default function Legal() {
@@ -147,23 +147,48 @@ export function SmartUpload({ employeeId, caseId, onDone, caseTitle }) {
   const [over, setOver] = useState(false)
   const set = (i, p) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, ...p } : x)))
 
+  // papers already saved but not sorted (a failed or interrupted reading): shown with «أعد القراءة», never uploaded twice
+  useEffect(() => {
+    if (caseId) return
+    unreadLegalFiles().then((rows) => setItems((xs) => xs.length ? xs : rows.map((r) => ({
+      id: r.id, name: r.file_name || 'ورقة', size: r.size_bytes, bad: true,
+      state: r.ai_status === 'reading' ? 'القراءة ما كملت. الملف محفوظ، اضغط «أعد القراءة».' : aiError(r.ai_error),
+    }))))
+  }, [caseId])
+
+  const readOne = async (i, id) => {
+    set(i, { id, state: 'يقرأ… (الملف الكبير ياخذ دقيقة أو دقيقتين)', bad: false })
+    const r = await readLegalFile(id)
+    if (!r.ok) set(i, { state: aiError(r.error), bad: true })
+    else set(i, { state: r.opened ? 'فتح قضية جديدة' : `انضاف: ${caseTitle?.(r.case_id) || 'القضية'}`, note: r.summary, link: r.case_id, bad: false, done: true,
+      extra: [r.events && `${r.events} حدث`, r.reminders && `${r.reminders} تذكير للتأكيد`].filter(Boolean).join(' · ') })
+  }
+
+  const retry = async (i) => {
+    if (busy) return
+    setBusy(true)
+    try { await readOne(i, items[i].id) } catch (e) { set(i, { state: errMsg(e), bad: true }) }
+    setBusy(false)
+    onDone?.()
+  }
+
   const run = async (entries) => {
     if (!entries.length) return
     setBusy(true)
     const batchId = crypto.randomUUID()
     const start = items.length
     setItems((xs) => [...xs, ...entries.map((e) => ({ name: e.name, state: 'رفع…' }))])
+    const waiting = caseId ? [] : await unreadLegalFiles()
     for (let k = 0; k < entries.length; k++) {
       const i = start + k
       try {
-        const row = entries[k].text
+        const f = entries[k].file
+        // the same paper uploaded again while its first copy is still unsorted → read the stored copy, no duplicate
+        const same = f && waiting.find((w) => w.file_name === f.name && (!/pdf/i.test(f.type) || Number(w.size_bytes) === f.size))
+        const row = same || (entries[k].text
           ? await pasteLegalText(entries[k].text, { batchId, caseId, employeeId })
-          : await uploadLegalFile(entries[k].file, { batchId, caseId, employeeId })
-        set(i, { state: 'يقرأ…' })
-        const r = await readLegalFile(row.id)
-        if (!r.ok) set(i, { state: aiError(r.error), bad: true })
-        else set(i, { state: r.opened ? 'فتح قضية جديدة' : `انضاف: ${caseTitle?.(r.case_id) || 'القضية'}`, note: r.summary, link: r.case_id,
-          extra: [r.events && `${r.events} حدث`, r.reminders && `${r.reminders} تذكير للتأكيد`].filter(Boolean).join(' · ') })
+          : await uploadLegalFile(f, { batchId, caseId, employeeId }))
+        await readOne(i, row.id)
       } catch (e) { set(i, { state: errMsg(e), bad: true }) }
     }
     setBusy(false)
@@ -210,6 +235,7 @@ export function SmartUpload({ employeeId, caseId, onDone, caseTitle }) {
                 {x.note && <div className="sub">{x.note}</div>}
               </div>
               {x.link && !caseId && <Link className="chip" to={`/legal/${x.link}`}>افتح</Link>}
+              {x.bad && x.id && <button type="button" className="chip" disabled={busy} onClick={() => retry(i)}>أعد القراءة</button>}
             </div>
           ))}
         </div>

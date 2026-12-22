@@ -73,8 +73,18 @@ export const aiError = (e) => ({
   no_credit: 'رصيد الذكاء الاصطناعي خلص.',
   unreadable: 'ما قدرنا نقرأ الورقة. جرّب صورة أوضح أو PDF.',
   'owners only': 'هذا القسم للملاك بس.',
-  network: 'ما وصلنا للخادم. حاول مرة ثانية.',
-}[e] || `صار خطأ: ${e}`)
+  network: 'ما وصلنا للخادم. الملف محفوظ، اضغط «أعد القراءة».',
+  too_large: 'الملف كبير على القارئ. قسّمه لملفين أصغر وارفعهم.',
+  busy: 'خدمة القراءة مشغولة الحين. الملف محفوظ، اضغط «أعد القراءة» بعد دقيقة.',
+  no_answer: 'القارئ ما رجّع نتيجة. الملف محفوظ، اضغط «أعد القراءة».',
+}[e] || 'ما قدرنا نقرأ الورقة الحين. الملف محفوظ، اضغط «أعد القراءة».')
+
+// Papers that were saved but never sorted into a case (reading failed or stopped half way)
+export async function unreadLegalFiles() {
+  const { data } = await supabase.from('legal_files').select('id,file_name,size_bytes,ai_status,ai_error,created_at')
+    .is('case_id', null).neq('ai_status', 'done').order('created_at', { ascending: true })
+  return data || []
+}
 
 // open a file for 60 seconds only (the link dies after a minute)
 export async function openLegalFile(path) {
