@@ -46,5 +46,6 @@ export function caseTitle(c: Record<string, any>, kind?: string): string {
 export function isAutoTitle(title: string, summaries: string[]): boolean {
   const t = String(title ?? "").trim();
   if (!t || t === "قضية جديدة" || t === "قضية جديدة (اكتب عنوانها)") return true;
+  if (Object.values(KIND_AR).concat("قضية").some((k) => t.startsWith(`${k} — `))) return true; // built by caseTitle from parts
   return summaries.some((s) => s && String(s).slice(0, 80) === t);
 }
