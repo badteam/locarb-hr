@@ -126,7 +126,7 @@ export default function Sales() {
   return (
     <div>
       <div className="page-head"><div><h1>{tr('المبيعات وتكلفة المواد')}</h1>
-        <div className="sub">{tr('المبيعات من فودكس، والمواد = اللي انرسل للفرع من المطبخ + مشترياته المباشرة')}</div></div>
+        <div className="sub">{tr('المبيعات من B2B، والمواد = اللي انرسل للفرع من المطبخ + مشترياته المباشرة')}</div></div>
         {canImport && <button className="btn primary" onClick={() => setShowUpdate(!showUpdate)}><Icon name="refresh" /> {tr('تحديث المبيعات')}</button>}</div>
 
       {last && <div className={stale ? 'warn' : 'sub'} style={{ marginBottom: 12 }}>{stale && <Icon name="warn" />} {tr('آخر يوم مبيعات مسجل')}: <strong>{fmtDate(last.sale_date)}</strong> ({last.source === 'foodics' ? tr('من فودكس عن طريق كلود') : last.source === 'excel' ? tr('من ملف إكسل') : tr('يدوي')})</div>}
