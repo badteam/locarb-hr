@@ -352,8 +352,11 @@
     .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.1); }
     .foot .brand { color: #fff; }
     .foot-tag { color: rgba(255,255,255,.6); margin-top: 6px; }
-    .foot-links { display: flex; gap: 22px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
     .foot-links a:hover { color: var(--orange); }
+    .foot-co { display: grid; gap: 4px; padding-top: 22px; font-style: normal; font-size: .88rem; line-height: 1.7; }
+    .foot-co b { color: #fff; font-weight: 600; }
+    .foot-co a:hover { color: var(--orange); }
     .foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 22px; font-size: .88rem; }
     .foot-bottom a { color: #fff; }
     .foot-bottom a:hover { color: var(--orange); }
@@ -757,8 +760,15 @@
           <a href="#discover-locarb"><span data-l="ar">عنا</span><span data-l="en">About</span></a>
           <a href="#meal-plans"><span data-l="ar">الباقات</span><span data-l="en">Plans</span></a>
           <a href="#contact"><span data-l="ar">تواصل</span><span data-l="en">Contact</span></a>
+          <a href="/privacy/"><span data-l="ar">الخصوصية</span><span data-l="en">Privacy</span></a>
         </div>
       </div>
+      <address class="foot-co">
+        <b lang="ar">شركة لوكارب فود للتجهيزات الغذائية</b>
+        <span><span data-l="ar">السجل التجاري</span><span data-l="en">Commercial registration</span> 361617</span>
+        <span><span data-l="ar">محل 1، مبنى علي محمد علي الدخان، قسيمة 102، قطعة 1، غرب أبو فطيرة الحرفية، مبارك الكبير، الكويت</span><span data-l="en">Shop 1, Ali Mohammed Ali Al-Dakhan Building, Plot 102, Block 1, West Abu Fatira Craft Area, Mubarak Al-Kabeer, Kuwait</span></span>
+        <span><a href="mailto:admin@locarbkw.com">admin@locarbkw.com</a> · <a href="https://wa.me/96598908087" dir="ltr">+965 9890 8087</a></span>
+      </address>
       <div class="foot-bottom">
         <p><span data-l="ar">© <span class="year"></span> شركة لو كارب. جميع الحقوق محفوظة.</span><span data-l="en">© <span class="year"></span> Locarb Company. All rights reserved.</span></p>
       </div>
