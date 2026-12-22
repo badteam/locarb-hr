@@ -4,7 +4,8 @@
 // "case" object, and the model sometimes sent that object as a broken string like '<parameter name="title">…'.
 // This turns any of those shapes into one plain object.
 const FIELDS = ["title", "area", "our_role", "case_number", "auto_number", "court", "circuit", "judge", "opponent",
-  "opponent_lawyer", "law_office", "lawyer_name", "claimed_amount_kd", "employee_name"] as const;
+  "opponent_lawyer", "law_office", "lawyer_name", "claimed_amount_kd", "employee_name", "box"] as const;
+export const BOXES = ["municipality", "manpower", "labour", "misdemeanor", "commercial_misdemeanor", "traffic", "other"];
 
 export function parseLoose(v: unknown): Record<string, unknown> {
   if (v && typeof v === "object" && !Array.isArray(v)) return v as Record<string, unknown>;
@@ -26,6 +27,7 @@ export function caseFields(r: any): Record<string, any> {
     if (v !== undefined && v !== null && String(v).trim() !== "") c[k] = typeof v === "string" ? v.trim() : v;
   }
   if (c.area && !["commercial", "labour", "health", "other"].includes(c.area)) delete c.area;
+  if (c.box && !BOXES.includes(c.box)) delete c.box;
   if (c.our_role && !["plaintiff", "defendant", "other"].includes(c.our_role)) delete c.our_role;
   return c;
 }

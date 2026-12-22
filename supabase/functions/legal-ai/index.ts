@@ -52,6 +52,8 @@ const READ_TOOL = {
       same_case_id: { type: "string", description: "id of the existing case this paper belongs to, from the list given, or empty if none matches" },
       // case details as flat fields: a nested object here came back broken from the model (a string, most fields lost)
       case_title: { type: "string", description: "A full, clear Arabic title for the whole CASE (not for this one paper), 6 to 14 words: the kind of case, its subject and the other party, e.g. «جنحة خيانة أمانة — لوكارب ضد موظف سابق (اسم الموظف)» or «دعوى عمالية من موظف سابق — مستحقات نهاية الخدمة». Never a cut sentence." },
+      case_box: { type: "string", enum: ["municipality", "manpower", "labour", "misdemeanor", "commercial_misdemeanor", "traffic", "other"],
+        description: "Which of the owners' boxes the case belongs in: municipality = البلدية (municipality violations, جنح ومخالفات بلدية); manpower = الشؤون (a complaint or file at the Public Authority for Manpower / إدارة العمل, before any court); labour = عمالي (a labour case in court, الدائرة العمالية); misdemeanor = جنح عادية (ordinary misdemeanour, جنح عادية, e.g. breach of trust, theft by an employee); commercial_misdemeanor = جنح تجارية (commercial misdemeanour: Ministry of Commerce violations, cheques, trademarks, consumer protection); traffic = مرور (traffic); other = none of these." },
       case_area: { type: "string", enum: ["commercial", "labour", "health", "other"], description: "commercial = commerce/MOCI/contracts/companies/courts in general; labour = employees, Manpower Authority, labour court; health = health ministry / food authority / municipality health; other" },
       case_our_role: { type: "string", enum: ["plaintiff", "defendant", "other"], description: "LoCarb (لوكارب / the company) is plaintiff (مدعي / مدعي بالحق المدني / شاكي) or defendant (مدعى عليه)" },
       case_number: { type: "string" }, case_auto_number: { type: "string", description: "الرقم الآلي" },
@@ -187,7 +189,7 @@ Deno.serve(async (req) => {
         else content.push({ type: "text", text: `<paper kind="text file">\n${new TextDecoder().decode(buf).slice(0, 120000)}\n</paper>` });
       } else throw new Error("no_file");
 
-      const { data: cases } = await db.from("legal_cases").select("id,title,case_number,auto_number,court,opponent,employee_id,status").neq("status", "closed").limit(200);
+      const { data: cases } = await db.from("legal_cases").select("id,title,box,case_number,auto_number,court,opponent,employee_id,status").neq("status", "closed").limit(200);
       content.push({ type: "text", text: `You work for LoCarb (لوكارب), a healthy-food company in Kuwait. This is one paper from a legal case: a court paper, a notice, a judgment, an expert report, a lawyer invoice, or a chat between the owners and the company's lawyer (WhatsApp text or screenshot).
 Existing open cases (match by case number, الرقم الآلي, opponent or clear subject; if unsure, leave same_case_id empty):
 ${JSON.stringify(cases ?? [])}
@@ -219,7 +221,7 @@ Answer only by calling the save_paper tool once. Do not answer in plain text.` }
           if ((emps ?? []).length === 1) employee_id = emps![0].id;
         }
         const { data: nc, error } = await db.from("legal_cases").insert({
-          title: caseTitle(c, r.kind), area: c.area || "other", our_role: c.our_role || null,
+          title: caseTitle(c, r.kind), box: c.box || "other", area: c.area || "other", our_role: c.our_role || null,
           case_number: c.case_number || null, auto_number: c.auto_number || null, court: c.court || null, circuit: c.circuit || null, judge: c.judge || null,
           opponent: c.opponent || null, opponent_lawyer: c.opponent_lawyer || null, law_office: c.law_office || null, lawyer_name: c.lawyer_name || null,
           claimed_amount: num(c.claimed_amount_kd), employee_id, needs_review: true, created_by: me ?? null, status: "filed",
@@ -232,6 +234,7 @@ Answer only by calling the save_paper tool once. Do not answer in plain text.` }
         const patch: Record<string, unknown> = {};
         for (const k of ["case_number", "auto_number", "court", "circuit", "judge", "opponent", "opponent_lawyer", "law_office", "lawyer_name", "our_role"]) if (!cur[k] && c[k]) patch[k] = c[k];
         if (cur.claimed_amount == null && num(c.claimed_amount_kd) != null) patch.claimed_amount = num(c.claimed_amount_kd);
+        if ((cur.box ?? "other") === "other" && c.box && c.box !== "other") patch.box = c.box;
         // a title the system made (cut summary / generic) gives way to a proper one; an owner's own title stays
         if (c.title) {
           const { data: sums } = await db.from("legal_files").select("ai_data").eq("case_id", caseId);
