@@ -5,7 +5,7 @@ import { useAccess } from '../../lib/access.jsx'
 import Icon from '../../components/Icon.jsx'
 import LegalForms from './LegalForms.jsx'
 import LegalResignations from './LegalResignations.jsx'
-import { AREA, STATUS, RISK, ROLE, kd, daysTo, days, uploadLegalFile, pasteLegalText, readLegalFile, aiError, unreadLegalFiles } from '../../lib/legal'
+import { AREA, STATUS, RISK, ROLE, kd, daysTo, days, uploadLegalFile, pasteLegalText, readLegalFile, aiError, unreadLegalFiles, sameLegalFiles } from '../../lib/legal'
 
 // «الشؤون القانونية» — owners only. The list: totals, the next dates, the smart upload, one card per case.
 export default function Legal() {
@@ -160,6 +160,7 @@ export function SmartUpload({ employeeId, caseId, onDone, caseTitle }) {
     set(i, { id, state: 'يقرأ… (الملف الكبير ياخذ دقيقة أو دقيقتين)', bad: false })
     const r = await readLegalFile(id)
     if (!r.ok) set(i, { state: aiError(r.error), bad: true })
+    else if (r.already) set(i, { state: `هذي الورقة موجودة من قبل في: ${caseTitle?.(r.case_id) || 'القضية'}`, link: r.case_id, bad: false, done: true })
     else set(i, { state: r.opened ? 'فتح قضية جديدة' : `انضاف: ${caseTitle?.(r.case_id) || 'القضية'}`, note: r.summary, link: r.case_id, bad: false, done: true,
       extra: [r.events && `${r.events} حدث`, r.reminders && `${r.reminders} تذكير للتأكيد`].filter(Boolean).join(' · ') })
   }
@@ -178,13 +179,13 @@ export function SmartUpload({ employeeId, caseId, onDone, caseTitle }) {
     const batchId = crypto.randomUUID()
     const start = items.length
     setItems((xs) => [...xs, ...entries.map((e) => ({ name: e.name, state: 'رفع…' }))])
-    const waiting = caseId ? [] : await unreadLegalFiles()
+    const waiting = await sameLegalFiles(entries.filter((e) => e.file).map((e) => e.file.name))
     for (let k = 0; k < entries.length; k++) {
       const i = start + k
       try {
         const f = entries[k].file
-        // the same paper uploaded again while its first copy is still unsorted → read the stored copy, no duplicate
-        const same = f && waiting.find((w) => w.file_name === f.name && (!/pdf/i.test(f.type) || Number(w.size_bytes) === f.size))
+        // the same paper uploaded again → use the stored copy (read it if it was never read), no second copy, no repeated dates
+        const same = f && waiting.find((w) => w.file_name === f.name && (!/pdf/i.test(f.type) || Number(w.size_bytes) === f.size) && (!caseId || !w.case_id || w.case_id === caseId))
         const row = same || (entries[k].text
           ? await pasteLegalText(entries[k].text, { batchId, caseId, employeeId })
           : await uploadLegalFile(f, { batchId, caseId, employeeId }))

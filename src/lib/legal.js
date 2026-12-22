@@ -80,6 +80,13 @@ export const aiError = (e) => ({
 }[e] || 'ما قدرنا نقرأ الورقة الحين. الملف محفوظ، اضغط «أعد القراءة».')
 
 // Papers that were saved but never sorted into a case (reading failed or stopped half way)
+// Every stored paper with this name (and size for a PDF): uploading the same file again reuses it
+export async function sameLegalFiles(names) {
+  if (!names.length) return []
+  const { data } = await supabase.from('legal_files').select('id,file_name,size_bytes,case_id,ai_status').in('file_name', names)
+  return data || []
+}
+
 export async function unreadLegalFiles() {
   const { data } = await supabase.from('legal_files').select('id,file_name,size_bytes,ai_status,ai_error,created_at')
     .is('case_id', null).neq('ai_status', 'done').order('created_at', { ascending: true })

@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { caseFields, caseTitle, isAutoTitle } from "./case.ts";
 
 // «الشؤون القانونية» (owners only). Two jobs:
 //  read    {file_id}  → reads ONE uploaded paper / lawyer chat, sorts it into its case (or opens a new case marked
@@ -49,20 +50,15 @@ const READ_TOOL = {
       kind: { type: "string", enum: ["pleading", "judgment", "hearing", "notice", "expert", "chat", "contract", "invoice", "evidence", "other"],
         description: "pleading=صحيفة دعوى/مذكرة, judgment=حكم, hearing=محضر جلسة/قرار تأجيل, notice=إعلان/إنذار, expert=تقرير خبير, chat=محادثة مع المحامي, invoice=أتعاب/فاتورة" },
       same_case_id: { type: "string", description: "id of the existing case this paper belongs to, from the list given, or empty if none matches" },
-      case: {
-        type: "object",
-        description: "Case details printed or stated in this paper. Leave a field out if it is not there.",
-        properties: {
-          title: { type: "string", description: "Short Arabic title, e.g. «دعوى عمالية من موظف سابق — مستحقات نهاية خدمة»" },
-          area: { type: "string", enum: ["commercial", "labour", "health", "other"], description: "commercial = commerce/MOCI/contracts/companies/courts in general; labour = employees, Manpower Authority, labour court; health = health ministry / food authority / municipality health; other" },
-          our_role: { type: "string", enum: ["plaintiff", "defendant", "other"], description: "LoCarb (لوكارب / the company) is plaintiff (مدعي) or defendant (مدعى عليه)" },
-          case_number: { type: "string" }, auto_number: { type: "string", description: "الرقم الآلي" },
-          court: { type: "string" }, circuit: { type: "string", description: "الدائرة" }, judge: { type: "string" },
-          opponent: { type: "string" }, opponent_lawyer: { type: "string" }, law_office: { type: "string", description: "LoCarb's law office" }, lawyer_name: { type: "string", description: "LoCarb's lawyer" },
-          claimed_amount_kd: { type: "number", description: "Total amount claimed in Kuwaiti dinars, only if a figure is written" },
-          employee_name: { type: "string", description: "For a labour case: the employee's name as written" },
-        },
-      },
+      // case details as flat fields: a nested object here came back broken from the model (a string, most fields lost)
+      case_title: { type: "string", description: "A full, clear Arabic title for the whole CASE (not for this one paper), 6 to 14 words: the kind of case, its subject and the other party, e.g. «جنحة خيانة أمانة — لوكارب ضد موظف سابق (اسم الموظف)» or «دعوى عمالية من موظف سابق — مستحقات نهاية الخدمة». Never a cut sentence." },
+      case_area: { type: "string", enum: ["commercial", "labour", "health", "other"], description: "commercial = commerce/MOCI/contracts/companies/courts in general; labour = employees, Manpower Authority, labour court; health = health ministry / food authority / municipality health; other" },
+      case_our_role: { type: "string", enum: ["plaintiff", "defendant", "other"], description: "LoCarb (لوكارب / the company) is plaintiff (مدعي / مدعي بالحق المدني / شاكي) or defendant (مدعى عليه)" },
+      case_number: { type: "string" }, case_auto_number: { type: "string", description: "الرقم الآلي" },
+      case_court: { type: "string" }, case_circuit: { type: "string", description: "الدائرة" }, case_judge: { type: "string" },
+      case_opponent: { type: "string" }, case_opponent_lawyer: { type: "string" }, case_law_office: { type: "string", description: "LoCarb's law office" }, case_lawyer_name: { type: "string", description: "LoCarb's lawyer" },
+      case_claimed_amount_kd: { type: "number", description: "Total amount claimed in Kuwaiti dinars, only if a figure is written" },
+      case_employee_name: { type: "string", description: "For a case about an employee: the employee's name as written" },
       doc_date: { type: "string", description: "Date of this paper, Gregorian YYYY-MM-DD" },
       events: {
         type: "array",
@@ -79,7 +75,7 @@ const READ_TOOL = {
       suspicious_text: { type: "string" },
       full_text: { type: "string", description: "The paper's important text word for word in its original language: requests, defences, facts, dates, amounts, judgment wording. Keep it under about 6000 characters; skip headers, stamps and repeated boilerplate." },
     },
-    required: ["kind", "summary_ar"],
+    required: ["kind", "case_title", "summary_ar"],
   },
 };
 
@@ -201,12 +197,13 @@ Rules:
 - In a chat, take what the lawyer reports (new hearing date, postponement, judgment, request for papers or fees) as events, and say in details that it is the lawyer's word.
 - Never invent a value. Leave a field out if it is not in the paper.
 ${SAFETY}
+- case_title names the whole case clearly (kind of case, subject, other party), even when this paper is only one step in it.
 Answer only by calling the save_paper tool once. Do not answer in plain text.` });
       const r: any = await callClaude(admin, key, "legal-read", content, READ_TOOL, 12000);
       if (r.unreadable) { await setF({ ai_status: "failed", ai_error: "unreadable", ai_data: r }); return json({ ok: false, error: "unreadable" }); }
 
       // which case: the AI's match (must be one we sent), else a case already opened from this same batch with the same number, else a new one
-      const c = r.case ?? {};
+      const c = caseFields(r);
       let caseId: string | null = f.case_id ?? ((cases ?? []).some((x: any) => x.id === r.same_case_id) ? r.same_case_id : null);
       if (!caseId && f.batch_id && (c.case_number || c.auto_number)) {
         const { data: sib } = await db.from("legal_files").select("case_id, ai_data").eq("batch_id", f.batch_id).not("case_id", "is", null);
@@ -222,7 +219,7 @@ Answer only by calling the save_paper tool once. Do not answer in plain text.` }
           if ((emps ?? []).length === 1) employee_id = emps![0].id;
         }
         const { data: nc, error } = await db.from("legal_cases").insert({
-          title: c.title || r.summary_ar?.slice(0, 80) || "قضية جديدة", area: c.area || "other", our_role: c.our_role || null,
+          title: caseTitle(c, r.kind), area: c.area || "other", our_role: c.our_role || null,
           case_number: c.case_number || null, auto_number: c.auto_number || null, court: c.court || null, circuit: c.circuit || null, judge: c.judge || null,
           opponent: c.opponent || null, opponent_lawyer: c.opponent_lawyer || null, law_office: c.law_office || null, lawyer_name: c.lawyer_name || null,
           claimed_amount: num(c.claimed_amount_kd), employee_id, needs_review: true, created_by: me ?? null, status: "filed",
@@ -235,6 +232,11 @@ Answer only by calling the save_paper tool once. Do not answer in plain text.` }
         const patch: Record<string, unknown> = {};
         for (const k of ["case_number", "auto_number", "court", "circuit", "judge", "opponent", "opponent_lawyer", "law_office", "lawyer_name", "our_role"]) if (!cur[k] && c[k]) patch[k] = c[k];
         if (cur.claimed_amount == null && num(c.claimed_amount_kd) != null) patch.claimed_amount = num(c.claimed_amount_kd);
+        // a title the system made (cut summary / generic) gives way to a proper one; an owner's own title stays
+        if (c.title) {
+          const { data: sums } = await db.from("legal_files").select("ai_data").eq("case_id", caseId);
+          if (isAutoTitle(cur.title, (sums ?? []).map((x: any) => x.ai_data?.summary_ar))) patch.title = caseTitle(c, r.kind);
+        }
         if (Object.keys(patch).length) await db.from("legal_cases").update(patch).eq("id", caseId);
       }
 
@@ -260,7 +262,7 @@ Answer only by calling the save_paper tool once. Do not answer in plain text.` }
 
       const warn = String(r.suspicious_text ?? "").trim() ? "⚠️ الورقة فيها كلام موجّه للذكاء الاصطناعي، تجاهلناه. راجعها بنفسك. " : "";
       await setF({ case_id: caseId, kind: r.kind, doc_date: okDate(r.doc_date), ai_status: "done", ai_error: null,
-        ai_data: { ...r, full_text: undefined, summary_ar: warn + (r.summary_ar ?? ""), model: MODEL, read_at: new Date().toISOString() },
+        ai_data: { ...r, case: c, full_text: undefined, summary_ar: warn + (r.summary_ar ?? ""), model: MODEL, read_at: new Date().toISOString() },
         extracted_text: String(r.full_text ?? f.pasted_text ?? "").slice(0, 60000) });
       return json({ ok: true, case_id: caseId, opened, events: evs.length, reminders: future.length, summary: r.summary_ar });
     } catch (e) {
