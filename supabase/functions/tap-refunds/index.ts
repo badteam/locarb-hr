@@ -8,6 +8,7 @@
 //   Phone lookup now reads our own copy (private.tap_charges, full history) first, then asks Tap live only for the days
 //   after the last copy. When Tap refuses, the page says so instead of a silent "ما لقيت". "Older" keeps the live scan
 //   for anything before our copy starts. findCharge falls back to our copy when Tap can't fetch the charge.
+// v10 (23 Dec, TEST BRANCH): Badr: staff refund by themselves, he only gets an alert. Off until private.app_secrets 'refund_direct' = 'on'.
 import postgres from "npm:postgres@3.4.4";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -102,6 +103,33 @@ async function findCharge(chargeId: string) {
 }
 async function notifyOwners(title: string, body: string) {
   try { await sql`select private.notify_perm('owner', ${title}, ${body}, '/my/refunds/')`; } catch { /* best effort */ }
+}
+
+// Every owner hears of a refund with who made it, the customer and the amount; Badr's opens the compact portal. Not the person who did it.
+async function refundNews(outcome: string, row: any, by: string, byUser: string) {
+  const [title, did] = outcome === "done" ? ["استرجاع فلوس", "رجّع"] : outcome === "failed" ? ["استرجاع ما مشى", "حاول يرجّع"] : ["استرجاع ينتظر تأكيد Tap", "طلب يرجّع"];
+  const body = `${by} ${did} ${Number(row.amount).toFixed(3)} د.ك للزبون ${row.customer_name || row.customer_phone || row.charge_id}. السبب: ${row.reason}`;
+  try {
+    await sql`insert into notifications(employee_id, title, body, link)
+      select e.id, ${title}, ${body}, case when s.value is null then '/my/refunds/' else '/my/m/#moves' end
+      from employees e left join private.app_secrets s on s.key = 'approval_notify_employee' and s.value = e.id::text
+      where e.active and e.app_role = 'admin' and e.user_id is distinct from ${byUser}`;
+  } catch { /* best effort */ }
+}
+const refundDirect = async () => (await sql`select 1 from private.app_secrets where key = 'refund_direct' and value = 'on'`).length > 0;
+// Sends one claimed ('processing') row to Tap, once.
+async function sendRefund(row: any, by: string, byUser: string) {
+  const id = String(row.id);
+  const r = await tap(row.slot, "/refunds", "POST", {
+    charge_id: row.charge_id, amount: Number(row.amount), currency: row.currency, reason: String(row.reason).slice(0, 255),
+    reference: { merchant: "lc-refund-" + id.slice(0, 8), idempotent: "lc-refund-" + id },
+    metadata: { requested_by: row.requested_by_name, approved_by: by },
+  }).catch(() => ({ ok: false, status: 0, data: null }));
+  const result = refundOutcome(row, r);
+  await sql`update private.tap_refunds set status=${result.status}, tap_refund_id=${result.refundId}, tap_status=${result.tapStatus},
+    error=null where id=${id} and status='processing'`;
+  await refundNews(result.status, row, row.requested_by_name || by, byUser);
+  return { ok: result.status === "done", outcome: result.status, tap_status: result.tapStatus };
 }
 
 Deno.serve(async (req) => {
@@ -210,10 +238,12 @@ Deno.serve(async (req) => {
       if (!c) return j({ error: "ما لقيت العملية في Tap" }, 404);
       if (c.status !== "CAPTURED") return j({ error: "العملية مو مدفوعة (الحالة " + c.status + ")" }, 400);
       if (amt > Number(c.amount) - Number(c.refunded || 0)) return j({ error: "المبلغ أكبر من المدفوع" }, 400);
-      const r = await sql`insert into private.tap_refunds (slot, charge_id, charge_amount, currency, charge_at, customer_name, customer_phone, description, amount, reason, requested_by, requested_by_name)
-        values (${c.slot}, ${c.charge_id}, ${c.amount}, ${c.currency || "KWD"}, ${c.at}, ${c.name}, ${c.phone}, ${c.description}, ${amt}, ${reason}, ${u.user.id}, ${me.full_name})
-        on conflict do nothing returning id`;
+      const direct = !me.owner && await refundDirect();
+      const r = await sql`insert into private.tap_refunds (status, decided_by, decided_by_name, decided_at, slot, charge_id, charge_amount, currency, charge_at, customer_name, customer_phone, description, amount, reason, requested_by, requested_by_name)
+        values (${direct ? "processing" : "pending"}, ${direct ? u.user.id : null}, ${direct ? me.full_name : null}, ${direct ? new Date() : null}, ${c.slot}, ${c.charge_id}, ${c.amount}, ${c.currency || "KWD"}, ${c.at}, ${c.name}, ${c.phone}, ${c.description}, ${amt}, ${reason}, ${u.user.id}, ${me.full_name})
+        on conflict do nothing returning *`;
       if (!r.length) return j({ error: "في طلب مرتجع مفتوح لنفس العملية" }, 409);
+      if (direct) return j({ id: r[0].id, direct: true, ...(await sendRefund(r[0], me.full_name, u.user.id)) });
       await notifyOwners("طلب مرتجع يحتاج موافقة", `${me.full_name} طلب يرجّع ${amt.toFixed(3)} د.ك لـ ${c.name || c.phone || c.charge_id}. السبب: ${reason}`);
       return j({ ok: true, id: r[0].id });
     }
@@ -232,17 +262,7 @@ Deno.serve(async (req) => {
       const claimed = await sql`update private.tap_refunds set status='processing', decided_by=${u.user.id}, decided_by_name=${me.full_name}, decided_at=now()
         where id=${id} and status='pending' returning id`;
       if (!claimed.length) return j({ error: "الطلب انعالج من قبل" }, 409);
-      const r = await tap(row.slot, "/refunds", "POST", {
-        charge_id: row.charge_id, amount: Number(row.amount), currency: row.currency, reason: String(row.reason).slice(0, 255),
-        reference: { merchant: "lc-refund-" + id.slice(0, 8), idempotent: "lc-refund-" + id },
-        metadata: { requested_by: row.requested_by_name, approved_by: me.full_name },
-      }).catch(() => ({ ok: false, status: 0, data: null }));
-      const result = refundOutcome(row, r);
-      await sql`update private.tap_refunds set status=${result.status}, tap_refund_id=${result.refundId}, tap_status=${result.tapStatus},
-        error=null where id=${id} and status='processing'`;
-      await notifyOwners(result.status === "done" ? "Tap أكد المرتجع" : result.status === "failed" ? "Tap رفض أو فشل المرتجع" : "المرتجع بانتظار تأكيد Tap",
-        `${Number(row.amount).toFixed(3)} د.ك · راجع الحالة في صفحة المرتجعات.`);
-      return j({ ok: result.status === "done", outcome: result.status, tap_status: result.tapStatus });
+      return j(await sendRefund(row, me.full_name, u.user.id));
     }
 
     // A read-only provider lookup for the refund ID already stored on this authorized row; never creates or retries a refund.
