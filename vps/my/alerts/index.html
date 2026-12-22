@@ -74,7 +74,7 @@
   // phone: true = this kind still rings the owners' phones (after the change waiting for Badr's yes)
   var CATS = [
     { key: 'receiving', icon: '📦', name: 'فروقات الاستلام', what: 'الفرع استلم أقل أو أكثر من اللي انرسل له، أو السواق لقى نقص وهو يستلم.', phone: true },
-    { key: 'money', icon: '💸', name: 'المرتجعات والفلوس', what: 'طلبات استرجاع تنتظر موافقة المالك.', phone: true },
+    { key: 'money', icon: '💸', name: 'المرتجعات والفلوس', what: 'طلبات استرجاع وتعديلات اشتراكات تنتظر موافقة المالك.', phone: true },
     { key: 'council', icon: '💬', name: 'المجلس والرسائل', what: 'رسائل مجلس الشركاء ورسائل الإدارة.', phone: true },
     { key: 'sales', icon: '🥗', name: 'الفاكيوم والوجبات والموردين', what: 'طلبات خدمة عملاء الفاكيوم، تغيّر أسعار الوجبات، عروض أسعار الموردين، الحلويات.', phone: true },
     { key: 'monitor', icon: '⚠️', name: 'مراقبة المخزون', what: 'حركات غريبة: تعديل يدوي كبير، حركة بوقت غريب، فاتورة أكبر من العادة، دفعة متأخرة. تنزل كلها مرة وحدة الصبح.', phone: false },
@@ -96,7 +96,7 @@
     var l = n.link || '', t = n.title || '', k = n.kind || '', src = n.params && n.params.source;
     if (/^(فرق في استلام|نقص عند استلام)/.test(t)) return 'receiving';
     if (t.charAt(0) === '⚠' || /^تنبيه مخزون/.test(t) || l.indexOf('/inventory/movements') === 0 || l.indexOf('/inventory/monitor') === 0) return 'monitor';
-    if (l.indexOf('/my/refunds') > -1) return 'money';
+    if (l.indexOf('/my/refunds') > -1 || l.indexOf('/my/approvals') > -1) return 'money';
     if (k === 'message' || l.indexOf('/my/council') > -1 || /^مجلس الشركاء/.test(t)) return 'council';
     if (src === 'meals' || src === 'vacuum' || /\/my\/(vacuum|pastry|quotes|meals)/.test(l) || /^تغيّر أسعار/.test(t)) return 'sales';
     if (l.indexOf('/inventory/orders') === 0) return 'orders';
