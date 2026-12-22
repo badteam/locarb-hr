@@ -370,6 +370,25 @@ AS $function$
   order by r.name, r.sort_order
 $function$;
 
+CREATE OR REPLACE FUNCTION private.branch_week(p_branch uuid, p_from date, p_to date)
+ RETURNS TABLE(orders numeric, net_sales numeric, discounts numeric, voids numeric, supplies numeric, waste numeric, gap numeric)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select
+    (select coalesce(sum(order_count),0) from sales_daily where branch_id = p_branch and sale_date between p_from and p_to),
+    (select coalesce(sum(net_sales),0) from sales_daily where branch_id = p_branch and sale_date between p_from and p_to),
+    (select coalesce(sum(discount_amount),0) from sales_daily where branch_id = p_branch and sale_date between p_from and p_to),
+    (select coalesce(sum(void_amount),0) from sales_daily where branch_id = p_branch and sale_date between p_from and p_to),
+    (select coalesce(sum(private.mv_value(m)),0) from stock_movements m where m.branch_id = p_branch and (m.kind = 'transfer_in' or (m.kind = 'purchase' and m.qty > 0))
+        and (m.created_at at time zone 'Asia/Kuwait')::date between p_from and p_to),
+    (select coalesce(sum(private.mv_value(m)),0) from stock_movements m where m.branch_id = p_branch and m.kind = 'waste'
+        and (m.created_at at time zone 'Asia/Kuwait')::date between p_from and p_to),
+    (select coalesce(sum(case when m.qty < 0 then private.mv_value(m) else -private.mv_value(m) end),0) from stock_movements m
+        where m.branch_id = p_branch and m.kind = 'count_adjust' and (m.created_at at time zone 'Asia/Kuwait')::date between p_from and p_to)
+$function$;
+
 drop function if exists public.b2b_apply_products(text, jsonb, date, date, numeric);
 drop function if exists private.sales_last_ready();
 drop function if exists private.products_ready(date, date);

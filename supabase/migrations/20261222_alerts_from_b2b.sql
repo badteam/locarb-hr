@@ -1,5 +1,6 @@
 -- 22 Dec 2026: stock, usage, protein, sales and discount alerts computed from what the branches really sell (B2B MERX) after
--- the move from Foodics on 17 Dec 2026. PENDING: not applied. Applying it needs Badr's yes.
+-- the move from Foodics on 17 Dec 2026. Approved by Badr («نزّله») and applied live on 22 Dec 2026 as
+-- alerts_from_b2b_1_feed, _2_checks, _3_protein_report_speed, _4_branch_week_speed. This file is the end state of the four.
 -- What changes
 --   * b2b_product_sales + b2b_products: quantity per dish, branch and day from B2B, and how much chicken/beef/fish is in each.
 --   * protein_report: Foodics rows (up to the move, plus what is still rung there) + B2B rows. No order is in both.
@@ -50,9 +51,7 @@ create table if not exists public.b2b_product_sales (
 create index if not exists b2b_product_sales_date on public.b2b_product_sales (sale_date);
 alter table public.b2b_products enable row level security;
 alter table public.b2b_product_sales enable row level security;
-drop policy if exists b2b_products_owner_read on public.b2b_products;
 create policy b2b_products_owner_read on public.b2b_products for select to authenticated using (private.is_owner());
-drop policy if exists b2b_product_sales_owner_read on public.b2b_product_sales;
 create policy b2b_product_sales_owner_read on public.b2b_product_sales for select to authenticated using (private.is_owner());
 
 -- 2. protein and cooked grams from the B2B dish name. B2B puts the size in the name and sells add-ons as their own line,
@@ -158,6 +157,26 @@ language sql stable security definer set search_path to 'public' as $function$
 $function$;
 revoke all on function private.b2b_protein(text), private.sales_day_ready(date), private.products_ready(date, date), private.sales_last_ready() from public, anon, authenticated;
 
+-- 4b. same results, but the week is a range the index can use (the monitor calls this about 150 times)
+CREATE OR REPLACE FUNCTION private.branch_week(p_branch uuid, p_from date, p_to date)
+ RETURNS TABLE(orders numeric, net_sales numeric, discounts numeric, voids numeric, supplies numeric, waste numeric, gap numeric)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select
+    (select coalesce(sum(order_count),0) from sales_daily where branch_id = p_branch and sale_date between p_from and p_to),
+    (select coalesce(sum(net_sales),0) from sales_daily where branch_id = p_branch and sale_date between p_from and p_to),
+    (select coalesce(sum(discount_amount),0) from sales_daily where branch_id = p_branch and sale_date between p_from and p_to),
+    (select coalesce(sum(void_amount),0) from sales_daily where branch_id = p_branch and sale_date between p_from and p_to),
+    (select coalesce(sum(private.mv_value(m)),0) from stock_movements m where m.branch_id = p_branch and (m.kind = 'transfer_in' or (m.kind = 'purchase' and m.qty > 0))
+        and m.created_at >= (p_from::timestamp at time zone 'Asia/Kuwait') and m.created_at < ((p_to + 1)::timestamp at time zone 'Asia/Kuwait')),
+    (select coalesce(sum(private.mv_value(m)),0) from stock_movements m where m.branch_id = p_branch and m.kind = 'waste'
+        and m.created_at >= (p_from::timestamp at time zone 'Asia/Kuwait') and m.created_at < ((p_to + 1)::timestamp at time zone 'Asia/Kuwait')),
+    (select coalesce(sum(case when m.qty < 0 then private.mv_value(m) else -private.mv_value(m) end),0) from stock_movements m
+        where m.branch_id = p_branch and m.kind = 'count_adjust' and m.created_at >= (p_from::timestamp at time zone 'Asia/Kuwait') and m.created_at < ((p_to + 1)::timestamp at time zone 'Asia/Kuwait'))
+$function$;
+
 -- 5. protein: Foodics + B2B
 CREATE OR REPLACE FUNCTION public.protein_report(p_from date, p_to date)
  RETURNS TABLE(branch_id uuid, branch text, protein text, protein_name text, orders bigint, expected_kg numeric, received_kg numeric, waste_kg numeric, usage_kg numeric, counted boolean, variance_kg numeric, variance_pct numeric, value_kwd numeric, tolerance_pct numeric, items_mapped integer)
@@ -184,12 +203,14 @@ AS $function$
     group by 1, 2),
   exp as (select sold.branch_id, sold.protein, sum(grams) / 1000.0 / (max(g.yield_pct) / 100.0) kg
           from sold join g on g.key = sold.protein group by 1, 2),
+  -- kilos per unit once per item, not once per movement (the monitor reads this report for 5 weeks in one run)
+  pi as materialized (select id, protein_group, avg_cost, last_price, private.item_kg(id) k from inv_items where protein_group is not null),
   mv as (
-    select m.branch_id, i.protein_group protein, m.kind, m.qty * private.item_kg(m.item_id) kg,
+    select m.branch_id, i.protein_group protein, m.kind, m.qty * i.k kg,
            (m.created_at at time zone 'Asia/Kuwait')::date d,
-           coalesce(m.unit_cost, i.avg_cost, i.last_price, 0) / nullif(private.item_kg(m.item_id),0) cost_kg
-    from stock_movements m join inv_items i on i.id = m.item_id
-    where i.protein_group is not null and private.item_kg(m.item_id) is not null),
+           coalesce(m.unit_cost, i.avg_cost, i.last_price, 0) / nullif(i.k,0) cost_kg
+    from stock_movements m join pi i on i.id = m.item_id
+    where i.k is not null),
   act as (
     select mv.branch_id, mv.protein,
       coalesce(sum(kg) filter (where kind in ('transfer_in','purchase') and d between p_from and p_to and kg > 0),0) recv,
@@ -593,3 +614,5 @@ begin
 end $function$;
 
 -- ROLLBACK: run 20261222_alerts_from_b2b_ROLLBACK.sql (puts the four functions back; the new tables stay, unused).
+-- Data set by hand after the first load (names came from B2B, see b2b_daily_pull.md): the sauce is in the name, the dish is salmon.
+-- update public.b2b_products set protein = 'salmon', grams = case id when 1731 then 100 else 150 end, source = 'manual' where id in (1731, 1732);

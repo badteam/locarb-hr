@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // b2b-sales-sync (20 Dec 2026): reads the branches' sales from B2B MERX (Odoo 15, locarb.saasmerx.com) after the move
 // from Foodics on 17 Dec 2026, and stores them per branch, Kuwait day and channel with public.b2b_apply().
 // 22 Dec 2026: also reads the dishes sold (pos.order.line) into b2b_product_sales with public.b2b_apply_products(), which the
-// protein and usage alerts need. Requires supabase/pending/20261222_alerts_from_b2b.sql to be applied first.
+// protein and usage alerts need. Requires supabase/migrations/20261222_alerts_from_b2b.sql to be applied first.
 // Read-only in B2B: search_read on pos.order and pos.order.line. Nothing is written to B2B.
 // Who may call it: pg_cron (x-cron-token = app secret 'b2b_sync_token'), or the owner from the portal Settings page (JWT).
 // B2B login + API key: app secrets 'b2b_login' and 'b2b_api_key' (the owner pastes them in Settings; never returned).
