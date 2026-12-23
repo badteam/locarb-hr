@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Puts tap-relay on the portal server, or takes it off. Run as root, from the folder that holds relay.py and token.sha256.
+#   bash install.sh           install or update
+#   bash install.sh remove    take everything off again
+# It only adds new files. The site's own nginx files are read, never changed. If anything fails, it removes what it added.
+set -euo pipefail
+DOMAIN=locarbkw.com
+PUBLIC_PORT=8443
+LOCAL_PORT=18082
+DIR=/opt/tap-relay
+UNIT=/etc/systemd/system/tap-relay.service
+SITE=/etc/nginx/conf.d/tap-relay.conf
+HERE=$(cd "$(dirname "$0")" && pwd)
+
+remove_all() {
+  systemctl disable --now tap-relay >/dev/null 2>&1 || true
+  rm -f "$UNIT" "$SITE"
+  rm -f /opt/tap-relay/relay.py /opt/tap-relay/token.sha256
+  rmdir "$DIR" 2>/dev/null || true
+  systemctl daemon-reload
+  if nginx -t >/dev/null 2>&1; then systemctl reload nginx; fi
+  if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw delete allow $PUBLIC_PORT/tcp >/dev/null 2>&1 || true; fi
+}
+
+[ "$(id -u)" = 0 ] || { echo "run as root"; exit 1; }
+if [ "${1:-}" = remove ]; then remove_all; echo "tap-relay removed"; exit 0; fi
+
+grep -Eq '^[0-9a-f]{64}$' "$HERE/token.sha256" 2>/dev/null || { echo "token.sha256 is missing or is not a SHA-256"; exit 1; }
+nginx -t >/dev/null 2>&1 || { echo "nginx has a problem already, nothing done"; exit 1; }
+nginx -T 2>/dev/null | grep -Eq 'include +/etc/nginx/conf\.d/\*\.conf' || { echo "nginx does not read conf.d, nothing done"; exit 1; }
+for p in $PUBLIC_PORT $LOCAL_PORT; do
+  if ss -ltnH "( sport = :$p )" | grep -q . && [ ! -f "$UNIT" ]; then echo "port $p is in use, nothing done"; exit 1; fi
+done
+
+# the certificate the site already uses
+read -r CERT KEY < <(nginx -T 2>/dev/null | python3 "$HERE/find_cert.py" "$DOMAIN") || true
+[ -f "${CERT:-}" ] && [ -f "${KEY:-}" ] || { echo "certificate of $DOMAIN not found, nothing done"; exit 1; }
+
+FRESH=1; [ -f "$UNIT" ] && FRESH=0
+trap 'echo "install failed"; if [ "$FRESH" = 1 ]; then remove_all; echo "everything added was removed"; fi' ERR
+
+install -d -m 755 "$DIR"
+install -m 644 "$HERE/relay.py" "$DIR/relay.py"
+install -m 644 "$HERE/token.sha256" "$DIR/token.sha256"
+
+cat > "$UNIT" <<EOF
+[Unit]
+Description=LoCarb: Tap charge list through this server's fixed address
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Environment=PORT=$LOCAL_PORT PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -I $DIR/relay.py
+Restart=always
+RestartSec=3
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat > "$SITE" <<EOF
+# Added by locarb-hr tools/tap-relay/install.sh. Delete this file and reload nginx to undo.
+server {
+    listen $PUBLIC_PORT ssl;
+    server_name $DOMAIN;
+    ssl_certificate $CERT;
+    ssl_certificate_key $KEY;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    access_log off;
+    client_max_body_size 4k;
+    location = /health { proxy_pass http://127.0.0.1:$LOCAL_PORT; }
+    location = /v2/charges/list {
+        limit_except POST { deny all; }
+        proxy_pass http://127.0.0.1:$LOCAL_PORT;
+        proxy_read_timeout 35s;
+    }
+    location / { return 404; }
+}
+EOF
+
+systemctl daemon-reload
+systemctl enable tap-relay >/dev/null 2>&1
+systemctl restart tap-relay
+nginx -t
+systemctl reload nginx
+if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow $PUBLIC_PORT/tcp >/dev/null; fi
+for _ in 1 2 3 4 5 6 7 8 9 10; do curl -fsS --max-time 3 "http://127.0.0.1:$LOCAL_PORT/health" >/dev/null 2>&1 && break; sleep 1; done
+curl -fsS --max-time 5 "http://127.0.0.1:$LOCAL_PORT/health" >/dev/null
+# -k: only checks that nginx reaches the relay; the workflow checks the certificate from outside
+curl -kfsS --max-time 5 --resolve "$DOMAIN:$PUBLIC_PORT:127.0.0.1" "https://$DOMAIN:$PUBLIC_PORT/health" >/dev/null
+trap - ERR
+echo "tap-relay is on"

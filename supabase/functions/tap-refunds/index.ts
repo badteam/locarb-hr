@@ -13,6 +13,11 @@
 //   is not confirmed, so we can see why.
 // v12 (23 Dec, Badr «نزّلها»): staff with perm 'refunds' refund by themselves while private.app_secrets 'refund_direct' = 'on'; the owners get
 //   an alert with who, the customer and the amount. Any other value: a request waits for an owner, as before.
+// v13 (Dec, NOT LIVE until Badr's yes): the list of charges goes out through our own server (tools/tap-relay), because Tap
+//   answers it only for approved addresses. On while private.app_secrets has 'tap_relay_url' + 'tap_relay_token'; without
+//   them it asks Tap directly, as before. Only the list goes that way: refunds and single charges still go straight to Tap.
+//   A finished live search is saved in our copy, so the next one asks only for the newest days. Tap stamps `created` three
+//   hours ahead, so the search ends 4 hours after now (it used to miss payments of the last 3 hours).
 import postgres from "npm:postgres@3.4.4";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -55,6 +60,48 @@ async function tap(slot: string, path: string, method = "GET", body?: unknown) {
   });
   let data: any = null; try { data = await res.json(); } catch { /* ignore */ }
   return { ok: res.ok, status: res.status, data };
+}
+// Our server's fixed address, for the list of charges only.
+let RELAY: { url: string; token: string; at: number } | null = null;
+async function relay() {
+  if (RELAY && Date.now() - RELAY.at < 60000) return RELAY;
+  const rows = await sql`select key, value from private.app_secrets where key in ('tap_relay_url', 'tap_relay_token')`;
+  const v = (k: string) => String(rows.find((r: any) => r.key === k)?.value || "").trim();
+  const url = v("tap_relay_url").replace(/\/+$/, "");
+  RELAY = { url: /^https:\/\//.test(url) && v("tap_relay_token") ? url : "", token: v("tap_relay_token"), at: Date.now() };
+  return RELAY;
+}
+async function tapList(slot: string, body: unknown): Promise<{ ok: boolean; status: number; data: any }> {
+  try {
+    const via = await relay();
+    if (!via.url) return await tap(slot, "/charges/list", "POST", body);
+    const k = await secret(slot);
+    if (!k) return { ok: false, status: 0, data: null };
+    const res = await fetch(via.url + "/v2/charges/list", {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(35000), body: JSON.stringify(body),
+      headers: { Authorization: "Bearer " + k, "x-relay-token": via.token, "Content-Type": "application/json", accept: "application/json" },
+    });
+    const data = await res.json().catch(() => null);
+    // Not Tap's answer: our relay refused, or something in front of it did.
+    if (res.headers.get("x-relay-error") || data === null) return { ok: false, status: 0, data: { relay: res.status, why: data?.relay_error ?? null } };
+    return { ok: res.ok, status: res.status, data };
+  } catch (e) { return { ok: false, status: 0, data: { network: (e as Error)?.name || "error" } }; }
+}
+// Tap answers 400/1249 when a period simply has no charges.
+const isEmpty = (r: { ok: boolean; data: any }) => !r.ok && (r.data?.errors || []).some((e: any) => String(e?.code) === "1249");
+function copyRow(slot: string, c: any, at: Date) {
+  const s = slim(slot, c);
+  return { charge_id: s.charge_id, slot, status: s.status || null, amount: s.amount ?? null, currency: s.currency || null, refunded: s.refunded ?? null,
+    charged_at: s.at, customer_name: s.name, customer_phone: s.phone, method: s.method, description: s.description ? String(s.description).slice(0, 300) : null,
+    receipt: s.receipt, order_ref: s.order_ref, synced_at: at };
+}
+async function saveCopy(rows: any[]) {
+  await sql.begin(async (tx) => {
+    for (let i = 0; i < rows.length; i += 500) {
+      await tx`insert into private.tap_charges ${tx(rows.slice(i, i + 500))} on conflict (charge_id) do update
+        set status = excluded.status, refunded = coalesce(excluded.refunded, private.tap_charges.refunded), synced_at = excluded.synced_at`;
+    }
+  });
 }
 function refundOutcome(row: any, r: { ok: boolean; status: number; data: any }, expectedId?: string) {
   const d = r.data;
@@ -177,17 +224,19 @@ Deno.serve(async (req) => {
       const DAY = 86400000, WIN = 30 * DAY, PAR = 3, BUDGET = 40000, t0 = Date.now();
       const live: string[] = [];
       for (const s of SLOTS) if (await secret(s)) live.push(s);
-      let denied = false;
+      let denied = false, unfinished = false;
+      const fetched: any[] = [];
       const scan = async (s: string, from: number, to: number) => {
-        const hits: any[] = []; let after: string | undefined = undefined;
+        const hits: any[] = []; let after: string | undefined = undefined, finished = false;
         for (let page = 0; page < 40 && Date.now() - t0 < BUDGET; page++) {
           const body: any = { period: { date: { from, to } }, limit: 50 };
           if (after) body.starting_after = after;
-          const r = await tap(s, "/charges/list", "POST", body);
+          const r = await tapList(s, body);
           if (isDenied(r)) denied = true;
           const list = r.data?.charges || [];
           let allOlder = list.length > 0;
           for (const c of list) {
+            if (c?.id) fetched.push(copyRow(s, c, new Date(t0)));
             const at = Number(c?.transaction?.created || 0);
             if (!at || at >= from) allOlder = false;
             if (at && (at < from || at > to)) continue;            // outside this window: never shown from it
@@ -195,10 +244,11 @@ Deno.serve(async (req) => {
             if (ph.endsWith(digits) && PAID.includes(c.status)) hits.push(slim(s, c));
           }
           if (page === 0) console.log("scan", JSON.stringify({ s, from, to, st: r.status, err: r.ok ? null : JSON.stringify(r.data?.errors || r.data || null).slice(0, 200), more: r.data?.has_more ?? null, n: list.length, first: list[0]?.transaction?.created ?? null, last: list[list.length - 1]?.transaction?.created ?? null }));
-          if (allOlder) break;                                     // newest-first list is already past the window
-          if (!r.data?.has_more || !list.length) break;
+          if (!r.ok) { finished = isEmpty(r); break; }
+          if (allOlder || !r.data?.has_more || !list.length) { finished = true; break; }   // allOlder: newest-first list is already past the window
           after = list[list.length - 1].id;
         }
+        if (!finished) unfinished = true;
         return hits;
       };
       const finish = async (out: any[], meta: Record<string, unknown>, copyUntil: string | null) => {
@@ -206,7 +256,8 @@ Deno.serve(async (req) => {
         const uniq = out.filter((x) => (seen.has(x.charge_id) ? false : (seen.add(x.charge_id), true)));
         uniq.sort((a, b2) => String(b2.at || "").localeCompare(String(a.at || "")));
         const res = uniq.slice(0, 30);
-        const warn = denied ? DENIED_MSG + (copyUntil ? new Date(copyUntil).toISOString().slice(0, 10) : "—") + "." : null;
+        const until = copyUntil ? new Date(copyUntil).toISOString().slice(0, 10) : "—";
+        const warn = denied ? DENIED_MSG + until + "." : unfinished ? "البحث المباشر في Tap ما اكتمل. النتائج المؤكدة من نسختنا المحفوظة لين " + until + "." : null;
         return j({ results: res, history: await historyFor(res.map((x) => x.charge_id), digits), ...meta, warn, ms: Date.now() - t0 });
       };
       const cp = (await sql`select min(charged_at) as first_at, max(synced_at) as synced_at from private.tap_charges`)[0] || {};
@@ -234,10 +285,16 @@ Deno.serve(async (req) => {
       const out: any[] = rows.map(fromCopy);
       // 2) live Tap only for the days after our copy (from a day before the last sync to now).
       const from = copyUntil ? new Date(copyUntil).getTime() - DAY : Date.now() - WIN;
-      const now = Date.now();
+      const now = Date.now() + 4 * 3600000;                        // Tap's own stamps run 3 hours ahead
       const jobs: Promise<any[]>[] = [];
-      for (let wto = now; wto > from && jobs.length < live.length * 3; wto -= WIN) for (const s of live) jobs.push(scan(s, Math.max(from, wto - WIN), wto));
+      let reached = now;
+      for (let wto = now; wto > from && jobs.length < live.length * 3; wto -= WIN) { reached = Math.max(from, wto - WIN); for (const s of live) jobs.push(scan(s, reached, wto)); }
       for (const h of await Promise.all(jobs)) out.push(...h);
+      // Every account answered for every day since our copy: keep it, so the next search is a page or two.
+      if (live.length && !denied && !unfinished && reached <= from && fetched.length) {
+        try { await saveCopy([...new Map(fetched.map((r) => [r.charge_id, r])).values()]); }
+        catch (e) { console.log("copy not saved", String((e as Error)?.message || e).slice(0, 200)); }
+      }
       const live_ids = new Set(out.filter((x) => !x.from_copy).map((x) => x.charge_id));
       const merged = [...out.filter((x) => !x.from_copy), ...out.filter((x) => x.from_copy && !live_ids.has(x.charge_id))];
       const searched_from = copyStart ? new Date(copyStart).toISOString() : new Date(from).toISOString();
