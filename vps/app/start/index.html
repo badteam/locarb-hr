@@ -52,7 +52,7 @@ figcaption{position:absolute;inset-inline:-12px;top:100%;margin-top:18px;text-al
 .ip{--w:300;--r:38px}.an{--w:300;--r:26px}.hw{--w:280;--r:32px}
 footer{height:56px}
 @media (max-width:820px){
- .how{padding:36px 20px 0}.how ol{grid-template-columns:1fr;gap:32px}.how li p{min-height:0}.how li img{max-width:300px}
+ .how{padding:36px 20px 0}.how ol{grid-template-columns:1fr;gap:32px}.how li p{min-height:0}.how li img{max-width:420px}
  header{padding:14px 20px}header img{width:48px;height:48px}
  .say{grid-template-columns:1fr;padding:4px 20px 0}.acts{grid-column:1;grid-row:auto;margin-top:14px;justify-items:stretch}.also{justify-content:center}
  .shelf{margin-top:28px;padding:0}.shelf::before{display:none}
@@ -87,7 +87,7 @@ function show(){const x=T[L]||T.ar,r=document.documentElement,$=i=>document.getE
  $('h').textContent=x.h;
  const A=P==='android',C=P==='computer',g=$('g'),g2=$('g2'),how=$('how');
  $('s').textContent=A?x.as:x.s;g.textContent=A?x.an:x.g;g.href=A?APK:'../';g2.hidden=!(A||C);g2.textContent=A?x.ab:x.an;g2.href=A?'../':'?p=android'+(L==='en'?'&en':'');
- how.hidden=!A;$('row').className=A?'row one':'row';if(A)how.innerHTML=`<h2>${x.hh}</h2><ol>${x.st.map((t,i)=>`<li><p>${i+1}. ${t}</p><img src="i/st${i+1}-${L}.webp" width="540" height="640" alt="" loading="lazy"></li>`).join('')}</ol><p>${x.no}</p>`;$('lg').alt=L==='en'?'LoCarb':'لوكارب';$('lb').textContent=x.o;$('lb').lang=L==='en'?'ar':'en';
+ how.hidden=!A;$('row').className=A?'row one':'row';if(A)how.innerHTML=`<h2>${x.hh}</h2><ol>${x.st.map((t,i)=>`<li><p>${i+1}. ${t}</p><img src="i/st${i+1}-${L}.webp" width="720" height="480" alt="" loading="lazy"></li>`).join('')}</ol><p>${x.no}</p>`;$('lg').alt=L==='en'?'LoCarb':'لوكارب';$('lb').textContent=x.o;$('lb').lang=L==='en'?'ar':'en';
  $('row').innerHTML=(A?['an']:Object.keys(x.d)).map(k=>`<figure class="${k}"><div class="ph"><span><picture><source media="(prefers-color-scheme:dark)" srcset="i/${k}-dark-${L}.webp"><img src="i/${k}-light-${L}.webp" width="${Z[k][0]}" height="${Z[k][1]}" alt=""></picture></span></div>${A?'':`<figcaption>${x.d[k]}</figcaption>`}</figure>`).join('')}
 document.getElementById('lb').onclick=()=>{L=L==='en'?'ar':'en';try{localStorage.setItem('locarb_lang',L)}catch(e){}show()};show();
 </script>
