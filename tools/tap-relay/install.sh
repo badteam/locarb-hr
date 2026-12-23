@@ -55,6 +55,8 @@ read -r CERT KEY < <(nginx -T 2>/dev/null | python3 "$HERE/find_cert.py" "$DOMAI
 FRESH=1; [ -f "$UNIT" ] && FRESH=0
 trap 'echo "install failed"; if [ "$FRESH" = 1 ]; then remove_all; echo "everything added was removed"; fi' ERR
 
+install -d -m 700 /root/locarb-deploy-backups
+tar czf "/root/locarb-deploy-backups/nginx-before-tap-relay-$(date -u +%Y%m%dT%H%M%SZ).tgz" -C /etc nginx
 install -d -m 755 "$DIR"
 install -m 644 "$HERE/relay.py" "$DIR/relay.py"
 install -m 644 "$HERE/token.sha256" "$DIR/token.sha256"
@@ -78,7 +80,7 @@ PrivateTmp=yes
 PrivateDevices=yes
 ProtectKernelTunables=yes
 ProtectControlGroups=yes
-RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
 CapabilityBoundingSet=
 MemoryMax=128M
 

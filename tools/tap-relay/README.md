@@ -11,7 +11,7 @@ Supabase has no fixed address, so the list of charges goes out through the porta
 - At most 120 calls a minute and 1,200 an hour. No key, body or customer detail in any log.
 - Another Tap list later (e.g. `/v2/payouts/list` for locarb-app): add it to `ALLOW` in `relay.py` and to the nginx block in `install.sh`.
 
-## Status: NOT LIVE. Going live waits for Badr's yes
+## Going live (Badr said yes on 23 Dec 2026)
 1. SQL: create `tap_relay_token` in `private.app_secrets` (32 random bytes, hex) and read back only its SHA-256.
 2. Put that SHA-256 in `tools/tap-relay/token.sha256` and merge to main. `tap-relay.yml` installs it and checks it from outside.
 3. Check that live `tap-refunds` (v12) and `tap-history-sync` (v1) still equal git before this branch, then deploy both.

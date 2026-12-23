@@ -13,7 +13,7 @@
 //   is not confirmed, so we can see why.
 // v12 (23 Dec, Badr «نزّلها»): staff with perm 'refunds' refund by themselves while private.app_secrets 'refund_direct' = 'on'; the owners get
 //   an alert with who, the customer and the amount. Any other value: a request waits for an owner, as before.
-// v13 (Dec, NOT LIVE until Badr's yes): the list of charges goes out through our own server (tools/tap-relay), because Tap
+// v13 (23 Dec, Badr «نزّله»): the list of charges goes out through our own server (tools/tap-relay), because Tap
 //   answers it only for approved addresses. On while private.app_secrets has 'tap_relay_url' + 'tap_relay_token'; without
 //   them it asks Tap directly, as before. Only the list goes that way: refunds and single charges still go straight to Tap.
 //   A finished live search is saved in our copy, so the next one asks only for the newest days. Tap stamps `created` three

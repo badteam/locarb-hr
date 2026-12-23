@@ -1,6 +1,6 @@
 // tap-history-sync: READ-ONLY pull of Tap charges into private.tap_charges (for valuation / reports).
 // Auth: x-monitor-token (private.app_secrets.monitor_run_token). Never calls any Tap write endpoint.
-// v2 (Dec, NOT LIVE until Badr's yes): goes out through our own server (tools/tap-relay) while private.app_secrets has
+// v2 (23 Dec, Badr «نزّله»): goes out through our own server (tools/tap-relay) while private.app_secrets has
 //   'tap_relay_url' + 'tap_relay_token', because Tap answers this list only for approved addresses.
 // Body: { months: ["2025-01", ...], slots?: [...] }  -> scans each slot x month in parallel, 120s budget.
 import postgres from "npm:postgres@3.4.4";
