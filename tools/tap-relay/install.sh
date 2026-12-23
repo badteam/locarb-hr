@@ -34,10 +34,11 @@ if [ "${1:-}" = check ]; then
   echo "certificate: $(nginx -T 2>/dev/null | python3 "$HERE/find_cert.py" "$DOMAIN" | cut -d' ' -f1)"
   C=$(nginx -T 2>/dev/null | python3 "$HERE/find_cert.py" "$DOMAIN" | cut -d' ' -f1)
   [ -f "$C" ] && openssl x509 -in "$C" -noout -issuer -enddate -ext subjectAltName
-  echo "ports in use: $(ss -ltnH | awk '{print $4}' | sed 's/.*://' | sort -un | tr '\n' ' ')"
-  echo "firewall: $(command -v ufw >/dev/null && ufw status | head -1 || echo none) | nft/iptables INPUT: $(iptables -S INPUT 2>/dev/null | head -1)"
+  # this repo and its run logs are public: say only what the installer needs, not what else runs here
+  for p in $PUBLIC_PORT $LOCAL_PORT; do echo "port $p: $([ -n "$(ss -ltnH "( sport = :$p )")" ] && echo used || echo free)"; done
+  echo "firewall: $(command -v ufw >/dev/null && ufw status | head -1 || echo none)"
   echo "already there: $(ls -d "$DIR" "$UNIT" "$SITE" 2>/dev/null | wc -l) files | disk free: $(df -h / | awk 'NR==2{print $4}') | memory free: $(free -m | awk '/Mem/{print $7}') MB"
-  echo "relay: $(systemctl is-active tap-relay 2>/dev/null) | restarts: $(systemctl show tap-relay -p NRestarts --value 2>/dev/null) | failed services: $(systemctl list-units --failed --plain --no-legend | awk '{print $1}' | tr '\n' ' ')"
+  echo "relay: $(systemctl is-active tap-relay 2>/dev/null) | restarts: $(systemctl show tap-relay -p NRestarts --value 2>/dev/null)"
   journalctl -u tap-relay -n 8 --no-pager -o short-iso 2>/dev/null | grep -E "list [0-9]|refused" | sed 's/^/relay log: /' || true
   echo "Tap over IPv4: $(getent ahostsv4 api.tap.company | awk 'NR==1{print "resolves"}') | leaves from: $(ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')"
   exit 0
