@@ -1,4 +1,4 @@
--- 20261223_bezat_referral_open  ·  NOT APPLIED. Waits for Badr's own yes. Starting the expiry is a SECOND, separate yes.
+-- 20261223_bezat_referral_open  ·  APPLIED 23 Dec 2026 after Badr's «انشر الشروط والقاعدة» (as 3 parts: bezat_referral_open_1_core, _2_notice_off, _3_texts). Starting the expiry is a SECOND, separate yes.
 -- Badr, 23 Dec 2026:
 --   1) Bezat that come from a referral (the one who shared the code AND the friend) never expire.
 --   2) Every other Bezat keeps the 13 Dec rule: each order renews the whole balance for a month; a month with no order = it goes.
@@ -317,3 +317,4 @@ do $$ declare f text; begin
     execute 'revoke all on function private.' || f || ' from public, anon, authenticated';
   end loop;
 end $$;
+-- ROLLBACK: run 20261223_bezat_referral_open_ROLLBACK.sql (stops the expiry and the notice, puts the texts back; tables stay as the record).
