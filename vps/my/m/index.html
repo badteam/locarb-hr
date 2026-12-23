@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <!-- Compact owner portal. Opens on what waits for Badr's yes. The full portal at /my/ is unchanged.
-     Demo: any host that is not locarbkw.com, or ?demo. Demo data is invented and no button there reaches a server. -->
+     Live since 23 Dec 2026 (Badr «نزّلها»). Demo: any host that is not locarbkw.com, or ?demo. Demo data is invented and no button there reaches a server. -->
 <style>
 :root{color-scheme:light;--bg:#F5EEE3;--card:#fff;--ink:#2A1C12;--soft:#6F5C4B;--line:#E4D8C7;--go:#1D6B38;--count:#FF7A00;--bad:#A62B1F;--brown:#7A4A21;--bar:#FFFDF9;
   --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
@@ -62,7 +62,7 @@ p{margin:0}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-inline-start:-8px;padding-inline-end:12px;font-weight:700}
 .wait{height:148px;border-radius:16px;background:#ECE2D3;margin-top:11px}
 .link{min-height:44px;font-weight:800;color:var(--go);text-decoration:underline;text-underline-offset:4px}
-.wide{display:block;width:100%;margin-top:14px;flex:none}
+.wide{display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;margin-top:14px;flex:none}
 input{display:block;width:100%;min-height:50px;border:1px solid #CDBDA8;border-radius:12px;background:var(--card);padding:4px 14px;margin-top:10px;font-size:1rem}
 #dock{position:fixed;inset:auto 0 0 0;z-index:3;background:var(--bar);border-top:1px solid var(--line);padding:0 12px var(--b)}
 #dock nav,#dock .acts{max-width:560px;margin:0 auto;display:flex}
@@ -141,7 +141,7 @@ function move(m) {
 }
 const plain = m => m.mine || m.kind === 'refund_failed' || m.kind === 'refund_wait';   // the line does not start with the person's name
 const moveLine = m => plain(m) ? m.text : m.who + ' ' + m.text;
-const moveSub = m => [plain(m) && !m.mine ? m.who : '', m.customer ? 'للزبون ' + m.customer : ''].filter(Boolean).join('، ');
+const moveSub = m => [plain(m) && !m.mine ? m.who : '', m.customer ? 'للزبون ' + m.customer : m.sub ? 'اشتراك ' + m.sub : ''].filter(Boolean).join('، ');
 
 /* ---------- sample data ---------- */
 function demoApi() {
@@ -196,7 +196,7 @@ function liveApi() {
       const r = await sb.auth.signInWithPassword({ email: p.includes('@') ? p.trim() : digits + '@staff.locarb.local', password: w });
       if (r.error) throw new Error('الرقم أو كلمة السر غلط');
     },
-    list: async () => (await call({ action: 'list' })).rows,
+    list: async () => { const r = await call({ action: 'list' }); state.unlinked = r.linked === false; return r.rows; },
     moves: async () => (await call({ action: 'moves' })).rows,
     decide: (id, yes, label, customer) => call({ action: 'decide', id, ok: yes, label, customer }),
     // phone alerts: same service worker and subscription table as the portal. On iPhone only the home-screen icon can get them.
@@ -283,6 +283,7 @@ const screens = {
     const w = waiting();
     const top = `<div class="head"><h1>ينتظر موافقتك</h1>${w.length ? `<span class="n">${w.length}</span>` : ''}</div>`;
     if (!state.reqs) return top + (state.err.reqs ? fail('reqs') : loading);
+    if (state.unlinked) return top + alertCard() + '<section class="card"><p class="big">للحين في لوحة المطبخ</p><p class="why">تنتقل هني أول ما تنربط اللوحة.</p><a class="b ok wide" href="/my/approvals/">افتح الموافقات</a></section>';
     if (!w.length) return top + alertCard() + `<div class="empty"><span style="color:var(--go)">${ic('approvals', 62, 1.5)}</span><p class="big">ما فيه شي ينتظرك</p><p class="sub">يوصلك إشعار مع أول طلب</p></div>`;
     return top + alertCard() + (state.err.reqs ? `<p class="err">ما تحدّثت: ${esc(state.err.reqs)}</p>` : '') +
       w.map(r => `<section class="card"><button type="button" class="open" data-open="r-${esc(r.id)}"><span class="top"><span class="ty">${esc(r.type)}</span><span class="tm">${esc(ago(r.at))}</span></span><span class="big" style="display:block">${esc(r.big)}</span><span class="why" style="display:block">${esc(r.who)}: ${esc(r.why)}</span></button>${state.note[r.id] ? `<p class="err" role="alert">${esc(state.note[r.id])}</p>` : ''}${acts(r)}</section>`).join('');
@@ -304,7 +305,7 @@ const screens = {
   },
   moved(m) {
     return `<button type="button" class="back" data-back>${ic('back', 26, 2.2)}الحركات</button><h1 class="${m.bad ? 'red' : ''}">${esc(m.text)}</h1>
-      <div class="list">${line('منو سواها', m.who)}${line('الزبون', m.customer)}${line('السبب', m.mine ? '' : m.note)}${line('من وين', m.where)}${line('متى', dayName(m.at) + ' ' + clock(m.at))}</div>`;
+      <div class="list">${line('منو سواها', m.who)}${line('الزبون', m.customer)}${line('الاشتراك', m.sub)}${line('السبب', m.mine ? '' : m.note)}${line('من وين', m.where)}${line('متى', dayName(m.at) + ' ' + clock(m.at))}</div>`;
   },
   today() {
     const d = state.today;

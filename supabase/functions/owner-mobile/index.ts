@@ -14,15 +14,17 @@ const cors = {
 };
 const j = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 class Say extends Error {}
+class NotLinked extends Say {}   // the kitchen has not installed its two functions yet: the page shows a link to its approvals page
 
 async function kitchen(fn: string, args: Record<string, unknown>) {
   const s = Object.fromEntries((await sql`select key, value from private.app_secrets where key in ('owner_mobile_token','kitchen_url','kitchen_key')`).map((r) => [r.key, r.value]));
-  if (!s.owner_mobile_token || !s.kitchen_url || !s.kitchen_key) throw new Say("لوحة المطبخ مو مربوطة للحين");
+  if (!s.owner_mobile_token || !s.kitchen_url || !s.kitchen_key) throw new NotLinked("الموافقات للحين في لوحة المطبخ");
   const r = await fetch(`${s.kitchen_url}/rest/v1/rpc/${fn}`, {
     method: "POST", headers: { "Content-Type": "application/json", apikey: s.kitchen_key },
     body: JSON.stringify({ p_token: s.owner_mobile_token, ...args }), signal: AbortSignal.timeout(15000),
   }).catch(() => { throw new Say("لوحة المطبخ ما ردت، حدّث الصفحة وشوف الطلب قبل ما تعيد"); });
   const d = await r.json().catch(() => null);
+  if (r.status === 404 && d?.code === "PGRST202") throw new NotLinked("الموافقات للحين في لوحة المطبخ");
   // P0001 is a sentence the kitchen wrote for a person ("the subscription changed after the request…"); anything else stays in the log
   if (!r.ok) { console.error(fn, r.status, d?.code); throw new Say(d?.code === "P0001" && d.message ? d.message : "لوحة المطبخ ما قبلت الطلب"); }
   return d;
@@ -38,9 +40,18 @@ Deno.serve(async (req) => {
     if (!me) return j({ error: "هالصفحة لبدر بس" }, 403);
     const b = await req.json().catch(() => ({}));
 
-    if (b.action === "list") return j({ rows: (await kitchen("owner_requests_srv", {})) || [] });
+    if (b.action === "list") {
+      try { return j({ linked: true, rows: (await kitchen("owner_requests_srv", {})) || [] }); }
+      catch (e) { if (e instanceof NotLinked) return j({ linked: false, rows: [] }); throw e; }
+    }
     if (b.action === "moves") {
-      return j({ rows: await sql`select id::text, kind, who, customer, amount::float8, days, note, place as where, at from private.owner_activity order by at desc limit 200` });
+      // free subscriptions already reach HR as the kitchen's phone notice (its 113): who is in the title, value and number in the text
+      return j({ rows: await sql`select * from (
+          select id::text, kind, who, customer, null::text as sub, amount::float8, days, note, place as where, at from private.owner_activity
+          union all
+          select 'n' || id::text, 'free', replace(title, 'اشتراك مجاني من ', ''), null, substring(body from 'LC-[0-9]+'), substring(body from 'قيمته ([0-9.]*[0-9])')::float8, null, null, 'الاشتراكات', created_at
+            from notifications where employee_id = ${me.id} and params->>'source' = 'approval' and params->>'ref' like 'free-%'
+        ) x order by at desc limit 200` });
     }
     if (b.action === "decide") {
       const id = Number(b.id);

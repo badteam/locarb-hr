@@ -1,6 +1,6 @@
 // tap-refunds: customer service (perm 'refunds') or owners request; an owner approves. Owner's own request runs right away from the page.
 // Actions: list | lookup | request | approve | reject
-// Money moves ONLY on "approve", always pressed by an owner.
+// Money moves on "approve", pressed by an owner, or on a staff member's own "request" while refund_direct is on (v12).
 // v6 (7 Dec): phone lookup is parallel (all accounts x 3 months at once), secrets cached, 40s budget.
 // v8 (12 Dec): v7's type "1" made Tap return nothing — removed. Kept: every hit is checked against the
 //   window by its own date, so a window never returns newer charges again; a page fully older than the window stops the scan.
@@ -8,7 +8,11 @@
 //   Phone lookup now reads our own copy (private.tap_charges, full history) first, then asks Tap live only for the days
 //   after the last copy. When Tap refuses, the page says so instead of a silent "ما لقيت". "Older" keeps the live scan
 //   for anything before our copy starts. findCharge falls back to our copy when Tap can't fetch the charge.
-// v10 (23 Dec, TEST BRANCH): Badr: staff refund by themselves, he only gets an alert. Off until private.app_secrets 'refund_direct' = 'on'.
+// v11 (16 Dec): earlier refunds are read from Tap's refunds.refund[] (the old amount_refunded field does not exist), so
+//   the page shows «انرجع منها قبل» and a request can't exceed what is left; Tap's reply is saved in `error` when a refund
+//   is not confirmed, so we can see why.
+// v12 (23 Dec, Badr «نزّلها»): staff with perm 'refunds' refund by themselves while private.app_secrets 'refund_direct' = 'on'; the owners get
+//   an alert with who, the customer and the amount. Any other value: a request waits for an owner, as before.
 import postgres from "npm:postgres@3.4.4";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -67,6 +71,15 @@ function refundOutcome(row: any, r: { ok: boolean; status: number; data: any }, 
 }
 const isDenied = (r: { ok: boolean; status: number; data: any }) =>
   !r.ok && (r.status === 401 || r.status === 403 || /2108|access denied/i.test(JSON.stringify(r.data || "")));
+// Earlier refunds on a charge: Tap lists them in refunds.refund[]; failed/declined ones don't count.
+function refundedOf(c: any) {
+  const list = c?.refunds?.refund;
+  if (Array.isArray(list) && list.length) {
+    return list.filter((x: any) => !/FAIL|DECLIN|CANCEL|RESTRICT|REJECT/i.test(String(x?.status || "")))
+      .reduce((a: number, x: any) => a + Number(x?.amount || 0), 0);
+  }
+  return c?.amount_refunded ?? c?.refunded ?? null;
+}
 function slim(slot: string, c: any) {
   const ph = c?.customer?.phone;
   return {
@@ -74,7 +87,7 @@ function slim(slot: string, c: any) {
     at: c.transaction?.created ? new Date(Number(c.transaction.created)).toISOString() : null,
     name: [c.customer?.first_name, c.customer?.last_name].filter(Boolean).join(" ") || null,
     phone: ph ? `${ph.country_code || ""}${ph.number || ""}` : null,
-    description: c.description || null, refunded: c.amount_refunded ?? c.refunded ?? null,
+    description: c.description || null, refunded: refundedOf(c),
     method: c.source?.payment_method || c.source?.payment_type || c.card?.brand || null,
     card: c.card?.last_four ? `${c.card?.brand || ""} ••${c.card.last_four}` : null,
     receipt: c.receipt?.id || null, order_ref: c.reference?.order || c.reference?.transaction || null,
@@ -124,10 +137,11 @@ async function sendRefund(row: any, by: string, byUser: string) {
     charge_id: row.charge_id, amount: Number(row.amount), currency: row.currency, reason: String(row.reason).slice(0, 255),
     reference: { merchant: "lc-refund-" + id.slice(0, 8), idempotent: "lc-refund-" + id },
     metadata: { requested_by: row.requested_by_name, approved_by: by },
-  }).catch(() => ({ ok: false, status: 0, data: null }));
+  }).catch((e) => ({ ok: false, status: 0, data: { network_error: String((e as Error)?.message || e).slice(0, 200) } }));
   const result = refundOutcome(row, r);
+  const reply = result.status === "done" ? null : JSON.stringify({ http: r.status, tap: r.data ?? null }).slice(0, 1500);
   await sql`update private.tap_refunds set status=${result.status}, tap_refund_id=${result.refundId}, tap_status=${result.tapStatus},
-    error=null where id=${id} and status='processing'`;
+    error=${reply} where id=${id} and status='processing'`;
   await refundNews(result.status, row, row.requested_by_name || by, byUser);
   return { ok: result.status === "done", outcome: result.status, tap_status: result.tapStatus };
 }
@@ -237,7 +251,8 @@ Deno.serve(async (req) => {
       const c = await findCharge(String(b.charge_id || ""));
       if (!c) return j({ error: "ما لقيت العملية في Tap" }, 404);
       if (c.status !== "CAPTURED") return j({ error: "العملية مو مدفوعة (الحالة " + c.status + ")" }, 400);
-      if (amt > Number(c.amount) - Number(c.refunded || 0)) return j({ error: "المبلغ أكبر من المدفوع" }, 400);
+      const left = Number(c.amount) - Number(c.refunded || 0);
+      if (amt > left + 1e-9) return j({ error: Number(c.refunded || 0) > 0 ? "انرجع من هذي الدفعة قبل " + Number(c.refunded).toFixed(3) + " د.ك، والباقي " + Math.max(0, left).toFixed(3) + " د.ك بس" : "المبلغ أكبر من المدفوع" }, 400);
       const direct = !me.owner && await refundDirect();
       const r = await sql`insert into private.tap_refunds (status, decided_by, decided_by_name, decided_at, slot, charge_id, charge_amount, currency, charge_at, customer_name, customer_phone, description, amount, reason, requested_by, requested_by_name)
         values (${direct ? "processing" : "pending"}, ${direct ? u.user.id : null}, ${direct ? me.full_name : null}, ${direct ? new Date() : null}, ${c.slot}, ${c.charge_id}, ${c.amount}, ${c.currency || "KWD"}, ${c.at}, ${c.name}, ${c.phone}, ${c.description}, ${amt}, ${reason}, ${u.user.id}, ${me.full_name})
@@ -254,7 +269,7 @@ Deno.serve(async (req) => {
       const row = (await sql`select * from private.tap_refunds where id = ${id}`)[0];
       if (!row) return j({ error: "الطلب مو موجود" }, 404);
       if (row.status !== "pending") return j({ error: "الطلب مو بانتظار موافقة" }, 409);
-      // Owners may approve any request, including their own (Badr, 7 Dec). Staff requests always need an owner.
+      // Owners may approve any request, including their own (Badr, 7 Dec).
       if (act === "reject") {
         await sql`update private.tap_refunds set status='rejected', decided_by=${u.user.id}, decided_by_name=${me.full_name}, decided_at=now(), decision_note=${String(b.note || "") || null} where id=${id} and status='pending'`;
         return j({ ok: true });

@@ -1,6 +1,7 @@
--- 23 Dec 2026 (TEST BRANCH, NOT APPLIED): what staff did, for the owner's compact portal (/my/m/).
+-- 23 Dec 2026 (Badr «نزّلها», applied live 23 Dec): what staff did, for the owner's compact portal (/my/m/).
 -- Badr: refunds, free subscriptions and added or removed days need no yes from him, but he must know each one: who, for which customer, how much.
--- Card refunds are written by a trigger here. Free subscriptions, days and subscription refunds come from the kitchen database through owner_activity_srv.
+-- Card refunds are written by a trigger here. Days and subscription refunds come from the kitchen database through owner_activity_srv once it is linked.
+-- Free subscriptions already ring through the kitchen's own notice (approval_notify_srv); owner-mobile reads them from there.
 -- Settings (private.app_secrets), written by hand after his yes, never in this public repo:
 --   approval_notify_employee, approval_token_hash : same two as the kitchen's phone alert (its file 112)
 --   owner_mobile_token, kitchen_url, kitchen_key  : for the owner-mobile function
@@ -53,7 +54,7 @@ declare h text;
 begin
   select value into h from private.app_secrets where key = 'approval_token_hash';
   if h is null or length(coalesce(p_token, '')) < 32 or encode(sha256(convert_to(p_token, 'UTF8')), 'hex') <> h then raise exception 'no' using errcode = '42501'; end if;
-  if coalesce(p_ref, '') = '' or p_kind not in ('refund','free','day_add','day_cut') then raise exception 'bad' using errcode = '22023'; end if;
+  if coalesce(p_ref, '') = '' or p_kind not in ('refund','day_add','day_cut') then raise exception 'bad' using errcode = '22023'; end if;
   return private.owner_activity_add('kitchen:' || p_ref, p_kind, p_who, p_customer, p_amount, p_days, p_note, 'الاشتراكات', not p_self);
 end $function$;
 revoke all on function public.owner_activity_srv(text, text, text, text, text, numeric, int, text, boolean) from public, authenticated;
