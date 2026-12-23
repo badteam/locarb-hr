@@ -1,0 +1,62 @@
+# Puts tap-relay on the portal server after a merge to main, or takes it off (Run workflow -> remove).
+# What it does and how to undo it: tools/tap-relay/README.md
+name: Tap relay
+on:
+  push:
+    branches: [main, claude/tap-relay]   # on the branch it only reads the server (check)
+    paths: ['tools/tap-relay/*.py', 'tools/tap-relay/install.sh', 'tools/tap-relay/token.sha256']
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [install, check, remove]
+        default: install
+permissions:
+  contents: read
+concurrency:
+  group: vps
+  cancel-in-progress: false
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    env:
+      ACTION: ${{ github.ref != 'refs/heads/main' && 'check' || inputs.action || 'install' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stop when the secret's fingerprint is not in git yet
+        id: ready
+        run: |
+          if [ "$ACTION" = install ] && [ ! -f tools/tap-relay/token.sha256 ]; then
+            echo "::notice::token.sha256 is not there yet, nothing installed"; echo "go=no" >> "$GITHUB_OUTPUT"
+          else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: SSH key
+        if: steps.ready.outputs.go == 'yes'
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s' "$VPS_SSH_KEY" | python3 -c "
+          import sys,re
+          t=sys.stdin.read().replace('\\r','')
+          b=re.sub(r'-----(BEGIN|END) OPENSSH PRIVATE KEY-----','',t)
+          b=re.sub(r'\\s+','',b)
+          print('-----BEGIN OPENSSH PRIVATE KEY-----'); [print(b[i:i+70]) for i in range(0,len(b),70)]; print('-----END OPENSSH PRIVATE KEY-----')
+          " > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          # the server sometimes leaves the first try without an answer
+          for i in 1 2 3 4; do ssh-keyscan -T 10 -t ed25519 "$(sed -n 's/^host=//p' vps/.server)" >> ~/.ssh/known_hosts && break; sleep 10; done
+          [ -s ~/.ssh/known_hosts ]
+      - name: Install or remove on the server
+        if: steps.ready.outputs.go == 'yes'
+        run: |
+          host=$(sed -n 's/^host=//p' vps/.server)
+          tar c -C tools/tap-relay --exclude=test --exclude=README.md . |
+            ssh -o BatchMode=yes "root@$host" "mkdir -p /root/tap-relay-setup && tar x -C /root/tap-relay-setup && bash /root/tap-relay-setup/install.sh $ACTION; r=\$?; rm -rf /root/tap-relay-setup; exit \$r"
+      - name: Check from outside
+        if: steps.ready.outputs.go == 'yes'
+        run: |
+          code() { curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$@" || true; }
+          [ "$(code https://locarbkw.com/my/)" = 200 ] || { echo "::error::the portal does not answer"; exit 1; }
+          if [ "$ACTION" != install ]; then exit 0; fi
+          [ "$(code https://locarbkw.com:8443/health)" = 200 ] || { echo "::error::relay not reachable from outside"; exit 1; }
+          [ "$(code -X POST https://locarbkw.com:8443/v2/charges/list -d '{}')" = 401 ] || { echo "::error::relay answers without the secret"; exit 1; }
+          [ "$(code -X POST https://locarbkw.com:8443/v2/refunds -d '{}')" = 404 ] || { echo "::error::another path is open"; exit 1; }
