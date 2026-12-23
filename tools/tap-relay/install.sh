@@ -20,7 +20,7 @@ remove_all() {
   rmdir "$DIR" 2>/dev/null || true
   systemctl daemon-reload
   if nginx -t >/dev/null 2>&1; then systemctl reload nginx; fi
-  if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw delete allow $PUBLIC_PORT/tcp >/dev/null 2>&1 || true; fi
+  if command -v ufw >/dev/null && [[ "$(ufw status)" == *"Status: active"* ]]; then ufw delete allow $PUBLIC_PORT/tcp >/dev/null 2>&1 || true; fi
 }
 
 [ "$(id -u)" = 0 ] || { echo "run as root"; exit 1; }
@@ -43,13 +43,15 @@ fi
 
 grep -Eq '^[0-9a-f]{64}$' "$HERE/token.sha256" 2>/dev/null || { echo "token.sha256 is missing or is not a SHA-256"; exit 1; }
 nginx -t >/dev/null 2>&1 || { echo "nginx has a problem already, nothing done"; exit 1; }
-nginx -T 2>/dev/null | grep -Eq 'include +/etc/nginx/conf\.d/\*\.conf' || { echo "nginx does not read conf.d, nothing done"; exit 1; }
+# read once: "nginx -T | grep -q" fails on a long config, because grep leaves before nginx has finished writing
+CONF=$(nginx -T 2>/dev/null)
+grep -Eq 'include +/etc/nginx/conf\.d/\*\.conf' <<<"$CONF" || { echo "nginx does not read conf.d, nothing done"; exit 1; }
 for p in $PUBLIC_PORT $LOCAL_PORT; do
-  if ss -ltnH "( sport = :$p )" | grep -q . && [ ! -f "$UNIT" ]; then echo "port $p is in use, nothing done"; exit 1; fi
+  if [ -n "$(ss -ltnH "( sport = :$p )")" ] && [ ! -f "$UNIT" ]; then echo "port $p is in use, nothing done"; exit 1; fi
 done
 
 # the certificate the site already uses
-read -r CERT KEY < <(nginx -T 2>/dev/null | python3 "$HERE/find_cert.py" "$DOMAIN") || true
+read -r CERT KEY < <(python3 "$HERE/find_cert.py" "$DOMAIN" <<<"$CONF") || true
 [ -f "${CERT:-}" ] && [ -f "${KEY:-}" ] || { echo "certificate of $DOMAIN not found, nothing done"; exit 1; }
 
 FRESH=1; [ -f "$UNIT" ] && FRESH=0
@@ -113,7 +115,7 @@ systemctl enable tap-relay >/dev/null 2>&1
 systemctl restart tap-relay
 nginx -t
 systemctl reload nginx
-if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow $PUBLIC_PORT/tcp >/dev/null; fi
+if command -v ufw >/dev/null && [[ "$(ufw status)" == *"Status: active"* ]]; then ufw allow $PUBLIC_PORT/tcp >/dev/null; fi
 for _ in 1 2 3 4 5 6 7 8 9 10; do curl -fsS --max-time 3 "http://127.0.0.1:$LOCAL_PORT/health" >/dev/null 2>&1 && break; sleep 1; done
 curl -fsS --max-time 5 "http://127.0.0.1:$LOCAL_PORT/health" >/dev/null
 # -k: only checks that nginx reaches the relay; the workflow checks the certificate from outside

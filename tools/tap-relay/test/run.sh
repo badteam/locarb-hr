@@ -21,6 +21,7 @@ cat > /etc/nginx/conf.d/site-test.conf <<EOF
 server { listen 9080; server_name locarbkw.com; return 301 https://\$host\$request_uri; }
 server { listen 9443 ssl; server_name locarbkw.com; ssl_certificate $W/c.pem; ssl_certificate_key $W/k.pem; location / { return 200 "site"; } }
 EOF
+for i in $(seq 4000); do echo "# a long config, like the live one: line $i of padding padding padding"; done >> /etc/nginx/conf.d/site-test.conf
 nginx -s stop 2>/dev/null; sleep 0.5; nginx
 # stand-in for systemctl
 mkdir $W/bin; cat > $W/bin/systemctl <<EOF
