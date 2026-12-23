@@ -19,7 +19,7 @@
   async function call(fn, args) { var c = client(); if (!c) throw new Error('no client'); var r = await c.rpc(fn, args); if (r.error) throw r.error; return r.data; }
   function pendTxt(w) { var p = (w.pending || []).reduce(function (a, x) { return a + (+x.points || 0); }, 0); return p ? '<small>بالطريق: ' + n0(p) + ' بيزة من الاشتراك، تنضاف بعد 7 أيام من الدفع</small>' : ''; }
   function boxHtml(w, sub, who) {
-    var h = '<div><b class="big">' + n0(w.balance) + ' بيزة</b> · هدية منا، تتجدد شهر مع كل طلب</div>' + pendTxt(w);
+    var h = '<div><b class="big">' + n0(w.balance) + ' بيزة</b> · هدية منا، تتجدد شهر مع كل طلب، وبيزات الإحالة بدون مدة</div><small><a href="/b/terms/" target="_blank" rel="noopener">شروط البيزات</a></small>' + pendTxt(w);
     if (sub && sub.pending) {
       if (+w.used_points > 0) h += '<div class="bz-r"><span>مستخدم على هالاشتراك: <b>' + n0(w.used_points) + ' بيزة</b> (' + n3(w.used_kwd) + ' د.ك)</span><button class="bz-g" data-bz-undo="' + sub.id + '">رجّع البيزات</button></div>';
       else if (+w.can_use > 0) h += '<div class="bz-r"><button data-bz-use="' + sub.id + '">' + (who === 'staff' ? 'استخدم بيزات العميل' : 'استخدم بيزاتك') + ': ' + n0(w.can_use) + ' بيزة تنزل ' + n3(w.can_use_kd) + ' د.ك من المبلغ</button></div><small>تقدر تستخدمها لين نص مبلغ الاشتراك.</small>';

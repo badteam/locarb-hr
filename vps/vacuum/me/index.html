@@ -151,7 +151,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/vacuum/wa-login.js?v=1"></script>
-<script src="/vacuum/ref.js?v=4"></script>
+<script src="/vacuum/ref.js?v=5"></script>
 <script>
 (function () {
   var SB_URL = 'https://kuvccaqlyyskuvwoykbs.supabase.co', KEY = 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_';
@@ -311,6 +311,24 @@
     var last = list.map(function (x) { return x.ready_at; }).sort().pop();
     return '<div class="small" style="margin-top:6px">⏳ ' + T('عندك ', 'You have ') + '<b class="num">' + fmt(tot) + '</b>' + T(' بيزة من اشتراكك تنزل في رصيدك يوم ', ' Bezat from your subscription, added on ') + '<span class="num">' + dt(last) + '</span></div>';
   }
+  // the split: open (referral) and dated, with the last good day. Shows nothing until the server sends it. No date while expiry is paused.
+  function expiryHtml(bz) {
+    var x = bz.expiry; if (!x || !(Number(bz.balance) > 0)) return '';
+    var h = '';
+    if (Number(x.dated) > 0 && x.last_day) h += '<div class="small" style="margin-top:6px"><b class="num">' + fmt(x.dated) + '</b> ' + T('بيزة لين ', 'Bezat until ') + '<span class="num">' + dt(x.last_day + 'T12:00:00+03:00') + '</span>' + T('، وأي طلب يجددها شهر', ', any order renews them for a month') + '</div>';
+    if (Number(x.open) > 0) h += '<div class="small" style="margin-top:6px"><b class="num">' + fmt(x.open) + '</b> ' + T('بيزة إحالة بدون مدة', 'referral Bezat with no end date') + '</div>';
+    return h;
+  }
+  // the terms: open the first time until the customer taps «قريتها», then one line
+  function termsHtml() {
+    var seen = false; try { seen = localStorage.getItem('lcv-bz-terms') === '1'; } catch (e) {}
+    return '<details class="small" id="bzTerms" style="margin-top:12px"' + (seen ? '' : ' open') + '><summary style="cursor:pointer;font-weight:700">' + T('شروط البيزات', 'Bezat terms') + '</summary>' +
+      '<ul style="margin:8px 0;padding-inline-start:20px">' +
+      '<li>' + T('بيزات الإحالة بدون مدة، لك ولصاحبك.', 'Referral Bezat have no end date, for you and your friend.') + '</li>' +
+      '<li>' + T('باقي البيزات شهر من آخر طلب، وأي طلب يجددها كلها شهر كامل.', 'All other Bezat last a month from your last order, and any order renews them all for a full month.') + '</li>' +
+      '<li>' + T('إذا مر شهر بدون طلب تروح، ونرسل لك تنبيه قبلها بـ 15 يوم.', 'If a month passes with no order they go, and we tell you 15 days before.') + '</li></ul>' +
+      '<a href="/b/terms/">' + T('الشروط كاملة', 'Full terms') + '</a>' + (seen ? '' : ' <button type="button" class="btn" id="bzTermsOk" style="margin-inline-start:10px;padding:7px 14px">' + T('قريتها', 'I read them') + '</button>') + '</details>';
+  }
   function bezatHtml(bz) {
     var bal = Number(bz.balance || 0), min = Number(bz.min_redeem || 500), pct = Math.min(100, Math.round(bal / min * 100));
     var hist = (bz.history || []).slice(0, 6).map(function (h) {
@@ -319,7 +337,7 @@
     }).join('');
     return '<section class="card bz"><h2>🪙 ' + T('بيزات لوكارب', 'LoCarb Bezat') + '</h2>' +
       '<div class="bal"><b class="num">' + fmt(bal) + '</b><span>' + T('بيزة هدية منا لك', 'Bezat, our gift to you') + '</span></div>' +
-      pendHtml(bz.pending) +
+      expiryHtml(bz) + pendHtml(bz.pending) +
       (bal < min ? '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="small">' + T('باقي لك ', 'Only ') + '<b class="num">' + fmt(min - bal) + '</b>' + T(' بيزة وتقدر تستخدمها في طلبك', ' Bezat to go before you can use them') + '</div>'
                  : '<div class="small" style="margin-top:6px">✅ ' + T('رصيدك جاهز. استخدمه في طلبك الجاي من صفحة الدفع.', 'Ready to use. Apply it at checkout on your next order.') + '</div>') +
       '<div class="how"><div><b class="num">' + fmt(bz.per_kd) + '</b>' + T('بيزة لكل دينار', 'Bezat per KD') + '</div>' +
@@ -327,9 +345,10 @@
         '<div><b class="num">' + fmt(min) + '</b>' + T('أقل رصيد للاستخدام', 'to start using') + '</div></div>' +
       '<div class="wal"><button type="button" data-wal="apple"> ' + T('أضف لـ Apple Wallet', 'Add to Apple Wallet') + '</button>' +
         '<button type="button" class="g" data-wal="google">' + T('أضف لـ Google Wallet', 'Add to Google Wallet') + '</button></div>' +
-      (hist ? '<div class="hist">' + hist + '</div>' : '') + '</section>';
+      (hist ? '<div class="hist">' + hist + '</div>' : '') + termsHtml() + '</section>';
   }
   function bindBezat() {
+    var tk = $('bzTermsOk'); if (tk) tk.onclick = function () { try { localStorage.setItem('lcv-bz-terms', '1'); } catch (e) {} tk.remove(); $('bzTerms').open = false; };
     document.querySelectorAll('[data-wal]').forEach(function (b) {
       b.onclick = async function () {
         var fn = b.dataset.wal === 'google' ? 'bezat-gwallet' : 'bezat-pass';
