@@ -63,7 +63,7 @@
     var st = bal >= 100 ? 50 : 1, start = Math.min(bal, Math.max(min, Math.round(bal / 2 / st) * st));
     var soon = function (a, b, da, db) { return '<div class="opt soon"><h3><span>' + T(a, b) + '</span><span class="tag">' + T('قريباً', 'Soon') + '</span></h3><div class="small">' + T(da, db) + '</div></div>'; };
     return '<h2>' + T('مكافآتي', 'My rewards') + '</h2>' +
-      '<p class="small" style="margin:0">' + T('شنو تبي تسوي ببيزاتك؟ البيزات هدية منا لك، صالحة شهر من آخر طلب وكل طلب يجددها.', 'What do you want to do with your Bezat? They are our gift, valid a month from your last order and renewed by every order.') + '</p>' +
+      '<p class="small" style="margin:0">' + T('شنو تبي تسوي ببيزاتك؟ البيزات هدية منا لك، صالحة شهر من آخر طلب وكل طلب يجددها. وبيزات الإحالة بدون مدة.', 'What do you want to do with your Bezat? They are our gift, valid a month from your last order and renewed by every order. Referral Bezat have no end date.') + '</p>' +
       '<div class="opt"><h3><span>' + T('طلب من الفاكيوم', 'A vacuum shop order') + '</span><span class="tag on">' + T('متاح', 'Live') + '</span></h3>' +
       (bal > 0
         ? '<div class="sl"><div class="worth" id="lrwWorth"></div><input type="range" id="lrwRange" min="0" max="' + bal + '" step="' + st + '" value="' + start + '" aria-label="' + T('كم بيزة', 'How many Bezat') + '"><div class="ends"><span class="num">0</span><span>' + T('كل رصيدك ', 'All ') + '<span class="num">' + fmt(bal) + '</span></span></div></div>'
@@ -128,7 +128,7 @@
       '<div class="use" id="lrefEditBox" hidden><input id="lrefNew" maxlength="10" dir="ltr" autocomplete="off" placeholder="BADR10"><button type="button" id="lrefSave">' + T('احفظ', 'Save') + '</button></div>' +
       '<div class="btns" style="margin-top:8px"><button type="button" class="wa" id="lrefWa">' + T('شارك على الواتساب', 'Share on WhatsApp') + '</button>' +
       '<button type="button" class="cp" id="lrefCp">' + T('نسخ الرابط', 'Copy link') + '</button></div>' +
-      '<div class="earn"><span class="small">' + T('بيزات كسبتها من كودك', 'Bezat earned from your code') + '</span><b class="num">' + fmt(d.earned) + '</b></div>' +
+      '<div class="earn"><span class="small">' + T('بيزات كسبتها من كودك (بدون مدة)', 'Bezat earned from your code (no end date)') + '</span><b class="num">' + fmt(d.earned) + '</b></div>' +
       (d.can_use ? '<hr><div class="small">' + T('صاحبك عطاك كود؟ اكتبه هني قبل أول طلب أو اشتراك.', 'Got a code from a friend? Enter it before your first order or plan.') + '</div>' +
         '<div class="use"><input id="lrefIn" maxlength="10" dir="ltr" autocomplete="off" placeholder="ABC123"><button type="button" id="lrefGo">' + T('سجّل', 'Save') + '</button></div>' : '') +
       (d.used_code && !d.can_use ? '<hr><div class="small">' + T('سجلت كود صاحبك ', 'You used your friend\'s code ') + '<b dir="ltr">' + esc(d.used_code) + '</b></div>' : '') +
