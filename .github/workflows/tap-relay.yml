@@ -42,7 +42,9 @@ jobs:
           b=re.sub(r'\\s+','',b)
           print('-----BEGIN OPENSSH PRIVATE KEY-----'); [print(b[i:i+70]) for i in range(0,len(b),70)]; print('-----END OPENSSH PRIVATE KEY-----')
           " > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -T 10 "$(sed -n 's/^host=//p' vps/.server)" >> ~/.ssh/known_hosts
+          # the server sometimes leaves the first try without an answer
+          for i in 1 2 3 4; do ssh-keyscan -T 10 "$(sed -n 's/^host=//p' vps/.server)" >> ~/.ssh/known_hosts && break; sleep 10; done
+          [ -s ~/.ssh/known_hosts ]
       - name: Install or remove on the server
         if: steps.ready.outputs.go == 'yes'
         run: |

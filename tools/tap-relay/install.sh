@@ -55,7 +55,7 @@ read -r CERT KEY < <(python3 "$HERE/find_cert.py" "$DOMAIN" <<<"$CONF") || true
 [ -f "${CERT:-}" ] && [ -f "${KEY:-}" ] || { echo "certificate of $DOMAIN not found, nothing done"; exit 1; }
 
 FRESH=1; [ -f "$UNIT" ] && FRESH=0
-trap 'echo "install failed"; if [ "$FRESH" = 1 ]; then remove_all; echo "everything added was removed"; fi' ERR
+trap 'echo "install failed at line $LINENO"; systemctl show tap-relay -p ActiveState,Result; journalctl -u tap-relay -n 15 --no-pager -o cat 2>/dev/null || true; if [ "$FRESH" = 1 ]; then remove_all; echo "everything added was removed"; fi' ERR
 
 install -d -m 700 /root/locarb-deploy-backups
 tar czf "/root/locarb-deploy-backups/nginx-before-tap-relay-$(date -u +%Y%m%dT%H%M%SZ).tgz" -C /etc nginx
@@ -116,9 +116,10 @@ systemctl restart tap-relay
 nginx -t
 systemctl reload nginx
 if command -v ufw >/dev/null && [[ "$(ufw status)" == *"Status: active"* ]]; then ufw allow $PUBLIC_PORT/tcp >/dev/null; fi
-for _ in 1 2 3 4 5 6 7 8 9 10; do curl -fsS --max-time 3 "http://127.0.0.1:$LOCAL_PORT/health" >/dev/null 2>&1 && break; sleep 1; done
-curl -fsS --max-time 5 "http://127.0.0.1:$LOCAL_PORT/health" >/dev/null
+# both take a moment: the service to start, and nginx to open the new port after a reload
+answers() { for _ in $(seq 15); do curl -kfsS --max-time 3 "$@" >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
+answers "http://127.0.0.1:$LOCAL_PORT/health"
 # -k: only checks that nginx reaches the relay; the workflow checks the certificate from outside
-curl -kfsS --max-time 5 --resolve "$DOMAIN:$PUBLIC_PORT:127.0.0.1" "https://$DOMAIN:$PUBLIC_PORT/health" >/dev/null
+answers --resolve "$DOMAIN:$PUBLIC_PORT:127.0.0.1" "https://$DOMAIN:$PUBLIC_PORT/health"
 trap - ERR
 echo "tap-relay is on"
