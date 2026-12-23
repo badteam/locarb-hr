@@ -258,11 +258,12 @@ begin
 end $$;
 
 create function public.po_get(p_id uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
-declare o purchase_orders;
+declare o purchase_orders; v_cat jsonb := '[]';
 begin
   if not private.po_can('view') then raise exception 'ما عندك صلاحية' using errcode = '42501'; end if;
   select * into o from purchase_orders where id = p_id;
   if o.id is null then raise exception 'الطلب مو موجود'; end if;
+  if o.status = 'pending' then v_cat := private.po_items_json(o.supplier_id); end if;   -- a cheaper supplier is shown while somebody decides
   return jsonb_build_object(
     'order', jsonb_build_object('id', o.id, 'no', o.po_no, 'status', o.status, 'supplier_id', o.supplier_id, 'supplier', (select name from suppliers where id = o.supplier_id),
       'needed_by', o.needed_by, 'note', o.note, 'total', o.total, 'reasons', o.reasons, 'created_by', o.created_by, 'created_at', o.created_at, 'decision_note', o.decision_note, 'sent_via', o.sent_via,
@@ -270,8 +271,10 @@ begin
     'contacts', (select coalesce(jsonb_agg(jsonb_build_object('role', role, 'name', name, 'phone', phone, 'email', email) order by sort_order, created_at), '[]') from supplier_contacts where supplier_id = o.supplier_id and coalesce(phone, email) is not null),
     'phone', (select phone from suppliers where id = o.supplier_id), 'email', (select email from suppliers where id = o.supplier_id),
     'lines', (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', l.item_id, 'ar', it.name_ar, 'en', it.name_en, 'sn', l.supplier_name, 'qty', l.qty, 'u', l.unit_text, 'iu', un.name, 'f', l.pack_factor,
-        'price', l.unit_price, 'ref', l.ref_price, 'refSrc', l.ref_src, 'refAt', l.ref_at, 'rise', l.rise)) order by l.line_no)
-        from purchase_order_lines l join inv_items it on it.id = l.item_id left join inv_units un on un.id = it.unit_id where l.po_id = o.id),
+        'price', l.unit_price, 'ref', l.ref_price, 'refSrc', l.ref_src, 'refAt', l.ref_at, 'rise', l.rise, 'cs', c.e ->> 'cs', 'cp', (c.e ->> 'cp')::numeric)) order by l.line_no)
+        from purchase_order_lines l join inv_items it on it.id = l.item_id left join inv_units un on un.id = it.unit_id
+        left join lateral (select e from jsonb_array_elements(v_cat) e where e ->> 'id' = l.item_id::text) c on true
+       where l.po_id = o.id),
     'match', private.po_match(o.id),
     'candidates', (select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'no', i.invoice_no, 'at', coalesce(i.invoice_date, i.created_at::date), 'total', i.total_due) order by i.created_at desc), '[]')
         from purchase_invoices i where i.supplier_id = o.supplier_id and i.received_at is not null and i.status <> 'rejected' and not i.price_only and o.status in ('approved', 'sent', 'partial')
