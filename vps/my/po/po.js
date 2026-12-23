@@ -177,8 +177,8 @@ function arrival() {
 function orderText(en) {
   const o = O.order, s = H.settings;
   const lines = O.lines.map((l, k) => en ? `${k + 1}. ${latin(l)}: ${qf(l.qty)} ${unit(l.u, true)} x ${money(l.price, true)}` : `${k + 1}. ${l.ar}: ${qf(l.qty)} ${unit(l.u)} × ${money(l.price)}`).join('\n');
-  return en ? `Hello,\nPurchase order ${o.no} from ${s.company_en || 'LoCarb'}\n\n${lines}\n\nTotal: ${money(o.total, true)}\nDeliver to: ${s.deliver_en || 'Qurain main store'}${o.needed_by ? `\nNeeded on: ${fullDay(o.needed_by, true)}` : ''}${o.note ? `\nNote: ${o.note}` : ''}\n\nPlease confirm the quantities and prices, and write ${o.no} on the invoice.`
-    : `السلام عليكم،\nطلب شراء رقم ${o.no} من ${s.company_ar || 'لوكارب'}\n\n${lines}\n\nالمجموع: ${money(o.total)}\nالتوصيل: ${s.deliver_ar || 'مخزن القرين الرئيسي'}${o.needed_by ? `\nيوصل يوم: ${fullDay(o.needed_by)}` : ''}${o.note ? `\nملاحظة: ${o.note}` : ''}\n\nنرجو تأكيد الكمية والسعر، وكتابة رقم الطلب ${o.no} على الفاتورة.`;
+  return (demo ? (en ? 'TEST SAMPLE\n\n' : 'نموذج تجربة\n\n') : '') + (en ? `Hello,\nPurchase order ${o.no} from ${s.company_en || 'LoCarb'}\n\n${lines}\n\nTotal: ${money(o.total, true)}\nDeliver to: ${s.deliver_en || 'Qurain main store'}${o.needed_by ? `\nNeeded on: ${fullDay(o.needed_by, true)}` : ''}${o.note ? `\nNote: ${o.note}` : ''}\n\nPlease confirm the quantities and prices, and write ${o.no} on the invoice.`
+    : `السلام عليكم،\nطلب شراء رقم ${o.no} من ${s.company_ar || 'لوكارب'}\n\n${lines}\n\nالمجموع: ${money(o.total)}\nالتوصيل: ${s.deliver_ar || 'مخزن القرين الرئيسي'}${o.needed_by ? `\nيوصل يوم: ${fullDay(o.needed_by)}` : ''}${o.note ? `\nملاحظة: ${o.note}` : ''}\n\nنرجو تأكيد الكمية والسعر، وكتابة رقم الطلب ${o.no} على الفاتورة.`);
 }
 // English paper: the supplier's own wording when it is in English, else our English name
 const latin = l => [l.sn, l.en].find(x => x && !/[؀-ۿ]/.test(x)) || l.en || l.ar;
@@ -219,6 +219,7 @@ function drawPaper(O, s, en, im, make) {
   const page = () => { const cv = make(W, Hh); c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, Hh); c.textBaseline = 'alphabetic'; out.push(cv);
     if (im) { const h = 190, w = h * im.width / im.height; c.drawImage(im, en ? W - P - w : P, 70, w, h); }
     put(T.h, 0, 160, 900, 72); put(en ? s.company_en || 'LoCarb' : s.company_ar || 'لوكارب', 0, 222, 700, 30, '#6F5C4B');
+    if (demo) put(en ? 'Test sample, not a real order' : 'نموذج تجربة، ليس طلباً حقيقياً', 0, 270, 800, 28, '#A62B1F');
     c.fillStyle = '#FF7A00'; c.fillRect(P, 290, FW, 6); y = 350; };
   const heads = () => { c.fillStyle = '#F5EEE3'; c.fillRect(P, y, FW, 62); y += 41; put('#', 14, y, 700, 26, '#6F5C4B'); put(T.i, col[1], y, 700, 26, '#6F5C4B'); put(T.q, col[2], y, 700, 26, '#6F5C4B', 'center'); put(T.u, col[3], y, 700, 26, '#6F5C4B', 'center'); put(T.p, col[4] + 60, y, 700, 26, '#6F5C4B', 'center'); put(T.t, col[5] - 14, y, 700, 26, '#6F5C4B', far); y += 21; };
   page();
