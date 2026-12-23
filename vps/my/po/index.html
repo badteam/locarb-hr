@@ -61,14 +61,16 @@ label.f input,label.f textarea{margin-top:6px;font-weight:500}
 .it:last-child{border-bottom:0}
 .it .p{font-weight:800;white-space:nowrap}
 .en{font-size:.86rem;color:var(--soft);direction:ltr;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
-.use{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}
+input[type=date]{-webkit-appearance:none;appearance:none;text-align:start}
+.use{display:flex;gap:10px;align-items:end;justify-content:space-between;margin-top:10px}
 .step{display:grid;grid-template-columns:46px 76px 46px;height:46px;border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:#fff;flex:none}
 .step button{font-size:1.4rem;font-weight:700;color:var(--go);background:#FAF5EC}
 .step input{border:0;border-radius:0;min-height:0;padding:3px 2px 0;text-align:center;font-weight:800;font-size:1.05rem}
 .fill{min-height:46px;border-radius:12px;border:1px dashed #9DBBA0;background:var(--gobg);color:var(--go);font-weight:800;padding:3px 12px 0;text-align:start;line-height:1.2;font-size:.92rem}
 .fill small{display:block;font-weight:500;color:#3F5F45;font-size:.8rem}
-.price{display:flex;align-items:center;gap:8px;margin-top:8px}
-.price input{width:112px;min-height:44px;text-align:center;font-weight:800}
+.price{flex:1}
+.price .sub{display:block;margin-bottom:4px}
+.price input{width:112px;min-height:46px;text-align:center;font-weight:800}
 .ask{background:var(--badbg);border-radius:14px;padding:12px 14px;margin-top:12px}
 .ask b{font-weight:800}
 .info{background:var(--gobg);border-radius:14px;padding:12px 14px;margin-top:12px}
