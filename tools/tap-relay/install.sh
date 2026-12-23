@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Puts tap-relay on the portal server, or takes it off. Run as root, from the folder that holds relay.py and token.sha256.
 #   bash install.sh           install or update
+#   bash install.sh check     read only: say whether this server is what the installer expects
 #   bash install.sh remove    take everything off again
 # It only adds new files. The site's own nginx files are read, never changed. If anything fails, it removes what it added.
 set -euo pipefail
@@ -24,6 +25,21 @@ remove_all() {
 
 [ "$(id -u)" = 0 ] || { echo "run as root"; exit 1; }
 if [ "${1:-}" = remove ]; then remove_all; echo "tap-relay removed"; exit 0; fi
+
+if [ "${1:-}" = check ]; then
+  # facts only, never the config itself: it could hold something private
+  echo "os: $(. /etc/os-release; echo "$PRETTY_NAME") | python: $(python3 -V 2>&1) | $(nginx -v 2>&1) | systemd: $(systemctl is-system-running 2>/dev/null)"
+  nginx -t >/dev/null 2>&1 && echo "nginx config: ok" || echo "nginx config: PROBLEM"
+  echo "nginx service: $(systemctl is-active nginx) | conf.d read: $(nginx -T 2>/dev/null | grep -cE 'include +/etc/nginx/conf\.d/\*\.conf')"
+  echo "certificate: $(nginx -T 2>/dev/null | python3 "$HERE/find_cert.py" "$DOMAIN" | cut -d' ' -f1)"
+  C=$(nginx -T 2>/dev/null | python3 "$HERE/find_cert.py" "$DOMAIN" | cut -d' ' -f1)
+  [ -f "$C" ] && openssl x509 -in "$C" -noout -issuer -enddate -ext subjectAltName
+  echo "ports in use: $(ss -ltnH | awk '{print $4}' | sed 's/.*://' | sort -un | tr '\n' ' ')"
+  echo "firewall: $(command -v ufw >/dev/null && ufw status | head -1 || echo none) | nft/iptables INPUT: $(iptables -S INPUT 2>/dev/null | head -1)"
+  echo "already there: $(ls -d "$DIR" "$UNIT" "$SITE" 2>/dev/null | wc -l) files | disk free: $(df -h / | awk 'NR==2{print $4}') | memory free: $(free -m | awk '/Mem/{print $7}') MB"
+  echo "Tap over IPv4: $(getent ahostsv4 api.tap.company | awk 'NR==1{print "resolves"}') | leaves from: $(ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')"
+  exit 0
+fi
 
 grep -Eq '^[0-9a-f]{64}$' "$HERE/token.sha256" 2>/dev/null || { echo "token.sha256 is missing or is not a SHA-256"; exit 1; }
 nginx -t >/dev/null 2>&1 || { echo "nginx has a problem already, nothing done"; exit 1; }

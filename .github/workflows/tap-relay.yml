@@ -3,13 +3,13 @@
 name: Tap relay
 on:
   push:
-    branches: [main]
+    branches: [main, claude/tap-relay]   # on the branch it only reads the server (check)
     paths: ['tools/tap-relay/*.py', 'tools/tap-relay/install.sh', 'tools/tap-relay/token.sha256']
   workflow_dispatch:
     inputs:
       action:
         type: choice
-        options: [install, remove]
+        options: [install, check, remove]
         default: install
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
   relay:
     runs-on: ubuntu-latest
     env:
-      ACTION: ${{ inputs.action || 'install' }}
+      ACTION: ${{ github.ref != 'refs/heads/main' && 'check' || inputs.action || 'install' }}
     steps:
       - uses: actions/checkout@v4
       - name: Stop when the secret's fingerprint is not in git yet
@@ -54,7 +54,7 @@ jobs:
         run: |
           code() { curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$@" || true; }
           [ "$(code https://locarbkw.com/my/)" = 200 ] || { echo "::error::the portal does not answer"; exit 1; }
-          if [ "$ACTION" = remove ]; then exit 0; fi
+          if [ "$ACTION" != install ]; then exit 0; fi
           [ "$(code https://locarbkw.com:8443/health)" = 200 ] || { echo "::error::relay not reachable from outside"; exit 1; }
           [ "$(code -X POST https://locarbkw.com:8443/v2/charges/list -d '{}')" = 401 ] || { echo "::error::relay answers without the secret"; exit 1; }
           [ "$(code -X POST https://locarbkw.com:8443/v2/refunds -d '{}')" = 404 ] || { echo "::error::another path is open"; exit 1; }
