@@ -1,0 +1,13 @@
+{
+  "id": "/my/m/",
+  "name": "موافقات لوكارب",
+  "short_name": "موافقات",
+  "start_url": "/my/m/",
+  "scope": "/my/",
+  "display": "standalone",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#F5EEE3",
+  "theme_color": "#F5EEE3",
+  "icons": [{ "src": "https://locarbkw.com/images/lor.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
