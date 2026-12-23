@@ -1,6 +1,6 @@
 // owner-mobile: the compact owner portal (/my/m/). One person only: the employee in private.app_secrets 'approval_notify_employee' (Badr).
 // Actions: list (what waits for his yes) | decide (approve or refuse one) | moves (what staff did, read only)
-// The requests live in the kitchen database (money_requests). It is reached with a token HR holds and the kitchen keeps only as a hash;
+// The requests live in the kitchen database (money_requests). It is reached with his own sign-in, checked again there on every call;
 // the kitchen re-checks the amounts itself before it applies anything (money_request_decide).
 import postgres from "npm:postgres@3.4.4";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -16,24 +16,25 @@ const j = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, 
 class Say extends Error {}
 class NotLinked extends Say {}   // the kitchen has not installed its two functions yet: the page shows a link to its approvals page
 
-async function kitchen(fn: string, args: Record<string, unknown>) {
-  const s = Object.fromEntries((await sql`select key, value from private.app_secrets where key in ('owner_mobile_token','kitchen_url','kitchen_key')`).map((r) => [r.key, r.value]));
-  if (!s.owner_mobile_token || !s.kitchen_url || !s.kitchen_key) throw new NotLinked("الموافقات للحين في لوحة المطبخ");
-  const r = await fetch(`${s.kitchen_url}/rest/v1/rpc/${fn}`, {
-    method: "POST", headers: { "Content-Type": "application/json", apikey: s.kitchen_key },
-    body: JSON.stringify({ p_token: s.owner_mobile_token, ...args }), signal: AbortSignal.timeout(15000),
+// The kitchen gets his own HR sign-in, never a stored key: it asks HR's sign-in server who he is and answers only to him.
+async function kitchen(signin: string, body: Record<string, unknown>) {
+  const s = Object.fromEntries((await sql`select key, value from private.app_secrets where key in ('kitchen_url','kitchen_key')`).map((r) => [r.key, r.value]));
+  if (!s.kitchen_url || !s.kitchen_key) throw new NotLinked("الموافقات للحين في لوحة المطبخ");
+  const r = await fetch(`${s.kitchen_url}/functions/v1/owner-approve`, {
+    method: "POST", headers: { "Content-Type": "application/json", apikey: s.kitchen_key, Authorization: signin },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(20000),
   }).catch(() => { throw new Say("لوحة المطبخ ما ردت، حدّث الصفحة وشوف الطلب قبل ما تعيد"); });
   const d = await r.json().catch(() => null);
-  if (r.status === 404 && d?.code === "PGRST202") throw new NotLinked("الموافقات للحين في لوحة المطبخ");
-  // P0001 is a sentence the kitchen wrote for a person ("the subscription changed after the request…"); anything else stays in the log
-  if (!r.ok) { console.error(fn, r.status, d?.code); throw new Say(d?.code === "P0001" && d.message ? d.message : "لوحة المطبخ ما قبلت الطلب"); }
+  if (r.status === 404) throw new NotLinked("الموافقات للحين في لوحة المطبخ");
+  if (!r.ok) { console.error("owner-approve", r.status); throw new Say(typeof d?.error === "string" ? d.error : "لوحة المطبخ ما قبلت الطلب"); }
   return d;
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    const { data: u } = await admin.auth.getUser((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""));
+    const signin = req.headers.get("authorization") || "";
+    const { data: u } = await admin.auth.getUser(signin.replace(/^Bearer\s+/i, ""));
     if (!u?.user) return j({ error: "سجّل دخول أول" }, 401);
     const me = (await sql`select e.id from employees e join private.app_secrets s on s.key = 'approval_notify_employee' and s.value = e.id::text
       where e.user_id = ${u.user.id} and e.active and e.app_role = 'admin'`)[0];
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
     const b = await req.json().catch(() => ({}));
 
     if (b.action === "list") {
-      try { return j({ linked: true, rows: (await kitchen("owner_requests_srv", {})) || [] }); }
+      try { return j({ linked: true, rows: (await kitchen(signin, { action: "list" }))?.rows || [] }); }
       catch (e) { if (e instanceof NotLinked) return j({ linked: false, rows: [] }); throw e; }
     }
     if (b.action === "moves") {
@@ -56,7 +57,7 @@ Deno.serve(async (req) => {
     if (b.action === "decide") {
       const id = Number(b.id);
       if (!Number.isSafeInteger(id) || typeof b.ok !== "boolean") return j({ error: "طلب غير صالح" }, 400);
-      await kitchen("owner_decide_srv", { p_id: id, p_ok: b.ok });
+      await kitchen(signin, { action: "decide", id, ok: b.ok });
       const cut = (x: unknown) => String(x ?? "").slice(0, 120) || null;
       try {
         await sql`select private.owner_activity_add(${"req:" + id}, ${b.ok ? "approved" : "rejected"}, 'أنت', ${cut(b.customer)}, null, null, ${cut(b.label)}, null, false)`;
