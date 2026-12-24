@@ -87,7 +87,13 @@ export default function LegalLawyers({ me }) {
             )}
             <div className="list">{mine.map((p) => (
               <div key={p.id} className="list-item"><span className="grow">{kd(p.amount)}
-                <div className="sub">{[p.paid_on && fmtDate(p.paid_on), p.case_id && cases.find((c) => c.id === p.case_id)?.title, p.note].filter(Boolean).join(' · ')}</div></span></div>
+                <div className="sub">{[p.paid_on && fmtDate(p.paid_on), p.case_id && cases.find((c) => c.id === p.case_id)?.title, p.note].filter(Boolean).join(' · ')}</div></span>
+                <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} aria-label="حذف الدفعة" onClick={async () => {
+                  if (!window.confirm(`تحذف دفعة ${kd(p.amount)}؟`)) return
+                  const { error } = await supabase.from('legal_payments').delete().eq('id', p.id)
+                  if (error) return setErr(errMsg(error))
+                  load()
+                }}><Icon name="trash" size={14} /></button></div>
             ))}</div>
           </div>
         )

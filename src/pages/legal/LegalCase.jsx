@@ -381,7 +381,13 @@ function Money({ id, me, c, pays, save, reload, setErr }) {
             }}>حفظ</button><button type="button" className="btn" onClick={() => setP(null)}>إلغاء</button></div>
           </div>
         )}
-        <div className="list">{pays.map((x) => <div key={x.id} className="list-item"><span className="grow">{kd(x.amount)}<div className="sub">{x.paid_on ? fmtDate(x.paid_on) : ''} {x.note || ''}</div></span></div>)}</div>
+        <div className="list">{pays.map((x) => <div key={x.id} className="list-item"><span className="grow">{kd(x.amount)}<div className="sub">{x.paid_on ? fmtDate(x.paid_on) : ''} {x.note || ''}</div></span>
+          <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} aria-label="حذف الدفعة" onClick={async () => {
+            if (!window.confirm(`تحذف دفعة ${kd(x.amount)}؟`)) return
+            const { error } = await supabase.from('legal_payments').delete().eq('id', x.id)
+            if (error) return setErr(errMsg(error))
+            reload()
+          }}><Icon name="trash" size={14} /></button></div>)}</div>
       </div>
       <div className="card grid" style={{ gap: 8 }}>
         <b>الدروس: وش نغيّر في HR عشان ما تتكرر؟</b>
