@@ -41,6 +41,18 @@ create table public.payslip_snapshots (
   payslip_id uuid primary key references public.payslips(id) on delete cascade,
   data jsonb not null, created_at timestamptz not null default now()
 );
+-- a good mark an owner writes down for the month's count. It is not money (a raise is its own step) and staff never see it:
+-- staff_kudos is the public honour on everyone's home page, so it is not used for this.
+create table public.employee_rewards (
+  id uuid primary key default gen_random_uuid(),
+  employee_id uuid not null references public.employees(id) on delete cascade,
+  given_on date not null,
+  note text not null check (btrim(note) <> ''),
+  created_by uuid references public.employees(id) default private.current_employee_id(),
+  created_at timestamptz not null default now(),
+  cancelled_at timestamptz, cancelled_by uuid references public.employees(id)
+);
+create unique index employee_rewards_once on public.employee_rewards(employee_id, given_on, note) where cancelled_at is null;   -- a double press
 alter table public.salary_adjustments add column advance_id uuid references public.employee_advances(id),
   add column advance_fixed boolean not null default false;       -- true: someone typed this month's amount, so recalculating leaves it alone
 create unique index salary_adjustments_advance_month on public.salary_adjustments(advance_id, period) where advance_id is not null;
@@ -48,14 +60,14 @@ create unique index salary_adjustments_advance_month on public.salary_adjustment
 alter table public.payroll_settings add column advance_max_pct numeric(5,2) not null default 10 check (advance_max_pct between 0 and 100);
 
 do $$ declare t text; begin
-  foreach t in array array['employee_pay_info', 'employee_advances', 'employee_advance_repayments', 'payslip_snapshots'] loop
+  foreach t in array array['employee_pay_info', 'employee_advances', 'employee_advance_repayments', 'payslip_snapshots', 'employee_rewards'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from public, anon, authenticated', t);
     execute format('grant select on public.%I to authenticated', t);
     execute format('create policy "payroll only" on public.%I for all to authenticated using (private.has_perm(''manage_payroll'')) with check (private.has_perm(''manage_payroll''))', t);
   end loop;
 end $$;
-grant insert, update on public.employee_pay_info to authenticated;   -- advances and repayments change only through the functions below
+grant insert, update on public.employee_pay_info to authenticated;   -- advances, repayments and rewards change only through the functions below
 
 -- work permits hold a salary: their own private bucket
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
@@ -219,6 +231,31 @@ end $$;
 
 -- ---------- the month
 -- one row per person: active today, or with a payslip in that month
+-- owners only. An approved month keeps the count it was approved with, so nothing is added to it or taken off it.
+create function public.reward_add(p_employee uuid, p_date date, p_note text) returns uuid language plpgsql security definer set search_path = public as $$
+declare v_id uuid; st text;
+begin
+  if not private.is_owner() then raise exception 'owner only'; end if;
+  if nullif(btrim(p_note), '') is null then raise exception 'reason required'; end if;
+  if p_date is null then raise exception 'day required'; end if;
+  if p_date > (now() at time zone 'Asia/Kuwait')::date then raise exception 'future date'; end if;
+  if not exists (select 1 from employees where id = p_employee and active) then raise exception 'employee not found'; end if;
+  select status into st from payslips where employee_id = p_employee and period = date_trunc('month', p_date)::date for update;
+  if st = 'approved' then raise exception 'payslip already approved'; end if;
+  insert into employee_rewards(employee_id, given_on, note) values (p_employee, p_date, btrim(p_note)) returning id into v_id;
+  return v_id;
+end $$;
+create function public.reward_cancel(p_reward uuid) returns void language plpgsql security definer set search_path = public as $$
+declare w employee_rewards; st text;
+begin
+  if not private.is_owner() then raise exception 'owner only'; end if;
+  select * into w from employee_rewards where id = p_reward for update;
+  if w.id is null or w.cancelled_at is not null then raise exception 'already undone'; end if;
+  select status into st from payslips where employee_id = w.employee_id and period = date_trunc('month', w.given_on)::date for update;
+  if st = 'approved' then raise exception 'payslip already approved'; end if;
+  update employee_rewards set cancelled_at = now(), cancelled_by = private.current_employee_id() where id = p_reward;
+end $$;
+
 create function private.payroll_rows(p_month date) returns table(employee_id uuid, payslip_id uuid, status text, data jsonb) language sql stable security definer set search_path = public as $$
   with m as (select date_trunc('month', p_month)::date s, (date_trunc('month', p_month) + interval '1 month')::date e),
   adj as (select a.employee_id, sum(a.amount) filter (where a.kind = 'bonus') bonus, sum(a.amount) filter (where a.kind = 'deduction' and a.advance_id is null) deduction,
@@ -231,7 +268,9 @@ create function private.payroll_rows(p_month date) returns table(employee_id uui
       union all select p.employee_id, p.work_date, false from missed_punches p, m where p.kind = 'no_checkout' and not p.resolved and p.work_date >= m.s and p.work_date < m.e
         and not exists (select 1 from punch_corrections c where c.employee_id = p.employee_id and c.work_date = p.work_date and c.status = 'approved' and c.kind in ('attended', 'missed_checkout')) group by 1, 2) x group by 1),
   warn as (select d.employee_id, count(*) n from disciplinary_notices d, m where d.notice_type <> 'other' and (d.issued_at at time zone 'Asia/Kuwait') >= m.s and (d.issued_at at time zone 'Asia/Kuwait') < m.e group by 1),
-  kudo as (select k.employee_id, count(*) n from staff_kudos k, m where (k.created_at at time zone 'Asia/Kuwait') >= m.s and (k.created_at at time zone 'Asia/Kuwait') < m.e group by 1)
+  kudo as (select x.employee_id, count(*) n from (
+      select k.employee_id from staff_kudos k, m where (k.created_at at time zone 'Asia/Kuwait') >= m.s and (k.created_at at time zone 'Asia/Kuwait') < m.e
+      union all select w.employee_id from employee_rewards w, m where w.cancelled_at is null and w.given_on >= m.s and w.given_on < m.e) x group by 1)
   select e.id, p.id, p.status, jsonb_build_object(
       'pay_method', i.pay_method, 'permit_salary', i.permit_salary, 'has_salary', coalesce(sal.basic_salary, 0) > 0, 'salary_now', sal.basic_salary,
       'bonus', coalesce(adj.bonus, 0), 'deduction', coalesce(adj.deduction, 0), 'advance', coalesce(adj.advance, 0), 'advance_left', coalesce(adv.left_, 0), 'advance_monthly', coalesce(adv.monthly, 0),
@@ -308,16 +347,16 @@ begin
 end $function$;
 
 revoke execute on function public.advance_save(jsonb), public.advance_month(uuid, date, numeric), public.advance_repay(uuid, numeric, date, text), public.advance_cancel(uuid),
-  public.payroll_month(date), public.employee_advances_list(uuid), public.payslip_refresh(uuid, date) from public, anon;
+  public.payroll_month(date), public.employee_advances_list(uuid), public.payslip_refresh(uuid, date), public.reward_add(uuid, date, text), public.reward_cancel(uuid) from public, anon;
 grant execute on function public.advance_save(jsonb), public.advance_month(uuid, date, numeric), public.advance_repay(uuid, numeric, date, text), public.advance_cancel(uuid),
-  public.payroll_month(date), public.employee_advances_list(uuid), public.payslip_refresh(uuid, date) to authenticated;
+  public.payroll_month(date), public.employee_advances_list(uuid), public.payslip_refresh(uuid, date), public.reward_add(uuid, date, text), public.reward_cancel(uuid) to authenticated;
 revoke execute on function private.advance_taken(uuid, date), private.advance_left(uuid), private.guard_advance_row(), private.apply_advances(uuid, date), private.payroll_rows(date) from public, anon, authenticated;
 
 -- ROLLBACK (instalments already on payslips stay as ordinary deductions; the record of advances is lost, so export it first):
--- drop function if exists public.advance_save(jsonb), public.advance_month(uuid, date, numeric), public.advance_repay(uuid, numeric, date, text), public.advance_cancel(uuid), public.payroll_month(date), public.employee_advances_list(uuid), public.payslip_refresh(uuid, date), public.lock_payroll_attachment(text);
+-- drop function if exists public.advance_save(jsonb), public.advance_month(uuid, date, numeric), public.advance_repay(uuid, numeric, date, text), public.advance_cancel(uuid), public.payroll_month(date), public.employee_advances_list(uuid), public.payslip_refresh(uuid, date), public.reward_add(uuid, date, text), public.reward_cancel(uuid), public.lock_payroll_attachment(text);
 -- drop trigger t_guard_advance on public.salary_adjustments; drop trigger t_guard_repayment on public.employee_advance_repayments;
 -- put generate_payslips, approve_payslips and private.can_read_attachment back from supabase/pending/20261224_payroll_details_ROLLBACK.sql
 -- drop function if exists private.apply_advances(uuid, date), private.payroll_rows(date), private.guard_advance_row(), private.advance_left(uuid), private.advance_taken(uuid, date);
 -- alter table public.salary_adjustments drop column advance_id, drop column advance_fixed; alter table public.payroll_settings drop column advance_max_pct;
--- drop table public.payslip_snapshots, public.employee_advance_repayments, public.employee_advances, public.employee_pay_info, private.payroll_attachments;
+-- drop table public.employee_rewards, public.payslip_snapshots, public.employee_advance_repayments, public.employee_advances, public.employee_pay_info, private.payroll_attachments;
 -- drop policy "payroll docs read" on storage.objects; drop policy "payroll docs upload" on storage.objects;   -- empty the bucket payroll-docs by hand before removing it

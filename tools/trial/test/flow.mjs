@@ -108,13 +108,27 @@ await step('one person: raise, advance skip, permit upload, cash', async () => {
   await give('permit', '.overlay .sheet input[type=file]'); await see('الإذن مكتوب باسم سالم التجريبي'); shot('permit-wrong')
   document.querySelector('.overlay .icon-btn').click(); await sleep(100)
 })
+await step('reward: owner records, counts, salary stays, wrong one is cancelled', async () => {
+  const net = async () => (await one(`select net_salary::text v from payslips p join employees e on e.id = p.employee_id where e.name_en = 'Mariam Fiction' and p.status = 'draft'`)).v
+  const n = () => all('.month-counts > div').map((d) => text(d)).find((t) => t.startsWith('امتيازات'))
+  await press('مريم الخيال', true); await see('امتياز جديد'); assert.equal(n(), 'امتيازات0'); const before = await net()
+  await press('امتياز جديد', true); await see('والموظف ما يشوفه'); await type('#rwn', 'غطت شفت زميلتها'); shot('reward'); await press('سجّل الامتياز', true)
+  await until(() => n() === 'امتيازات1', 'one reward'); await see('غطت شفت زميلتها'); assert.equal(await net(), before); shot('reward-done')
+  await press('امتياز جديد', true); await type('#rwn', 'غطت شفت زميلتها'); await press('سجّل الامتياز', true); await see('هالامتياز مسجل من قبل'); await press('رجوع', true)
+  await press('إلغاء الامتياز', true); await press('أكيد، الغه', true); await until(() => n() === 'امتيازات0', 'cancelled')
+  await press('امتياز جديد', true); await type('#rwn', 'ترتيب المخزن'); await press('سجّل الامتياز', true); await until(() => n() === 'امتيازات1', 'again')
+  document.querySelector('.overlay .icon-btn').click(); await sleep(80)
+  await press('نورة المثال', true); await see('1 من «آخر تكريم»'); document.querySelector('.overlay .icon-btn').click(); await sleep(80)
+  await as('02'); await press('الرواتب', true); await press('مريم الخيال', true); await see('ترتيب المخزن'); assert.ok(!all('button').some((b) => /امتياز جديد|إلغاء الامتياز/.test(text(b)))); assert.equal(n(), 'امتيازات1')
+  await as('01'); await press('الرواتب', true); await see('إعادة حساب الكشوف')
+})
 await step('payslip in English, month on paper in both languages', async () => {
   await press('نورة المثال', true); await press('كشف الراتب', true); await see('طباعة / PDF'); await press('English', true); await see('Net salary'); shot('payslip-en'); await press('رجوع', true)
   await press('طباعة', true); await see('التوقيع'); shot('print-ar'); await press('English', true); await see('Signature'); await see('Noura Example'); shot('print-en'); await press('رجوع', true)
 })
 await step('approve asks inside the page, then the month is locked', async () => {
   await press('اعتماد وإرسال للموظفين'); await see('بعد الاعتماد يشوفها الموظفين'); await press('اعتمد وأرسل'); await see('تم اعتماد 8 كشف')
-  await press('راشد النموذج', true); await see('معتمد ومقفول'); document.querySelector('.overlay .icon-btn').click()
+  await press('مريم الخيال', true); await see('معتمد ومقفول'); await see('ترتيب المخزن'); assert.ok(!all('button').some((b) => /امتياز جديد|إلغاء الامتياز/.test(text(b)))); document.querySelector('.overlay .icon-btn').click()
 })
 await step('stock keeper: no receipts, no payroll', async () => {
   await as('03'); await see('فواتير الموردين'); assert.ok(!text().includes('الرواتب')); assert.ok(!text().includes('أوراق جاهزة'))

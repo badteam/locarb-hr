@@ -167,6 +167,36 @@ do $$ begin
   perform tt.be(2);
   perform tt.ok((payroll_month('2026-12-01') -> 'left_owing' -> 0 ->> 'left')::numeric = 40, 'someone who left still shows what they owe');
 end $$;
+-- rewards: written by owners, counted in the month, no effect on the pay, never seen by staff. October and November are approved, December is a draft.
+do $$ declare w uuid; net numeric; n0 int; cook uuid := '00000000-0000-0000-0000-000000000004'; begin
+  for n in 2..5 loop
+    perform tt.be(n);
+    perform tt.no(format('select reward_add(%L, ''2026-12-05'', ''x'')', cook), 'owner only', 'a reward is not for user ' || n || ' to record');
+    perform tt.no(format('insert into employee_rewards(employee_id, given_on, note) values (%L, ''2026-12-05'', ''x'')', cook), 'permission denied', 'nor straight into the table, user ' || n);
+  end loop;
+  perform tt.be(1);
+  net := (tt.cook('2026-12-01') -> 'slip' ->> 'net_salary')::numeric; n0 := (tt.cook('2026-12-01') ->> 'rewards')::int;
+  w := reward_add(cook, '2026-12-05', ' ساعد زميله ');
+  perform tt.ok((tt.cook('2026-12-01') ->> 'rewards')::int = n0 + 1 and (tt.cook('2026-12-01') -> 'slip' ->> 'net_salary')::numeric = net, 'a reward counts in the month and leaves the net alone');
+  perform tt.ok((select count(*) = 0 from salary_adjustments where employee_id = cook and period = '2026-12-01' and kind = 'bonus') and (select count(*) = 0 from staff_kudos), 'no raise and no public honour comes with it');
+  perform tt.no(format('select reward_add(%L, ''2026-12-05'', ''ساعد زميله'')', cook), 'duplicate key', 'a double press is one reward');
+  perform tt.no(format('select reward_add(%L, ''2026-12-05'', ''  '')', cook), 'reason required', 'a reward needs its reason');
+  perform tt.no(format('select reward_add(%L, ''2099-12-05'', ''x'')', cook), 'future date', 'not in the future');
+  perform tt.no(format('select reward_add(%L, ''2026-10-05'', ''x'')', cook), 'already approved', 'not into an approved month');
+  perform tt.no('select reward_add(''00000000-0000-0000-0000-000000000003'', ''2026-12-05'', ''x'')', 'employee not found', 'not for someone who left');
+  perform tt.be(4); perform tt.ok((select count(*) = 0 from employee_rewards), 'the employee does not see it');
+  perform tt.no(format('select reward_cancel(%L)', w), 'owner only', 'and cannot cancel it');
+  perform tt.be(2); perform tt.ok((select count(*) = 1 from employee_rewards), 'payroll sees it');
+  perform tt.no(format('select reward_cancel(%L)', w), 'owner only', 'but does not cancel it');
+  perform tt.be(1); perform reward_cancel(w);
+  perform tt.ok((tt.cook('2026-12-01') ->> 'rewards')::int = n0 and (select count(*) = 1 from employee_rewards where cancelled_at is not null and cancelled_by is not null), 'cancelled: off the count, the record stays');
+  perform tt.no(format('select reward_cancel(%L)', w), 'already undone', 'cancelled once');
+  w := reward_add(cook, '2026-12-05', 'ساعد زميله'); perform approve_payslips('2026-12-01');
+  perform tt.no(format('select reward_cancel(%L)', w), 'already approved', 'an approved month keeps its rewards');
+  perform tt.ok((tt.cook('2026-12-01') ->> 'rewards')::int = n0 + 1, 'and shows the count it was approved with');
+end $$;
+reset role;
+do $$ begin perform tt.ok((select count(*) = 0 from notifications where title like '%امتياز%' or body like '%ساعد%'), 'nobody is notified'); end $$;
 -- files
 reset role;
 insert into storage.objects(bucket_id, name) values ('attachments', 'u/00000000-0000-0000-0000-000000000005/permit.jpg'), ('attachments', 'u/00000000-0000-0000-0000-000000000002/id.jpg'), ('payroll-docs', 'x/1.jpg');

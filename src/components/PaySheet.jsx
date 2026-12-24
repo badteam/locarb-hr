@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase, errMsg, fmtDate, todayKuwait } from '../lib/supabase'
 import { readFile, readError, openFile, ACCEPT } from '../lib/ai'
 import { compressImage, ext } from '../lib/docs'
+import { useAccess } from '../lib/access.jsx'
 import Icon from './Icon.jsx'
 import { PermitForm } from './PermitForm.jsx'
 
@@ -104,6 +105,44 @@ function MonthCounts({ row }) {
   </>
 }
 
+// Good marks of the month. Owners write them; they only count, a raise is its own button.
+function Rewards({ emp, period, total, locked, onChanged }) {
+  const { access } = useAccess()
+  const next = new Date(`${period}T00:00:00Z`); next.setUTCMonth(next.getUTCMonth() + 1)
+  const last = new Date(next - 864e5).toISOString().slice(0, 10), today = todayKuwait(), max = last < today ? last : today
+  const [list, setList] = useState([])
+  const [f, setF] = useState(null)
+  const [undo, setUndo] = useState(null)
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const load = useCallback(() => supabase.from('employee_rewards').select('id,given_on,note').eq('employee_id', emp).is('cancelled_at', null).gte('given_on', period).lte('given_on', last).order('given_on').then(({ data }) => setList(data || [])), [emp, period, last])
+  useEffect(() => { load() }, [load])
+  const run = async (fn, args) => {
+    setBusy(true); setErr('')
+    const { error } = await supabase.rpc(fn, args)
+    setBusy(false)
+    if (error) { setErr(error.message?.includes('duplicate key') ? 'هالامتياز مسجل من قبل' : error.message?.includes('already approved') ? 'الشهر معتمد، فعدده ما يتغير' : errMsg(error)); return }
+    setF(null); setUndo(null); await load(); onChanged()
+  }
+  const can = access?.is_owner && !locked && max >= period, kudos = total - list.length
+  if (!can && !list.length && !(kudos > 0)) return null
+  return (
+    <div className="form" style={{ gap: 8, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
+      <div className="row" style={{ justifyContent: 'space-between' }}><strong>الامتيازات</strong>{can && !f && <button type="button" className="chip" onClick={() => { setErr(''); setF({ note: '', on: max }) }}>امتياز جديد</button>}</div>
+      {f && <form className="form" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); run('reward_add', { p_employee: emp, p_date: f.on, p_note: f.note }) }}>
+        <div className="field"><label htmlFor="rwn">ليش يستاهل؟</label><input id="rwn" className="input" required maxLength={200} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
+        <div className="field"><label htmlFor="rwd">التاريخ</label><input id="rwd" className="input" type="date" required min={period} max={max} value={f.on} onChange={(e) => setF({ ...f, on: e.target.value })} /></div>
+        <div className="sub">ينحسب في العدد بس، والموظف ما يشوفه. لو تبي تزيد راتبه، اضغط «زيادة لهالشهر».</div>
+        <div className="row"><button className="btn primary" disabled={busy || !f.note.trim()}>سجّل الامتياز</button><button type="button" className="btn" onClick={() => setF(null)}>رجوع</button></div>
+      </form>}
+      {err && <div className="error">{err}</div>}
+      {list.map((w) => <div key={w.id} className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><span>{w.note}<div className="sub">{fmtDate(w.given_on)}</div></span>
+        {can && (undo === w.id ? <span className="row"><button type="button" className="btn danger" disabled={busy} onClick={() => run('reward_cancel', { p_reward: w.id })}>أكيد، الغه</button><button type="button" className="btn" onClick={() => setUndo(null)}>رجوع</button></span>
+          : <button type="button" className="chip" onClick={() => { setErr(''); setUndo(w.id) }}>إلغاء الامتياز</button>)}</div>)}
+      {kudos > 0 && <div className="sub">{kudos} من «آخر تكريم» في الصفحة الرئيسية</div>}
+    </div>)
+}
+
 // One person in the month on screen: basic salary, work permit, cash or K-Net, advances.
 export default function PaySheet({ row, period, pct, onClose, onChanged, onAdjust, onSlip }) {
   const emp = row.employee_id, slip = row.slip, locked = slip?.status === 'approved'
@@ -160,6 +199,7 @@ export default function PaySheet({ row, period, pct, onClose, onChanged, onAdjus
           <MonthCounts row={row} />
           {(Number(row.bonus) > 0 || Number(row.deduction) > 0) && <div className="sub">{[Number(row.bonus) > 0 && `زيادة ${money(row.bonus)}`, Number(row.deduction) > 0 && `خصم ${money(row.deduction)}`].filter(Boolean).join(' · ')}</div>}
           {!locked && <div className="chips"><button type="button" className="chip" onClick={() => onAdjust('bonus')}>زيادة لهالشهر</button><button type="button" className="chip" onClick={() => onAdjust('deduction')}>خصم لهالشهر</button></div>}
+          <Rewards emp={emp} period={period} total={row.rewards} locked={locked} onChanged={onChanged} />
         </section>
         <section className="card form" style={{ gap: 10 }}>
           <strong>إذن العمل</strong>
