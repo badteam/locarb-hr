@@ -5,19 +5,22 @@ import { useAccess } from '../lib/access.jsx'
 import { uploadAttachment, readFile, readError, copyFile, openFile, ACCEPT } from '../lib/ai'
 import { startRead } from './inventory/Invoices.jsx'
 import { splitPdf } from '../lib/pdfSplit'
+import { ReceiptMatch, receiptFields } from './inventory/Receipts.jsx'
+import { PermitForm } from '../components/PermitForm.jsx'
+import { fileHash } from '../lib/receipts'
 import ReviewSheet from '../components/ReviewSheet.jsx'
 import Icon from '../components/Icon.jsx'
 
 const CATS = {
   employee_document: 'مستند موظف', branch_document: 'رخصة / مستند فرع', supplier_invoice: 'فاتورة مورد', maintenance_invoice: 'فاتورة صيانة',
-  government_receipt: 'إيصال / ورقة معاملة حكومية', supplier_document: 'ورقة مورد (رخصة / عقد)', medical_report: 'تقرير طبي', other: 'ورقة ثانية',
+  government_receipt: 'إيصال / ورقة معاملة حكومية', supplier_document: 'ورقة مورد (رخصة / عقد)', supplier_payment_receipt: 'وصل دفع لمورد', work_permit: 'إذن عمل', medical_report: 'تقرير طبي', other: 'ورقة ثانية',
 }
 const fold = (s) => String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim()
 const ext = (p) => (p.endsWith('.pdf') ? 'pdf' : 'jpg')
 const findType = (types, name) => types.find((t) => fold(t.name) === fold(name)) || types.find((t) => name && (fold(t.name).includes(fold(name)) || fold(name).includes(fold(t.name))))
 
 function Card({ item, lk, onUpdate, onReview, saveAllTick }) {
-  const { canMoney } = useAccess()
+  const { can, canMoney } = useAccess()
   const d = item.data || {}, m = item.match || {}
   const [cat, setCat] = useState(d.category || 'other')
   const [emp, setEmp] = useState(m.employee?.id || '')
@@ -121,7 +124,7 @@ function Card({ item, lk, onUpdate, onReview, saveAllTick }) {
         {item.invoiceId && <Link className="btn" style={{ minHeight: 34 }} to={`/inventory/invoices/${item.invoiceId}`}>افتح الفاتورة</Link>}</div> : item.data && (
         <>
           <div className="sub">{[d.document_type, d.document_number && `رقم ${d.document_number}`, d.holder_name, d.expiry_date && `ينتهي ${fmtDate(d.expiry_date)}`,
-            d.total && canMoney ? `${Number(d.total).toFixed(3)} د.ك` : null, d.date && fmtDate(d.date)].filter(Boolean).join(' · ')}</div>
+            d.total && canMoney && cat !== 'supplier_payment_receipt' ? `${Number(d.total).toFixed(3)} د.ك` : null, d.date && fmtDate(d.date)].filter(Boolean).join(' · ')}</div>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
             <select className="input" value={cat} onChange={(e) => setCat(e.target.value)} aria-label="نوع الورقة">
               {Object.entries(CATS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
@@ -142,6 +145,11 @@ function Card({ item, lk, onUpdate, onReview, saveAllTick }) {
           {(m.branch_document || m.employee_document) && <div className="sub">عندك مستند بنفس الرقم أو النوع: {(m.branch_document || m.employee_document).type}</div>}
           {cat === 'medical_report' ? <div className="sub">التقرير الطبي يرفعه الموظف مع طلب الإجازة المرضية أو "كنت مريض"، عشان ينربط بطلبه.</div>
             : cat === 'other' ? <div className="sub">ما عرف وين يحطها. اختار النوع من القائمة لو تعرفه.</div>
+            : cat === 'supplier_payment_receipt' ? <ReceiptMatch key={item.key} suppliers={lk.suppliers} first={receiptFields(d, m)} hash={item.hash}
+                filePath={(s) => copyFile('attachments', item.path, 'invoices', `payments/${s}/${crypto.randomUUID()}.${ext(item.path)}`)} onSaved={(said) => onUpdate({ done: said })} />
+            : cat === 'work_permit' ? (can('manage_payroll')
+              ? <PermitForm employees={lk.emps} employeeId={m.employee?.id || ''} read={d} filePath={(e) => copyFile('attachments', item.path, 'payroll-docs', `${e}/${crypto.randomUUID()}.${ext(item.path)}`)} onSaved={(said) => onUpdate({ done: said, data: null })} />
+              : <div className="sub">إذن العمل فيه راتب الموظف، فيحفظه صاحب صلاحية الرواتب.</div>)
             : <button className="btn primary" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={go}>{busy ? <span className="spinner" /> : <Icon name="check" />} احفظها هناك</button>}
           {err && <div className="error">{err}</div>}
         </>
@@ -156,7 +164,7 @@ export default function SmartUpload() {
   const [items, setItems] = useState(() => {
     try { return (JSON.parse(sessionStorage.getItem('smart-upload') || '[]')).filter((x) => x.data || x.done || x.error) } catch { return [] }
   })
-  useEffect(() => { try { sessionStorage.setItem('smart-upload', JSON.stringify(items.slice(0, 60))) } catch { /* private mode */ } }, [items])
+  useEffect(() => { try { sessionStorage.setItem('smart-upload', JSON.stringify(items.filter((x) => x.data?.category !== 'work_permit').slice(0, 60))) } catch { /* private mode */ } }, [items])
   const [lk, setLk] = useState(null)
   const [review, setReview] = useState(null)
 
@@ -173,8 +181,10 @@ export default function SmartUpload() {
 
   const [saveAllTick, setSaveAllTick] = useState(0)
   const update = (key, patch) => setItems((l) => l.map((x) => (x.key === key ? { ...x, ...patch } : x)))
-  const readOne = async (key, file) => {
+  // hash: of the file as it was picked (and the pages, when one PDF held several papers), so the same receipt is never filed twice
+  const readOne = async (key, file, hash) => {
     try {
+      update(key, { hash })
       const path = await uploadAttachment(file, access.employee.id)
       update(key, { path, state: 'جاري القراءة…' })
       const r = await readFile('classify', [path])
@@ -189,10 +199,10 @@ export default function SmartUpload() {
       let parts
       try { parts = await splitPdf(file, { kind: 'papers', employeeId: access.employee.id, onState: (t) => update(key, { state: t }) }) }
       catch (e) { update(key, { error: readError({ error: e.message }) || errMsg(e) }); continue }
-      if (parts.length === 1) { await readOne(key, parts[0].file); continue }
-      const pieces = parts.map((p) => ({ key: crypto.randomUUID(), name: p.title || file.name, pagesLabel: p.from === p.to ? `صفحة ${p.from} من ${p.pages}` : `صفحات ${p.from}-${p.to} من ${p.pages}`, state: 'ينتظر دوره…', file: p.file }))
-      setItems((l) => l.flatMap((x) => (x.key === key ? pieces.map(({ file: _f, ...rest }) => rest) : [x])))
-      for (const p of pieces) await readOne(p.key, p.file)
+      if (parts.length === 1) { await readOne(key, parts[0].file, await fileHash(file)); continue }
+      const pieces = parts.map((p) => ({ key: crypto.randomUUID(), name: p.title || file.name, pagesLabel: p.from === p.to ? `صفحة ${p.from} من ${p.pages}` : `صفحات ${p.from}-${p.to} من ${p.pages}`, state: 'ينتظر دوره…', file: p.file, part: `${p.from}-${p.to}` }))
+      setItems((l) => l.flatMap((x) => (x.key === key ? pieces.map(({ file: _f, part: _p, ...rest }) => rest) : [x])))
+      for (const p of pieces) await readOne(p.key, p.file, await fileHash(file, p.part))
     }
   }
   const readyCount = items.filter((x) => x.data && !x.done).length
@@ -200,7 +210,7 @@ export default function SmartUpload() {
 
   return (
     <div style={{ maxWidth: 900 }}>
-      <div className="page-head"><div><h1>رفع ذكي</h1><div className="sub">ارفع أي ورقة: بطاقة، رخصة، فاتورة، إيصال. النظام يعرف وش هي ولمين، وأنت تأكد وتحفظ.</div></div>
+      <div className="page-head"><div><h1>رفع ذكي</h1><div className="sub">ارفع أي ورقة: بطاقة، رخصة، فاتورة، وصل دفع. النظام يعرف وش هي ولمين، وأنت تأكد وتحفظ.</div></div>
         {can('manage_inventory') && canMoney && <Link className="btn" to="/inventory/price-fill">فواتير قديمة للأسعار بس</Link>}</div>
       <label className="upload" style={{ height: 150, marginBottom: 16 }}>
         <input type="file" accept={ACCEPT} multiple onChange={(e) => { add([...e.target.files]); e.target.value = '' }} />

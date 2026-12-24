@@ -45,7 +45,7 @@ export const STAGE = {
   rejected: ['red', 'مرفوضة'],
 }
 export const PAY_STATUS = { unpaid: ['red', 'غير مدفوعة'], partial: ['amber', 'مدفوعة جزئياً'], paid: ['ok', 'مدفوعة'] }
-export const PAY_METHOD = { cash: 'كاش', transfer: 'تحويل بنكي', cheque: 'شيك', knet: 'كي نت', other: 'أخرى' }
+export const PAY_METHOD = { cash: 'كاش', transfer: 'تحويل بنكي', cheque: 'شيك', knet: 'كي نت', link: 'رابط دفع', other: 'أخرى' }
 export const ISSUES = {
   none: ['تمام', ''],
   short: ['ناقص', 'وصل أقل من المكتوب، وندفع بس على اللي وصل'],
@@ -107,6 +107,11 @@ export const invErr = (e) => {
   if (m.includes('choose where the goods')) return 'اختار وين استلمت البضاعة' + ' (#E-317)'
   if (m.includes('received invoice cannot be deleted')) return 'الفاتورة انستلمت ودخلت المخزون، ما تنمسح. ارفضها بدال الحذف عشان تطلع كمياتها' + ' (#E-318)'
   if (m.includes('line already in stock')) return 'السطر هذا دخل المخزون. خلّ الكمية المستلمة صفر بدال ما تمسحه' + ' (#E-319)'
+  if (m.includes('receipt already filed')) return 'الوصل هذا مرفوع من قبل' + ' (#E-321)'
+  if (m.includes('receipt looks like another')) return 'فيه وصل يشبهه. تأكد إنه مو نفسه' + ' (#E-322)'
+  if (m.includes('receipt split changed')) return 'الفواتير تغيرت من شوي. راجع التوزيع من جديد' + ' (#E-323)'
+  if (m.includes('does not add up') || m.includes('receipt split is wrong')) return 'التوزيع ما يساوي مبلغ الوصل' + ' (#E-324)'
+  if (m.includes('receipt date is in the future')) return 'تاريخ الوصل بعد اليوم. تأكد منه' + ' (#E-325)'
   if (m.includes('duplicate key')) return 'موجود من قبل' + ' (#E-320)'
   return errMsg(e)
 }

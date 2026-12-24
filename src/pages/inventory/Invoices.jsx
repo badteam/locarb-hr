@@ -6,6 +6,7 @@ import { supabase, todayKuwait, selectAll } from '../../lib/supabase'
 import { useAccess } from '../../lib/access.jsx'
 import { kwd, loadLookups, invErr, invoiceStage, STAGE, PAY_STATUS } from '../../lib/inv'
 import Icon from '../../components/Icon.jsx'
+import { ReceiptSheet } from './Receipts.jsx'
 import Pager from '../../components/Pager.jsx'
 import { usePaged } from '../../lib/usePaged'
 import { useLang } from '../../lib/i18n.jsx'
@@ -119,6 +120,7 @@ export default function Invoices() {
   const [params, setParams] = useSearchParams()
   const [tab, setTab] = useState((money || params.get('tab') !== 'unpaid' ? params.get('tab') : null) || (can('approve_purchases') ? 'review' : can('supplier_payments') && money ? 'unpaid' : 'receive'))
   const [counts, setCounts] = useState({})
+  const [receipt, setReceipt] = useState(false)
   const [creating, setCreating] = useState(params.get('new') === '1')
   const canCreate = can('manage_suppliers') || can('approve_purchases') || can('receive_goods')
 
@@ -154,7 +156,7 @@ export default function Invoices() {
       for (const r of unpaid) { c.owed += Number(r.total_due || 0) - Number(r.paid_amount || 0); if (r.due_date && r.due_date < now) c.overdue++ }
       setCounts(c)
     })
-  }, [tab, money])
+  }, [tab, money, pg.total])
 
   const total = (v) => v.total_due != null ? Number(v.total_due) : (v.purchase_invoice_lines || []).reduce((a, l) => a + l.qty * l.unit_price, 0) - Number(v.discount || 0)
   const today = todayKuwait()
@@ -167,7 +169,9 @@ export default function Invoices() {
   return (
     <div>
       <div className="page-head"><div><h1>{tr('فواتير الموردين')}</h1><div className="sub">{money ? tr('استلام ← مراجعة المحاسب ← الدفع') : tr('استلام ← مراجعة المحاسب')}</div></div>
-        {canCreate && <button className="btn primary" onClick={() => setCreating(true)}><Icon name="camera" /> {tr('استلام بضاعة')}</button>}</div>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          {money && can('supplier_payments') && <button className="btn" onClick={() => setReceipt(true)}><Icon name="receipt" /> {tr('وصل دفع')}</button>}
+          {canCreate && <button className="btn primary" onClick={() => setCreating(true)}><Icon name="camera" /> {tr('استلام بضاعة')}</button>}</div></div>
       {money && (counts.owed > 0 || counts.overdue > 0) && (can('supplier_payments') || can('approve_purchases')) && (
         <div className={counts.overdue ? 'warn' : 'notice'} style={{ marginBottom: 12 }}>
           {counts.overdue ? <Icon name="warn" /> : null}<span>{tr('علينا للموردين')} <strong className="num">{kwd(counts.owed)}</strong> {tr('د.ك')}</span>{counts.overdue ? <span>· {tr('{overdue} فاتورة فات موعد دفعها', { overdue: counts.overdue })}</span> : null}</div>)}
@@ -198,6 +202,7 @@ export default function Invoices() {
         })}
       </div>
       <Pager {...pg} />
+      {receipt && <ReceiptSheet onClose={() => setReceipt(false)} onSaved={pg.reload} />}
       {creating && <NewInvoice onClose={() => { setCreating(false); if (params.get('new')) setParams({}) }} />}
     </div>
   )

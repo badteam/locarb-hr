@@ -172,7 +172,7 @@ function Shell() {
   const isManager = can('view_attendance') || can('manage_documents') || can('manage_employees') || can('manage_branch_docs') || can('manage_roster')
   const canBranchDocs = can('manage_branch_docs') || can('branch_maintenance')
   const canTx = can('manage_branch_docs') || can('manage_documents')
-  const canSmart = canTx || can('manage_suppliers')
+  const canSmart = canTx || can('manage_suppliers') || can('supplier_payments') || can('manage_payroll')
   const canLocation = can('branch_location') || can('manage_branches') || !!access.employee.is_branch_manager
   const canInv = can('manage_inventory') || can('manage_suppliers') || can('approve_purchases') || can('approve_branch_requests') || can('view_reports')
   const canOrders = can('branch_orders') || can('approve_branch_requests') || can('manage_inventory') || can('view_reports')
