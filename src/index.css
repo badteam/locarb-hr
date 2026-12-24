@@ -467,3 +467,8 @@ td { padding: 12px 8px; border-bottom: 1px solid #EEF1EC; }
 /* the ID-card rule above hides everything on paper, so what is printed says it is visible */
 @media print { .payslip, .payslip *, .payroll-print, .payroll-print * { visibility: visible !important; } .payslip, .payroll-print { position: absolute; inset: 0 0 auto 0; }
   .payroll-print { border: 0; padding: 0; } .payroll-print .table-wrap { overflow: visible; } .payroll-print table { font-size: 8.5px; min-width: 0; } .payroll-print tr { break-inside: avoid; } }
+
+.month-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.month-counts > div { background: var(--bg); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.month-counts span { font-size: 13px; } .month-counts strong { font-size: 22px; line-height: 1.2; align-self: flex-start; } .month-counts small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.month-counts .red strong { color: var(--red); } .month-counts .amber strong { color: var(--amber); } .month-counts .ok strong { color: var(--ok); }

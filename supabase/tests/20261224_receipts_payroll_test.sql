@@ -97,6 +97,9 @@ insert into employee_salaries values ('00000000-0000-0000-0000-000000000004', 26
 insert into employee_allowances(employee_id, name, amount) values ('00000000-0000-0000-0000-000000000004', 'بدل سكن', 40);
 insert into attendance(employee_id, work_date, check_in_at, check_out_at, late_minutes) select '00000000-0000-0000-0000-000000000004', d, d + time '05:00', d + time '13:00', case when extract(day from d) in (3, 10) then 30 else 0 end from generate_series('2026-09-01'::date, '2026-11-30', '1 day') d where extract(dow from d) <> 5 and d <> '2026-10-20';
 insert into missed_punches(employee_id, work_date, kind, resolved) values ('00000000-0000-0000-0000-000000000004', '2026-10-05', 'no_checkout', false), ('00000000-0000-0000-0000-000000000004', '2026-10-06', 'no_checkout', true), ('00000000-0000-0000-0000-000000000004', '2026-10-20', 'no_punch', false), ('00000000-0000-0000-0000-000000000004', '2026-11-02', 'no_checkout', false);
+-- punch mistakes: accepted on the 6th (asked twice) and the 7th; the 8th was a day off, the 9th refused and never punched, 1 November is another month
+insert into punch_corrections(employee_id, work_date, kind, status) select '00000000-0000-0000-0000-000000000004', d::date, k, s from (values ('2026-10-06', 'missed_checkout', 'approved'), ('2026-10-06', 'missed_checkout', 'approved'), ('2026-10-07', 'attended', 'approved'), ('2026-10-08', 'day_off', 'approved'), ('2026-10-09', 'attended', 'rejected'), ('2026-11-01', 'attended', 'approved')) v(d, k, s);
+insert into missed_punches(employee_id, work_date, kind, resolved) values ('00000000-0000-0000-0000-000000000004', '2026-10-07', 'no_punch', true), ('00000000-0000-0000-0000-000000000004', '2026-10-08', 'no_punch', true), ('00000000-0000-0000-0000-000000000004', '2026-10-09', 'no_punch', false);
 -- 31 October 22:30 UTC is already November in Kuwait
 insert into disciplinary_notices(employee_id, notice_type, title, issued_at) values ('00000000-0000-0000-0000-000000000004', 'warning', 'x', '2026-10-15T10:00Z'), ('00000000-0000-0000-0000-000000000004', 'warning', 'y', '2026-10-31T22:30Z');
 set local role authenticated;
@@ -112,7 +115,7 @@ do $$ declare j jsonb; a uuid; b uuid; net0 numeric; n int; cook uuid := '000000
   perform tt.be(2);
   perform generate_payslips('2026-10-01');
   j := tt.cook('2026-10-01'); net0 := (j -> 'slip' ->> 'net_salary')::numeric;
-  perform tt.ok((j ->> 'late_times')::int = 2 and (j ->> 'late_minutes')::int = 60 and (j ->> 'missed_out')::int = 1 and (j ->> 'warnings')::int = 1, 'October beside the name: 2 late (60 min), 1 forgotten punch, 1 warning (Kuwait month)');
+  perform tt.ok((j ->> 'late_times')::int = 2 and (j ->> 'late_minutes')::int = 60 and (j ->> 'missed_out')::int = 3 and (j ->> 'punch_fixed')::int = 2 and (j ->> 'warnings')::int = 1, 'October beside the name: 2 late (60 min), 3 days with a forgotten punch (2 accepted), 1 warning (Kuwait month)');
   -- permit salary is only a number to compare with
   insert into employee_pay_info(employee_id, permit_salary, pay_method) values (cook, 450, 'cash');
   perform generate_payslips('2026-10-01');

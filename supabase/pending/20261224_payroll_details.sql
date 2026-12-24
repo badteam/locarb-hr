@@ -225,13 +225,17 @@ create function private.payroll_rows(p_month date) returns table(employee_id uui
             sum(a.amount) filter (where a.advance_id is not null) advance from salary_adjustments a, m where a.period = m.s group by 1),
   adv as (select a.employee_id, sum(private.advance_left(a.id)) left_, sum(a.monthly) filter (where a.start_period <= m.s and private.advance_left(a.id) > 0) monthly from employee_advances a, m where a.cancelled_at is null group by 1),
   late as (select a.employee_id, count(*) filter (where a.late_minutes > 0) n, sum(a.late_minutes) mins from attendance a, m where a.work_date >= m.s and a.work_date < m.e group by 1),
-  miss as (select x.employee_id, count(*) n from missed_punches x, m where x.kind = 'no_checkout' and not x.resolved and x.work_date >= m.s and x.work_date < m.e group by 1),
+  -- a day with a forgotten punch: no punch out and nothing accepted for it, or a request for a forgotten punch that was accepted. A day never punched and never explained is an absence, not a mistake.
+  miss as (select x.employee_id, count(*) n, count(*) filter (where x.fixed) fixed from (
+      select c.employee_id, c.work_date, true fixed from punch_corrections c, m where c.status = 'approved' and c.kind in ('attended', 'missed_checkout') and c.work_date >= m.s and c.work_date < m.e group by 1, 2
+      union all select p.employee_id, p.work_date, false from missed_punches p, m where p.kind = 'no_checkout' and not p.resolved and p.work_date >= m.s and p.work_date < m.e
+        and not exists (select 1 from punch_corrections c where c.employee_id = p.employee_id and c.work_date = p.work_date and c.status = 'approved' and c.kind in ('attended', 'missed_checkout')) group by 1, 2) x group by 1),
   warn as (select d.employee_id, count(*) n from disciplinary_notices d, m where d.notice_type <> 'other' and (d.issued_at at time zone 'Asia/Kuwait') >= m.s and (d.issued_at at time zone 'Asia/Kuwait') < m.e group by 1),
   kudo as (select k.employee_id, count(*) n from staff_kudos k, m where (k.created_at at time zone 'Asia/Kuwait') >= m.s and (k.created_at at time zone 'Asia/Kuwait') < m.e group by 1)
   select e.id, p.id, p.status, jsonb_build_object(
       'pay_method', i.pay_method, 'permit_salary', i.permit_salary, 'has_salary', coalesce(sal.basic_salary, 0) > 0, 'salary_now', sal.basic_salary,
       'bonus', coalesce(adj.bonus, 0), 'deduction', coalesce(adj.deduction, 0), 'advance', coalesce(adj.advance, 0), 'advance_left', coalesce(adv.left_, 0), 'advance_monthly', coalesce(adv.monthly, 0),
-      'late_times', coalesce(late.n, 0), 'late_minutes', coalesce(late.mins, 0), 'missed_out', coalesce(miss.n, 0), 'warnings', coalesce(warn.n, 0), 'rewards', coalesce(kudo.n, 0))
+      'late_times', coalesce(late.n, 0), 'late_minutes', coalesce(late.mins, 0), 'missed_out', coalesce(miss.n, 0), 'punch_fixed', coalesce(miss.fixed, 0), 'warnings', coalesce(warn.n, 0), 'rewards', coalesce(kudo.n, 0))
     from employees e cross join m left join payslips p on p.employee_id = e.id and p.period = m.s
     left join employee_pay_info i on i.employee_id = e.id left join employee_salaries sal on sal.employee_id = e.id
     left join adj on adj.employee_id = e.id left join adv on adv.employee_id = e.id left join late on late.employee_id = e.id

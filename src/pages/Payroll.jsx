@@ -12,13 +12,15 @@ const money = (n) => Number(n || 0).toFixed(3)
 const thisMonth = () => todayKuwait().slice(0, 7)
 const KIND = { bonus: ['ok', 'زيادة'], deduction: ['red', 'خصم'] }
 
-function AdjustmentForm({ employees, month, first = {}, onClose, onSaved }) {
+function AdjustmentForm({ employees, month, rows, first = {}, onClose, onSaved }) {
   const [emp, setEmp] = useState(first.emp || '')
   const [kind, setKind] = useState(first.kind || 'bonus')
   const [amount, setAmount] = useState('')
   const [m, setM] = useState(month)
   const [reason, setReason] = useState('')
   const [err, setErr] = useState('')
+  const slip = m === month && rows.find((r) => r.employee_id === emp)?.slip
+  const auto = slip ? Number(slip.absence_deduction) + Number(slip.late_deduction) : 0
   const save = async (e) => {
     e.preventDefault()
     const { error } = await supabase.from('salary_adjustments').insert({ employee_id: emp, kind, amount: Number(amount), period: `${m}-01`, reason: reason || null })
@@ -38,6 +40,7 @@ function AdjustmentForm({ employees, month, first = {}, onClose, onSaved }) {
           <div className="field"><label htmlFor="aa">المبلغ (د.ك)</label><input id="aa" type="number" step="0.001" min="0.001" className="input" value={amount} onChange={(e) => setAmount(e.target.value)} required /></div>
           <div className="field"><label htmlFor="am">لشهر</label><input id="am" type="month" className="input" value={m} onChange={(e) => setM(e.target.value)} required /></div>
         </div>
+        {kind === 'deduction' && auto > 0 && <div className="warn">الغياب والتأخير انخصم منهم {money(auto)} تلقائي. لا تخصمهم مرة ثانية.</div>}
         <div className="sub">ينطبق على هالشهر بس، وما يتكرر.</div>
         <div className="field"><label htmlFor="ar">السبب</label><input id="ar" className="input" value={reason} onChange={(e) => setReason(e.target.value)} /></div>
         {err && <div className="error">{err}</div>}
@@ -123,7 +126,7 @@ const differs = (r) => r.permit_salary != null && r.has_salary && Number(r.permi
 
 // what the record says about this person this month
 function Record({ r }) {
-  const list = [r.missed_out > 0 && ['amber', `نسيان بصمة ${r.missed_out}`], r.warnings > 0 && ['red', `إنذار ${r.warnings}`], r.rewards > 0 && ['ok', `تميّز ${r.rewards}`],
+  const list = [r.missed_out > 0 && ['amber', `نسيان بصمة ${r.missed_out}`], r.warnings > 0 && ['red', `إنذار ${r.warnings}`], r.rewards > 0 && ['ok', `امتياز ${r.rewards}`],
     r.slip?.no_attendance && ['amber', 'ما له بصمات']].filter(Boolean)
   return list.length ? <span className="chips" style={{ gap: 4 }}>{list.map(([c, t]) => <span key={t} className={'pill ' + c}>{t}</span>)}</span> : <span className="sub">—</span>
 }
@@ -194,7 +197,7 @@ export default function Payroll() {
   const sheetRow = open && (rows.find((r) => r.employee_id === open) || left.filter((x) => x.employee_id === open).map((x) => ({ ...x, slip: null, gone: true }))[0])
 
   const exportCsv = () => {
-    const head = ['الموظف', 'الوظيفة', 'الفرع', 'الأساسي', 'معاش الإذن', 'البدلات', 'الإضافي', 'زيادة', 'خصم', 'قسط سلفة', 'باقي السلف', 'أيام الغياب', 'خصم الغياب', 'مرات التأخير', 'دقائق التأخير', 'خصم التأخير', 'نسيان بصمة', 'إنذارات', 'تميّز', 'الدفع', 'الصافي', 'الحالة']
+    const head = ['الموظف', 'الوظيفة', 'الفرع', 'الأساسي', 'معاش الإذن', 'البدلات', 'الإضافي', 'زيادة', 'خصم', 'قسط سلفة', 'باقي السلف', 'أيام الغياب', 'خصم الغياب', 'مرات التأخير', 'دقائق التأخير', 'خصم التأخير', 'نسيان بصمة', 'إنذارات', 'امتيازات', 'الدفع', 'الصافي', 'الحالة']
     const lines = slips.map((r) => { const s = r.slip; return [r.name, r.job, r.branch, s.basic_salary, r.permit_salary, s.allowances_total, s.overtime_total, r.bonus, r.deduction, r.advance, r.advance_left, s.absence_days, s.absence_deduction, r.late_times, r.late_minutes, s.late_deduction, r.missed_out, r.warnings, r.rewards, PAY_HOW[r.pay_method], s.net_salary, s.status === 'approved' ? 'معتمد' : 'مسودة'] })
     const csv = '﻿' + [head, ...lines].map((r) => r.map((v) => `"${String(v ?? '').replace(/^([=+@\t])/, "'$1").replace(/"/g, '""')}"`).join(',')).join('\n')
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `payroll_${month}.csv`; a.click()
@@ -290,7 +293,7 @@ export default function Payroll() {
 
       {sheetRow && !adding && <PaySheet key={open} row={sheetRow} period={period} pct={Number(data.advance_max_pct)} onClose={() => setOpen(null)} onChanged={load}
         onAdjust={(kind) => setAdding({ emp: open, kind })} onSlip={() => { setView(sheetRow); setOpen(null) }} />}
-      {adding && <AdjustmentForm employees={emps} month={month} first={adding} onClose={() => setAdding(null)} onSaved={recalc} />}
+      {adding && <AdjustmentForm employees={emps} month={month} rows={rows} first={adding} onClose={() => setAdding(null)} onSaved={recalc} />}
       {settings && <Settings onClose={() => { setSettings(false); load() }} />}
     </div>
   )

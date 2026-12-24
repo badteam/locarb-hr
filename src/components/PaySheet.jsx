@@ -87,6 +87,23 @@ function Advances({ emp, period, slip, wage, pct, gone, onChanged }) {
   )
 }
 
+// The month in numbers, right where a raise or a deduction is decided. Zeros stay on screen: they say "looked, none".
+function MonthCounts({ row }) {
+  const s = row.slip, cut = (v) => (Number(v) > 0 ? `انخصم ${money(v)}` : 'بدون خصم')
+  const list = [
+    ['غيابات', s && !s.no_attendance ? s.absence_days : '—', !s ? 'جهّز كشف الشهر أول' : s.no_attendance ? 'ما له بصمات' : cut(s.absence_deduction), s?.absence_days > 0 && 'red'],
+    ['تأخير', row.late_times, [row.late_times > 0 && `${row.late_minutes} دقيقة`, s && cut(s.late_deduction)].filter(Boolean).join(' · '), row.late_times > 0 && 'amber'],
+    ['أغلاط بصمة', row.missed_out, row.punch_fixed > 0 ? `${row.punch_fixed} منها انقبل تعديلها` : 'نسيان بصمة', row.missed_out > 0 && 'amber'],
+    ['إنذارات', row.warnings, '', row.warnings > 0 && 'red'],
+    ['امتيازات', row.rewards, '', row.rewards > 0 && 'ok'],
+  ]
+  const auto = s ? Number(s.absence_deduction) + Number(s.late_deduction) : 0
+  return <>
+    <div className="month-counts">{list.map(([l, n, sub, c]) => <div key={l} className={c || ''}><span>{l}</span><strong className="num">{n}</strong>{sub && <small>{sub}</small>}</div>)}</div>
+    {auto > 0 && <div className="warn">الغياب والتأخير انخصم منهم {money(auto)} تلقائي. لا تخصمهم مرة ثانية.</div>}
+  </>
+}
+
 // One person in the month on screen: basic salary, work permit, cash or K-Net, advances.
 export default function PaySheet({ row, period, pct, onClose, onChanged, onAdjust, onSlip }) {
   const emp = row.employee_id, slip = row.slip, locked = slip?.status === 'approved'
@@ -139,6 +156,9 @@ export default function PaySheet({ row, period, pct, onClose, onChanged, onAdjus
             <div className="field grow"><label htmlFor="sb">الراتب الأساسي (د.ك)</label><input id="sb" className="input num" type="number" inputMode="decimal" step="0.001" min="0" value={basic} onChange={(e) => setBasic(e.target.value)} /></div>
             <button type="button" className="btn primary" disabled={busy || basic === '' || Number(basic) === Number(row.salary_now ?? NaN)} onClick={saveBasic}>حفظ</button></div>
           <div className="field"><span className="lbl">يستلم راتبه</span><div className="chips">{Object.entries(PAY_HOW).map(([k, l]) => <button type="button" key={k} disabled={!info} className={'chip' + (info?.pay_method === k ? ' on' : '')} onClick={() => how(k)}>{l}</button>)}</div></div>
+          <div className="row" style={{ justifyContent: 'space-between', borderTop: '1px solid var(--line)', paddingTop: 10 }}><strong>سجل {monthName(period)}</strong>{slip && <span>الصافي <strong className="num">{money(slip.net_salary)}</strong></span>}</div>
+          <MonthCounts row={row} />
+          {(Number(row.bonus) > 0 || Number(row.deduction) > 0) && <div className="sub">{[Number(row.bonus) > 0 && `زيادة ${money(row.bonus)}`, Number(row.deduction) > 0 && `خصم ${money(row.deduction)}`].filter(Boolean).join(' · ')}</div>}
           {!locked && <div className="chips"><button type="button" className="chip" onClick={() => onAdjust('bonus')}>زيادة لهالشهر</button><button type="button" className="chip" onClick={() => onAdjust('deduction')}>خصم لهالشهر</button></div>}
         </section>
         <section className="card form" style={{ gap: 10 }}>

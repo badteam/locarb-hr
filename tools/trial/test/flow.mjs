@@ -86,13 +86,20 @@ await step('receipt from the supplier page', async () => {
 }
 if (part !== 'receipts') {
 await step('payroll month: saved month, new month, record beside each name', async () => {
-  await press('الرواتب', true); await see('تجهيز كشوف الشهر'); await see('✓'); await press('تجهيز كشوف الشهر'); await see('تم تجهيز 8 كشف'); await sleep(200); shot('payroll')
+  await press('الرواتب', true); await see('تجهيز كشوف الشهر'); await see('✓')
+  const box = (l) => text(all('.month-counts > div').find((d) => text(d).startsWith(l)))
+  await press('مريم الخيال', true); await see('جهّز كشف الشهر أول'); assert.equal(box('غيابات'), 'غيابات—جهّز كشف الشهر أول'); assert.equal(box('أغلاط بصمة'), 'أغلاط بصمة31 منها انقبل تعديلها'); assert.equal(box('إنذارات'), 'إنذارات0')
+  document.querySelector('.overlay .icon-btn').click(); await sleep(60)
+  await press('تجهيز كشوف الشهر'); await see('تم تجهيز 8 كشف'); await sleep(200); shot('payroll')
   const r = await one(`select payroll_rows.data d from private.payroll_rows(current_date) join employees e on e.id = employee_id where e.name_en = 'Rashed Model'`)
   assert.equal(r.d.advance, 20); assert.equal(r.d.warnings, 1); assert.equal(r.d.advance_left, 70)
-  await see('إنذار 1'); await see('نسيان بصمة 2'); await see('تميّز 1'); await see('بدون راتب')
+  await see('إنذار 1'); await see('نسيان بصمة 3'); await see('امتياز 1'); await see('بدون راتب')
 })
 await step('one person: raise, advance skip, permit upload, cash', async () => {
   await press('راشد النموذج', true); await see('السلف والمديونية'); await see('القسط 20.000'); shot('person')
+  { const c = text(await until(() => document.querySelector('.month-counts'), 'counts')); const r = await one(`select absence_days d, absence_deduction::text x from payslips p join employees e on e.id = p.employee_id where e.name_en = 'Rashed Model' and p.status = 'draft'`)
+    assert.ok(r.d > 0); assert.ok(c.includes(`غيابات${r.d}انخصم ${r.x}`), c); assert.ok(c.includes('تأخير0بدون خصم'), c); assert.ok(c.includes('أغلاط بصمة1'), c); assert.ok(c.includes('إنذارات1'), c); assert.ok(c.includes('امتيازات0'), c); await see(`انخصم منهم ${r.x} تلقائي`)
+    await press('خصم لهالشهر'); await until(() => text(document.querySelector('.overlay')).includes(`انخصم منهم ${r.x} تلقائي`), 'warning in the form'); shot('deduct'); document.querySelector('.overlay .icon-btn').click(); await see('السلف والمديونية') }
   await press('قسط هالشهر'); await press('بدون قسط هالشهر'); await see('موقوف هالشهر')
   await press('زيادة لهالشهر'); await type('#aa', '15'); await press('حفظ', true); await sleep(300)
   const s = await one(`select p.extra_total::float x from payslips p join employees e on e.id = p.employee_id where e.name_en = 'Rashed Model' and p.status = 'draft'`); assert.equal(s.x, 15)

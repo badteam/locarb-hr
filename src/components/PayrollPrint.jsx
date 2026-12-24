@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 const money = (n) => Number(n || 0).toFixed(3)
 const T = {
-  ar: { title: 'كشف رواتب', name: 'الموظف', basic: 'الأساسي', permit: 'إذن العمل', allow: 'بدلات', ot: 'إضافي', plus: 'زيادة', minus: 'خصم', adv: 'قسط سلفة', left: 'باقي السلف', abs: 'غياب', late: 'تأخير', out: 'نسيان بصمة', warn: 'إنذارات', kudo: 'تميّز', how: 'الدفع', net: 'الصافي', cash: 'كاش', knet: 'كي نت', total: 'المجموع', draft: 'مسودة', approved: 'معتمد', sign: 'التوقيع', min: 'د' },
+  ar: { title: 'كشف رواتب', name: 'الموظف', basic: 'الأساسي', permit: 'إذن العمل', allow: 'بدلات', ot: 'إضافي', plus: 'زيادة', minus: 'خصم', adv: 'قسط سلفة', left: 'باقي السلف', abs: 'غياب', late: 'تأخير', out: 'نسيان بصمة', warn: 'إنذارات', kudo: 'امتيازات', how: 'الدفع', net: 'الصافي', cash: 'كاش', knet: 'كي نت', total: 'المجموع', draft: 'مسودة', approved: 'معتمد', sign: 'التوقيع', min: 'د' },
   en: { title: 'Payroll', name: 'Employee', basic: 'Basic', permit: 'Work permit', allow: 'Allowances', ot: 'Overtime', plus: 'Additions', minus: 'Deductions', adv: 'Advance', left: 'Advance left', abs: 'Absent', late: 'Late', out: 'Missed punch', warn: 'Warnings', kudo: 'Rewards', how: 'Paid by', net: 'Net', cash: 'Cash', knet: 'K-Net', total: 'Total', draft: 'Draft', approved: 'Approved', sign: 'Signature', min: 'min' },
 }
 // the month on paper, in Arabic or English
