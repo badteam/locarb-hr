@@ -31,7 +31,7 @@ function useWeeks() {
 }
 function WeekPicker({ weeks, value, onChange }) {
   const { tr, fmtDate } = useLang()
-  if (!weeks.length) return <div className="sub">{tr('ما فيه بيانات أسبوعية للحين. تنسحب من فودكس كل أحد الصبح.')}</div>
+  if (!weeks.length) return <div className="sub">{tr('ما فيه بيانات أسبوعية للحين. تنسحب من B2B كل أحد الصبح.')}</div>
   return (
     <select className="input" style={{ width: 'auto' }} value={value?.from || ''} onChange={(e) => onChange(weeks.find((w) => w.from === e.target.value))} aria-label={tr('الأسبوع')}>
       {weeks.map((w) => <option key={w.from} value={w.from}>{fmtDate(w.from)} — {fmtDate(w.to)}</option>)}
@@ -175,7 +175,7 @@ function Protein() {
   return (
     <div className="form" style={{ gap: 12 }}>
       <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}><WeekPicker weeks={weeks} value={week} onChange={setWeek} /></div>
-      <div className="sub">{tr('المفروض = اللي انباع من فودكس × الجرامات × نسبة الفاقد بالطبخ (بالكيلو نيّ). المصروف = اللي استلمه الفرع ناقص الهدر، أو من الجرد لو انجرد آخر الأسبوع.')}</div>
+      <div className="sub">{tr('المفروض = اللي انباع من B2B × الجرامات × نسبة الفاقد بالطبخ (بالكيلو نيّ). المصروف = اللي استلمه الفرع ناقص الهدر، أو من الجرد لو انجرد آخر الأسبوع.')}</div>
       {!anyUsage && rows && <div className="warn"><Icon name="warn" /> {tr('الفروع ما تطلب البروتين من النظام للحين، فما نقدر نقارن المصروف. الحين تقدر تشوف المفروض يصرف كل فرع، وتستخدمه للتخطيط في المطبخ.')}</div>}
       {!rows ? <div className="center" style={{ minHeight: 120 }}><span className="spinner" /></div> : groups.map((g) => {
         const tot = g.rows.reduce((a, r) => ({ e: a.e + Number(r.expected_kg), u: a.u + Number(r.usage_kg), o: a.o + Number(r.orders) }), { e: 0, u: 0, o: 0 })

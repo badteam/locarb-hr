@@ -189,7 +189,7 @@
           var go = confirm('إنت مالك: المبلغ ' + Number(document.getElementById('amt').value).toFixed(3) + ' د.ك بيرجع للزبون الحين وما ينلغى. أكمل؟');
           if (go) { var jx = await call({ action: 'approve', id: j2.id }); alert(outcomeMessage(jx)); }
           S.results = []; S.sel = null; S.warn = ''; S.msg = go ? '' : 'الطلب انحفظ وينتظر موافقتك فوق.'; await load();
-        } else { S.results = []; S.sel = null; S.warn = ''; S.msg = 'انرسل الطلب ✓ ينتظر موافقة المالك.'; S.msgErr = false; await load(); }
+        } else { S.results = []; S.sel = null; S.warn = ''; S.msg = j2.direct ? outcomeMessage(j2) : 'انرسل الطلب ✓ ينتظر موافقة المالك.'; S.msgErr = j2.direct && !j2.ok; await load(); }
       } else if (t.hasAttribute('data-approve')) {
         if (!confirm('متأكد؟ المبلغ بيرجع للزبون على طول، وما ينلغى.')) return;
         var j3 = await call({ action: 'approve', id: t.getAttribute('data-approve') });

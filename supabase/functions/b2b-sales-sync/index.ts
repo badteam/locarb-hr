@@ -3,7 +3,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 // b2b-sales-sync (20 Dec 2026): reads the branches' sales from B2B MERX (Odoo 15, locarb.saasmerx.com) after the move
 // from Foodics on 17 Dec 2026, and stores them per branch, Kuwait day and channel with public.b2b_apply().
-// Read-only in B2B: one search_read on pos.order. Nothing is written to B2B.
+// 22 Dec 2026: also reads the dishes sold (pos.order.line) into b2b_product_sales with public.b2b_apply_products(), which the
+// protein and usage alerts need. Requires supabase/migrations/20261222_alerts_from_b2b.sql to be applied first.
+// Read-only in B2B: search_read on pos.order and pos.order.line. Nothing is written to B2B.
 // Who may call it: pg_cron (x-cron-token = app secret 'b2b_sync_token'), or the owner from the portal Settings page (JWT).
 // B2B login + API key: app secrets 'b2b_login' and 'b2b_api_key' (the owner pastes them in Settings; never returned).
 // Body: {} = last 3 days + today; {"from":"2026-12-17"} = from that day; {"test":true} = only check the login.
@@ -76,10 +78,12 @@ Deno.serve(async (req) => {
     const origs: any[] = origIds.length ? await odoo("object", "execute_kw", [B2B_DB, uid, key, "pos.order", "read", [origIds], { fields: ["grubtech_cancel_source"] }]) : [];
     const cancelled = new Set(origs.filter((o) => o.grubtech_cancel_source).map((o) => o.id));
     const agg: Record<string, any> = {};
+    const kept = new Map<number, string>(); // order id -> "day|till"
     for (const o of orders) {
       if (o.grubtech_cancel_source) continue; // cancelled by the delivery app
       if (Number(o.amount_total) < 0 && cancelled.has(origOf(o))) continue; // its refund
       const d = kwDate(o.date_order), till = Array.isArray(o.config_id) ? String(o.config_id[1]) : "?", ch = channel(o);
+      kept.set(o.id, `${d}|${till}`);
       const k = `${d}|${till}|${ch}`;
       const a = agg[k] ||= { d, till, ch, n: 0, net: 0, ref: 0 };
       const amt = Number(o.amount_total) || 0;
@@ -89,8 +93,24 @@ Deno.serve(async (req) => {
     const rows = Object.values(agg);
     const { data, error } = await db.rpc("b2b_apply", { p_rows: rows, p_from: from, p_to: to });
     if (error) throw new Error(`DB: ${error.message}`);
+    // dishes: same orders as above, one compact line per day and till: day|till|product:qty:fils,...
+    const ids = [...kept.keys()], names: Record<string, string> = {}, sold = new Map<string, Map<number, [number, number]>>();
+    for (let i = 0; i < ids.length; i += 1000) {
+      const lines: any[] = await odoo("object", "execute_kw", [B2B_DB, uid, key, "pos.order.line", "search_read",
+        [[["order_id", "in", ids.slice(i, i + 1000)]]], { fields: ["order_id", "product_id", "qty", "price_subtotal_incl"], limit: 100000 }]);
+      for (const l of lines) {
+        if (!Array.isArray(l.product_id)) continue;
+        const pid = l.product_id[0]; names[pid] = String(l.product_id[1]).replace(/^\[[^\]]*\]\s*/, "");
+        const k = kept.get(l.order_id[0])!; const m = sold.get(k) ?? sold.set(k, new Map()).get(k)!;
+        const v = m.get(pid) ?? [0, 0]; v[0] += Number(l.qty) || 0; v[1] += Math.round((Number(l.price_subtotal_incl) || 0) * 1000); m.set(pid, v);
+      }
+    }
+    let checkFils = 0; for (const m of sold.values()) for (const v of m.values()) checkFils += v[1];
+    const dump = [...sold].map(([k, m]) => `${k}|` + [...m].map(([pid, v]) => `${pid}:${+v[0].toFixed(3)}:${v[1]}`).join(",")).join("\n");
+    const prod = dump ? await db.rpc("b2b_apply_products", { p_dump: dump, p_names: names, p_from: from, p_to: to, p_check: checkFils / 1000 }) : { data: null, error: null };
+    if (prod.error) throw new Error(`DB dishes: ${prod.error.message}`);
     await db.rpc("b2b_log", { p_ok: true, p_orders: orders.length, p_days: `${from}..${to}`, p_unknown: (data as any)?.unknown_tills ?? null, p_error: null });
-    return json({ ok: true, orders: orders.length, from, to, result: data });
+    return json({ ok: true, orders: orders.length, from, to, result: data, dishes: prod.data });
   } catch (e) {
     const msg = String((e as Error).message || e);
     await db.rpc("b2b_log", { p_ok: false, p_orders: 0, p_days: null, p_unknown: null, p_error: msg });

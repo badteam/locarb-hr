@@ -6969,7 +6969,7 @@ window.cancelSubDialog = (s, done) => {
 (function () {
   const V = window.EXTRA_VIEWS, B = window.EXTRA_BINDS;
   const isOwner = () => ME?.staff?.role === 'owner';
-  let W = null, TAB = 'conn', STATUS = null;
+  let W = null, TAB = 'conn', STATUS = null, META = null;   // META: Meta direct listener info (stage 2, Badr 23/12/2026)
   const ts = t => t ? new Date(t).toLocaleString((window.LANG === 'en' ? 'en-GB' : 'ar-KW-u-nu-latn'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   const fn = async (body) => {
     const { data: { session } } = await sb.auth.getSession();
@@ -7031,6 +7031,7 @@ window.cancelSubDialog = (s, done) => {
     reps = reps || []; lessons = lessons || [];
     if (!W) W = JSON.parse(JSON.stringify(cfg?.value || {})); W.features = W.features || {};
     if (!STATUS) fn({ action: 'status' }).then(s => { STATUS = s; if (S.view === 'wa') render() }).catch(() => { STATUS = { error: true } });
+    if (META === null && isOwner()) { META = {}; q(sb.rpc('meta_hook_info', {})).then(m => { META = m || {}; if (S.view === 'wa') render() }).catch(() => { META = { error: true } }) }
     const key = (k, label, hint, ph) => { const s = sec?.[k]; return `<div class="stack" style="gap:4px"><b>${label}</b><span class="sub">${hint}</span>
       ${s ? `<span>محطوط · ينتهي بـ <b dir="ltr">…${esc(s.last4)}</b> · ${ts(s.updated_at)}</span>` : '<span class="pill s-out" style="align-self:flex-start">مو محطوط</span>'}
       ${isOwner() ? `<div class="row" style="gap:6px"><input type="password" data-key="${k}" placeholder="${ph}" dir="ltr" style="flex:1" autocomplete="off"><button class="btn primary sm" data-keysave="${k}">حفظ</button>${s ? `<button class="btn ghost sm" data-keydel="${k}" style="color:var(--bad)">شيل</button>` : ''}</div>` : '<span class="sub">يحطه المالك بس</span>'}</div>` };
@@ -7059,7 +7060,15 @@ window.cancelSubDialog = (s, done) => {
         ${key('ai_api_key', 'مفتاح الذكاء الاصطناعي', 'OpenAI: platform.openai.com ← API keys. أو Anthropic لو اخترته تحت', 'sk-...')}
         <div class="row" style="gap:8px;flex-wrap:wrap"><label class="f" style="flex:1">المزوّد<select data-w="ai_provider"><option value="openai" ${W.ai_provider !== 'anthropic' ? 'selected' : ''}>OpenAI</option><option value="anthropic" ${W.ai_provider === 'anthropic' ? 'selected' : ''}>Anthropic (Claude)</option></select></label>
           <label class="f" style="flex:1">الموديل<input type="text" data-w="ai_model" value="${esc(W.ai_model || '')}" dir="ltr"></label></div>
-      </div></div>`;
+      </div>
+      ${isOwner() ? `<div class="panel stack"><h2>ميتا مباشرة (تجربة: يستقبل بس)</h2>
+        <p class="sub">مستمع جنب ربط يخزن الرسايل اللي توصل من ميتا عشان نتأكد إن الاقتباس وردود الجوال توصلنا. ما يرسل أي شي، وربط شغال زي ما هو.</p>
+        ${key('meta_app_secret', 'App Secret (تطبيق locarb1)', 'developers.facebook.com ← تطبيق locarb1 ← App settings ← Basic ← App secret', 'app secret')}
+        ${key('meta_access_token', 'توكن مستخدم النظام', 'Business settings ← System users ← Generate token (تطبيق locarb1)', 'EAA...')}
+        <div class="note"><b>رابط الويب هوك</b> (تطبيق locarb1 ← WhatsApp ← Configuration):<br><span dir="ltr" style="user-select:all;word-break:break-all">${esc(META?.callback_url || '…')}</span>
+          <br><b>Verify token</b>: <span dir="ltr" style="user-select:all;word-break:break-all">${esc(META?.verify_token || '…')}</span></div>
+        <span class="sub">${META?.last_at ? `آخر شي وصل: ${ts(META.last_at)} · آخر 24 ساعة: ${META.events_24h} رسالة، ${META.quotes_24h} مقتبسة، ${META.echoes_24h} من الجوال` : 'ما وصل شي من ميتا للحين'}</span>
+      </div>` : ''}</div>`;
 
     const feat = FEATS.map(([g, list]) => `<div class="panel stack"><h2>${g}</h2>${list.map(([k, t, h, rdy]) => `<label style="display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start;cursor:pointer;${rdy ? '' : 'opacity:.6;cursor:default'}">
       <input type="checkbox" data-f="${k}" ${W.features[k] && rdy ? 'checked' : ''} ${rdy ? '' : 'disabled'} style="margin-top:3px">

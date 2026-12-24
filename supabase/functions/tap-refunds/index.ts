@@ -1,6 +1,6 @@
 // tap-refunds: customer service (perm 'refunds') or owners request; an owner approves. Owner's own request runs right away from the page.
 // Actions: list | lookup | request | approve | reject
-// Money moves ONLY on "approve", always pressed by an owner.
+// Money moves on "approve", pressed by an owner, or on a staff member's own "request" while refund_direct is on (v12).
 // v6 (7 Dec): phone lookup is parallel (all accounts x 3 months at once), secrets cached, 40s budget.
 // v8 (12 Dec): v7's type "1" made Tap return nothing — removed. Kept: every hit is checked against the
 //   window by its own date, so a window never returns newer charges again; a page fully older than the window stops the scan.
@@ -8,6 +8,16 @@
 //   Phone lookup now reads our own copy (private.tap_charges, full history) first, then asks Tap live only for the days
 //   after the last copy. When Tap refuses, the page says so instead of a silent "ما لقيت". "Older" keeps the live scan
 //   for anything before our copy starts. findCharge falls back to our copy when Tap can't fetch the charge.
+// v11 (16 Dec): earlier refunds are read from Tap's refunds.refund[] (the old amount_refunded field does not exist), so
+//   the page shows «انرجع منها قبل» and a request can't exceed what is left; Tap's reply is saved in `error` when a refund
+//   is not confirmed, so we can see why.
+// v12 (23 Dec, Badr «نزّلها»): staff with perm 'refunds' refund by themselves while private.app_secrets 'refund_direct' = 'on'; the owners get
+//   an alert with who, the customer and the amount. Any other value: a request waits for an owner, as before.
+// v13 (23 Dec, Badr «نزّله»): the list of charges goes out through our own server (tools/tap-relay), because Tap
+//   answers it only for approved addresses. On while private.app_secrets has 'tap_relay_url' + 'tap_relay_token'; without
+//   them it asks Tap directly, as before. Only the list goes that way: refunds and single charges still go straight to Tap.
+//   A finished live search is saved in our copy, so the next one asks only for the newest days. Tap stamps `created` three
+//   hours ahead, so the search ends 4 hours after now (it used to miss payments of the last 3 hours).
 import postgres from "npm:postgres@3.4.4";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -51,6 +61,48 @@ async function tap(slot: string, path: string, method = "GET", body?: unknown) {
   let data: any = null; try { data = await res.json(); } catch { /* ignore */ }
   return { ok: res.ok, status: res.status, data };
 }
+// Our server's fixed address, for the list of charges only.
+let RELAY: { url: string; token: string; at: number } | null = null;
+async function relay() {
+  if (RELAY && Date.now() - RELAY.at < 60000) return RELAY;
+  const rows = await sql`select key, value from private.app_secrets where key in ('tap_relay_url', 'tap_relay_token')`;
+  const v = (k: string) => String(rows.find((r: any) => r.key === k)?.value || "").trim();
+  const url = v("tap_relay_url").replace(/\/+$/, "");
+  RELAY = { url: /^https:\/\//.test(url) && v("tap_relay_token") ? url : "", token: v("tap_relay_token"), at: Date.now() };
+  return RELAY;
+}
+async function tapList(slot: string, body: unknown): Promise<{ ok: boolean; status: number; data: any }> {
+  try {
+    const via = await relay();
+    if (!via.url) return await tap(slot, "/charges/list", "POST", body);
+    const k = await secret(slot);
+    if (!k) return { ok: false, status: 0, data: null };
+    const res = await fetch(via.url + "/v2/charges/list", {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(35000), body: JSON.stringify(body),
+      headers: { Authorization: "Bearer " + k, "x-relay-token": via.token, "Content-Type": "application/json", accept: "application/json" },
+    });
+    const data = await res.json().catch(() => null);
+    // Not Tap's answer: our relay refused, or something in front of it did.
+    if (res.headers.get("x-relay-error") || data === null) return { ok: false, status: 0, data: { relay: res.status, why: data?.relay_error ?? null } };
+    return { ok: res.ok, status: res.status, data };
+  } catch (e) { return { ok: false, status: 0, data: { network: (e as Error)?.name || "error" } }; }
+}
+// Tap answers 400/1249 when a period simply has no charges.
+const isEmpty = (r: { ok: boolean; data: any }) => !r.ok && (r.data?.errors || []).some((e: any) => String(e?.code) === "1249");
+function copyRow(slot: string, c: any, at: Date) {
+  const s = slim(slot, c);
+  return { charge_id: s.charge_id, slot, status: s.status || null, amount: s.amount ?? null, currency: s.currency || null, refunded: s.refunded ?? null,
+    charged_at: s.at, customer_name: s.name, customer_phone: s.phone, method: s.method, description: s.description ? String(s.description).slice(0, 300) : null,
+    receipt: s.receipt, order_ref: s.order_ref, synced_at: at };
+}
+async function saveCopy(rows: any[]) {
+  await sql.begin(async (tx) => {
+    for (let i = 0; i < rows.length; i += 500) {
+      await tx`insert into private.tap_charges ${tx(rows.slice(i, i + 500))} on conflict (charge_id) do update
+        set status = excluded.status, refunded = coalesce(excluded.refunded, private.tap_charges.refunded), synced_at = excluded.synced_at`;
+    }
+  });
+}
 function refundOutcome(row: any, r: { ok: boolean; status: number; data: any }, expectedId?: string) {
   const d = r.data;
   const valid = typeof d?.id === "string" && /^re_[A-Za-z0-9_-]+$/.test(d.id) &&
@@ -66,6 +118,15 @@ function refundOutcome(row: any, r: { ok: boolean; status: number; data: any }, 
 }
 const isDenied = (r: { ok: boolean; status: number; data: any }) =>
   !r.ok && (r.status === 401 || r.status === 403 || /2108|access denied/i.test(JSON.stringify(r.data || "")));
+// Earlier refunds on a charge: Tap lists them in refunds.refund[]; failed/declined ones don't count.
+function refundedOf(c: any) {
+  const list = c?.refunds?.refund;
+  if (Array.isArray(list) && list.length) {
+    return list.filter((x: any) => !/FAIL|DECLIN|CANCEL|RESTRICT|REJECT/i.test(String(x?.status || "")))
+      .reduce((a: number, x: any) => a + Number(x?.amount || 0), 0);
+  }
+  return c?.amount_refunded ?? c?.refunded ?? null;
+}
 function slim(slot: string, c: any) {
   const ph = c?.customer?.phone;
   return {
@@ -73,7 +134,7 @@ function slim(slot: string, c: any) {
     at: c.transaction?.created ? new Date(Number(c.transaction.created)).toISOString() : null,
     name: [c.customer?.first_name, c.customer?.last_name].filter(Boolean).join(" ") || null,
     phone: ph ? `${ph.country_code || ""}${ph.number || ""}` : null,
-    description: c.description || null, refunded: c.amount_refunded ?? c.refunded ?? null,
+    description: c.description || null, refunded: refundedOf(c),
     method: c.source?.payment_method || c.source?.payment_type || c.card?.brand || null,
     card: c.card?.last_four ? `${c.card?.brand || ""} ••${c.card.last_four}` : null,
     receipt: c.receipt?.id || null, order_ref: c.reference?.order || c.reference?.transaction || null,
@@ -102,6 +163,34 @@ async function findCharge(chargeId: string) {
 }
 async function notifyOwners(title: string, body: string) {
   try { await sql`select private.notify_perm('owner', ${title}, ${body}, '/my/refunds/')`; } catch { /* best effort */ }
+}
+
+// Every owner hears of a refund with who made it, the customer and the amount; Badr's opens the compact portal. Not the person who did it.
+async function refundNews(outcome: string, row: any, by: string, byUser: string) {
+  const [title, did] = outcome === "done" ? ["استرجاع فلوس", "رجّع"] : outcome === "failed" ? ["استرجاع ما مشى", "حاول يرجّع"] : ["استرجاع ينتظر تأكيد Tap", "طلب يرجّع"];
+  const body = `${by} ${did} ${Number(row.amount).toFixed(3)} د.ك للزبون ${row.customer_name || row.customer_phone || row.charge_id}. السبب: ${row.reason}`;
+  try {
+    await sql`insert into notifications(employee_id, title, body, link)
+      select e.id, ${title}, ${body}, case when s.value is null then '/my/refunds/' else '/my/m/#moves' end
+      from employees e left join private.app_secrets s on s.key = 'approval_notify_employee' and s.value = e.id::text
+      where e.active and e.app_role = 'admin' and e.user_id is distinct from ${byUser}`;
+  } catch { /* best effort */ }
+}
+const refundDirect = async () => (await sql`select 1 from private.app_secrets where key = 'refund_direct' and value = 'on'`).length > 0;
+// Sends one claimed ('processing') row to Tap, once.
+async function sendRefund(row: any, by: string, byUser: string) {
+  const id = String(row.id);
+  const r = await tap(row.slot, "/refunds", "POST", {
+    charge_id: row.charge_id, amount: Number(row.amount), currency: row.currency, reason: String(row.reason).slice(0, 255),
+    reference: { merchant: "lc-refund-" + id.slice(0, 8), idempotent: "lc-refund-" + id },
+    metadata: { requested_by: row.requested_by_name, approved_by: by },
+  }).catch((e) => ({ ok: false, status: 0, data: { network_error: String((e as Error)?.message || e).slice(0, 200) } }));
+  const result = refundOutcome(row, r);
+  const reply = result.status === "done" ? null : JSON.stringify({ http: r.status, tap: r.data ?? null }).slice(0, 1500);
+  await sql`update private.tap_refunds set status=${result.status}, tap_refund_id=${result.refundId}, tap_status=${result.tapStatus},
+    error=${reply} where id=${id} and status='processing'`;
+  await refundNews(result.status, row, row.requested_by_name || by, byUser);
+  return { ok: result.status === "done", outcome: result.status, tap_status: result.tapStatus };
 }
 
 Deno.serve(async (req) => {
@@ -135,17 +224,19 @@ Deno.serve(async (req) => {
       const DAY = 86400000, WIN = 30 * DAY, PAR = 3, BUDGET = 40000, t0 = Date.now();
       const live: string[] = [];
       for (const s of SLOTS) if (await secret(s)) live.push(s);
-      let denied = false;
+      let denied = false, unfinished = false;
+      const fetched: any[] = [];
       const scan = async (s: string, from: number, to: number) => {
-        const hits: any[] = []; let after: string | undefined = undefined;
+        const hits: any[] = []; let after: string | undefined = undefined, finished = false;
         for (let page = 0; page < 40 && Date.now() - t0 < BUDGET; page++) {
           const body: any = { period: { date: { from, to } }, limit: 50 };
           if (after) body.starting_after = after;
-          const r = await tap(s, "/charges/list", "POST", body);
+          const r = await tapList(s, body);
           if (isDenied(r)) denied = true;
           const list = r.data?.charges || [];
           let allOlder = list.length > 0;
           for (const c of list) {
+            if (c?.id) fetched.push(copyRow(s, c, new Date(t0)));
             const at = Number(c?.transaction?.created || 0);
             if (!at || at >= from) allOlder = false;
             if (at && (at < from || at > to)) continue;            // outside this window: never shown from it
@@ -153,10 +244,11 @@ Deno.serve(async (req) => {
             if (ph.endsWith(digits) && PAID.includes(c.status)) hits.push(slim(s, c));
           }
           if (page === 0) console.log("scan", JSON.stringify({ s, from, to, st: r.status, err: r.ok ? null : JSON.stringify(r.data?.errors || r.data || null).slice(0, 200), more: r.data?.has_more ?? null, n: list.length, first: list[0]?.transaction?.created ?? null, last: list[list.length - 1]?.transaction?.created ?? null }));
-          if (allOlder) break;                                     // newest-first list is already past the window
-          if (!r.data?.has_more || !list.length) break;
+          if (!r.ok) { finished = isEmpty(r); break; }
+          if (allOlder || !r.data?.has_more || !list.length) { finished = true; break; }   // allOlder: newest-first list is already past the window
           after = list[list.length - 1].id;
         }
+        if (!finished) unfinished = true;
         return hits;
       };
       const finish = async (out: any[], meta: Record<string, unknown>, copyUntil: string | null) => {
@@ -164,7 +256,8 @@ Deno.serve(async (req) => {
         const uniq = out.filter((x) => (seen.has(x.charge_id) ? false : (seen.add(x.charge_id), true)));
         uniq.sort((a, b2) => String(b2.at || "").localeCompare(String(a.at || "")));
         const res = uniq.slice(0, 30);
-        const warn = denied ? DENIED_MSG + (copyUntil ? new Date(copyUntil).toISOString().slice(0, 10) : "—") + "." : null;
+        const until = copyUntil ? new Date(copyUntil).toISOString().slice(0, 10) : "—";
+        const warn = denied ? DENIED_MSG + until + "." : unfinished ? "البحث المباشر في Tap ما اكتمل. النتائج المؤكدة من نسختنا المحفوظة لين " + until + "." : null;
         return j({ results: res, history: await historyFor(res.map((x) => x.charge_id), digits), ...meta, warn, ms: Date.now() - t0 });
       };
       const cp = (await sql`select min(charged_at) as first_at, max(synced_at) as synced_at from private.tap_charges`)[0] || {};
@@ -192,10 +285,16 @@ Deno.serve(async (req) => {
       const out: any[] = rows.map(fromCopy);
       // 2) live Tap only for the days after our copy (from a day before the last sync to now).
       const from = copyUntil ? new Date(copyUntil).getTime() - DAY : Date.now() - WIN;
-      const now = Date.now();
+      const now = Date.now() + 4 * 3600000;                        // Tap's own stamps run 3 hours ahead
       const jobs: Promise<any[]>[] = [];
-      for (let wto = now; wto > from && jobs.length < live.length * 3; wto -= WIN) for (const s of live) jobs.push(scan(s, Math.max(from, wto - WIN), wto));
+      let reached = now;
+      for (let wto = now; wto > from && jobs.length < live.length * 3; wto -= WIN) { reached = Math.max(from, wto - WIN); for (const s of live) jobs.push(scan(s, reached, wto)); }
       for (const h of await Promise.all(jobs)) out.push(...h);
+      // Every account answered for every day since our copy: keep it, so the next search is a page or two.
+      if (live.length && !denied && !unfinished && reached <= from && fetched.length) {
+        try { await saveCopy([...new Map(fetched.map((r) => [r.charge_id, r])).values()]); }
+        catch (e) { console.log("copy not saved", String((e as Error)?.message || e).slice(0, 200)); }
+      }
       const live_ids = new Set(out.filter((x) => !x.from_copy).map((x) => x.charge_id));
       const merged = [...out.filter((x) => !x.from_copy), ...out.filter((x) => x.from_copy && !live_ids.has(x.charge_id))];
       const searched_from = copyStart ? new Date(copyStart).toISOString() : new Date(from).toISOString();
@@ -209,11 +308,14 @@ Deno.serve(async (req) => {
       const c = await findCharge(String(b.charge_id || ""));
       if (!c) return j({ error: "ما لقيت العملية في Tap" }, 404);
       if (c.status !== "CAPTURED") return j({ error: "العملية مو مدفوعة (الحالة " + c.status + ")" }, 400);
-      if (amt > Number(c.amount) - Number(c.refunded || 0)) return j({ error: "المبلغ أكبر من المدفوع" }, 400);
-      const r = await sql`insert into private.tap_refunds (slot, charge_id, charge_amount, currency, charge_at, customer_name, customer_phone, description, amount, reason, requested_by, requested_by_name)
-        values (${c.slot}, ${c.charge_id}, ${c.amount}, ${c.currency || "KWD"}, ${c.at}, ${c.name}, ${c.phone}, ${c.description}, ${amt}, ${reason}, ${u.user.id}, ${me.full_name})
-        on conflict do nothing returning id`;
+      const left = Number(c.amount) - Number(c.refunded || 0);
+      if (amt > left + 1e-9) return j({ error: Number(c.refunded || 0) > 0 ? "انرجع من هذي الدفعة قبل " + Number(c.refunded).toFixed(3) + " د.ك، والباقي " + Math.max(0, left).toFixed(3) + " د.ك بس" : "المبلغ أكبر من المدفوع" }, 400);
+      const direct = !me.owner && await refundDirect();
+      const r = await sql`insert into private.tap_refunds (status, decided_by, decided_by_name, decided_at, slot, charge_id, charge_amount, currency, charge_at, customer_name, customer_phone, description, amount, reason, requested_by, requested_by_name)
+        values (${direct ? "processing" : "pending"}, ${direct ? u.user.id : null}, ${direct ? me.full_name : null}, ${direct ? new Date() : null}, ${c.slot}, ${c.charge_id}, ${c.amount}, ${c.currency || "KWD"}, ${c.at}, ${c.name}, ${c.phone}, ${c.description}, ${amt}, ${reason}, ${u.user.id}, ${me.full_name})
+        on conflict do nothing returning *`;
       if (!r.length) return j({ error: "في طلب مرتجع مفتوح لنفس العملية" }, 409);
+      if (direct) return j({ id: r[0].id, direct: true, ...(await sendRefund(r[0], me.full_name, u.user.id)) });
       await notifyOwners("طلب مرتجع يحتاج موافقة", `${me.full_name} طلب يرجّع ${amt.toFixed(3)} د.ك لـ ${c.name || c.phone || c.charge_id}. السبب: ${reason}`);
       return j({ ok: true, id: r[0].id });
     }
@@ -224,7 +326,7 @@ Deno.serve(async (req) => {
       const row = (await sql`select * from private.tap_refunds where id = ${id}`)[0];
       if (!row) return j({ error: "الطلب مو موجود" }, 404);
       if (row.status !== "pending") return j({ error: "الطلب مو بانتظار موافقة" }, 409);
-      // Owners may approve any request, including their own (Badr, 7 Dec). Staff requests always need an owner.
+      // Owners may approve any request, including their own (Badr, 7 Dec).
       if (act === "reject") {
         await sql`update private.tap_refunds set status='rejected', decided_by=${u.user.id}, decided_by_name=${me.full_name}, decided_at=now(), decision_note=${String(b.note || "") || null} where id=${id} and status='pending'`;
         return j({ ok: true });
@@ -232,17 +334,7 @@ Deno.serve(async (req) => {
       const claimed = await sql`update private.tap_refunds set status='processing', decided_by=${u.user.id}, decided_by_name=${me.full_name}, decided_at=now()
         where id=${id} and status='pending' returning id`;
       if (!claimed.length) return j({ error: "الطلب انعالج من قبل" }, 409);
-      const r = await tap(row.slot, "/refunds", "POST", {
-        charge_id: row.charge_id, amount: Number(row.amount), currency: row.currency, reason: String(row.reason).slice(0, 255),
-        reference: { merchant: "lc-refund-" + id.slice(0, 8), idempotent: "lc-refund-" + id },
-        metadata: { requested_by: row.requested_by_name, approved_by: me.full_name },
-      }).catch(() => ({ ok: false, status: 0, data: null }));
-      const result = refundOutcome(row, r);
-      await sql`update private.tap_refunds set status=${result.status}, tap_refund_id=${result.refundId}, tap_status=${result.tapStatus},
-        error=null where id=${id} and status='processing'`;
-      await notifyOwners(result.status === "done" ? "Tap أكد المرتجع" : result.status === "failed" ? "Tap رفض أو فشل المرتجع" : "المرتجع بانتظار تأكيد Tap",
-        `${Number(row.amount).toFixed(3)} د.ك · راجع الحالة في صفحة المرتجعات.`);
-      return j({ ok: result.status === "done", outcome: result.status, tap_status: result.tapStatus });
+      return j(await sendRefund(row, me.full_name, u.user.id));
     }
 
     // A read-only provider lookup for the refund ID already stored on this authorized row; never creates or retries a refund.
