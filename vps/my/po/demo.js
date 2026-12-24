@@ -1,10 +1,11 @@
 'use strict';
-/* Test copy: the same functions as supabase/pending/20261224_purchase_orders.sql, run inside the page on demo-data.json.
-   Nothing here reaches a server. Change one side and change the other: both must give the same answers. */
-window.poDemo = async function () {
-  const data = await (await fetch('demo-data.json')).json();
+/* Test copy: the same functions as supabase/pending/20261224_purchase_orders.sql, run inside the page.
+   Suppliers and items come from demo-data.json, or from the live system when the page hands over a source (src, read only).
+   Orders stay in this browser; nothing here is written to a server. Change one side and change the other: both must give the same answers. */
+window.poDemo = async function (src) {
+  const data = src ? { suppliers: await src.suppliers() } : await (await fetch('demo-data.json')).json();
   const roles = [{ k: 'owner', t: 'المالك' }, { k: 'writer', t: 'كاتب الطلب' }, { k: 'approver', t: 'المعتمد' }];
-  const KEY = 'po-demo-2', N = v => Number(v) || 0, r4 = x => Math.round(x * 1e4) / 1e4, r3 = x => Math.round(x * 1e3) / 1e3;
+  const KEY = src ? 'po-trial-1' : 'po-demo-2', N = v => Number(v) || 0, r4 = x => Math.round(x * 1e4) / 1e4, r3 = x => Math.round(x * 1e3) / 1e3;
   const nameOf = k => roles.find(r => r.k === k)?.t || '';
   const now = () => new Date().toISOString(), today = () => new Date(Date.now() + 108e5).toISOString().slice(0, 10);
   const id = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
@@ -49,7 +50,7 @@ window.poDemo = async function () {
     po_home() { need('view');
       return { me: { id: db.role, name: nameOf(db.role), owner: db.role === 'owner', create: can('create'), approve: can('approve') }, settings: db.settings,
         orders: [...db.orders].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(o => ({ id: o.id, no: o.no, status: o.status, supplier: o.supplier, supplier_id: o.supplier_id, total: o.total, reasons: o.reasons, needed_by: o.needed_by, created_by: o.created_by, created_at: o.created_at, submitted_at: o.submitted_at, sent_at: o.sent_at, who: nameOf(o.created_by), n: o.lines.length })),
-        suppliers: data.suppliers.map(({ items, ...s }) => ({ ...s, n: items.length })) }; },
+        suppliers: data.suppliers.map(({ items, ...s }) => ({ ...s, n: items ? items.length : s.n })) }; },
     po_items({ p_supplier }) { if (!can('create') && !can('approve')) fail('ما عندك صلاحية'); return catalog(p_supplier); },
     po_get({ p_id }) { need('view'); const o = find(p_id), c = o.status === 'pending' ? catalog(o.supplier_id) : [];
       return { order: { ...o, lines: undefined, events: undefined, who: nameOf(o.created_by), decider: nameOf(o.decided_by) }, contacts: [], phone: null, email: null, match: match(o), candidates: [], events: o.events,
@@ -87,7 +88,9 @@ window.poDemo = async function () {
     demo_arrive({ p_id, lines }) { const o = find(p_id), no = String(4100 + db.invoices.length + 1), l = lines.filter(x => x.inv > 0 || x.got > 0); if (!l.length) fail('اكتب كمية وصلت');
       db.invoices.push({ id: id(), po: o.id, no, at: today(), total: r3(l.reduce((s, x) => s + x.inv * x.price, 0)), lines: l }); log(o, 'invoice', no); refresh(o); },
   };
-  const call = async (fn, args) => { const was = JSON.stringify(db); try { const r = F[fn](args || {}); keep(); return r === undefined ? null : JSON.parse(JSON.stringify(r)); } catch (e) { db = JSON.parse(was); throw e; } };
+  // the supplier's items are read when they are first needed, and again on every page load
+  const ready = async a => { const s = sup(a?.p_supplier || a?.p?.supplier_id || db.orders.find(o => o.id === a?.p_id)?.supplier_id); if (src && s && !s.items) s.items = await src.items(s.id); };
+  const call = async (fn, args) => { await ready(args); const was = JSON.stringify(db); try { const r = F[fn](args || {}); keep(); return r === undefined ? null : JSON.parse(JSON.stringify(r)); } catch (e) { db = JSON.parse(was); throw e; } };
   // the examples happened some hours ago; the goods came the day after the order went out
   const back = (t, ms) => t && new Date(new Date(t) - ms).toISOString();
   function shift(o, ms, came) {

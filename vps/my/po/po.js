@@ -1,7 +1,10 @@
 'use strict';
 /* Orders from the Qurain main store to outside suppliers.
    Screens: home, pick a supplier, its items, review, one order, send to the supplier. */
-const LIVE = /(^|\.)locarbkw\.com$/.test(location.hostname) && !new URLSearchParams(location.search).has('demo');
+const SITE = /(^|\.)locarbkw\.com$/.test(location.hostname);
+// Trial (24 Dec 2026): on our site the page reads real suppliers and prices (po_trial, read only) and keeps its orders on this phone.
+// Going live: apply supabase/pending/20261224_purchase_orders.sql, then set LIVE = SITE.
+const LIVE = false;
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const N = v => Number(v) || 0;
@@ -29,8 +32,8 @@ const ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 let sb = null, demo = null, H = null, D = null, O = null, busy = false;
 const S = { view: 'home', q: '', all: false, lang: 'ar' };
 
-async function api(fn, args = {}) {
-  if (demo) return demo.call(fn, args);
+const api = (fn, args = {}) => demo ? demo.call(fn, args) : rpc(fn, args);
+async function rpc(fn, args = {}) {
   const { data, error } = await sb.rpc(fn, args);
   if (error) throw new Error(/[؀-ۿ]/.test(error.message) ? error.message : 'ما وصلنا للسيرفر. جرّب مرة ثانية');
   return data;
@@ -202,7 +205,7 @@ function send() {
 
 // ---------- the paper: drawn once, used on screen and as a PDF (A4, 200 dpi) ----------
 let logo = null;
-const loadLogo = () => logo || (logo = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = LIVE ? '/images/lor.png' : 'lor.png'; }));
+const loadLogo = () => logo || (logo = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = SITE ? '/images/lor.png' : 'lor.png'; }));
 async function papers(en) {
   const im = await loadLogo();
   try { await Promise.all([500, 700, 900].map(w => document.fonts.load(`${w} 30px Tajawal`, 'طلب Order'))); } catch { /* the system font is used */ }
@@ -303,7 +306,7 @@ const DO = {
   approve: () => run(async () => { await api('po_decide', { p_id: O.order.id, p_ok: true }); await reload(); await openOrder(O.order.id); toast('انعتمد الطلب'); }),
   return: () => ask('رجّعه للتعديل', 'شنو اللي يتغير؟', 'رجّعه', async t => { await api('po_decide', { p_id: O.order.id, p_ok: false, p_note: t }); await reload(); go('home'); toast('رجع للي كتبه'); }),
   end: () => ask(O.order.status === 'partial' ? 'اقفل الطلب ناقص' : 'الغِ الطلب', 'السبب', 'أكّد', async t => { await api('po_end', { p_id: O.order.id, p_note: t }); await reload(); await openOrder(O.order.id); }),
-  again: () => run(async () => { await demo.reset(); await reload(); who(); go('home'); toast('رجعت الأمثلة مثل ما كانت'); }),
+  again: () => run(async () => { await demo.reset(); await reload(); who(); go('home'); toast(SITE ? 'انمسحت طلبات التجربة من جهازك' : 'رجعت الأمثلة مثل ما كانت'); }),
   arrive: arriveSheet, pdf: () => run(savePdf),
   copy: async () => { try { await navigator.clipboard.writeText($('txt').value); toast('انتسخ النص'); } catch { $('txt').select(); toast('حدد النص وانسخه'); } },
   savesettings: () => run(async () => { const g = i => N(lat($(i).value)), c = k => [...document.querySelectorAll(`[name=${k}]:checked`)].map(e => e.value);
@@ -331,17 +334,19 @@ document.addEventListener('input', e => { const t = e.target, d = t.dataset;
   else if (t.id === 'q') { S.q = t.value; const p = t.selectionStart; draw(); const q = $('q'); q.focus(); try { q.setSelectionRange(p, p); } catch { /* search fields on some phones */ } }
   else if (t.id === 'need') D.need = t.value; else if (t.id === 'note') D.note = t.value;
 });
-function who() { const w = $('who'); w.hidden = false; w.innerHTML = `<div><span>نسخة تجربة. الأسعار حقيقية من الفواتير، والطلبات أمثلة، وما ينرسل شي.</span>${demo.roles.map(r => `<button type="button" data-role="${r.k}" aria-pressed="${r.k === demo.now()}">${r.t}</button>`).join('')}<button type="button" data-do="again">من جديد</button></div>`; }
+function who() { const w = $('who'); w.hidden = false; w.innerHTML = `<div><span>${SITE ? 'نسخة تجربة. الموردين والأسعار من النظام مباشرة، والطلبات تبقى على جهازك وما تنرسل لأحد.' : 'نسخة تجربة. الأسعار حقيقية من الفواتير، والطلبات أمثلة، وما ينرسل شي.'}</span>${demo.roles.map(r => `<button type="button" data-role="${r.k}" aria-pressed="${r.k === demo.now()}">${r.t}</button>`).join('')}<button type="button" data-do="again">من جديد</button></div>`; }
 
 async function boot() {
   try {
-    if (LIVE) {
-      await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'; s.onload = ok; s.onerror = () => no(new Error('النت ضعيف. حدّث الصفحة')); document.head.append(s); });
+    const add = (src, bad) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(bad)); document.head.append(s); });
+    if (SITE) {
+      await add('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js', 'النت ضعيف. حدّث الصفحة');
       sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_', { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
       if (!(await sb.auth.getSession()).data.session) { paint('<h1>سجّل دخول أول</h1><p class="sub">ادخل البوابة وافتح «طلبات الموردين» من هناك.</p><a class="b ok wide" href="/my/">افتح البوابة</a>'); return; }
-    } else {
-      await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'demo.js'; s.onload = ok; s.onerror = () => no(new Error('نسخة التجربة ما انفتحت. حدّث الصفحة')); document.head.append(s); });
-      demo = await window.poDemo(); who();
+    }
+    if (!LIVE) {
+      await add('demo.js', 'نسخة التجربة ما انفتحت. حدّث الصفحة');
+      demo = await window.poDemo(SITE ? { suppliers: () => rpc('po_trial'), items: id => rpc('po_trial', { p_supplier: id }) } : null); who();
     }
     await reload(); const id = location.hash.slice(1); if (/^[0-9a-f-]{36}$/.test(id)) await openOrder(id); else draw();
   } catch (e) { paint(`<h1>طلبات الموردين</h1><p class="err">${esc(e.message)}</p>`); }

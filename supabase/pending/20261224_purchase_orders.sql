@@ -414,7 +414,9 @@ revoke execute on function private.po_can(text), private.po_tell(uuid[], text, t
 
 -- portal button and permission. Who writes and who approves is chosen by name on the page's settings, not here.
 insert into public.permission_catalog(key, label, sort_order, app) values ('po_view', 'طلبات الموردين: مشاهدة الطلبات والأسعار', 1, 'po') on conflict (key) do nothing;
-insert into public.portal_apps(key, name, url, icon, sort_order, active, for_staff) values ('po', 'طلبات الموردين', 'https://locarbkw.com/my/po/', 'stock', 20, true, false) on conflict (key) do nothing;
+insert into public.portal_apps(key, name, url, icon, sort_order, active, for_staff) values ('po', 'طلبات الموردين', 'https://locarbkw.com/my/po/', 'stock', 22, true, false) on conflict (key) do update set name = excluded.name;
+-- the trial's read-only functions are no longer needed
+drop function if exists public.po_trial(uuid), private.po_trial_items(uuid);
 
 -- ROLLBACK:
 -- drop trigger if exists t_po_on_invoice on public.purchase_invoices;
