@@ -345,7 +345,7 @@ async function boot() {
       if (!(await sb.auth.getSession()).data.session) { paint('<h1>سجّل دخول أول</h1><p class="sub">ادخل البوابة وافتح «طلبات الموردين» من هناك.</p><a class="b ok wide" href="/my/">افتح البوابة</a>'); return; }
     }
     if (!LIVE) {
-      await add('demo.js', 'نسخة التجربة ما انفتحت. حدّث الصفحة');
+      await add('demo.js?v=2', 'نسخة التجربة ما انفتحت. حدّث الصفحة');
       demo = await window.poDemo(SITE ? { suppliers: () => rpc('po_trial'), items: id => rpc('po_trial', { p_supplier: id }) } : null); who();
     }
     await reload(); const id = location.hash.slice(1); if (/^[0-9a-f-]{36}$/.test(id)) await openOrder(id); else draw();
