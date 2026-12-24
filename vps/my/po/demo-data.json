@@ -1,0 +1,7 @@
+{"suppliers":[
+{"id":"s1","name":"مورد مثال للدجاج","last":"2026-12-20","items":[
+{"id":"a1","ar":"صدر دجاج مجمد","en":"Frozen chicken breast","sn":"CHICKEN BREAST 10KG","cat":"لحوم","fresh":false,"u":"ctn","iu":"كرتون","f":1,"p":10,"src":"invoice","at":"2026-12-20","last":10,"lastAt":"2026-12-20","was":9.5,"wasAt":"2026-12-12","base":9.5,"baseSrc":"before","w":20,"b":22,"cs":"مورد مثال ثاني","cp":9},
+{"id":"a2","ar":"بطاطس مجمدة","en":"Frozen fries","sn":"FRIES 4X2.5","cat":"مجمدات","fresh":false,"u":"CTN","iu":"كيس","f":4,"p":6,"src":"invoice","at":"2026-12-18","last":6,"lastAt":"2026-12-18","base":6,"baseSrc":"invoice","w":3.5,"b":8}]},
+{"id":"s2","name":"مورد مثال للخضار","last":"2026-12-21","items":[
+{"id":"b1","ar":"خس طازج","en":"Fresh lettuce","sn":"خس","cat":"خضار وفواكه وأعشاب","fresh":true,"u":"kg","iu":"كغ","f":1,"p":0.6,"src":"invoice","at":"2026-12-21","last":0.6,"lastAt":"2026-12-21","base":0.6,"baseSrc":"invoice","w":40,"b":41}]}],
+"examples":[{"supplier":"s1","state":"pending","ago":2,"lines":[{"id":"a1","qty":20},{"id":"a2","qty":4}]},{"supplier":"s2","state":"sent","ago":20,"lines":[{"id":"b1","qty":40}]}]}
