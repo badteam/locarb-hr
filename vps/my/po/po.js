@@ -107,7 +107,7 @@ function items() {
     ${D.items.some(i => need(i)) ? '<button type="button" class="b no wide" data-do="fillall">عبّي الكميات من السحب الفعلي</button>' : ''}
     <input id="q" type="search" placeholder="دوّر على صنف" aria-label="دوّر على صنف" value="${esc(S.q)}" style="margin-top:12px">
     <div class="list">${list.map(i => `<div class="it"><div class="top"><span class="nm">${esc(i.ar)}</span><span class="p">${i.p ? M(i.p) : 'بدون سعر'}</span></div>
-      <div class="top"><span class="en">${esc(i.sn || i.en || '')}</span><span class="sub" style="white-space:nowrap">لكل ${esc(unit(i.u))}${pack(i)}</span></div>${change(i)}${cheaper(i)}
+      <div class="top"><span class="en">${esc(i.sn || i.en || '')}</span><span class="sub" style="white-space:nowrap;flex:none">لكل ${esc(unit(i.u))}${pack(i)}</span></div>${change(i)}${cheaper(i)}
       <div class="use"><div>${useLine(i)}</div>${stepper(i)}</div></div>`).join('') || '<p class="empty">ما لقينا هالصنف عند هالمورد</p>'}</div>
     ${!q && rest > 0 ? `<button type="button" class="link" data-do="all">${S.all ? 'الأصناف المستخدمة بس' : `باقي أصناف المورد (${rest})`}</button>` : ''}`, itemsDock());
 }
