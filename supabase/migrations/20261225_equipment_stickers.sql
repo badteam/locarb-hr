@@ -1,4 +1,4 @@
--- NOT APPLIED (25 Dec 2026): waits for Badr's yes.
+-- Applied live 26 Dec 2026 after Badr's yes (00:09).
 -- 1) English name per unit, for the sticker and for staff who use the app in English / Hindi / Nepali.
 -- 2) equipment_card(code): what the scan page needs, for an employee helping in another branch.
 --    They may already report on any branch (public.equipment_report); they just could not open the page.
@@ -113,9 +113,6 @@ update public.equipment e set name_en = coalesce(e.name_en, v.n), sticker_name =
  ('SAB-OT-16', 'Gas range, 4 burners', 'طباخ غاز ٤ عيون', 'Hot line'),
  ('SAB-OV-01', 'Convection oven', 'فرن كونفكشن', 'Back kitchen')
 ) v(c, n, a, p) where e.code = v.c;
-
--- registered as a fridge but it is an ice machine: no fridge temperature on it
-update public.equipment set min_temp = null, max_temp = null where code = 'MAH-FR-01' and min_temp = 0 and max_temp = 5;
 
 -- the 22 pieces without a sticker (the last three wait for the branch to confirm what they are)
 update public.equipment set has_sticker = false where code in ('JAH-OT-05', 'JAH-OT-06', 'JAH-OT-07', 'JAH-OT-08', 'JAH-OT-09', 'JAH-OT-10', 'JAH-OT-11', 'JAH-OT-12', 'JAH-OT-13', 'JAH-OT-14', 'JAH-OT-21', 'JAH-OT-22', 'JAH-OT-23', 'JAH-OT-24', 'JAH-OT-25', 'JAH-OT-26', 'JAH-OT-27', 'ARD-OT-05', 'CK-OT-01', 'SAB-OT-15', 'SAB-OT-17', 'SAB-OT-18');

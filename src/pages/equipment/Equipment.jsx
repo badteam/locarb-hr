@@ -125,7 +125,9 @@ function Thumb({ url, kind, size = 52, urgent }) {
 
 // ---------- stickers: drawn in lib/stickers.js, printed per branch from BranchStickers.jsx ----------
 const STICKER_BASE = window.location.origin + import.meta.env.BASE_URL + 'equipment/u/'
-const stickerUnit = (u, branches) => ({ ...u, name: u.sticker_name || u.name, kind_ar: kindName(u.kind), kind_en: KINDS[u.kind]?.en, branch_ar: branches[u.branch_id]?.name || '', branch_en: branches[u.branch_id]?.name_en || '' })
+// an ice machine registered as a fridge must not print a fridge temperature
+const noTemp = (u) => (/مكينة ثلج/.test(u.name || '') ? { min_temp: null, max_temp: null } : null)
+const stickerUnit = (u, branches) => ({ ...u, ...noTemp(u), name: u.sticker_name || u.name, kind_ar: kindName(u.kind), kind_en: KINDS[u.kind]?.en, branch_ar: branches[u.branch_id]?.name || '', branch_en: branches[u.branch_id]?.name_en || '' })
 async function printStickers(units, branches) {
   const tab = window.matchMedia?.('(pointer: coarse)').matches ? window.open('', '_blank') : null   // must open inside the press
   const { w, h } = savedSize() || STICKER_SIZES[0]
