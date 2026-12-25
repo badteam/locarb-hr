@@ -8,6 +8,11 @@ export const AREA = {
   health: ['ok', 'صحة وغذاء'],
   other: ['gray', 'أمور أخرى'],
 }
+// the owners' boxes (Badr, 23 Dec). Closed cases live in their own box, whatever box they were in.
+export const BOX = {
+  municipality: 'البلدية', manpower: 'الشؤون', labour: 'عمالي', misdemeanor: 'جنح عادية',
+  commercial_misdemeanor: 'جنح تجارية', traffic: 'مرور', other: 'غير مصنفة',
+}
 export const STATUS = {
   pre: 'قبل الرفع', filed: 'مرفوعة', hearing: 'جلسات', expert: 'عند الخبير', judgment: 'حكم', appeal: 'استئناف', execution: 'تنفيذ', closed: 'مقفلة',
 }
@@ -91,6 +96,15 @@ export async function unreadLegalFiles() {
   const { data } = await supabase.from('legal_files').select('id,file_name,size_bytes,ai_status,ai_error,created_at')
     .is('case_id', null).neq('ai_status', 'done').order('created_at', { ascending: true })
   return data || []
+}
+
+// an owner deletes a paper: the stored file first (Storage API), then its row. Its events stay, unlinked.
+export async function deleteLegalFile(f) {
+  if (f.path) {
+    const { error } = await supabase.storage.from('legal').remove([f.path])
+    if (error) return { error }
+  }
+  return supabase.from('legal_files').delete().eq('id', f.id)
 }
 
 // open a file for 60 seconds only (the link dies after a minute)

@@ -5,7 +5,8 @@ import { useAccess } from '../../lib/access.jsx'
 import Icon from '../../components/Icon.jsx'
 import LegalForms from './LegalForms.jsx'
 import LegalResignations from './LegalResignations.jsx'
-import { AREA, STATUS, RISK, ROLE, kd, daysTo, days, uploadLegalFile, pasteLegalText, readLegalFile, aiError, unreadLegalFiles, sameLegalFiles } from '../../lib/legal'
+import LegalLawyers from './LegalLawyers.jsx'
+import { BOX, STATUS, RISK, ROLE, kd, daysTo, days, uploadLegalFile, pasteLegalText, readLegalFile, aiError, unreadLegalFiles, sameLegalFiles } from '../../lib/legal'
 
 // «الشؤون القانونية» — owners only. The list: totals, the next dates, the smart upload, one card per case.
 export default function Legal() {
@@ -14,7 +15,7 @@ export default function Legal() {
   const [cases, setCases] = useState(null)
   const [reminders, setReminders] = useState([])
   const [err, setErr] = useState('')
-  const [filter, setFilter] = useState('open')
+  const [filter, setFilter] = useState('')
   const [sp, setSp] = useSearchParams()
   const tab = sp.get('tab') || 'cases'
   const [pending, setPending] = useState(0)
@@ -40,7 +41,15 @@ export default function Legal() {
     fees: (cases || []).reduce((a, c) => a + Number(c.fees_paid || 0), 0),
     review: (cases || []).filter((c) => c.needs_review).length,
   }), [open, cases])
-  const shown = (cases || []).filter((c) => filter === 'all' ? true : filter === 'open' ? c.status !== 'closed' : filter === 'closed' ? c.status === 'closed' : c.area === filter)
+  // boxes: each open case sits in its box; every closed case sits in «المقفلة» only
+  const boxes = useMemo(() => {
+    const n = Object.fromEntries(Object.keys(BOX).map((k) => [k, 0]))
+    let closed = 0
+    for (const c of cases || []) { if (c.status === 'closed') closed++; else n[c.box || 'other']++ }
+    return { n, closed }
+  }, [cases])
+  const shown = (cases || []).filter((c) => filter === '' ? false : filter === 'closed' ? c.status === 'closed' : filter === 'all' ? true : c.status !== 'closed' && (c.box || 'other') === filter)
+  const boxName = filter === 'closed' ? 'القضايا المقفلة' : filter === 'all' ? 'كل القضايا' : BOX[filter]
   const title = (id) => cases?.find((c) => c.id === id)?.title || 'قضية'
 
   if (!access?.is_owner) return <div className="empty">هذا القسم للملاك بس.</div>
@@ -56,10 +65,11 @@ export default function Legal() {
       {err && <div className="error">{err}</div>}
 
       <div className="seg no-print" role="tablist">
-        {[['cases', 'القضايا'], ['forms', 'النماذج'], ['resign', 'الاستقالات']].map(([k, l]) => (
+        {[['cases', 'القضايا'], ['lawyers', 'المحامين'], ['forms', 'النماذج'], ['resign', 'الاستقالات']].map(([k, l]) => (
           <a key={k} href="#" className={tab === k ? 'on' : ''} onClick={(e) => { e.preventDefault(); setSp(k === 'cases' ? {} : { tab: k }) }}>{l}{k === 'resign' && pending ? <span className="badge">{pending}</span> : null}</a>
         ))}
       </div>
+      {tab === 'lawyers' && <LegalLawyers me={access.employee.id} />}
       {tab === 'forms' && <LegalForms me={access.employee.id} />}
       {tab === 'resign' && <LegalResignations me={access.employee.id} />}
       {tab === 'cases' && <>
@@ -92,24 +102,41 @@ export default function Legal() {
         </div>
       )}
 
+      {filter === '' ? (
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10 }}>
+          {Object.entries(BOX).filter(([k]) => k !== 'other' || boxes.n.other > 0).map(([k, l]) => (
+            <button key={k} type="button" className="card" style={{ textAlign: 'start', cursor: 'pointer', display: 'grid', gap: 4, opacity: boxes.n[k] ? 1 : 0.6 }} onClick={() => setFilter(k)}>
+              <b style={{ fontSize: 17 }}>{l}</b><span className="sub">{boxes.n[k] ? `${boxes.n[k]} قضية مفتوحة` : 'ما فيها قضايا'}</span>
+            </button>
+          ))}
+          <button type="button" className="card" style={{ textAlign: 'start', cursor: 'pointer', display: 'grid', gap: 4, background: 'var(--surface-2, #f3f4f6)' }} onClick={() => setFilter('closed')}>
+            <b style={{ fontSize: 17 }}>القضايا المقفلة</b><span className="sub">{boxes.closed ? `${boxes.closed} قضية` : 'ما فيها قضايا'}</span>
+          </button>
+        </div>
+      ) : (
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" className="chip" onClick={() => setFilter('')}>→ الخانات</button>
+          <b className="grow" style={{ fontSize: 18 }}>{boxName}</b>
+        </div>
+      )}
+
       <div className="chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {[['open', 'المفتوحة'], ['closed', 'المقفلة'], ['all', 'الكل'], ...Object.entries(AREA).map(([k, v]) => [k, v[1]])].map(([k, l]) => (
-          <button key={k} type="button" className={'chip' + (filter === k ? ' on' : '')} onClick={() => setFilter(k)}>{l}</button>
-        ))}
+        {filter !== 'all' && <button type="button" className="chip" onClick={() => setFilter('all')}>كل القضايا</button>}
         <button type="button" className="chip" onClick={async () => {
-          const { data, error } = await supabase.from('legal_cases').insert({ title: 'قضية جديدة', created_by: access.employee.id, status: 'pre' }).select('id').single()
+          const box = filter && !['all', 'closed'].includes(filter) ? filter : 'other'
+          const { data, error } = await supabase.from('legal_cases').insert({ title: 'قضية جديدة', box, created_by: access.employee.id, status: 'pre' }).select('id').single()
           if (error) return setErr(errMsg(error))
           nav(`/legal/${data.id}?edit=1`)
         }}><Icon name="plus" size={16} /> قضية يدوي</button>
       </div>
 
-      {cases === null ? <div className="center"><div className="spinner" /></div> : shown.length === 0 ? (
-        <div className="empty">ما في قضايا هني لين الحين. ارفع أوراق القضية فوق، والنظام يفتح القضية بنفسه.</div>
+      {filter !== '' && (cases === null ? <div className="center"><div className="spinner" /></div> : shown.length === 0 ? (
+        <div className="empty">ما في قضايا في هالخانة لين الحين.</div>
       ) : (
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))' }}>
           {shown.map((c) => <CaseCard key={c.id} c={c} />)}
         </div>
-      )}
+      ))}
       </>}
     </div>
   )
@@ -121,7 +148,7 @@ function CaseCard({ c }) {
   return (
     <Link to={`/legal/${c.id}`} className="card" style={{ color: 'inherit', textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: 8, borderInlineStart: `4px solid ${c.risk === 'high' ? 'var(--red)' : c.risk === 'medium' ? '#D97706' : c.risk === 'low' ? 'var(--ok)' : 'var(--line)'}` }}>
       <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
-        <span className={`pill ${AREA[c.area]?.[0] || 'gray'}`}>{AREA[c.area]?.[1]}</span>
+        <span className="pill blue">{BOX[c.box] || BOX.other}</span>
         <span className="pill gray">{STATUS[c.status]}</span>
         {risk && <span className={`pill ${risk[0]}`}>{risk[1]}</span>}
         {c.needs_review && <span className="pill amber">راجع التفاصيل</span>}
