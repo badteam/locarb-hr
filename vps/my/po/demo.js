@@ -1,18 +1,17 @@
 'use strict';
-/* Test copy: the same functions as supabase/pending/20261224_purchase_orders.sql, run inside the page.
-   Suppliers and items come from demo-data.json, or from the live system when the page hands over a source (src, read only).
-   Orders stay in this browser; nothing here is written to a server. Change one side and change the other: both must give the same answers. */
-window.poDemo = async function (src) {
-  const data = src ? { suppliers: await src.suppliers() } : await (await fetch('demo-data.json')).json();
+/* Test copy: the same functions as supabase/migrations/20261225_po_shared_trial.sql, run inside the page on demo-data.json.
+   Orders stay in this browser. Change one side and change the other: both must give the same answers. */
+window.poDemo = async function () {
+  const data = await (await fetch('demo-data.json')).json();
   const roles = [{ k: 'owner', t: 'المالك' }, { k: 'writer', t: 'كاتب الطلب' }, { k: 'approver', t: 'المعتمد' }];
-  const KEY = src ? 'po-trial-1' : 'po-demo-2', N = v => Number(v) || 0, r4 = x => Math.round(x * 1e4) / 1e4, r3 = x => Math.round(x * 1e3) / 1e3;
+  const KEY = 'po-demo-3', N = v => Number(v) || 0, r4 = x => Math.round(x * 1e4) / 1e4, r3 = x => Math.round(x * 1e3) / 1e3;
   const nameOf = k => roles.find(r => r.k === k)?.t || '';
   const now = () => new Date().toISOString(), today = () => new Date(Date.now() + 108e5).toISOString().slice(0, 10);
   const id = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
   const fail = t => { throw new Error(t); };
   let db;
   const fresh = () => ({ role: 'owner', seq: 0, orders: [], invoices: [], agreed: [],
-    settings: { creators: ['writer'], approvers: ['approver'], owner_limit: 1000, rise_pct: 0, fresh_rise_pct: 10, cover_days: 7, company_ar: 'شركة لوكارب فود للتجهيزات الغذائية', company_en: 'LOCARB FOOD CO FOR CATERING', deliver_ar: 'مخزن القرين الرئيسي', deliver_en: 'Qurain main store', phone: null } });
+    settings: { trial: true, creators: ['writer'], approvers: ['approver'], owner_limit: 1000, rise_pct: 0, fresh_rise_pct: 10, cover_days: 7, company_ar: 'شركة لوكارب فود للتجهيزات الغذائية', company_en: 'LOCARB FOOD CO FOR CATERING', deliver_ar: 'مخزن القرين الرئيسي', deliver_en: 'Qurain main store', phone: null } });
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* private mode: lives until the page closes */ } };
   const can = p => db.role === 'owner' || (p === 'create' ? db.settings.creators.includes(db.role) : p === 'approve' ? db.settings.approvers.includes(db.role) : db.settings.creators.concat(db.settings.approvers).includes(db.role));
   const need = p => can(p) || fail('ما عندك صلاحية');
@@ -50,7 +49,7 @@ window.poDemo = async function (src) {
     po_home() { need('view');
       return { me: { id: db.role, name: nameOf(db.role), owner: db.role === 'owner', create: can('create'), approve: can('approve') }, settings: db.settings,
         orders: [...db.orders].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(o => ({ id: o.id, no: o.no, status: o.status, supplier: o.supplier, supplier_id: o.supplier_id, total: o.total, reasons: o.reasons, needed_by: o.needed_by, created_by: o.created_by, created_at: o.created_at, submitted_at: o.submitted_at, sent_at: o.sent_at, who: nameOf(o.created_by), n: o.lines.length })),
-        suppliers: data.suppliers.map(({ items, ...s }) => ({ ...s, n: items ? items.length : s.n })) }; },
+        suppliers: data.suppliers.map(({ items, ...s }) => ({ ...s, n: items.length })) }; },
     po_items({ p_supplier }) { if (!can('create') && !can('approve')) fail('ما عندك صلاحية'); return catalog(p_supplier); },
     po_get({ p_id }) { need('view'); const o = find(p_id), c = o.status === 'pending' ? catalog(o.supplier_id) : [];
       return { order: { ...o, lines: undefined, events: undefined, who: nameOf(o.created_by), decider: nameOf(o.decided_by) }, contacts: [], phone: null, email: null, match: match(o), candidates: [], events: o.events,
@@ -88,9 +87,7 @@ window.poDemo = async function (src) {
     demo_arrive({ p_id, lines }) { const o = find(p_id), no = String(4100 + db.invoices.length + 1), l = lines.filter(x => x.inv > 0 || x.got > 0); if (!l.length) fail('اكتب كمية وصلت');
       db.invoices.push({ id: id(), po: o.id, no, at: today(), total: r3(l.reduce((s, x) => s + x.inv * x.price, 0)), lines: l }); log(o, 'invoice', no); refresh(o); },
   };
-  // the supplier's items are read when they are first needed, and again on every page load
-  const ready = async a => { const s = sup(a?.p_supplier || a?.p?.supplier_id || db.orders.find(o => o.id === a?.p_id)?.supplier_id); if (src && s && !s.items) s.items = await src.items(s.id); };
-  const call = async (fn, args) => { await ready(args); const was = JSON.stringify(db); try { const r = F[fn](args || {}); keep(); return r === undefined ? null : JSON.parse(JSON.stringify(r)); } catch (e) { db = JSON.parse(was); throw e; } };
+  const call = async (fn, args) => { const was = JSON.stringify(db); try { const r = F[fn](args || {}); keep(); return r === undefined ? null : JSON.parse(JSON.stringify(r)); } catch (e) { db = JSON.parse(was); throw e; } };
   // the examples happened some hours ago; the goods came the day after the order went out
   const back = (t, ms) => t && new Date(new Date(t) - ms).toISOString();
   function shift(o, ms, came) {

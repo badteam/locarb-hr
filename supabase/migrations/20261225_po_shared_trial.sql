@@ -1,9 +1,9 @@
--- 24 Dec 2026 (Badr «ابدأ»): purchase orders (PO) from the Qurain main store to outside suppliers.
--- NOT APPLIED. Waits for Badr's «نزّله» after he has tried the test copy.
--- Only the main store orders from suppliers. Branch withdrawals (branch_requests) are not touched.
--- Everything here is new and stands beside the old tables; no existing table, function or row changes,
--- except one extra AFTER trigger on purchase_invoices that can never stop an invoice (errors are swallowed).
--- Receiving stays on the existing invoice screen: the invoice is matched to the order, nobody counts twice.
+-- 25 Dec 2026 (Badr «خلها مشتركة»): the Qurain purchase-order trial becomes shared, so an order written by the store keeper reaches the approver
+-- and the big or dearer ones reach an owner. Real suppliers, items and prices are read; orders live in the new tables below.
+-- Everything is new and beside the old tables: no existing table, row or function changes, there is no trigger on invoices, stock is not touched,
+-- no notification is sent (po_settings.alerts = false) and nothing goes to a supplier. Order numbers start with TEST.
+-- Who writes and who approves is chosen by name on the page's settings, never in this file.
+-- The real start is supabase/pending/20261225_po_go_live.sql and waits for Badr's «نزّله».
 
 create table public.po_settings (
   id int primary key default 1 check (id = 1),
@@ -12,6 +12,8 @@ create table public.po_settings (
   owner_limit numeric not null default 1000 check (owner_limit >= 0),        -- KD: from this total an owner approves
   rise_pct numeric not null default 0 check (rise_pct >= 0),                 -- a price above the reference by more than this % needs an owner
   fresh_rise_pct numeric not null default 10 check (fresh_rise_pct >= 0),    -- same for vegetables and fruit (their price moves daily)
+  trial boolean not null default true,             -- trial: papers are marked as samples, no real invoice is linked
+  alerts boolean not null default false,           -- portal and phone notifications to the approver, the owners and the writer
   cover_days int not null default 7 check (cover_days between 1 and 60),
   company_ar text, company_en text, phone text, deliver_ar text, deliver_en text,   -- printed on the order
   updated_at timestamptz not null default now(), updated_by uuid references public.employees(id)
@@ -21,7 +23,7 @@ insert into public.po_settings(id) values (1);
 create sequence public.po_no_seq;
 create table public.purchase_orders (
   id uuid primary key default gen_random_uuid(),
-  po_no text not null unique default 'PO-' || to_char(now() at time zone 'Asia/Kuwait', 'YY') || '-' || lpad(nextval('public.po_no_seq')::text, 4, '0'),
+  po_no text not null unique default 'TEST-' || to_char(now() at time zone 'Asia/Kuwait', 'YY') || '-' || lpad(nextval('public.po_no_seq')::text, 4, '0'),
   supplier_id uuid not null references public.suppliers(id),
   branch_id uuid not null references public.branches(id),
   status text not null default 'draft' check (status in ('draft','pending','returned','approved','sent','partial','received','closed','cancelled')),
@@ -76,13 +78,23 @@ create table public.po_events (
 create index on public.po_events(po_id, at);
 
 -- no direct access: the page goes through the functions below only
+-- trial only: what 'arrived', typed by hand. Real invoices and stock are not read or changed by it.
+create table public.po_trial_receipts (
+  po_id uuid not null references public.purchase_orders(id) on delete cascade,
+  no int not null, item_id uuid not null, inv numeric not null check (inv >= 0), got numeric not null check (got >= 0), price numeric not null check (price >= 0),
+  at timestamptz not null default now(), by_id uuid references public.employees(id),
+  primary key (po_id, no, item_id)
+);
+
+alter table public.po_trial_receipts enable row level security;
 alter table public.po_settings enable row level security;
 alter table public.purchase_orders enable row level security;
 alter table public.purchase_order_lines enable row level security;
 alter table public.supplier_agreed_prices enable row level security;
 alter table public.po_invoices enable row level security;
 alter table public.po_events enable row level security;
-revoke all on public.po_settings, public.purchase_orders, public.purchase_order_lines, public.supplier_agreed_prices, public.po_invoices, public.po_events from anon, authenticated;
+revoke all on public.po_settings, public.purchase_orders, public.purchase_order_lines, public.supplier_agreed_prices, public.po_invoices, public.po_events, public.po_trial_receipts from anon, authenticated;
+revoke all on sequence public.po_no_seq from anon, authenticated;
 
 -- ---------- who may do what ----------
 create function private.po_can(p text) returns boolean language sql stable security definer set search_path = public as $$
@@ -99,7 +111,7 @@ create function private.po_tell(p_ids uuid[], p_title text, p_body text, p_po uu
 language sql security definer set search_path = public as $$
   insert into notifications(employee_id, title, body, link, for_hr)
   select e.id, p_title, p_body, 'https://locarbkw.com/my/po/#' || p_po, false
-    from employees e where e.id = any(p_ids) and e.active and e.user_id is not null
+    from employees e where e.id = any(p_ids) and e.active and e.user_id is not null and (select alerts from po_settings where id = 1)
 $$;
 create function private.po_owner_ids() returns uuid[] language sql stable security definer set search_path = public as $$
   select coalesce(array_agg(id), '{}') from employees where active and app_role = 'admin' $$;
@@ -179,21 +191,15 @@ begin
   return private.po_items_json(p_supplier);
 end $$;
 
--- ---------- order against invoice against what arrived ----------
+-- ---------- order against what 'arrived' (trial: the hand-typed receipts; the real start compares with the invoices) ----------
 create function private.po_match(p_id uuid) returns jsonb language sql stable security definer set search_path = public as $$
-  with inv as (select i.* from po_invoices x join purchase_invoices i on i.id = x.invoice_id where x.po_id = p_id and i.status <> 'rejected'),
-  il as (
-    select pl.item_id, max(pl.raw_name) raw, sum(pl.qty * coalesce(pl.pack_factor, 1)) q,
-           sum(coalesce(pl.received_qty, pl.qty) * coalesce(pl.pack_factor, 1)) filter (where inv.received_at is not null) r,
-           sum(pl.qty * coalesce(pl.charge_price, pl.unit_price)) / nullif(sum(pl.qty * coalesce(pl.pack_factor, 1)), 0) u
-      from purchase_invoice_lines pl join inv on inv.id = pl.invoice_id group by pl.item_id)
+  with r as (select * from po_trial_receipts where po_id = p_id)
   select jsonb_build_object(
-    'invoices', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'no', invoice_no, 'at', coalesce(invoice_date, created_at::date), 'total', total_due, 'received', received_at is not null, 'status', status) order by created_at), '[]') from inv),
-    'lines', (select coalesce(jsonb_object_agg(l.item_id, jsonb_strip_nulls(jsonb_build_object('inv', round(il.q / l.pack_factor, 3), 'got', round(il.r / l.pack_factor, 3), 'price', round(il.u * l.pack_factor, 4)))), '{}')
-                from purchase_order_lines l join il on il.item_id = l.item_id where l.po_id = p_id),
-    'extra', (select coalesce(jsonb_agg(jsonb_build_object('name', coalesce(it.name_ar, il.raw), 'qty', round(il.q, 3), 'price', round(il.u, 4))), '[]')
-                from il left join inv_items it on it.id = il.item_id
-               where il.item_id is null or not exists (select 1 from purchase_order_lines l where l.po_id = p_id and l.item_id = il.item_id)))
+    'invoices', (select coalesce(jsonb_agg(jsonb_build_object('id', x.no, 'no', 'T-' || x.no, 'at', x.at, 'total', x.total, 'received', true, 'status', 'review') order by x.no), '[]')
+                   from (select no, min(at) at, round(sum(inv * price), 3) total from r group by no) x),
+    'lines', (select coalesce(jsonb_object_agg(x.item_id, jsonb_strip_nulls(jsonb_build_object('inv', x.inv, 'got', x.got, 'price', x.price))), '{}')
+                from (select item_id, sum(inv) inv, sum(got) got, round(sum(inv * price) / nullif(sum(inv), 0), 4) price from r group by item_id) x),
+    'extra', '[]'::jsonb)
 $$;
 
 create function private.po_refresh(p_id uuid) returns void language plpgsql security definer set search_path = public as $$
@@ -210,34 +216,6 @@ begin
     insert into po_events(po_id, by_id, kind) values (p_id, private.current_employee_id(), v_new);
   end if;
 end $$;
-
--- an invoice was received or changed: tie it to the supplier's open order when there is only one that fits
-create function private.po_on_invoice() returns trigger language plpgsql security definer set search_path = public as $$
-declare v_po uuid; v_n int; v_no text; v_up int;
-begin
-  begin
-    select po_id into v_po from po_invoices where invoice_id = new.id;
-    if v_po is null and new.received_at is not null and new.status <> 'rejected' and not new.price_only then
-      select count(*), min(o.id::text)::uuid into v_n, v_po from purchase_orders o
-       where o.supplier_id = new.supplier_id and o.branch_id = new.branch_id and o.status in ('approved', 'sent', 'partial')
-         and exists (select 1 from purchase_order_lines l join purchase_invoice_lines pl on pl.item_id = l.item_id and pl.invoice_id = new.id where l.po_id = o.id);
-      if v_n = 1 then
-        insert into po_invoices(invoice_id, po_id, auto, linked_by) values (new.id, v_po, true, private.current_employee_id());
-        insert into po_events(po_id, by_id, kind, note) values (v_po, private.current_employee_id(), 'invoice', new.invoice_no);
-        select po_no into v_no from purchase_orders where id = v_po;
-        select count(*) into v_up from purchase_order_lines l, (select private.po_match(v_po) -> 'lines' m) x
-         where l.po_id = v_po and l.unit_price > 0 and (m -> l.item_id::text ->> 'price')::numeric > l.unit_price * 1.001;
-        if v_up > 0 then
-          perform private.po_tell(private.po_owner_ids() || (select approvers from po_settings where id = 1), 'فاتورة أغلى من الطلب ' || v_no, v_up || ' صنف سعره في الفاتورة أعلى من المعتمد', v_po);
-        end if;
-      else v_po := null; end if;
-    end if;
-    if v_po is not null then perform private.po_refresh(v_po); end if;
-  exception when others then null;   -- orders must never stop an invoice
-  end;
-  return null;
-end $$;
-create trigger t_po_on_invoice after update of received_at, status on public.purchase_invoices for each row execute function private.po_on_invoice();
 
 -- ---------- what the page calls ----------
 create function public.po_home() returns jsonb language plpgsql stable security definer set search_path = public as $$
@@ -268,17 +246,14 @@ begin
     'order', jsonb_build_object('id', o.id, 'no', o.po_no, 'status', o.status, 'supplier_id', o.supplier_id, 'supplier', (select name from suppliers where id = o.supplier_id),
       'needed_by', o.needed_by, 'note', o.note, 'total', o.total, 'reasons', o.reasons, 'created_by', o.created_by, 'created_at', o.created_at, 'decision_note', o.decision_note, 'sent_via', o.sent_via,
       'who', (select coalesce(name_ar, full_name) from employees where id = o.created_by), 'decider', (select coalesce(name_ar, full_name) from employees where id = o.decided_by), 'decided_at', o.decided_at),
-    'contacts', (select coalesce(jsonb_agg(jsonb_build_object('role', role, 'name', name, 'phone', phone, 'email', email) order by sort_order, created_at), '[]') from supplier_contacts where supplier_id = o.supplier_id and coalesce(phone, email) is not null),
-    'phone', (select phone from suppliers where id = o.supplier_id), 'email', (select email from suppliers where id = o.supplier_id),
+    'contacts', '[]'::jsonb, 'phone', null, 'email', null,   -- trial: nothing goes to a supplier
     'lines', (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', l.item_id, 'ar', it.name_ar, 'en', it.name_en, 'sn', l.supplier_name, 'qty', l.qty, 'u', l.unit_text, 'iu', un.name, 'f', l.pack_factor,
         'price', l.unit_price, 'ref', l.ref_price, 'refSrc', l.ref_src, 'refAt', l.ref_at, 'rise', l.rise, 'cs', c.e ->> 'cs', 'cp', (c.e ->> 'cp')::numeric)) order by l.line_no)
         from purchase_order_lines l join inv_items it on it.id = l.item_id left join inv_units un on un.id = it.unit_id
         left join lateral (select e from jsonb_array_elements(v_cat) e where e ->> 'id' = l.item_id::text) c on true
        where l.po_id = o.id),
     'match', private.po_match(o.id),
-    'candidates', (select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'no', i.invoice_no, 'at', coalesce(i.invoice_date, i.created_at::date), 'total', i.total_due) order by i.created_at desc), '[]')
-        from purchase_invoices i where i.supplier_id = o.supplier_id and i.received_at is not null and i.status <> 'rejected' and not i.price_only and o.status in ('approved', 'sent', 'partial')
-         and i.created_at >= o.created_at and not exists (select 1 from po_invoices x where x.invoice_id = i.id)),
+    'candidates', '[]'::jsonb,
     'events', (select coalesce(jsonb_agg(jsonb_build_object('at', e.at, 'kind', e.kind, 'note', e.note, 'who', (select coalesce(name_ar, full_name) from employees where id = e.by_id)) order by e.id), '[]') from po_events e where e.po_id = o.id));
 end $$;
 
@@ -370,23 +345,22 @@ begin
   insert into po_events(po_id, by_id, kind, note) values (p_id, private.current_employee_id(), v, trim(p_note));
 end $$;
 
-create function public.po_link(p_id uuid, p_invoice uuid, p_on boolean default true) returns void language plpgsql security definer set search_path = public as $$
+-- trial only: type what the invoice says and what arrived
+create function public.po_trial_arrive(p_id uuid, p_lines jsonb) returns void language plpgsql security definer set search_path = public as $$
+declare v_no int; v_n int;
 begin
   if not (private.po_can('create') or private.po_can('approve')) then raise exception 'ما عندك صلاحية' using errcode = '42501'; end if;
-  if p_on then
-    if not exists (select 1 from purchase_orders o join purchase_invoices i on i.supplier_id = o.supplier_id where o.id = p_id and i.id = p_invoice and o.status in ('approved', 'sent', 'partial')) then raise exception 'الفاتورة مو لهالمورد أو الطلب مقفول'; end if;
-    insert into po_invoices(invoice_id, po_id, linked_by) values (p_invoice, p_id, private.current_employee_id());
-    insert into po_events(po_id, by_id, kind, note) values (p_id, private.current_employee_id(), 'invoice', (select invoice_no from purchase_invoices where id = p_invoice));
-  else delete from po_invoices where invoice_id = p_invoice and po_id = p_id; end if;
+  perform 1 from purchase_orders where id = p_id and status in ('approved', 'sent', 'partial') for update;
+  if not found then raise exception 'الطلب لازم يكون معتمد'; end if;
+  select coalesce(max(no), 0) + 1 into v_no from po_trial_receipts where po_id = p_id;
+  insert into po_trial_receipts(po_id, no, item_id, inv, got, price, by_id)
+  select p_id, v_no, l.item_id, coalesce((x ->> 'inv')::numeric, 0), coalesce((x ->> 'got')::numeric, 0), coalesce((x ->> 'price')::numeric, 0), private.current_employee_id()
+    from jsonb_array_elements(p_lines) x join purchase_order_lines l on l.po_id = p_id and l.item_id = (x ->> 'id')::uuid
+   where coalesce((x ->> 'inv')::numeric, 0) > 0 or coalesce((x ->> 'got')::numeric, 0) > 0;
+  get diagnostics v_n = row_count;
+  if v_n = 0 then raise exception 'اكتب كمية وصلت'; end if;
+  insert into po_events(po_id, by_id, kind, note) values (p_id, private.current_employee_id(), 'invoice', 'T-' || v_no);
   perform private.po_refresh(p_id);
-end $$;
-
-create function public.po_agree(p_supplier uuid, p_item uuid, p_price numeric, p_until date default null, p_note text default null) returns void language plpgsql security definer set search_path = public as $$
-begin
-  if not private.po_can('approve') then raise exception 'ما عندك صلاحية' using errcode = '42501'; end if;
-  insert into supplier_agreed_prices(supplier_id, item_id, price, pack_factor, valid_to, note, created_by)
-  select p_supplier, p_item, p_price, coalesce(nullif(pack_factor, 0), 1), p_until, nullif(trim(p_note), ''), private.current_employee_id() from supplier_items where supplier_id = p_supplier and item_id = p_item;
-  if not found then raise exception 'الصنف مو من أصناف هالمورد'; end if;
 end $$;
 
 create function public.po_people() returns jsonb language plpgsql stable security definer set search_path = public as $$
@@ -407,21 +381,13 @@ begin
 end $$;
 
 revoke execute on function public.po_items(uuid), public.po_home(), public.po_get(uuid), public.po_save(jsonb), public.po_decide(uuid, boolean, text), public.po_mark_sent(uuid, text),
-  public.po_end(uuid, text), public.po_link(uuid, uuid, boolean), public.po_agree(uuid, uuid, numeric, date, text), public.po_people(), public.po_settings_save(jsonb) from public, anon;
+  public.po_end(uuid, text), public.po_trial_arrive(uuid, jsonb), public.po_people(), public.po_settings_save(jsonb) from public, anon;
 grant execute on function public.po_items(uuid), public.po_home(), public.po_get(uuid), public.po_save(jsonb), public.po_decide(uuid, boolean, text), public.po_mark_sent(uuid, text),
-  public.po_end(uuid, text), public.po_link(uuid, uuid, boolean), public.po_agree(uuid, uuid, numeric, date, text), public.po_people(), public.po_settings_save(jsonb) to authenticated;
-revoke execute on function private.po_can(text), private.po_tell(uuid[], text, text, uuid), private.po_owner_ids(), private.po_items_json(uuid), private.po_match(uuid), private.po_refresh(uuid), private.po_on_invoice() from public;
+  public.po_end(uuid, text), public.po_trial_arrive(uuid, jsonb), public.po_people(), public.po_settings_save(jsonb) to authenticated;
+revoke execute on function private.po_can(text), private.po_tell(uuid[], text, text, uuid), private.po_owner_ids(), private.po_items_json(uuid), private.po_match(uuid), private.po_refresh(uuid) from public;
 
--- portal button and permission. Who writes and who approves is chosen by name on the page's settings, not here.
-insert into public.permission_catalog(key, label, sort_order, app) values ('po_view', 'طلبات الموردين: مشاهدة الطلبات والأسعار', 1, 'po') on conflict (key) do nothing;
-insert into public.portal_apps(key, name, url, icon, sort_order, active, for_staff) values ('po', 'طلبات الموردين', 'https://locarbkw.com/my/po/', 'stock', 22, true, false) on conflict (key) do update set name = excluded.name;
--- the trial's read-only functions are no longer needed
-drop function if exists public.po_trial(uuid), private.po_trial_items(uuid);
-
--- ROLLBACK:
--- drop trigger if exists t_po_on_invoice on public.purchase_invoices;
--- drop function if exists public.po_items(uuid), public.po_home(), public.po_get(uuid), public.po_save(jsonb), public.po_decide(uuid, boolean, text), public.po_mark_sent(uuid, text), public.po_end(uuid, text), public.po_link(uuid, uuid, boolean), public.po_agree(uuid, uuid, numeric, date, text), public.po_people(), public.po_settings_save(jsonb);
--- drop function if exists private.po_on_invoice(), private.po_refresh(uuid), private.po_match(uuid), private.po_items_json(uuid), private.po_tell(uuid[], text, text, uuid), private.po_owner_ids(), private.po_can(text);
--- drop table if exists public.po_events, public.po_invoices, public.supplier_agreed_prices, public.purchase_order_lines, public.purchase_orders, public.po_settings;
+-- ROLLBACK (the page must first go back to po_trial, commit d5b5147):
+-- drop function if exists public.po_items(uuid), public.po_home(), public.po_get(uuid), public.po_save(jsonb), public.po_decide(uuid, boolean, text), public.po_mark_sent(uuid, text), public.po_end(uuid, text), public.po_trial_arrive(uuid, jsonb), public.po_people(), public.po_settings_save(jsonb);
+-- drop function if exists private.po_refresh(uuid), private.po_match(uuid), private.po_items_json(uuid), private.po_tell(uuid[], text, text, uuid), private.po_owner_ids(), private.po_can(text);
+-- drop table if exists public.po_trial_receipts, public.po_events, public.po_invoices, public.supplier_agreed_prices, public.purchase_order_lines, public.purchase_orders, public.po_settings;
 -- drop sequence if exists public.po_no_seq;
--- delete from public.portal_apps where key = 'po'; delete from public.permission_catalog where key = 'po_view';
