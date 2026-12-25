@@ -35,7 +35,7 @@ const V = {
     return `<div class="hero"><div class="top"><div style="flex:1"><h1 tabindex="-1">مساء الخير يا بدر</h1><p class="mut">${DEMO.date}</p></div>${bell()}</div>
     <div class="r">${o.length ? `<span class="num big">${o.length}</span>` : ''}<div class="g"><h2>${o.length > 2 ? 'قرارات تنتظرك' : o.length === 2 ? 'قرارين ينتظرونك' : o.length ? 'قرار ينتظرك' : 'خلصت قراراتك اليوم'}</h2><p class="mut">خلصت ${n} من ${DEMO.total} اليوم</p></div></div></div>
     ${band(n / DEMO.total, '', `خلصت ${n} من ${DEMO.total}`)}
-    <div class="in"><div class="cols"><section>${o.length ? `<h2>ينتظر قرارك ${NEW}</h2>` : '<p class="b7" style="padding:14px 0">ما في شي واقف عليك.</p>'}${o.map(d => `<div class="li"><div class="side2"><button class="g" data-a="dec:${d.id}"><h3>${d.t}</h3><p class="mut s">${d.s}</p></button><div class="acts">${d.see ? btn('dec:' + d.id, 'شوفها', 'p') : btn('yes:' + d.id, 'وافق', 'p')}${btn('no:' + d.id, 'ارفض')}</div></div></div>`).join('')}</section>
+    <div class="in"><div class="cols"><section>${o.length ? '<h2>ينتظر قرارك</h2>' : '<p class="b7" style="padding:14px 0">ما في شي واقف عليك.</p>'}${o.map(d => `<div class="li"><div class="side2"><button class="g" data-a="dec:${d.id}"><h3>${d.t}</h3><p class="mut s">${d.s}</p></button><div class="acts">${d.see ? btn('dec:' + d.id, 'شوفها', 'p') : btn('yes:' + d.id, 'وافق', 'p')}${btn('no:' + d.id, 'ارفض')}</div></div></div>`).join('')}</section>
     <section class="pn"><h2>للعلم بس</h2>${DEMO.fyi.map(f => `<div class="li nb"><p class="b7">${f[0]}</p><p class="s ${f[2]}">${f[1]}</p></div>`).join('')}</section></div>
     <section class="only-l" style="margin-top:28px"><h2>الأنظمة</h2><div class="dir">${DEMO.systems.map(g => `<div><h3>${ic(g[0])}${g[1]}</h3>${g[2].map(x => `<button data-a="sys:${x}">${x}</button>`).join('')}</div>`).join('')}</div></section></div>`;
   },
@@ -49,7 +49,7 @@ const V = {
     <p class="r mut s" style="margin-top:5px"><span class="g only-s">قبل 10 أيام</span><span class="g only-l">قبل 14 يوم</span><span>أمس</span></p></section>
     <div class="cols half" style="margin-top:26px"><section><h2>يحتاج تدخّل ${NEW}</h2>${left.length ? left.map(p => `<div class="li"><div class="r"><div class="g"><h3>${p.t}</h3><p class="s ${p.c}">${p.s}</p></div></div><div style="margin-top:10px">${btn('fix:' + p.id, p.b, 'sm')}</div></div>`).join('') : '<p class="b7" style="padding:14px 0">كل شي تمام.</p>'}</section>
     <section style="margin-top:4px"><h2 style="margin-bottom:8px">الدوام الحين</h2>${DEMO.shift.map(s => `<div class="st"><span class="b7">${s[0]}</span>${band(s[1] / s[2], 't')}<span><b class="b8">${s[1]}</b> <span class="mut">من ${s[2]}</span></span></div>`).join('')}</section></div>
-    <section style="margin-top:28px" class="sp"><h2>اسأل عن أي شي ${NEW}</h2>${S.ask.map(q => `<div class="pn"><p class="mut s">سألت</p><p class="b8">${esc(q[0])}</p><p style="margin-top:6px">${esc(q[1])}</p></div>`).join('')}
+    <section style="margin-top:28px" class="sp"><h2>اسأل عن أي شي</h2>${S.ask.map(q => `<div class="pn"><p class="mut s">سألت</p><p class="b8">${esc(q[0])}</p><p style="margin-top:6px">${esc(q[1])}</p></div>`).join('')}
     <form class="fbox ask" data-f="ask"><input name="q" autocomplete="off" aria-label="سؤالك" placeholder="اكتب سؤالك"><button aria-label="اسأل" class="warn">${ic('send')}</button></form><div class="chips">${DEMO.qa.map((q, i) => `<button data-a="q:${i}">${q[0]}</button>`).join('')}</div></section></div>`;
   },
   council() {
@@ -146,7 +146,7 @@ const close = () => dlg.open && dlg.close();
 
 const A = {
   close, info() {
-    sheet('شنو يشتغل بهالنسخة؟', `<div><h3>تضغطه ويتحرك</h3><p>الموافقة والرفض، رأيك في المجلس، قرارات المشاريع، البحث، البصمة، المهام، واللغة من «أنا».</p></div><div><h3>كله مثال</h3><p>الأسماء والأرقام مو حقيقية، وما في زر يرسل لأحد أو يغيّر شي في النظام.</p></div><div><h3>اللي عليه ${NEW}</h3><p>مو موجود في البوابة اليوم ويحتاج بناء: الموافقة من الرئيسية نفسها، أزرار الحل، السؤال، رأي الشركاء، القرار من المشاريع، مهام الشفت، التارجت، والمحفظة.</p></div><div><h3>البوابة الحالية</h3><p>مثل ما هي، والموظفين ما يشوفون هذي النسخة.</p></div>${btn('reset', 'رجّع المثال من أوله')}`);
+    sheet('شنو يشتغل بهالنسخة؟', `<div><h3>تضغطه ويتحرك</h3><p>الموافقة والرفض، رأيك في المجلس، قرارات المشاريع، البحث، البصمة، المهام، واللغة من «أنا».</p></div><div><h3>كله مثال</h3><p>الأسماء والأرقام مو حقيقية، وما في زر يرسل لأحد أو يغيّر شي في النظام. «اسأل» يعرف 3 أسئلة بس.</p></div><div><h3>اللي عليه ${NEW}</h3><p>مو موجود في البوابة اليوم ويحتاج بناء: أزرار الحل، رأي الشركاء والكلام داخل الموضوع، القرار من المشاريع، مهام الشفت، التارجت، والمحفظة.</p></div><div><h3>البوابة الحالية</h3><p>مثل ما هي، والموظفين ما يشوفون هذي النسخة.</p></div>${btn('reset', 'رجّع المثال من أوله')}`);
     dlg.dir = 'rtl';
   },
   reset() { S = fresh(); close(); go(); toast('رجع المثال من أوله'); },
