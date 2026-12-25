@@ -182,7 +182,10 @@ export default function PaySheet({ row, period, pct, onClose, onChanged, onAdjus
       setPermit({ read: r.ok ? r.data : {}, path, note: r.ok ? '' : readError(r), other })
     } catch (e) { setMsg({ ok: false, t: errMsg(e) }); setPermit(null) }
   }
-  const allow = Number(slip?.allowances_total || 0)
+  // the fixed extras paid every month (the yearly raise is one of them), so nobody adds them again as a raise for this month
+  const [fixed, setFixed] = useState([])
+  useEffect(() => { if (!slip) supabase.from('employee_allowances').select('name, amount').eq('employee_id', emp).eq('active', true).order('created_at').then(({ data }) => setFixed(data || [])) }, [emp, slip])
+  const extras = (slip ? slip.allowances || [] : fixed).filter((x) => Number(x.amount)), allow = extras.reduce((t, x) => t + Number(x.amount), 0)
   return (
     <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="sheet form">
@@ -194,6 +197,9 @@ export default function PaySheet({ row, period, pct, onClose, onChanged, onAdjus
           <div className="row" style={{ alignItems: 'flex-end' }}>
             <div className="field grow"><label htmlFor="sb">الراتب الأساسي (د.ك)</label><input id="sb" className="input num" type="number" inputMode="decimal" step="0.001" min="0" value={basic} onChange={(e) => setBasic(e.target.value)} /></div>
             <button type="button" className="btn primary" disabled={busy || basic === '' || Number(basic) === Number(row.salary_now ?? NaN)} onClick={saveBasic}>حفظ</button></div>
+          {extras.length > 0 && <div data-fixed>
+            {extras.map((x, i) => <div key={i} className="row" style={{ justifyContent: 'space-between' }}><span>{x.name} <span className="sub">كل شهر</span></span><strong className="num">{money(x.amount)}</strong></div>)}
+            <div className="row" style={{ justifyContent: 'space-between' }}><span>الأساسي مع الزيادات</span><strong className="num">{money(Number((slip ? slip.basic_salary : row.salary_now) || 0) + allow)}</strong></div></div>}
           <div className="field"><span className="lbl">يستلم راتبه</span><div className="chips">{Object.entries(PAY_HOW).map(([k, l]) => <button type="button" key={k} disabled={!info} className={'chip' + (info?.pay_method === k ? ' on' : '')} onClick={() => how(k)}>{l}</button>)}</div></div>
           <div className="row" style={{ justifyContent: 'space-between', borderTop: '1px solid var(--line)', paddingTop: 10 }}><strong>سجل {monthName(period)}</strong>{slip && <span>الصافي <strong className="num">{money(slip.net_salary)}</strong></span>}</div>
           <MonthCounts row={row} />

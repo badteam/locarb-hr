@@ -20,6 +20,7 @@ function AdjustmentForm({ employees, month, rows, first = {}, onClose, onSaved }
   const [reason, setReason] = useState('')
   const [err, setErr] = useState('')
   const slip = m === month && rows.find((r) => r.employee_id === emp)?.slip
+  const fixed = Number(slip?.allowances_total || 0)
   const auto = slip ? Number(slip.absence_deduction) + Number(slip.late_deduction) : 0
   const save = async (e) => {
     e.preventDefault()
@@ -40,6 +41,7 @@ function AdjustmentForm({ employees, month, rows, first = {}, onClose, onSaved }
           <div className="field"><label htmlFor="aa">المبلغ (د.ك)</label><input id="aa" type="number" step="0.001" min="0.001" className="input" value={amount} onChange={(e) => setAmount(e.target.value)} required /></div>
           <div className="field"><label htmlFor="am">لشهر</label><input id="am" type="month" className="input" value={m} onChange={(e) => setM(e.target.value)} required /></div>
         </div>
+        {kind === 'bonus' && fixed > 0 && <div className="warn">عنده {money(fixed)} زيادة ثابتة كل شهر، وهي محسوبة في راتبه. لا تضيفها مرة ثانية.</div>}
         {kind === 'deduction' && auto > 0 && <div className="warn">الغياب والتأخير انخصم منهم {money(auto)} تلقائي. لا تخصمهم مرة ثانية.</div>}
         <div className="sub">ينطبق على هالشهر بس، وما يتكرر.</div>
         <div className="field"><label htmlFor="ar">السبب</label><input id="ar" className="input" value={reason} onChange={(e) => setReason(e.target.value)} /></div>

@@ -100,8 +100,9 @@ await step('one person: raise, advance skip, permit upload, cash', async () => {
   { const c = text(await until(() => document.querySelector('.month-counts'), 'counts')); const r = await one(`select absence_days d, absence_deduction::text x from payslips p join employees e on e.id = p.employee_id where e.name_en = 'Rashed Model' and p.status = 'draft'`)
     assert.ok(r.d > 0); assert.ok(c.includes(`غيابات${r.d}انخصم ${r.x}`), c); assert.ok(c.includes('تأخير0بدون خصم'), c); assert.ok(c.includes('أغلاط بصمة1'), c); assert.ok(c.includes('إنذارات1'), c); assert.ok(c.includes('امتيازات0'), c); await see(`انخصم منهم ${r.x} تلقائي`)
     await press('خصم لهالشهر'); await until(() => text(document.querySelector('.overlay')).includes(`انخصم منهم ${r.x} تلقائي`), 'warning in the form'); shot('deduct'); document.querySelector('.overlay .icon-btn').click(); await see('السلف والمديونية') }
+  { const f = text(document.querySelector('[data-fixed]')); assert.ok(f.includes('زياده سنويه') && f.includes('10.000') && f.includes('210.000'), f) }
   await press('قسط هالشهر'); await press('بدون قسط هالشهر'); await see('موقوف هالشهر')
-  await press('زيادة لهالشهر'); await type('#aa', '15'); await press('حفظ', true); await sleep(300)
+  await press('زيادة لهالشهر'); await see('10.000 زيادة ثابتة كل شهر'); await type('#aa', '15'); await press('حفظ', true); await sleep(300)
   const s = await one(`select p.extra_total::float x from payslips p join employees e on e.id = p.employee_id where e.name_en = 'Rashed Model' and p.status = 'draft'`); assert.equal(s.x, 15)
   const o = await one(`select count(*)::int n from employee_advances`); await press('سلفة جديدة'); await type('#va', '50'); await type('#vm', '40'); await see('القسط ينزل للحد لحاله'); shot('advance'); await press('حفظ', true); await sleep(300)
   assert.equal((await one('select count(*)::int n from employee_advances')).n, o.n + 1)

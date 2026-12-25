@@ -16,7 +16,7 @@ insert into employees(id, user_id, full_name, name_en, job_title, app_role, role
  ('07', 'مريم الخيال', 'Mariam Fiction', 'مساعد شيف', 'employee', '00000000-0000-4000-8000-0000000000a3', 'b1'),
  ('08', 'فهد العينة', 'Fahad Specimen', 'كاشير', 'employee', '00000000-0000-4000-8000-0000000000a3', 'b2')) v(n, a, e, j, r, role, b);
 insert into employee_salaries(employee_id, basic_salary) select ('00000000-0000-4000-8000-0000000000' || n)::uuid, s from (values ('02', 400), ('03', 300), ('04', 120), ('05', 180), ('06', 200), ('07', 140)) v(n, s);
-insert into employee_allowances(employee_id, name, amount) values ('00000000-0000-4000-8000-000000000006', 'بدل هاتف', 10), ('00000000-0000-4000-8000-000000000004', 'بدل سكن', 30);
+insert into employee_allowances(employee_id, name, amount) values ('00000000-0000-4000-8000-000000000006', 'زياده سنويه', 10), ('00000000-0000-4000-8000-000000000004', 'بدل سكن', 30);
 insert into employee_pay_info(employee_id, pay_method, permit_salary) select ('00000000-0000-4000-8000-0000000000' || n)::uuid, m, p from (values ('02', 'knet', null), ('03', 'knet', 300), ('05', 'knet', 180), ('06', 'cash', 250), ('07', 'cash', null::numeric)) v(n, m, p);
 -- attendance: every day but Friday, last month whole and this month up to yesterday
 insert into attendance(employee_id, branch_id, work_date, check_in_at, check_out_at, late_minutes)
