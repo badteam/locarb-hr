@@ -125,7 +125,7 @@ function draw(moved) {
   const [v, n] = route(), st = STAFF.includes(v), en = st && S.lang === 'en', on = { topic: 'council', project: 'projects', alerts: 'home' }[v] || v, H = document.documentElement;
   H.lang = en ? 'en' : 'ar'; H.dir = en ? 'ltr' : 'rtl'; H.dataset.look = v === 'command' ? 'dark' : 'light';
   const f = document.activeElement?.dataset?.a;
-  $('#trial').innerHTML = en ? `<span>Trial, all sample</span><button data-a="info">What works?</button><a href="#home" style="text-decoration:underline;text-underline-offset:4px">Owner view</a>` : `<span>نسخة تجربة</span><button data-a="info">شنو يشتغل فيها؟</button><a href="#${st ? 'home' : 'staff'}" style="text-decoration:underline;text-underline-offset:4px">${st ? 'شوفها كمالك' : 'شوفها كموظف'}</a>`;
+  $('#trial').innerHTML = en ? `<span>Trial, all sample</span><button data-a="info">What works?</button><a href="#home" style="text-decoration:underline;text-underline-offset:4px">Owner view</a>` : `<span>نسخة تجربة، كل الأرقام مثال</span><button data-a="info">شنو يشتغل فيها؟</button><a href="#${st ? 'home' : 'staff'}" style="text-decoration:underline;text-underline-offset:4px">${st ? 'شوفها كمالك' : 'شوفها كموظف'}</a>`;
   const items = st ? T().nav.map(x => [x[0], x[1], x[2], x[2]]) : NAV, cnt = { home: openDec().length, council: S.topics.filter(t => t.w === 'رأيك أنت').length, projects: waiting().length };
   const cur = k => k === on ? 'aria-current="page"' : '';
   $('#dock').innerHTML = items.map(x => `<a href="#${x[0]}" ${cur(x[0])}>${ic(x[1])}${x[2]}</a>`).join('');
@@ -146,7 +146,7 @@ const close = () => dlg.open && dlg.close();
 
 const A = {
   close, info() {
-    sheet('شنو يشتغل بهالنسخة؟', `<div><h3>تضغطه ويتحرك</h3><p>الموافقة والرفض، رأيك في المجلس، قرارات المشاريع، البحث، البصمة، المهام، واللغة من «أنا».</p></div><div><h3>كله مثال</h3><p>الأسماء والأرقام مو حقيقية، وما في زر يرسل لأحد أو يغيّر شي في النظام. «اسأل» يعرف 3 أسئلة بس.</p></div><div><h3>اللي عليه ${NEW}</h3><p>مو موجود في البوابة اليوم ويحتاج بناء: أزرار الحل، رأي الشركاء والكلام داخل الموضوع، القرار من المشاريع، مهام الشفت، التارجت، والمحفظة.</p></div><div><h3>البوابة الحالية</h3><p>مثل ما هي، والموظفين ما يشوفون هذي النسخة.</p></div>${btn('reset', 'رجّع المثال من أوله')}`);
+    sheet('شنو يشتغل بهالنسخة؟', `<div><h3>تضغطه ويتحرك</h3><p>الموافقة والرفض، رأيك في المجلس، قرارات المشاريع، البحث، البصمة، المهام، واللغة من «أنا».</p></div><div><h3>كله مثال</h3><p>الأسماء والأرقام مو حقيقية، وما في زر يرسل لأحد أو يغيّر شي في النظام. «اسأل» يعرف 3 أسئلة بس.</p></div><div><h3>اللي عليه ${NEW}</h3><p>مو موجود في البوابة اليوم ويحتاج بناء: أزرار الحل، رأي الشركاء والكلام داخل الموضوع، القرار من المشاريع، مهام الشفت، التارجت، والمحفظة.</p></div><div><h3>البوابة الحالية</h3><p>مثل ما هي، وهذي صفحة منفصلة عنها.</p></div>${btn('reset', 'رجّع المثال من أوله')}`);
     dlg.dir = 'rtl';
   },
   reset() { S = fresh(); close(); go(); toast('رجع المثال من أوله'); },
