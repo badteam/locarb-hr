@@ -83,6 +83,10 @@ const W = {
   'انحذف ✓': { en: 'Deleted ✓', hi: 'हटा दिया ✓', ne: 'मेटाइयो ✓' },
   'يستنى المراجعة': { en: 'Waiting for review', hi: 'समीक्षा बाकी', ne: 'समीक्षा बाँकी' },
 }
+Object.assign(W, {
+  'شغال': { en: 'Working', hi: 'चालू', ne: 'चलिरहेको' }, 'فيه مشكلة': { en: 'Has a problem', hi: 'समस्या है', ne: 'समस्या छ' },
+  'خربان': { en: 'Broken', hi: 'खराब', ne: 'बिग्रिएको' }, 'في الصيانة': { en: 'In repair', hi: 'मरम्मत में', ne: 'मर्मतमा' }, 'مستبعد': { en: 'Retired', hi: 'हटाया गया', ne: 'हटाइएको' },
+})
 function useW() {
   const { lang } = useLang()
   return useCallback((s) => (lang === 'ar' ? s : W[s]?.[lang] || W[s]?.en || s), [lang])
@@ -118,28 +122,31 @@ function Thumb({ url, kind, size = 52, urgent }) {
   )
 }
 
-// ---------- stickers: 10 × 7.5 cm, same printer as the subscription box stickers ----------
+// ---------- stickers: 10 × 7.5 cm (same look as the print files of Dec 2026) ----------
 async function printStickers(units, branches) {
   const base = window.location.origin + import.meta.env.BASE_URL + 'equipment/u/'
-  const qrs = await Promise.all(units.map((u) => QRCode.toDataURL(base + u.code, { margin: 0, width: 360, errorCorrectionLevel: 'M' })))
+  const qrs = await Promise.all(units.map((u) => QRCode.toDataURL(base + u.code, { margin: 0, width: 520, errorCorrectionLevel: 'Q' })))
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  const tmp = (u) => (u.min_temp != null && u.max_temp != null ? `${u.min_temp} to ${u.max_temp}°C` : u.max_temp != null ? `${u.max_temp}°C or colder` : '')
   const body = units.map((u, i) => {
     const b = branches[u.branch_id] || {}
-    return `<div class="st"><div class="q"><img src="${qrs[i]}"><div class="scan">امسح للتبليغ · Scan to report<br>रिपोर्ट गर्न स्क्यान</div></div>
-      <div class="t"><div class="brand">LoCarb</div><div class="code">${esc(u.code)}</div>
-      <div class="k">${KINDS[u.kind]?.icon || ''} ${esc(kindName(u.kind))}</div><div class="en">${esc(KINDS[u.kind]?.en || '')}</div>
-      <div class="b">${esc(b.name || '')}${b.name_en ? ' · ' + esc(b.name_en) : ''}</div>
-      ${temp(u) ? `<div class="tp">${esc(temp(u))}</div>` : ''}${u.name ? `<div class="n">${esc(u.name)}</div>` : ''}</div></div>`
+    return `<div class="st"><div class="q"><img src="${qrs[i]}"></div>
+      <div class="t"><div class="top"><div class="br">${esc(b.name_en || '')}<span>${esc(b.name || '')}</span></div><img src="https://locarbkw.com/images/lor.png"></div>
+      <div class="en">${esc(u.name_en || KINDS[u.kind]?.en || '')}</div><div class="ar">${esc(u.name || kindName(u.kind))}</div>
+      <div class="m">${esc([u.brand, u.model].filter(Boolean).join(' '))}</div>${tmp(u) ? `<div class="tp">${esc(tmp(u))}</div>` : ''}</div>
+      <div class="ft"><div class="code">${esc(u.code)}</div><div class="s">Not working? Scan me<br><span dir="rtl">خربان؟ امسح الكود</span></div></div></div>`
   }).join('')
   const w = window.open('', '_blank')
   if (!w) { alert('اسمح بفتح النوافذ المنبثقة للطباعة'); return }
-  w.document.write(`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>ستيكرات المعدات</title><style>
-    @page{size:100mm 75mm;margin:0}*{box-sizing:border-box;margin:0}body{font-family:Tahoma,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .st{width:100mm;height:75mm;padding:4mm;display:flex;gap:4mm;align-items:center;page-break-after:always;overflow:hidden;border:0}
-    .q{width:44mm;text-align:center;flex:none}.q img{width:44mm;height:44mm;display:block}.scan{font-size:8.5px;margin-top:1.5mm;line-height:1.3}
-    .t{flex:1;min-width:0}.brand{font-size:11px;font-weight:700;letter-spacing:.5px}.code{font-size:27px;font-weight:900;font-family:Arial;direction:ltr;text-align:right;line-height:1.1;margin:1mm 0}
-    .k{font-size:17px;font-weight:700}.en{font-size:12px;direction:ltr;text-align:right}.b{font-size:12px;margin-top:1.5mm}
-    .tp{font-size:22px;font-weight:900;direction:ltr;text-align:right;margin-top:1.5mm;border:.6mm solid #000;border-radius:2mm;padding:.5mm 2mm;display:inline-block}.n{font-size:11px;margin-top:1mm}
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>ستيكرات المعدات</title><style>
+    @page{size:100mm 75mm;margin:0}*{box-sizing:border-box;margin:0}body{font-family:Tahoma,Arial,sans-serif;color:#16190F;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .st{width:100mm;height:75mm;padding:4mm;display:grid;grid-template:minmax(0,1fr) 17mm/43mm minmax(0,1fr);column-gap:4mm;row-gap:3mm;page-break-after:always;overflow:hidden}
+    .q img{width:43mm;height:43mm;display:block}.t{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+    .top{display:flex;justify-content:space-between;height:12.5mm;flex:none}.top img{height:12.5mm}.br{font-weight:700;font-size:3.3mm;line-height:1.35}.br span{display:block}
+    .en{font-weight:700;font-size:4.5mm;line-height:1.12;margin-top:2mm}.ar{font-weight:700;font-size:3.8mm;line-height:1.25;direction:rtl;text-align:left;margin-top:1mm}
+    .m{font-size:2.8mm;margin-top:auto}.tp{font-weight:900;font-size:4.2mm;margin-top:1mm}
+    .ft{grid-column:1/3;background:#16190F;color:#fff;border-radius:3mm;padding:0 4.5mm;display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
+    .code{font-weight:900;font-size:7mm}.s{text-align:right;font-weight:700;font-size:3.5mm;line-height:1.4}
     @media screen{body{background:#ddd}.st{background:#fff;margin:4mm auto;box-shadow:0 1px 4px #0003}}
   </style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),300)</script></body></html>`)
   w.document.close()
@@ -147,7 +154,7 @@ async function printStickers(units, branches) {
 
 // ---------- add / edit a unit ----------
 function UnitSheet({ unit, branches, onClose, onSaved }) {
-  const blank = { branch_id: '', kind: 'fridge', name: '', station: '', location_note: '', brand: '', model: '', serial_no: '', purchase_date: '', purchase_cost: '',
+  const blank = { branch_id: '', kind: 'fridge', name: '', name_en: '', station: '', location_note: '', brand: '', model: '', serial_no: '', purchase_date: '', purchase_cost: '',
     warranty_until: '', tech_name: '', tech_phone: '', min_temp: '', max_temp: '', status: 'ok', notes: '', photo_path: null, plate_path: null }
   const [f, setF] = useState(() => { const o = { ...blank }; for (const k in blank) if (unit && unit[k] != null) o[k] = unit[k]; return o })
   const [busy, setBusy] = useState('')
@@ -182,7 +189,7 @@ function UnitSheet({ unit, branches, onClose, onSaved }) {
   const save = async (e) => {
     e.preventDefault(); setErr(''); setBusy('save')
     const num = (v) => (v === '' || v == null ? null : Number(v))
-    const row = { branch_id: f.branch_id, kind: f.kind, name: f.name || null, station: f.station || null, location_note: f.location_note || null,
+    const row = { branch_id: f.branch_id, kind: f.kind, name: f.name || null, name_en: f.name_en || null, station: f.station || null, location_note: f.location_note || null,
       brand: f.brand || null, model: f.model || null, serial_no: f.serial_no || null, purchase_date: f.purchase_date || null, purchase_cost: num(f.purchase_cost),
       warranty_until: f.warranty_until || null, tech_name: f.tech_name || null, tech_phone: (f.tech_phone || '').replace(/\D/g, '') || null,
       min_temp: num(f.min_temp), max_temp: num(f.max_temp), notes: f.notes || null, photo_path: f.photo_path || null, plate_path: f.plate_path || null }
@@ -212,6 +219,7 @@ function UnitSheet({ unit, branches, onClose, onSaved }) {
             <select id="es" className="input" value={f.station} onChange={set('station')}>
               <option value="">—</option>{Object.entries(STATIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
           <div className="field"><label htmlFor="en">اسم مميز (اختياري)</label><input id="en" className="input" value={f.name} onChange={set('name')} placeholder="مثل: ثلاجة الصوصات" /></div>
+          <div className="field"><label htmlFor="ene">الاسم بالإنجليزي (للستيكر)</label><input id="ene" className="input ltr" value={f.name_en} onChange={set('name_en')} placeholder="Sauce fridge" /></div>
         </div>
         <div className="field"><label htmlFor="el">مكانه في الفرع</label><input id="el" className="input" value={f.location_note} onChange={set('location_note')} placeholder="مثل: جنب الجريل يمين" /></div>
 
@@ -499,7 +507,7 @@ export function EquipmentUnit() {
   const { code } = useParams()
   const { can, access } = useAccess()
   const w = useW()
-  const { dir } = useLang()
+  const { dir, lang } = useLang()
   const [u, setU] = useState(undefined)
   const [branch, setBranch] = useState(null)
   const [openR, setOpenR] = useState([])
@@ -510,9 +518,15 @@ export function EquipmentUnit() {
   const [err, setErr] = useState('')
   const [sent, setSent] = useState(null)
   const load = useCallback(() => {
-    supabase.from('equipment').select('*').eq('code', String(code || '').toUpperCase()).maybeSingle().then(({ data }) => {
-      setU(data || null)
-      if (data) {
+    supabase.from('equipment').select('*').eq('code', String(code || '').toUpperCase()).maybeSingle().then(async ({ data }) => {
+      // someone helping in another branch can't read that branch's register: ask only for what the report page needs
+      if (!data) {
+        const { data: card } = await supabase.rpc('equipment_card', { p_code: String(code || '') })
+        if (card) { const { branch: b, ...unit } = card; setBranch(b); setOpenR([]); setU(unit) } else setU(null)
+        return
+      }
+      setU(data)
+      {
         supabase.from('branches').select('name,name_en').eq('id', data.branch_id).maybeSingle().then(({ data: b }) => setBranch(b))
         supabase.from('equipment_reports').select('id,kind,status,reported_at,urgent').eq('equipment_id', data.id).in('status', ['open', 'repair']).then(({ data: r }) => setOpenR(r || []))
       }
@@ -547,10 +561,10 @@ export function EquipmentUnit() {
       <div className="card" style={{ textAlign: 'center', marginBottom: 12 }}>
         <div style={{ display: 'grid', placeItems: 'center', marginBottom: 6 }}>{uphoto[u.photo_path] ? <img src={uphoto[u.photo_path]} alt="" style={{ width: 150, height: 150, objectFit: 'cover', borderRadius: 14 }} /> : <div style={{ fontSize: 48 }}>{KINDS[u.kind]?.icon}</div>}</div>
         <div style={{ fontSize: 26, fontWeight: 800 }} className="ltr">{u.code}</div>
-        <div>{kindName(u.kind)} · {KINDS[u.kind]?.en}{u.name ? ` · ${u.name}` : ''}</div>
-        <div className="sub">{branch?.name}{branch?.name_en ? ` · ${branch.name_en}` : ''}{u.location_note ? ` · ${u.location_note}` : ''}</div>
+        <div style={{ fontWeight: 700 }}>{lang === 'ar' ? u.name || kindName(u.kind) : u.name_en || (u.kind === 'other' && u.name) || w(kindName(u.kind))}</div>
+        <div className="sub">{lang === 'ar' ? branch?.name : branch?.name_en || branch?.name}{u.location_note ? ` · ${u.location_note}` : ''}</div>
         {temp(u) && <div style={{ marginTop: 8 }}>{w('الحرارة المسموحة')}: <b className="ltr">{temp(u)}</b></div>}
-        <div style={{ marginTop: 8 }}><span className={'pill ' + s[1]}>{s[0]}</span></div>
+        <div style={{ marginTop: 8 }}><span className={'pill ' + s[1]}>{w(s[0])}</span></div>
         {openR.length > 0 && <div className="sub" style={{ marginTop: 6 }}>{w('بلاغ مفتوح')}: {openR.length}{manage && <> · <Link to={'/equipment/reports/' + openR[0].id}>افتح</Link></>}</div>}
         {manage && <div style={{ marginTop: 8 }}><Link to="/equipment" className="sub">سجل المعدات</Link></div>}
       </div>
