@@ -1,11 +1,12 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import QRCode from 'qrcode'
 import { supabase, errMsg, fmtDate, fmtTime } from '../../lib/supabase'
 import { useAccess } from '../../lib/access.jsx'
 import { useLang } from '../../lib/i18n.jsx'
 import { compressImage, ext } from '../../lib/docs'
 import Icon from '../../components/Icon.jsx'
+import BranchStickers, { openPdf, savedSize } from './BranchStickers.jsx'
+import { stickersPdf, STICKER_SIZES } from '../../lib/stickers.js'
 
 // سجل المعدات والأعطال: every unit per branch & station, its sticker (QR), and breakdown reports from staff.
 // Reports raise alerts in the database (push + Telegram + WhatsApp to the technician) — see migrations 20261202_equipment_*.
@@ -122,39 +123,18 @@ function Thumb({ url, kind, size = 52, urgent }) {
   )
 }
 
-// ---------- stickers: 10 × 7.5 cm (same look as the print files of Dec 2026) ----------
+// ---------- stickers: drawn in lib/stickers.js, printed per branch from BranchStickers.jsx ----------
+const STICKER_BASE = window.location.origin + import.meta.env.BASE_URL + 'equipment/u/'
+const stickerUnit = (u, branches) => ({ ...u, name: u.sticker_name || u.name, kind_ar: kindName(u.kind), kind_en: KINDS[u.kind]?.en, branch_ar: branches[u.branch_id]?.name || '', branch_en: branches[u.branch_id]?.name_en || '' })
 async function printStickers(units, branches) {
-  const base = window.location.origin + import.meta.env.BASE_URL + 'equipment/u/'
-  const qrs = await Promise.all(units.map((u) => QRCode.toDataURL(base + u.code, { margin: 0, width: 520, errorCorrectionLevel: 'Q' })))
-  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-  const tmp = (u) => (u.min_temp != null && u.max_temp != null ? `${u.min_temp} to ${u.max_temp}°C` : u.max_temp != null ? `${u.max_temp}°C or colder` : '')
-  const body = units.map((u, i) => {
-    const b = branches[u.branch_id] || {}
-    return `<div class="st"><div class="q"><img src="${qrs[i]}"></div>
-      <div class="t"><div class="top"><div class="br">${esc(b.name_en || '')}<span>${esc(b.name || '')}</span></div><img src="https://locarbkw.com/images/lor.png"></div>
-      <div class="en">${esc(u.name_en || KINDS[u.kind]?.en || '')}</div><div class="ar">${esc(u.name || kindName(u.kind))}</div>
-      <div class="m">${esc([u.brand, u.model].filter(Boolean).join(' '))}</div>${tmp(u) ? `<div class="tp">${esc(tmp(u))}</div>` : ''}</div>
-      <div class="ft"><div class="code">${esc(u.code)}</div><div class="s">Not working? Scan me<br><span dir="rtl">خربان؟ امسح الكود</span></div></div></div>`
-  }).join('')
-  const w = window.open('', '_blank')
-  if (!w) { alert('اسمح بفتح النوافذ المنبثقة للطباعة'); return }
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>ستيكرات المعدات</title><style>
-    @page{size:100mm 75mm;margin:0}*{box-sizing:border-box;margin:0}body{font-family:Tahoma,Arial,sans-serif;color:#16190F;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .st{width:100mm;height:75mm;padding:4mm;display:grid;grid-template:minmax(0,1fr) 17mm/43mm minmax(0,1fr);column-gap:4mm;row-gap:3mm;page-break-after:always;overflow:hidden}
-    .q img{width:43mm;height:43mm;display:block}.t{display:flex;flex-direction:column;min-width:0;overflow:hidden}
-    .top{display:flex;justify-content:space-between;height:12.5mm;flex:none}.top img{height:12.5mm}.br{font-weight:700;font-size:3.3mm;line-height:1.35}.br span{display:block}
-    .en{font-weight:700;font-size:4.5mm;line-height:1.12;margin-top:2mm}.ar{font-weight:700;font-size:3.8mm;line-height:1.25;direction:rtl;text-align:left;margin-top:1mm}
-    .m{font-size:2.8mm;margin-top:auto}.tp{font-weight:900;font-size:4.2mm;margin-top:1mm}
-    .ft{grid-column:1/3;background:#16190F;color:#fff;border-radius:3mm;padding:0 4.5mm;display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
-    .code{font-weight:900;font-size:7mm}.s{text-align:right;font-weight:700;font-size:3.5mm;line-height:1.4}
-    @media screen{body{background:#ddd}.st{background:#fff;margin:4mm auto;box-shadow:0 1px 4px #0003}}
-  </style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),300)</script></body></html>`)
-  w.document.close()
+  const tab = window.matchMedia?.('(pointer: coarse)').matches ? window.open('', '_blank') : null   // must open inside the press
+  const { w, h } = savedSize() || STICKER_SIZES[0]
+  try { await openPdf(await stickersPdf(units.map((u) => stickerUnit(u, branches)), { w, h, base: STICKER_BASE }), 'LoCarb stickers.pdf', 'print', tab) } catch { tab?.close(); alert('ما طلع الملف. جرّب مرة ثانية.') }
 }
 
 // ---------- add / edit a unit ----------
 function UnitSheet({ unit, branches, onClose, onSaved }) {
-  const blank = { branch_id: '', kind: 'fridge', name: '', name_en: '', station: '', location_note: '', brand: '', model: '', serial_no: '', purchase_date: '', purchase_cost: '',
+  const blank = { branch_id: '', kind: 'fridge', name: '', name_en: '', sticker_name: '', sticker_note: '', has_sticker: true, station: '', location_note: '', brand: '', model: '', serial_no: '', purchase_date: '', purchase_cost: '',
     warranty_until: '', tech_name: '', tech_phone: '', min_temp: '', max_temp: '', status: 'ok', notes: '', photo_path: null, plate_path: null }
   const [f, setF] = useState(() => { const o = { ...blank }; for (const k in blank) if (unit && unit[k] != null) o[k] = unit[k]; return o })
   const [busy, setBusy] = useState('')
@@ -189,7 +169,7 @@ function UnitSheet({ unit, branches, onClose, onSaved }) {
   const save = async (e) => {
     e.preventDefault(); setErr(''); setBusy('save')
     const num = (v) => (v === '' || v == null ? null : Number(v))
-    const row = { branch_id: f.branch_id, kind: f.kind, name: f.name || null, name_en: f.name_en || null, station: f.station || null, location_note: f.location_note || null,
+    const row = { branch_id: f.branch_id, kind: f.kind, name: f.name || null, name_en: f.name_en || null, sticker_name: f.sticker_name || null, sticker_note: f.sticker_note || null, has_sticker: !!f.has_sticker, station: f.station || null, location_note: f.location_note || null,
       brand: f.brand || null, model: f.model || null, serial_no: f.serial_no || null, purchase_date: f.purchase_date || null, purchase_cost: num(f.purchase_cost),
       warranty_until: f.warranty_until || null, tech_name: f.tech_name || null, tech_phone: (f.tech_phone || '').replace(/\D/g, '') || null,
       min_temp: num(f.min_temp), max_temp: num(f.max_temp), notes: f.notes || null, photo_path: f.photo_path || null, plate_path: f.plate_path || null }
@@ -222,6 +202,12 @@ function UnitSheet({ unit, branches, onClose, onSaved }) {
           <div className="field"><label htmlFor="ene">الاسم بالإنجليزي (للستيكر)</label><input id="ene" className="input ltr" value={f.name_en} onChange={set('name_en')} placeholder="Sauce fridge" /></div>
         </div>
         <div className="field"><label htmlFor="el">مكانه في الفرع</label><input id="el" className="input" value={f.location_note} onChange={set('location_note')} placeholder="مثل: جنب الجريل يمين" /></div>
+
+        <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', alignItems: 'end' }}>
+          <div className="field"><label htmlFor="esn1">الاسم على الستيكر (عربي قصير)</label><input id="esn1" className="input" value={f.sticker_name} onChange={set('sticker_name')} placeholder={f.name} /></div>
+          <div className="field"><label htmlFor="esn2">المكان على الستيكر (إنجليزي)</label><input id="esn2" className="input ltr" value={f.sticker_note} onChange={set('sticker_note')} placeholder="Behind cashier" /></div>
+          <label className="row" style={{ gap: 8, minHeight: 44 }}><input type="checkbox" checked={!!f.has_sticker} onChange={(e) => setF({ ...f, has_sticker: e.target.checked })} /> له ستيكر</label>
+        </div>
 
         <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
           <label className="upload" style={{ height: 110 }}>
@@ -304,6 +290,7 @@ export default function Equipment() {
   const c = (s) => (units || []).filter((u) => (!branch || u.branch_id === branch) && u.status === s).length
   const chosen = (units || []).filter((u) => sel.includes(u.id))
   const toggle = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
+  const toUnit = useCallback((u) => stickerUnit(u, branches), [branches])
   const print = async (us) => { setBusy(true); try { await printStickers(us, branches) } finally { setBusy(false) } }
 
   return (
@@ -316,6 +303,7 @@ export default function Equipment() {
         </div>
       </div>
       <Tabs on="units" />
+      <BranchStickers units={units} branches={branches} base={STICKER_BASE} toUnit={toUnit} />
       <div className="grid stats" style={{ marginBottom: 16 }}>
         <div className="card stat"><div className="label">الأجهزة</div><div className="value">{(units || []).filter((u) => !branch || u.branch_id === branch).length}</div></div>
         <div className="card stat"><div className="label">خربانة</div><div className="value" style={{ color: 'var(--red)' }}>{c('broken')}</div></div>
