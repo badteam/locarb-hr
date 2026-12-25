@@ -266,6 +266,21 @@ function Tabs({ on }) {
 }
 
 // ---------- the register ----------
+// print-only access (permission equipment_stickers): the sticker card and nothing else of the register
+export function EquipmentStickers() {
+  const { tr } = useLang()
+  const branches = useBranches()
+  const [units, setUnits] = useState(null)
+  useEffect(() => { supabase.rpc('equipment_sticker_list').then(({ data }) => setUnits(data || [])) }, [])
+  const toUnit = useCallback((u) => stickerUnit(u, branches), [branches])
+  return (
+    <div>
+      <h1 style={{ marginBottom: 16 }}>{tr('ستيكرات المعدات')}</h1>
+      {units === null ? <div className="center"><span className="spinner" /></div> : <BranchStickers units={units} branches={branches} base={STICKER_BASE} toUnit={toUnit} />}
+    </div>
+  )
+}
+
 export default function Equipment() {
   const { can } = useAccess()
   const manage = can('manage_equipment')
