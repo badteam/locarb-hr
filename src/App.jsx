@@ -69,7 +69,7 @@ import PopupNotice from './components/PopupNotice.jsx'
 import Cvs from './pages/Cvs.jsx'
 import VerifyCard from './pages/VerifyCard.jsx'
 import AppTest from './pages/AppTest.jsx'
-import Equipment, { EquipmentReports, EquipmentReport, EquipmentUnit, EquipmentCensus, CensusReview, censusLabel } from './pages/equipment/Equipment.jsx'
+import Equipment, { EquipmentStickers, EquipmentReports, EquipmentReport, EquipmentUnit, EquipmentCensus, CensusReview, censusLabel } from './pages/equipment/Equipment.jsx'
 import { registerSW, refreshPushOwner } from './lib/push.js'
 
 // sections that are their own app (سند, GPS) keep their own notifications: only the ones whose link points into them
@@ -187,6 +187,7 @@ function Shell() {
   const canFleet = can('fleet_view') || can('fleet_manage')
   const canSanad = can('monitor_view') || can('monitor_manage')
   const canEquip = access.is_owner || can('manage_equipment') || can('equipment_alerts')
+  const canStickers = !canEquip && can('equipment_stickers')
   const section = location.pathname.startsWith('/inventory') ? 'inv' : location.pathname.startsWith('/devices') ? 'dev' : location.pathname.startsWith('/fleet') ? 'fleet' : location.pathname.startsWith('/monitor') ? 'monitor' : 'hr'
 
   const hrNav = [
@@ -214,6 +215,7 @@ function Shell() {
     { to: '/branch-docs', icon: 'doc', label: tr('تراخيص الفروع'), show: canBranchDocs },
     { to: '/maintenance', icon: 'gear', label: tr('الصيانة'), show: canBranchDocs },
     { to: '/equipment', icon: 'tablet', label: tr('المعدات والأعطال'), show: canEquip },
+    { to: '/equipment', icon: 'print', label: tr('ستيكرات المعدات'), show: canStickers },
     { to: '/transactions', icon: 'list', label: tr('المعاملات الحكومية'), show: canTx },
     // owners only (21 Dec 2026): case files and lawyer chats, no permission key so nobody else can be given it
     { to: '/legal', icon: 'shield', label: 'الشؤون القانونية', show: !!access.is_owner },
@@ -325,6 +327,7 @@ function Shell() {
           {canBranchDocs && <Route path="/branch-docs" element={<BranchDocs />} />}
           {canBranchDocs && <Route path="/maintenance" element={<Maintenance />} />}
           {canEquip && <Route path="/equipment" element={<Equipment />} />}
+          {canStickers && <Route path="/equipment" element={<EquipmentStickers />} />}
           {canEquip && <Route path="/equipment/reports" element={<EquipmentReports />} />}
           <Route path="/equipment/reports/:id" element={<EquipmentReport />} />
           <Route path="/equipment/u/:code" element={<EquipmentUnit />} />
