@@ -1,7 +1,7 @@
 import { PGlite } from '@electric-sql/pglite'
 import base from '../base.sql?raw'
-import receipts from '../../../supabase/pending/20261224_supplier_receipts.sql?raw'
-import payroll from '../../../supabase/pending/20261224_payroll_details.sql?raw'
+import receipts from '../../../supabase/migrations/20261226_supplier_receipts.sql?raw'
+import payroll from '../../../supabase/migrations/20261226_payroll_details.sql?raw'
 import seed from './seed.sql?raw'
 import { connect } from './shim.js'
 

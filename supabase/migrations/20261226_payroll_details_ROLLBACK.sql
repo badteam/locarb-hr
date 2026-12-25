@@ -1,4 +1,4 @@
--- the three functions as they were live on 24 Dec 2026, for undoing 20261224_payroll_details.sql
+-- the three functions as they were live on 24 Dec 2026, for undoing 20261226_payroll_details.sql
 CREATE OR REPLACE FUNCTION private.can_read_attachment(p_name text) RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public' AS $function$
 declare me uuid := private.current_employee_id();
 begin

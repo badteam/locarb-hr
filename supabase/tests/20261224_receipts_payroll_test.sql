@@ -1,4 +1,4 @@
--- Hard cases for supplier receipts and payroll boxes. Run on a throwaway database made from tools/trial/base.sql + the two pending files. Everything is rolled back.
+-- Hard cases for supplier receipts and payroll boxes. Run on a throwaway database made from tools/trial/base.sql + the two migration files. Everything is rolled back.
 -- People and amounts are invented.
 \set ON_ERROR_STOP 1
 begin;
@@ -211,6 +211,20 @@ reset role;
 insert into employees(id, user_id, full_name, role_id) values ('00000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000000016', 'Papers2', '00000000-0000-0000-0000-0000000000a4');
 set local role authenticated;
 do $$ begin perform tt.be(6); perform tt.ok((select array_agg(name) = '{u/00000000-0000-0000-0000-000000000002/id.jpg}' from storage.objects), 'another HR person without payroll does not see the permit copy'); end $$;
+reset role;
+-- receipt files: a cook who receives goods opens invoice photos but not payment receipts, and only an owner deletes one
+update employees set active = true where id = '00000000-0000-0000-0000-000000000003';
+update roles set permissions = '{receive_goods}' where id = '00000000-0000-0000-0000-0000000000a3';
+create policy "tt delete" on storage.objects for delete to authenticated using (bucket_id = 'invoices' and (private.has_perm('receive_goods') or private.has_perm('manage_suppliers') or private.is_owner()));
+insert into storage.objects(bucket_id, name) values ('invoices', 'inv1/1.jpg'), ('invoices', 'inv2/1.jpg'), ('invoices', 'payments/s1/a.pdf');
+set local role authenticated;
+do $$ declare n int; begin
+  perform tt.be(4); perform tt.ok((select array_agg(name order by name) = '{inv1/1.jpg,inv2/1.jpg}' from storage.objects where bucket_id = 'invoices'), 'goods receiver sees invoice photos, not payment receipts');
+  perform tt.be(3); perform tt.ok((select count(*) = 3 from storage.objects where bucket_id = 'invoices'), 'stock keeper still sees all three');
+  delete from storage.objects where bucket_id = 'invoices' and name <> 'inv2/1.jpg'; get diagnostics n = row_count; perform tt.ok(n = 1, 'stock keeper deletes an invoice photo as before, not a payment receipt');
+  perform tt.be(2); delete from storage.objects where name like 'payments/%'; get diagnostics n = row_count; perform tt.ok(n = 0, 'neither does HR');
+  perform tt.be(1); delete from storage.objects where name like 'payments/%'; get diagnostics n = row_count; perform tt.ok(n = 1, 'the owner can');
+end $$;
 reset role; set local role anon;
 do $$ begin perform tt.no('select payroll_month(''2026-10-01'')', 'permission denied', 'a visitor cannot call it at all'); exception when others then if sqlerrm like '%tt%' then null; else raise; end if; end $$;
 rollback;

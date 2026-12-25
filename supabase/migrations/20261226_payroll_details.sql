@@ -1,4 +1,4 @@
--- 24 Dec 2026 — payroll boxes asked by Abdullah Al-Failakawi, trial approved by Badr («ابدأ على نسخة تجربة»). NOT applied.
+-- 24 Dec 2026 — payroll boxes asked by Abdullah Al-Failakawi, trial approved by Badr («ابدأ على نسخة تجربة»), live on 26 Dec 2026 («نزلها»).
 --   work-permit salary (its own box, for comparison; never replaces basic_salary) · cash or K-Net · advances with a monthly deduction ·
 --   a month sheet with absences, lateness, forgotten punches, warnings and rewards beside each name · saved months keep the numbers they were approved with.
 -- Everything new is readable and writable only with manage_payroll (owners included), by database rules.
@@ -355,7 +355,7 @@ revoke execute on function private.advance_taken(uuid, date), private.advance_le
 -- ROLLBACK (instalments already on payslips stay as ordinary deductions; the record of advances is lost, so export it first):
 -- drop function if exists public.advance_save(jsonb), public.advance_month(uuid, date, numeric), public.advance_repay(uuid, numeric, date, text), public.advance_cancel(uuid), public.payroll_month(date), public.employee_advances_list(uuid), public.payslip_refresh(uuid, date), public.reward_add(uuid, date, text), public.reward_cancel(uuid), public.lock_payroll_attachment(text);
 -- drop trigger t_guard_advance on public.salary_adjustments; drop trigger t_guard_repayment on public.employee_advance_repayments;
--- put generate_payslips, approve_payslips and private.can_read_attachment back from supabase/pending/20261224_payroll_details_ROLLBACK.sql
+-- put generate_payslips, approve_payslips and private.can_read_attachment back from supabase/migrations/20261226_payroll_details_ROLLBACK.sql
 -- drop function if exists private.apply_advances(uuid, date), private.payroll_rows(date), private.guard_advance_row(), private.advance_left(uuid), private.advance_taken(uuid, date);
 -- alter table public.salary_adjustments drop column advance_id, drop column advance_fixed; alter table public.payroll_settings drop column advance_max_pct;
 -- drop table public.employee_rewards, public.payslip_snapshots, public.employee_advance_repayments, public.employee_advances, public.employee_pay_info, private.payroll_attachments;

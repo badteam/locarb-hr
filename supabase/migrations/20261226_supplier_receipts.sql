@@ -1,5 +1,5 @@
 -- 24 Dec 2026 — supplier payment receipts (link or bank transfer), asked by Abdullah Al-Failakawi, trial approved by Badr («ابدأ على نسخة تجربة»).
--- NOT applied. A receipt is filed once and spread over one or more payments:
+-- Live on 26 Dec 2026 («نزلها»). A receipt is filed once and spread over one or more payments:
 --   first on payments already recorded without a receipt (they are only given the paper, no money moves),
 --   then on open invoices (a new payment for each, so refresh_payment_status closes them as it does today),
 --   and what is left can go on account.
@@ -154,7 +154,15 @@ revoke execute on function public.receipt_lookup(uuid, numeric, date, text, text
 grant execute on function public.receipt_lookup(uuid, numeric, date, text, text), public.receipt_save(jsonb), public.receipt_void(uuid, text) to authenticated;
 grant execute on function private.fold_ref(text) to authenticated;
 
+-- the receipt files: goods receivers can open and delete anything in "invoices" today, so the payments folder is narrowed to the people who may read receipts,
+-- and a filed paper is deleted only by an owner. Restrictive: these take away, they never give.
+create policy "payment receipts read" on storage.objects as restrictive for select to authenticated
+  using (bucket_id <> 'invoices' or name not like 'payments/%' or private.has_perm('supplier_payments') or private.has_perm('approve_purchases') or private.has_perm('view_reports'));
+create policy "payment receipts delete" on storage.objects as restrictive for delete to authenticated
+  using (bucket_id <> 'invoices' or name not like 'payments/%' or private.is_owner());
+
 -- ROLLBACK (payments filed meanwhile stay as ordinary payments with their receipt_path; only the grouping is lost):
+-- drop policy "payment receipts read" on storage.objects; drop policy "payment receipts delete" on storage.objects;
 -- drop function if exists public.receipt_void(uuid, text), public.receipt_save(jsonb), public.receipt_lookup(uuid, numeric, date, text, text);
 -- alter table public.supplier_payments drop column receipt_id, drop column from_receipt;
 -- drop table public.supplier_receipts; drop function private.fold_ref(text);
