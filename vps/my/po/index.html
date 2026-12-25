@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<!-- Orders from the Qurain main store to outside suppliers. Database: supabase/migrations/20261225_po_shared_trial.sql.
+<!-- Orders from the Qurain main store to outside suppliers. Database: supabase/migrations/20261225_po_shared_trial.sql and 20261225_po_short_and_prices.sql.
      On locarbkw.com it calls those functions. Anywhere else it runs demo.js on demo-data.json: nothing leaves the page. -->
 <style>
 :root{color-scheme:light;--bg:#F5EEE3;--card:#fff;--ink:#2A1C12;--soft:#6F5C4B;--line:#E4D8C7;--edge:#CDBDA8;--go:#1D6B38;--gobg:#E3EFE2;--count:#FF7A00;--bad:#A62B1F;--badbg:#FBE9E4;--brown:#7A4A21;--bar:#FFFDF9;
@@ -43,6 +43,16 @@ p{margin:0}
 .row .v{font-weight:800;text-align:end;white-space:nowrap}
 .tag{display:inline-block;border-radius:8px;padding:3px 9px 1px;font-size:.82rem;font-weight:800;background:#EFE6D9;color:var(--brown);white-space:nowrap}
 .tag.g{background:var(--gobg);color:var(--go)}.tag.r{background:var(--badbg);color:var(--bad)}.tag.o{background:#FFE7CE;color:#8A3F00}
+.red{border-color:var(--bad);background:var(--badbg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.off{display:flex;gap:10px;align-items:center;min-height:48px;padding:6px 0;border-top:1px solid #EFE6D9;font-weight:500}
+.off input{width:22px;height:22px;min-height:0;accent-color:var(--go);flex:none}
+.off i{font-style:normal;flex:1}
+.off b{white-space:nowrap}
+.cnt{display:flex;gap:8px;align-items:end;margin-top:8px}
+.cnt label{flex:1;font-size:.84rem;color:var(--soft)}
+.cnt input{min-height:46px;text-align:center;font-weight:800;color:var(--ink)}
+.cnt .b{flex:none;min-height:46px;border:1px solid var(--edge);background:var(--card)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .chips button{min-height:44px;padding:2px 16px 0;border-radius:22px;border:1px solid var(--edge);background:var(--card);font-weight:700}
 .chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -110,6 +120,6 @@ td .en{font-size:.8rem}
 <div id="toast" role="status" hidden></div>
 <div id="veil" hidden></div>
 <!-- the server lets phones keep scripts for 4 hours: raise v with every change -->
-<script src="po.js?v=3"></script>
+<script src="po.js?v=4"></script>
 </body>
 </html>
