@@ -1,3 +1,4 @@
+-- For the real start: run after 20261225_po_shared_trial.sql and pending/20261225_po_go_live.sql.
 -- Walks one order from writing to receiving, with every role. Run on a copy only; everything is rolled back.
 -- Needs one outside supplier with at least two priced items (picked automatically).
 begin;

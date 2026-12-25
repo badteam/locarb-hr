@@ -2,9 +2,9 @@
 /* Orders from the Qurain main store to outside suppliers.
    Screens: home, pick a supplier, its items, review, one order, send to the supplier. */
 const SITE = /(^|\.)locarbkw\.com$/.test(location.hostname);
-// Trial (24 Dec 2026): on our site the page reads real suppliers and prices (po_trial, read only) and keeps its orders on this phone.
-// Going live: apply supabase/pending/20261224_purchase_orders.sql, then set LIVE = SITE.
-const LIVE = false;
+// On our site the orders are in our system and everyone signs in as himself. While po_settings.trial is on, papers are marked
+// as samples and nothing leads to a supplier. Anywhere else the page runs demo.js on invented data.
+const trial = () => !!demo || !!H?.settings.trial;
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const N = v => Number(v) || 0;
@@ -142,7 +142,7 @@ function order() {
   const acts = canDecide(o) ? '<button type="button" class="b ok" data-do="approve">اعتمد</button><button type="button" class="b no" data-do="return">رجّعه للتعديل</button>'
     : o.status === 'approved' && (H.me.create || H.me.approve) ? '<button type="button" class="b ok" data-go="send">أرسله للمورد</button>'
     : ['draft', 'returned'].includes(o.status) && H.me.create ? '<button type="button" class="b ok" data-do="edit">كمّل الطلب</button>'
-    : demo && ['sent', 'partial'].includes(o.status) ? '<button type="button" class="b ok" data-do="arrive">جرّب وصول البضاعة</button>' : '';
+    : trial() && ['sent', 'partial'].includes(o.status) && (H.me.create || H.me.approve) ? '<button type="button" class="b ok" data-do="arrive">جرّب وصول البضاعة</button>' : '';
   const line = l => { const x = m.lines[l.id] || {};
     return `<div class="it"><div class="top"><span class="nm">${esc(l.ar)}</span><span class="p">${M(l.qty * l.price)}</span></div><div class="en">${esc(l.sn || l.en || '')}</div>
       <div class="sub">${num(qf(l.qty))} ${esc(unit(l.u))}${pack(l)} × ${M(l.price)}</div>
@@ -180,7 +180,7 @@ function arrival() {
 function orderText(en) {
   const o = O.order, s = H.settings;
   const lines = O.lines.map((l, k) => en ? `${k + 1}. ${latin(l)}: ${qf(l.qty)} ${unit(l.u, true)} x ${money(l.price, true)}` : `${k + 1}. ${l.ar}: ${qf(l.qty)} ${unit(l.u)} × ${money(l.price)}`).join('\n');
-  return (demo ? (en ? 'TEST SAMPLE\n\n' : 'نموذج تجربة\n\n') : '') + (en ? `Hello,\nPurchase order ${o.no} from ${s.company_en || 'LoCarb'}\n\n${lines}\n\nTotal: ${money(o.total, true)}\nDeliver to: ${s.deliver_en || 'Qurain main store'}${o.needed_by ? `\nNeeded on: ${fullDay(o.needed_by, true)}` : ''}${o.note ? `\nNote: ${o.note}` : ''}\n\nPlease confirm the quantities and prices, and write ${o.no} on the invoice.`
+  return (trial() ? (en ? 'TEST SAMPLE\n\n' : 'نموذج تجربة\n\n') : '') + (en ? `Hello,\nPurchase order ${o.no} from ${s.company_en || 'LoCarb'}\n\n${lines}\n\nTotal: ${money(o.total, true)}\nDeliver to: ${s.deliver_en || 'Qurain main store'}${o.needed_by ? `\nNeeded on: ${fullDay(o.needed_by, true)}` : ''}${o.note ? `\nNote: ${o.note}` : ''}\n\nPlease confirm the quantities and prices, and write ${o.no} on the invoice.`
     : `السلام عليكم،\nطلب شراء رقم ${o.no} من ${s.company_ar || 'لوكارب'}\n\n${lines}\n\nالمجموع: ${money(o.total)}\nالتوصيل: ${s.deliver_ar || 'مخزن القرين الرئيسي'}${o.needed_by ? `\nيوصل يوم: ${fullDay(o.needed_by)}` : ''}${o.note ? `\nملاحظة: ${o.note}` : ''}\n\nنرجو تأكيد الكمية والسعر، وكتابة رقم الطلب ${o.no} على الفاتورة.`);
 }
 // English paper: the supplier's own wording when it is in English, else our English name
@@ -194,9 +194,9 @@ function send() {
     <div class="chips" role="group" aria-label="لغة الطلب"><button type="button" data-lang="ar" aria-pressed="${!en}">عربي</button><button type="button" data-lang="en" aria-pressed="${en}">English</button></div>
     <h2>نص الواتساب</h2><textarea id="txt" rows="${Math.min(16, t.split('\n').length + 2)}" dir="${en ? 'ltr' : 'rtl'}" style="margin-top:8px">${esc(t)}</textarea>
     <button type="button" class="b ok wide" data-do="copy">انسخ النص</button>
-    ${demo ? '<p class="sub" style="margin-top:8px">في التجربة ما ينرسل شي لأي مورد. على الحي يطلع هني زر يفتح واتساب المورد بالنص جاهز.</p>'
+    ${trial() ? '<p class="sub" style="margin-top:8px">في التجربة ما ينرسل شي لأي مورد. على الحي يطلع هني زر يفتح واتساب المورد بالنص جاهز.</p>'
       : ph ? `<a class="b no wide" id="wa" target="_blank" rel="noopener" href="https://wa.me/${esc(intl(ph))}?text=${encodeURIComponent(t)}">افتح واتساب المورد (${num(ph)})</a>` : '<p class="err">ما عندنا رقم لهالمورد. أضفه من صفحة الموردين.</p>'}
-    ${!demo && ml ? `<a class="b no wide" id="ml" href="mailto:${esc(ml)}?subject=${encodeURIComponent((en ? 'Purchase order ' : 'طلب شراء ') + o.no)}&body=${encodeURIComponent(t)}">افتح إيميل للمورد</a>` : ''}
+    ${!trial() && ml ? `<a class="b no wide" id="ml" href="mailto:${esc(ml)}?subject=${encodeURIComponent((en ? 'Purchase order ' : 'طلب شراء ') + o.no)}&body=${encodeURIComponent(t)}">افتح إيميل للمورد</a>` : ''}
     <h2>ورقة الطلب</h2><div id="paper"><div class="wait"></div></div>
     <button type="button" class="b no wide" data-do="pdf">نزّل ورقة PDF</button>`,
   o.status === 'approved' ? '<button type="button" class="b ok" data-sent="whatsapp">انرسل واتساب</button><button type="button" class="b no" data-sent="email">إيميل</button><button type="button" class="b no" data-sent="phone">تلفون</button>' : '');
@@ -222,7 +222,7 @@ function drawPaper(O, s, en, im, make) {
   const page = () => { const cv = make(W, Hh); c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, Hh); c.textBaseline = 'alphabetic'; out.push(cv);
     if (im) { const h = 190, w = h * im.width / im.height; c.drawImage(im, en ? W - P - w : P, 70, w, h); }
     put(T.h, 0, 160, 900, 72); put(en ? s.company_en || 'LoCarb' : s.company_ar || 'لوكارب', 0, 222, 700, 30, '#6F5C4B');
-    if (demo) put(en ? 'Test sample, not a real order' : 'نموذج تجربة، ليس طلباً حقيقياً', 0, 270, 800, 28, '#A62B1F');
+    if (s.trial) put(en ? 'Test sample, not a real order' : 'نموذج تجربة، ليس طلباً حقيقياً', 0, 270, 800, 28, '#A62B1F');
     c.fillStyle = '#FF7A00'; c.fillRect(P, 290, FW, 6); y = 350; };
   const heads = () => { c.fillStyle = '#F5EEE3'; c.fillRect(P, y, FW, 62); y += 41; put('#', 14, y, 700, 26, '#6F5C4B'); put(T.i, col[1], y, 700, 26, '#6F5C4B'); put(T.q, col[2], y, 700, 26, '#6F5C4B', 'center'); put(T.u, col[3], y, 700, 26, '#6F5C4B', 'center'); put(T.p, col[4] + 60, y, 700, 26, '#6F5C4B', 'center'); put(T.t, col[5] - 14, y, 700, 26, '#6F5C4B', far); y += 21; };
   page();
@@ -294,7 +294,7 @@ function arriveSheet() {
     ${O.lines.map((l, k) => { const left = Math.max(0, l.qty - N(O.match.lines[l.id]?.got)); return `<div class="it"><div class="nm">${esc(l.ar)}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px">${[['inv', 'بالفاتورة', qf(left)], ['got', 'وصل', qf(left)], ['price', 'السعر', N(l.price).toFixed(3)]].map(([n, t, x]) => `<label class="sub">${t}<input id="a-${n}-${k}" class="num" inputmode="decimal" value="${x}" style="text-align:center;font-weight:800;color:var(--ink)"></label>`).join('')}</div></div>`; }).join('')}
     <div style="display:flex;gap:9px;margin-top:14px"><button class="b ok">سجّل الوصول</button><button type="button" class="b no" data-do="shut">رجوع</button></div></form>`; v.hidden = false;
   v.firstChild.onsubmit = e => { e.preventDefault(); run(async () => { const g = (n, k) => N(lat($(`a-${n}-${k}`).value));
-    await api('demo_arrive', { p_id: O.order.id, lines: O.lines.map((l, k) => ({ id: l.id, inv: g('inv', k), got: g('got', k), price: g('price', k) })) }); v.hidden = true; await reload(); await openOrder(O.order.id); }); };
+    await api(demo ? 'demo_arrive' : 'po_trial_arrive', { p_id: O.order.id, [demo ? 'lines' : 'p_lines']: O.lines.map((l, k) => ({ id: l.id, inv: g('inv', k), got: g('got', k), price: g('price', k) })) }); v.hidden = true; await reload(); await openOrder(O.order.id); }); };
 }
 
 const VIEWS = { home, suppliers, items, review, order, send, settings };
@@ -306,7 +306,7 @@ const DO = {
   approve: () => run(async () => { await api('po_decide', { p_id: O.order.id, p_ok: true }); await reload(); await openOrder(O.order.id); toast('انعتمد الطلب'); }),
   return: () => ask('رجّعه للتعديل', 'شنو اللي يتغير؟', 'رجّعه', async t => { await api('po_decide', { p_id: O.order.id, p_ok: false, p_note: t }); await reload(); go('home'); toast('رجع للي كتبه'); }),
   end: () => ask(O.order.status === 'partial' ? 'اقفل الطلب ناقص' : 'الغِ الطلب', 'السبب', 'أكّد', async t => { await api('po_end', { p_id: O.order.id, p_note: t }); await reload(); await openOrder(O.order.id); }),
-  again: () => run(async () => { await demo.reset(); await reload(); who(); go('home'); toast(SITE ? 'انمسحت طلبات التجربة من جهازك' : 'رجعت الأمثلة مثل ما كانت'); }),
+  again: () => run(async () => { await demo.reset(); await reload(); who(); go('home'); toast('رجعت الأمثلة مثل ما كانت'); }),
   arrive: arriveSheet, pdf: () => run(savePdf),
   copy: async () => { try { await navigator.clipboard.writeText($('txt').value); toast('انتسخ النص'); } catch { $('txt').select(); toast('حدد النص وانسخه'); } },
   savesettings: () => run(async () => { const g = i => N(lat($(i).value)), c = k => [...document.querySelectorAll(`[name=${k}]:checked`)].map(e => e.value);
@@ -334,7 +334,14 @@ document.addEventListener('input', e => { const t = e.target, d = t.dataset;
   else if (t.id === 'q') { S.q = t.value; const p = t.selectionStart; draw(); const q = $('q'); q.focus(); try { q.setSelectionRange(p, p); } catch { /* search fields on some phones */ } }
   else if (t.id === 'need') D.need = t.value; else if (t.id === 'note') D.note = t.value;
 });
-function who() { const w = $('who'); w.hidden = false; w.innerHTML = `<div><span>${SITE ? 'نسخة تجربة. الموردين والأسعار من النظام مباشرة، والطلبات تبقى على جهازك وما تنرسل لأحد.' : 'نسخة تجربة. الأسعار حقيقية من الفواتير، والطلبات أمثلة، وما ينرسل شي.'}</span>${demo.roles.map(r => `<button type="button" data-role="${r.k}" aria-pressed="${r.k === demo.now()}">${r.t}</button>`).join('')}<button type="button" data-do="again">من جديد</button></div>`; }
+function who() {
+  const w = $('who'); w.hidden = !trial(); if (!trial()) return;
+  w.innerHTML = demo ? `<div><span>نسخة تجربة. الأسعار حقيقية من الفواتير، والطلبات أمثلة، وما ينرسل شي.</span>${demo.roles.map(r => `<button type="button" data-role="${r.k}" aria-pressed="${r.k === demo.now()}">${r.t}</button>`).join('')}<button type="button" data-do="again">من جديد</button></div>`
+    : '<div><span>نسخة تجربة. الأسعار من النظام مباشرة، والطلبات مشتركة بينكم، وما ينرسل شي لأي مورد.</span></div>';
+}
+// a waiting order shows by itself: the list is read again every half minute, and when the page is opened again
+async function fresh() { if (!SITE || busy || document.hidden || S.view !== 'home' || !H) return; const was = JSON.stringify(H.orders); try { await reload(); } catch { return; } if (S.view === 'home' && was !== JSON.stringify(H.orders)) draw(); }
+setInterval(fresh, 3e4); document.addEventListener('visibilitychange', fresh);
 
 async function boot() {
   try {
@@ -344,11 +351,11 @@ async function boot() {
       sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_', { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
       if (!(await sb.auth.getSession()).data.session) { paint('<h1>سجّل دخول أول</h1><p class="sub">ادخل البوابة وافتح «طلبات الموردين» من هناك.</p><a class="b ok wide" href="/my/">افتح البوابة</a>'); return; }
     }
-    if (!LIVE) {
-      await add('demo.js?v=2', 'نسخة التجربة ما انفتحت. حدّث الصفحة');
-      demo = await window.poDemo(SITE ? { suppliers: () => rpc('po_trial'), items: id => rpc('po_trial', { p_supplier: id }) } : null); who();
+    else {
+      await add('demo.js?v=3', 'نسخة التجربة ما انفتحت. حدّث الصفحة');
+      demo = await window.poDemo();
     }
-    await reload(); const id = location.hash.slice(1); if (/^[0-9a-f-]{36}$/.test(id)) await openOrder(id); else draw();
+    await reload(); who(); const id = location.hash.slice(1); if (/^[0-9a-f-]{36}$/.test(id)) await openOrder(id); else draw();
   } catch (e) { paint(`<h1>طلبات الموردين</h1><p class="err">${esc(e.message)}</p>`); }
 }
 if (typeof document !== 'undefined') boot();
