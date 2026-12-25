@@ -78,7 +78,7 @@ export default function PopupNotice({ employeeId }) {
     await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', n.id)
     setN(null)
     window.dispatchEvent(new Event('notifications-changed'))
-    if (go && n.link) navigate(n.link)
+    if (go && n.link) /^https?:/.test(n.link) ? window.location.assign(n.link) : navigate(n.link)   // portal pages have a full address
   }
   return (
     <div className="overlay" style={{ zIndex: 1000 }}>
