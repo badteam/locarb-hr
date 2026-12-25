@@ -1,7 +1,7 @@
 // The new look of My LoCarb, trial. No network calls in this file on purpose: every action only changes the sample on this device.
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const KEY = 'locarb-my-next-1';
-const fresh = () => ({ done: {}, fixed: {}, seen: 0, ask: [], tab: 'open', topics: DEMO.topics.map(t => ({ ...t, v: [...t.v], m: [...t.m] })), pick: {}, lang: 'ar', on: 0, past: 0, tick: {} });
+const KEY = 'locarb-my-next-2';
+const fresh = () => ({ done: {}, fixed: {}, seen: 0, ask: [], tab: 'open', topics: DEMO.topics.map(t => ({ ...t, v: [...t.v], m: [...t.m] })), pick: {}, lang: 'ar', role: 0, on: 0, past: 0, tick: {} });
 let S = fresh(); try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -14,6 +14,7 @@ const I = {
   cal: '<path d="M4 5.500h16v15H4zM4 10h16M8.500 3v4M15.500 3v4"/>', leave: '<path d="M12 21V11M12 11c0-4 3-6.500 7.500-6.500C19.500 9 17 11 12 11zM12 14c0-3-2.300-5-6.500-5 0 3.500 2 5 6.500 5z"/>', pay: '<path d="M3.500 6h17v12.500h-17z"/><circle cx="12" cy="12.200" r="2.800"/>',
   doc: '<path d="M6 3.500h8.500L19 8v12.500H6zM9 12h7M9 16h7"/>', wallet: '<path d="M4 7h15v12.500H4zM4 7l11-3.500V7M19 11.500h-4.500V15H19"/>', task: '<path d="M4 4h16v16H4zM8 12.200l2.800 2.800L16 9.500"/>', box: '<path d="M4 8l8-4 8 4v8.500l-8 4-8-4zM4 8l8 4 8-4M12 12v8.500"/>',
   pot: '<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM8 7V4M12 7V4M16 7V4"/>', bag: '<path d="M5 8h14l-1 12.500H6zM9 8V6a3 3 0 0 1 6 0v2"/>', chat: '<path d="M4 5h16v11H10l-4 4v-4H4z"/>', car: '<path d="M3 15v-4l3-5h10l4 5h1v4zM3 15h2.500M9.500 15h5M18.500 15H21"/><circle cx="7.500" cy="16.500" r="2"/><circle cx="16.500" cy="16.500" r="2"/>',
+  star: '<path d="M12 3.500l2.700 5.500 6 .900-4.400 4.200 1 6-5.300-2.800-5.300 2.800 1-6L3.300 9.900l6-.900z"/>',
   finger: '<path d="M7 11a5 5 0 0 1 10 0v3M12 10.500V15M9.500 11a2.500 2.500 0 0 1 5 0c0 5-.500 7-1.500 9M7 14c0 2.500-.300 4-1 5.500M17 17l-.500 3"/>'
 };
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
@@ -96,57 +97,74 @@ function cell(k, c = '') {
   return `<svg class="${c}" viewBox="0 0 40 32" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${k === 2 ? d(17, 13, '#C8A57C') + d(13, 9.4, '#161910') + d(9, 7.2, '#FF7A00') + d(3, 2.6, '#161910') : k === 1 ? d(14, 10.5, '#161910', 'stroke="#C8A57C" stroke-width="1.800"') : '<path fill="#D9432F" d="M1 2h38v28H1z"/><path fill="#fff" d="M18.800 8h2.400v9.500h-2.400zM18.800 20.500h2.400v3h-2.400z"/>'}</svg>`;
 }
 
-/* staff pages */
-const T = () => DEMO.staff[S.lang], count = () => T().list.filter((_, i) => S.tick[i]).length;
-const sbell = () => `<a class="bell" href="#inbox" aria-label="${T().bell}">${ic('bell')}<span class="t">${T().bell}</span><span class="n">1</span></a>`;
-const stop_ = t => `<div class="top"><h1 tabindex="-1">${t}</h1>${sbell()}</div>`;
-const tasks = () => `<div class="r"><h2 class="g">${T().tasks} ${tag(T().isnew)}</h2><span class="mut">${T().of(count(), 4)}</span></div>${T().list.map((t, i) => `<div class="li"><div class="r"><button class="tick ${S.tick[i] ? 'on' : ''}" ${S.tick[i] ? '' : 'disabled'} data-a="untick:${i}" aria-label="${esc(t[0])}">${S.tick[i] ? ic('ok') : ''}</button><div class="g"><h3 class="${S.tick[i] ? 'mut' : ''}">${t[0]}</h3><p class="s mut">${S.tick[i] ? T().done : t[1]}</p></div>${S.tick[i] ? '' : btn('task:' + i, t[2] === 'snap' ? T().snap : T().start, 'sm')}</div></div>`).join('')}`;
-const week = n => T().week.slice(0, n).map(w => `<div class="vote"><span>${w[0]}</span><span class="mut">${w[1]}</span></div>`).join('');
-const tiles = () => `<div class="quick" style="margin-top:18px">${T().tiles.map((t, i) => `<button data-a="tile:${i}">${ic(t[0])}${t[1]}</button>`).join('')}</div>`;
+/* staff pages: one layout, filled by job and language */
+const li = () => Math.max(0, LANGS.findIndex(l => l[0] === S.lang)), t_ = k => UI[k][li()], L = a => a[li()], role = () => ROLES[S.role] || ROLES[0];
+const count = () => role().x.filter((_, i) => S.tick[S.role + '.' + i]).length, pts = () => 31 + count();
+const nw = () => tag(t_('isnew'));
+const sbell = () => `<a class="bell" href="#inbox" aria-label="${t_('bell')}">${ic('bell')}<span class="t">${t_('bell')}</span><span class="n">2</span></a>`;
+const langBtn = () => `<button class="lang" data-a="langs" aria-label="${t_('lang')}">${LANGS[li()][1]}</button>`;
+const shead = (t, s = '') => `<div class="top"><div style="flex:1"><h1 tabindex="-1">${t}</h1>${s ? `<p class="mut">${s}</p>` : ''}</div>${langBtn()}${sbell()}</div>`;
+const tasks = () => { const x = role().x; return `<div class="r"><h2 class="g">${t_('tasks')} ${nw()}</h2><span class="mut">${OF[S.lang](count(), x.length)}</span></div>${x.map((t, i) => { const d = S.tick[S.role + '.' + i]; return `<div class="li"><div class="r"><button class="tick ${d ? 'on' : ''}" ${d ? '' : 'disabled'} data-a="untick:${i}" aria-label="${esc(L(t[2]))}">${d ? ic('ok') : ''}</button><h3 class="g ${d ? 'mut' : ''}">${L(t[2])}</h3>${d ? `<span class="s good b7">${t_('done')}</span>` : btn('task:' + i, t_({ snap: 'snap', num: 'start', tick: 'tick' }[t[0]]), 'sm')}</div></div>`; }).join('')}`; };
+const day = (j, w = 'long') => new Intl.DateTimeFormat(S.lang, { weekday: w, timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 11, 26 + j)));
+const week = n => [0, 1, 0, 0, 1, 0].slice(0, n).map((h, j) => `<div class="vote"><span>${day(j)}</span><span class="mut">${j === 1 ? t_('off') : t_('hours')[h]}</span></div>`).join('');
+const tiles = () => `<div class="quick" style="margin-top:18px">${['leave', 'pay', 'doc', 'chat'].map((k, i) => i < 3 ? `<button data-a="tile:${k}:${i}">${ic(k)}${t_('tiles')[i]}</button>` : `<a href="#inbox">${ic(k)}${t_('tiles')[i]}</a>`).join('')}</div>`;
+const cheer = () => { const c = count(), n = role().x.length; return t_(c === n ? 'cheer2' : c ? 'cheer1' : 'cheer0'); };
+// seven days: a woven diamond is a day with every task done; today weaves itself when the last task is ticked
+const diamonds = () => { const full = count() === role().x.length; return `<div class="wk">${[...WEEK].map((k, j) => `<span class="${j === 6 ? 'now' : ''}">${j < 6 ? gem(+k) : gem(full ? 2 : 0)}<small>${day(j, 'short').replace(/^ال/, '')}</small></span>`).join('')}</div>`; };
+const gem = k => { const d = (a, b, f, x = '') => `<path d="M${20 - a} 16 20 ${16 - b} ${20 + a} 16 20 ${16 + b}z" fill="${f}" ${x}/>`; return `<svg viewBox="0 0 40 32" aria-hidden="true">${k === 2 ? d(18, 14, '#14A04B') + d(14, 10.5, '#fff') + d(10, 7.8, '#F07C00') + d(3.4, 2.8, '#fff') : d(15, 11.5, '#fff', `stroke="${k ? '#14A04B' : '#B7C9B6'}" stroke-width="2" ${k ? '' : 'stroke-dasharray="3 3"'}`)}</svg>`; };
+const pointsBox = () => `<p class="good b8" style="font-size:18px">${cheer()}</p><div class="r" style="margin:4px 0 10px"><span class="num" style="font-size:46px">${pts()}</span><span class="mut g">${t_('points')}</span></div>${diamonds()}`;
+const meter = (t, big, f, s, x = '') => `<div class="mt"><div class="r"><h3 class="g">${t}${x}</h3><span class="num good" style="font-size:23px" dir="ltr">${big}</span></div>${band(f, 't')}<p class="s mut">${s}</p></div>`;
+const own = () => { const m = role().m; return meter(L(m[0]), m[1], m[2], t_('self')); };
 Object.assign(V, {
   staff() {
-    const t = T(), h = 8 - S.past;
-    return `<div class="hero"><div class="top"><div style="flex:1"><h1 tabindex="-1">${S.on ? (h ? t.left(h) : t.over) : t.hi}</h1><p class="mut">${t.at}</p></div>${sbell()}</div>
-    ${S.on ? `<div class="r" style="flex-wrap:wrap">${btn('punch', t.out)}${h ? btn('fwd', t.fwd) : ''}</div>` : `<button class="punch" data-a="punch">${ic('finger')}<span><b>${t.inn}</b><span class="mut">${t.inside}</span></span></button>`}</div>${band(S.on ? S.past / 8 : 0, '', S.on ? S.past + '/8' : '')}
-    <div class="in"><div class="cols half"><section>${tasks()}${tiles()}</section><section style="margin-top:24px"><div class="r" style="margin-bottom:8px"><h2 class="g">${t.target} ${tag(t.isnew)}</h2><span class="mut">72%</span></div>${band(.72, 'm', '72%')}
-    <h2 style="margin:24px 0 4px">${t.next}</h2>${week(3)}<div class="pn" style="margin-top:20px"><p class="s mut">${t.msg}</p><p class="b7">${t.msgs[0][0]}</p></div></section></div></div>`;
+    const r = role(), h = 8 - S.past;
+    return `<div class="hero"><div class="top"><div style="flex:1"><h1 tabindex="-1">${S.on ? (h ? LEFT[S.lang](h) : t_('over')) : t_('hi')}</h1></div>${langBtn()}${sbell()}</div><p class="b7">${L(r.n)}${S.lang === 'ar' ? '،' : ','} ${L(r.at)}</p><p class="mut" style="margin-bottom:14px">${t_('shift')}</p>
+    ${S.on ? `<div class="r" style="flex-wrap:wrap">${btn('punch', t_('out'))}${h ? btn('fwd', t_('fwd')) : ''}</div>` : `<button class="punch" data-a="punch">${ic('finger')}<span><b>${t_('inn')}</b><span class="mut">${t_('inside')}</span></span></button>`}</div>${band(S.on ? S.past / 8 : 0, '', S.on ? S.past + '/8' : '')}
+    <div class="in"><div class="cols half"><section class="pn">${pointsBox()}<a class="r good b8 lk" href="#points">${t_('more')} ${ic(S.lang === 'ar' ? 'left' : 'right')}</a></section>
+    <section>${tasks()}</section></div><div class="cols half" style="margin-top:26px"><section>${r.d.map(d => `<div class="mt"><div class="r"><h3 class="g">${L(d[0])}</h3><span class="mut">${OF[S.lang](d[1], d[2])}</span></div>${band(d[1] / d[2], 't')}</div>`).join('')}</section><section><h2 style="margin-bottom:4px">${t_('next')}</h2>${week(3)}${tiles()}</section></div></div>`;
   },
-  tasks: () => `<div class="in">${stop_(T().nav[1][2])}${tasks()}</div>`,
-  schedule: () => `<div class="in">${stop_(T().nav[2][2])}${week(5)}</div>`,
-  inbox: () => `<div class="in">${stop_(T().nav[3][2])}${T().msgs.map(m => `<div class="li"><p class="b7">${m[0]}</p><p class="mut s">${m[1]}</p></div>`).join('')}</div>`,
-  me: () => `<div class="in">${stop_(T().nav[4][2])}${tiles()}<div class="r" style="margin-top:22px;flex-wrap:wrap">${btn('lang', T().other)}<a class="btn" href="#home">${T().owner}</a></div></div>`
+  tasks: () => `<div class="in">${shead(t_('nav')[1], L(role().n))}${tasks()}</div>`,
+  points() {
+    const r = role(), b = Math.min(1, .55 + count() * .05);
+    return `<div class="in">${shead(t_('nav')[2], L(r.n))}<section class="pn">${pointsBox()}<p class="s mut" style="margin-top:8px">${t_('days')}</p></section><div class="cols half" style="margin-top:10px"><section>${own()}${r.br ? meter(t_('growth'), '+9%', .62, t_('growthS')) : ''}</section>
+    <section>${meter(t_('bonus'), Math.round(b * 100) + '%', b, t_('bonusS'), ' ' + tag(t_('sample')))}<ul>${t_('steps').map((s, i) => { const ok = i === 1 ? count() === r.x.length : i === 0; return `<li class="r vote" style="justify-content:flex-start"><span class="${ok ? 'good' : 'mut'}">${ok ? ic('ok') : gem(0).replace('<svg', '<svg width="22"')}</span><span class="${ok ? '' : 'mut'}">${s}</span></li>`; }).join('')}</ul></section></div></div>`;
+  },
+  schedule: () => `<div class="in">${shead(t_('nav')[3], L(role().n))}${week(6)}</div>`,
+  inbox: () => `<div class="in">${shead(t_('bell'))}${t_('msgs').map(m => `<div class="li"><p class="b7">${m}</p></div>`).join('')}</div>`,
+  me: () => `<div class="in">${shead(t_('nav')[4], L(role().n))}${tiles()}<div class="r" style="margin-top:22px;flex-wrap:wrap">${btn('langs', t_('lang') + ': ' + LANGS[li()][1])}</div></div>`
 });
-const STAFF = ['staff', 'tasks', 'schedule', 'inbox', 'me'];
+const STAFF = ['staff', 'tasks', 'points', 'schedule', 'inbox', 'me'];
+const SNAV = [['staff', 'home'], ['tasks', 'task'], ['points', 'star'], ['schedule', 'cal'], ['me', 'user']];
 const NAV = [['home', 'home', 'الرئيسية', 'الرئيسية'], ['command', 'cmd', 'القيادة', 'غرفة القيادة'], ['council', 'council', 'المجلس', 'مجلس الشركاء'], ['projects', 'proj', 'المشاريع', 'المشاريع'], ['systems', 'apps', 'الأنظمة', 'كل الأنظمة']];
 
 /* draw */
 function route() { const m = /^#?([a-z]+)(\d*)$/.exec(location.hash) || []; return V[m[1]] ? [m[1], m[2] === '' ? undefined : +m[2]] : ['home']; }
 function draw(moved) {
-  const [v, n] = route(), st = STAFF.includes(v), en = st && S.lang === 'en', on = { topic: 'council', project: 'projects', alerts: 'home' }[v] || v, H = document.documentElement;
-  H.lang = en ? 'en' : 'ar'; H.dir = en ? 'ltr' : 'rtl'; H.dataset.look = v === 'command' ? 'dark' : 'light';
+  const [v, n] = route(), st = STAFF.includes(v), sl = st && S.lang !== 'ar', on = { topic: 'council', project: 'projects', alerts: 'home', inbox: 'staff' }[v] || v, H = document.documentElement;
+  H.lang = st ? S.lang : 'ar'; H.dir = sl ? 'ltr' : 'rtl'; H.dataset.look = v === 'command' ? 'dark' : 'light';
   const f = document.activeElement?.dataset?.a;
-  $('#trial').innerHTML = en ? `<span>Trial, all sample</span><button data-a="info">What works?</button><a href="#home" style="text-decoration:underline;text-underline-offset:4px">Owner view</a>` : `<span>نسخة تجربة، كل الأرقام مثال</span><button data-a="info">شنو يشتغل فيها؟</button><a href="#${st ? 'home' : 'staff'}" style="text-decoration:underline;text-underline-offset:4px">${st ? 'شوفها كمالك' : 'شوفها كموظف'}</a>`;
-  const items = st ? T().nav.map(x => [x[0], x[1], x[2], x[2]]) : NAV, cnt = { home: openDec().length, council: S.topics.filter(t => t.w === 'رأيك أنت').length, projects: waiting().length };
+  $('#trial').innerHTML = `<span>${st ? t_('trial') : UI.trial[0]}</span>${st ? `<button data-a="jobs">${t_('job')}: ${L(role().n)}</button><a href="#home">${t_('owner')}</a>` : '<button data-a="info">شنو يشتغل فيها؟</button><a href="#staff">شوفها كموظف</a>'}`;
+  const items = st ? SNAV.map((x, i) => [x[0], x[1], t_('nav')[i], t_('nav')[i]]) : NAV, cnt = { home: openDec().length, council: S.topics.filter(t => t.w === 'رأيك أنت').length, projects: waiting().length };
   const cur = k => k === on ? 'aria-current="page"' : '';
   $('#dock').innerHTML = items.map(x => `<a href="#${x[0]}" ${cur(x[0])}>${ic(x[1])}${x[2]}</a>`).join('');
-  $('#side').innerHTML = `<div class="logo">${en ? 'LoCarb' : 'لوكارب'}</div>${items.map(x => `<a href="#${x[0]}" ${cur(x[0])}>${ic(x[1])}${x[3]}${!st && cnt[x[0]] ? `<span class="n">${cnt[x[0]]}</span>` : ''}</a>`).join('')}`;
+  $('#side').innerHTML = `<div class="logo">${sl ? 'LoCarb' : 'لوكارب'}</div>${items.map(x => `<a href="#${x[0]}" ${cur(x[0])}>${ic(x[1])}${x[3]}${!st && cnt[x[0]] ? `<span class="n">${cnt[x[0]]}</span>` : ''}</a>`).join('')}`;
   $('#page').innerHTML = V[v](n);
   if (moved) { window.scrollTo(0, 0); $('#page h1')?.focus({ preventScroll: true }); } else if (f) $(`#page [data-a="${CSS.escape(f)}"]`)?.focus({ preventScroll: true });
 }
 const go = () => { save(); draw(); };
 let tt; function toast(t, undo) {
-  const b = $('#toast'), l = T(), en = document.documentElement.lang === 'en'; clearTimeout(tt);
-  b.innerHTML = `<span>${t}</span>${undo ? `<button>${en ? l.undo : 'تراجع'}</button>` : ''}`; b.hidden = false; if (undo) $('button', b).onclick = () => { b.hidden = true; undo(); go(); };
+  const b = $('#toast'), st = STAFF.includes(route()[0]); clearTimeout(tt);
+  b.innerHTML = `<span>${t}</span>${undo ? `<button>${st ? t_('undo') : 'تراجع'}</button>` : ''}`; b.hidden = false; if (undo) $('button', b).onclick = () => { b.hidden = true; undo(); go(); };
   tt = setTimeout(() => b.hidden = true, 6000);
 }
 const EX = 'مثال بس، ما انرسل شي';
 const dlg = $('#sheet');
-function sheet(t, body) { dlg.innerHTML = `<div class="sh"><div class="hd"><h2>${t}</h2><button data-a="close" aria-label="${document.documentElement.lang === 'en' ? 'Close' : 'سكّر'}">${ic('x')}</button></div>${body}</div>`; if (!dlg.open) dlg.showModal(); }
+function sheet(t, body) { dlg.innerHTML = `<div class="sh"><div class="hd"><h2>${t}</h2><button data-a="close" aria-label="${STAFF.includes(route()[0]) ? t_('close') : 'سكّر'}">${ic('x')}</button></div>${body}</div>`; if (!dlg.open) dlg.showModal(); }
 const close = () => dlg.open && dlg.close();
 
 const A = {
   close, info() {
-    sheet('شنو يشتغل بهالنسخة؟', `<div><h3>تضغطه ويتحرك</h3><p>الموافقة والرفض، رأيك في المجلس، قرارات المشاريع، البحث، البصمة، المهام، واللغة من «أنا».</p></div><div><h3>كله مثال</h3><p>الأسماء والأرقام مو حقيقية، وما في زر يرسل لأحد أو يغيّر شي في النظام. «اسأل» يعرف 3 أسئلة بس.</p></div><div><h3>اللي عليه ${NEW}</h3><p>مو موجود في البوابة اليوم ويحتاج بناء: أزرار الحل، رأي الشركاء والكلام داخل الموضوع، القرار من المشاريع، مهام الشفت، التارجت، والمحفظة.</p></div><div><h3>البوابة الحالية</h3><p>مثل ما هي، وهذي صفحة منفصلة عنها.</p></div>${btn('reset', 'رجّع المثال من أوله')}`);
+    sheet('شنو يشتغل بهالنسخة؟', `<div><h3>تضغطه ويتحرك</h3><p>الموافقة والرفض، رأيك في المجلس، قرارات المشاريع، البحث، وصفحة كل وظيفة: البصمة، المهام، النقاط، واللغة.</p></div><div><h3>كله مثال</h3><p>الأسماء والأرقام مو حقيقية، وما في زر يرسل لأحد أو يغيّر شي في النظام. «اسأل» يعرف 3 أسئلة بس.</p></div><div><h3>اللي عليه ${NEW}</h3><p>مو موجود في البوابة اليوم ويحتاج بناء: أزرار الحل، رأي الشركاء والكلام داخل الموضوع، القرار من المشاريع، ومهام الشفت والنقاط والبونس. شروط البونس ومبلغه ما تقررت. والهندي والنيبالي والفلبيني ترجمة تحتاج مراجعة.</p></div><div><h3>البوابة الحالية</h3><p>مثل ما هي، وهذي صفحة منفصلة عنها.</p></div>${btn('reset', 'رجّع المثال من أوله')}`);
     dlg.dir = 'rtl';
   },
   reset() { S = fresh(); close(); go(); toast('رجع المثال من أوله'); },
@@ -176,23 +194,26 @@ const A = {
   newtopic() { sheet('موضوع جديد', `<form data-f="topic" class="sp"><label class="sp" style="gap:6px"><span class="b7">شنو الموضوع؟</span><input class="f" name="q" required maxlength="60" autocomplete="off"></label><label class="sp" style="gap:6px"><span class="b7">اشرحه بسطر</span><input class="f" name="p" maxlength="140" autocomplete="off"></label><button class="btn p">أضفه</button></form>`); },
   pick(i, j) { S.pick[i] = +j; go(); toast('سجّلنا اختيارك. ' + EX, () => delete S.pick[i]); },
   unpick(i) { delete S.pick[i]; go(); },
-  punch() { if (S.on) { S.on = 0; S.past = 0; } else { S.on = 1; S.past = 0; } go(); toast(T().ex); },
+  punch() { S.on = S.on ? 0 : 1; S.past = 0; go(); toast(t_('ex')); },
   fwd() { S.past = Math.min(8, S.past + 2); go(); },
-  lang() { S.lang = S.lang === 'ar' ? 'en' : 'ar'; go(); },
+  langs() { sheet(t_('lang'), `<div>${LANGS.map((l, i) => `<button class="li pk" data-a="lang:${l[0]}" lang="${l[0]}"><span class="r"><b class="b8 g">${l[1]}</b>${l[0] === S.lang ? `<span class="good">${ic('ok')}</span>` : ''}</span>${i > 1 ? `<span class="s mut">${UI.check[i]}</span>` : ''}</button>`).join('')}</div>`); },
+  lang(l) { S.lang = l; close(); go(); },
+  jobs() { sheet(t_('pick'), `<div class="jobs">${ROLES.map((r, i) => `<button class="btn ${i === S.role ? 'p' : ''}" data-a="job:${i}">${L(r.n)}</button>`).join('')}</div>`); },
+  job(i) { S.role = +i; S.on = 0; S.past = 0; close(); save(); if (route()[0] === 'staff') { draw(true); } else location.hash = 'staff'; },
   task(i) {
-    const t = T().list[i]; if (!S.on) return toast(T().first);
-    if (t[2] === 'snap') { S.tick[i] = 1; go(); return toast(S.lang === 'en' ? 'The camera opens here. ' + T().ex : 'هنا تفتح الكاميرا. ' + EX, () => delete S.tick[i]); }
-    sheet(t[0], `<form data-f="tick:${i}" class="sp"><label class="sp" style="gap:6px"><span class="b7">${t[3]}</span><input class="f" name="q" inputmode="decimal" required autocomplete="off"></label><button class="btn p">${T().save}</button></form>`);
+    const t = role().x[i], k = S.role + '.' + i; if (!S.on) return toast(t_('first'));
+    if (t[0] !== 'num') { S.tick[k] = 1; go(); return toast(`${t_('plus')}. ${t[0] === 'snap' ? t_('cam') + ' ' : ''}${t_('ex')}`, () => delete S.tick[k]); }
+    sheet(L(t[2]), `<form data-f="tick:${i}" class="sp"><label class="sp" style="gap:6px"><span class="b7">${L(Q[t[1]])}</span><input class="f" name="q" inputmode="decimal" required autocomplete="off"></label><button class="btn p">${t_('save')}</button></form>`);
   },
-  untick(i) { delete S.tick[i]; go(); },
-  tile(i) { const t = T().tiles[i]; sheet(t[1] + (t[3] ? ' ' + tag(T().isnew) : ''), `<div>${pairs(t[2])}</div>`); }
+  untick(i) { delete S.tick[S.role + '.' + i]; go(); },
+  tile(k, i) { sheet(t_('tiles')[i], `<div>${pairs(t_(k))}</div>`); }
 };
 function ask(q, a) { S.ask = [...S.ask.slice(-2), [q, a]]; go(); }
 const F = {
   ask(d) { const q = d.q.trim(); if (!q) return; const k = DEMO.qa.find(x => x[0].replace('؟', '') === q.replace(/[؟?]/g, '').trim()); ask(q, k ? k[1] : 'هذي نسخة تجربة وتعرف الأسئلة الجاهزة بس. بالنسخة الحقيقية تجاوب من أرقام الشركة.'); },
   reply(d, i) { if (!d.q.trim()) return; S.topics[i].m.push(['بدر', d.q.trim()]); go(); toast(EX); },
   topic(d) { S.topics.push({ t: d.q.trim() || 'موضوع بدون اسم', n: 0, w: 'أول كلام', d: 'بدون موعد', p: d.p.trim(), v: [0, 0, 0], m: [] }); S.tab = 'open'; close(); save(); location.hash = 'topic' + (S.topics.length - 1); toast('انضاف الموضوع. ' + EX); },
-  tick(d, i) { S.tick[i] = 1; close(); go(); toast(T().ex, () => delete S.tick[i]); }
+  tick(d, i) { const k = S.role + '.' + i; S.tick[k] = 1; close(); go(); toast(`${t_('plus')}. ${t_('ex')}`, () => delete S.tick[k]); }
 };
 const init = () => {
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { const [a, ...p] = b.dataset.a.split(':'); dlg.removeAttribute('dir'); A[a](...p); } else if (e.target === dlg) close(); });
