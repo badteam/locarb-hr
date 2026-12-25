@@ -279,7 +279,7 @@ const inPack = i => `${qf(Math.round(N(i.q) * 10) / 10)} ${esc(unit(i.iu))}`;
 // the stock figure is used only where it can be true: after a count, or when it is low already
 const wants = i => Math.max(1, Math.ceil((perDay(i) * H.settings.cover_days - (i.counted || i.low ? Math.max(0, N(i.q)) : 0) - N(i.oo)) / (N(i.f) || 1) - 0.001));
 function why(i) {
-  const left = N(i.q) < 0 ? 'رصيد النظام سالب' : `${i.counted ? 'بعد الجرد' : 'النظام يقول'} باقي ${inPack(i)}${i.low || i.counted ? `، يكفي ${lasts(i)} يوم` : ''}`;
+  const left = N(i.q) < 0 ? 'رصيد النظام سالب' : `${i.counted ? 'بعد الجرد' : 'النظام يقول'} باقي ${inPack(i)}${i.low || i.counted ? (lasts(i) ? `، يكفي ${lasts(i)} يوم` : '، ما يكفي يوم') : ''}`;
   const last = `آخر شرا ${day(i.last)}${i.due ? `، والعادة كل ${qf(Math.round(N(i.gap)))} يوم` : ''}`;
   return `<div class="sub">${left}${N(i.oo) ? ` · في الطريق ${qf(i.oo)}` : ''}</div>${i.counted ? '' : `<div class="sub">${last}</div>`}`;
 }
