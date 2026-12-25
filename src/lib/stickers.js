@@ -8,10 +8,11 @@ import f700 from '../assets/stickers/tajawal-700.woff2?url'
 import f900 from '../assets/stickers/tajawal-900.woff2?url'
 import logoUrl from '../assets/stickers/logo.png?url'
 
-// what LoCarb buys: 100x80 mm rolls and 50x25 mm rolls (purchase invoices, Oct - Nov 2026)
+// first = the roll LoCarb uses for equipment (YAKUT 100X75, 500 labels; confirmed by Badr 26 Dec 2026).
+// The other two were also bought in Oct - Nov 2026.
 export const STICKER_SIZES = [
-  { w: 100, h: 80, label: '10 × 8 سم' },
   { w: 100, h: 75, label: '10 × 7.5 سم' },
+  { w: 100, h: 80, label: '10 × 8 سم' },
   { w: 50, h: 25, label: '5 × 2.5 سم' },
 ]
 export const sizeOk = (w, h) => w >= 40 && w <= 210 && h >= 20 && h <= 297

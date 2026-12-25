@@ -36,13 +36,14 @@ export default function BranchStickers({ units, branches, base, toUnit, output =
   if (!rows.length) return null
   const bad = custom && !sizeOk(Number(cw), Number(ch))
 
-  const go = async (r, mode) => {
+  const go = async (r, mode, one) => {
+    const list = one ? r.list.slice(0, 1) : r.list
     const touch = window.matchMedia?.('(pointer: coarse)').matches
     const tab = output === openPdf && mode === 'print' && touch ? window.open('', '_blank') : null   // must open inside the press
-    setErr(''); setBusy({ id: r.b.id, mode, n: 0, of: r.list.length })
+    setErr(''); setBusy({ id: one ? 'one' : r.b.id, mode, n: 0, of: list.length })
     try {
-      const blob = await stickersPdf(r.list.map(toUnit), { ...size, base, onProgress: (n, of) => setBusy({ id: r.b.id, mode, n, of }) })
-      await output(blob, `LoCarb stickers ${r.b.name_en || r.b.name} ${size.w}x${size.h}mm.pdf`, mode, tab)
+      const blob = await stickersPdf(list.map(toUnit), { ...size, base, onProgress: (n, of) => setBusy({ id: one ? 'one' : r.b.id, mode, n, of }) })
+      await output(blob, `LoCarb ${one ? 'test sticker' : 'stickers'} ${r.b.name_en || r.b.name} ${size.w}x${size.h}mm.pdf`, mode, tab)
     } catch { tab?.close(); setErr('ما طلع الملف. جرّب مرة ثانية.') }
     setBusy(null)
   }
@@ -74,6 +75,7 @@ export default function BranchStickers({ units, branches, base, toUnit, output =
             <label className="sub">الارتفاع (ملم)<input id="sth" className="input ltr" inputMode="numeric" value={ch} onChange={(e) => typed(cw, e.target.value.replace(/\D/g, ''))} /></label></div>}
           {bad && <div className="sub" style={{ marginTop: 6, color: 'var(--red)' }}>العرض من 40 إلى 210، والارتفاع من 20 إلى 297 ملم</div>}
           <canvas ref={cv} style={{ display: 'block', width: '100%', maxWidth: size.w >= 75 ? 280 : 190, height: 'auto', marginTop: 12, border: '1px solid var(--line)', borderRadius: 8 }} />
+          <button className="btn" style={{ marginTop: 10 }} disabled={!!busy || bad} onClick={() => go(rows[0], 'print', true)}>{busy?.id === 'one' ? <span className="spinner" /> : <Icon name="print" size={16} />} جرّب ستيكر واحد</button>
           <div className="sub" style={{ marginTop: 8 }}>عند الطباعة اختار نفس المقاس، والتكبير 100%.</div>
         </div>
       </div>
