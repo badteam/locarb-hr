@@ -19,7 +19,7 @@ export default function Orders() {
 
   // one page at a time from the server, so older orders are always reachable
   const pg = usePaged((from, to) => {
-    let q = supabase.from('branch_requests').select('id,status,created_at,note,branches:branch_id(name),employees:created_by(full_name),branch_request_lines(requested_qty)', { count: 'exact' })
+    let q = supabase.from('branch_requests').select('id,status,created_at,note,branches:branch_id(name),source:source_branch_id(name,production_unit),employees:created_by(full_name),branch_request_lines(requested_qty)', { count: 'exact' })
       .order('created_at', { ascending: false }).order('id')
     if (tab !== 'all') q = q.eq('status', tab)
     return q.range(from, to)
@@ -51,6 +51,7 @@ export default function Orders() {
             <span className="avatar"><Icon name="branch" /></span>
             <span className="grow"><div style={{ fontWeight: 600 }}>{tn(r.branches?.name)}</div>
               <div className="sub">{tr('{n} صنف', { n: (r.branch_request_lines || []).filter((l) => l.requested_qty > 0).length })} · {fmtDate(r.created_at)} {fmtTime(r.created_at)}{r.employees?.full_name ? ` · ${r.employees.full_name}` : ''}</div></span>
+            {r.source?.production_unit && <span className="pill amber">{tr('من')} {tn(r.source.name)}</span>}
             <span className={'pill ' + ORDER_STATUS[r.status][0]}>{tr(ORDER_STATUS[r.status][1])}</span>
           </Link>
         ))}
