@@ -1,5 +1,5 @@
 -- 26 Dec 2026 (Badr: «نحط في البورتل مشاكل منصات التوصيل، تقارير منصات... كل يوم نسوي تقرير ونرفع هناك»): portal page /my/platforms/.
--- NOT APPLIED: waits for Badr's yes. New tables, functions, one private bucket and one portal button; nothing existing is changed.
+-- Applied 27 Dec 2026 ~02:20 Kuwait, after Badr's «انشره» (02:13). New tables, functions, one private bucket and one portal button; nothing existing is changed.
 -- One daily report per platform (Excel). The page reads the file and calls dp_load; a session without a portal sign-in calls private.dp_load_core.
 -- A new platform is one row in dp_platforms: it shows as "not connected" until its first report is loaded.
 -- No customer names, phones or addresses are kept: the reader refuses a file that has them.
