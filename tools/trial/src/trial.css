@@ -1,0 +1,16 @@
+:root { color-scheme: light; }
+body { font-family: 'Readex Pro Variable', 'Readex Pro', system-ui, sans-serif; }
+.trial-head { background: var(--green-dark); color: #fff; position: sticky; top: 0; z-index: 40; }
+.trial-bar { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding: 10px 16px 4px; font-size: 14px; }
+.trial-bar p { margin: 0; flex: 1 1 240px; } .trial-bar strong { background: #fff; color: var(--green-dark); border-radius: 8px; padding: 2px 8px; margin-inline-end: 4px; }
+.trial-bar select { height: 44px; border-radius: 10px; border: 0; padding: 0 10px; font-size: 16px; background: #fff; }
+.trial-head nav { display: flex; gap: 4px; overflow-x: auto; padding: 0 10px 8px; }
+.trial-head nav a { flex: none; color: #DDEBE2; text-decoration: none; min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; }
+.trial-head nav a.active { background: #fff; color: var(--green-dark); font-weight: 600; }
+.trial-body { max-width: 1320px; margin: 0 auto; padding: 14px 16px 60px; }
+.trial-tray { background: var(--green-soft); border-radius: 14px; padding: 4px 12px 8px; margin-bottom: 18px; }
+.trial-toggle { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; font-weight: 600; cursor: pointer; } .trial-toggle span { font-weight: 400; font-size: 14px; color: var(--green); }
+.trial-papers { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.trial-papers button { flex: 0 0 176px; text-align: start; background: #fff; border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px; cursor: pointer; } .trial-papers strong, .trial-papers small { display: block; } .trial-papers small { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.trial-note { position: fixed; inset-inline: 16px; bottom: 20px; margin: 0 auto; max-width: 420px; background: #1B2A20; color: #fff; padding: 12px 16px; border-radius: 12px; z-index: 90; text-align: center; }
+.trial-paper { background: #fff; border-radius: 14px; padding: 12px; max-width: min(92vw, 620px); max-height: 90vh; overflow: auto; display: flex; flex-direction: column; gap: 10px; } .trial-paper img { width: 100%; }

@@ -7,6 +7,7 @@ import { CONTACT_ROLE, SUP_STATUS, WEEKDAYS, PAY_PREF, telLink, waLink, mainCont
 import { downloadXlsx } from '../../lib/xlsx'
 import { SupplierForm } from './Suppliers.jsx'
 import { PaymentForm } from './Payments.jsx'
+import { ReceiptSheet, ReceiptList } from './Receipts.jsx'
 import Icon from '../../components/Icon.jsx'
 import Pager from '../../components/Pager.jsx'
 import { useClientPaged } from '../../lib/usePaged'
@@ -167,6 +168,7 @@ export default function SupplierProfile() {
   const [edit, setEdit] = useState(false)
   const [ordering, setOrdering] = useState(false)
   const [paying, setPaying] = useState(false)
+  const [receipt, setReceipt] = useState(false)
   const [goodsView, setGoodsView] = useState('lines')
   const [err, setErr] = useState('')
   const canEdit = can('manage_suppliers')
@@ -372,7 +374,8 @@ export default function SupplierProfile() {
       {tab === 'payments' && (
         <div className="form" style={{ gap: 10 }}>
           {!money ? <div className="card empty">{tr('ما عندك صلاحية تشوف المبالغ')}</div> : <>
-            <div className="row" style={{ justifyContent: 'space-between' }}>{canPay ? <button className="btn primary" onClick={() => setPaying(true)}><Icon name="check" /> {tr('تسجيل دفعة')}</button> : <span />}<XL onClick={exportPayments} /></div>
+            <div className="row" style={{ justifyContent: 'space-between' }}>{canPay ? <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}><button className="btn primary" onClick={() => setReceipt(true)}><Icon name="camera" /> {tr('وصل دفع')}</button>
+              <button className="btn" onClick={() => setPaying(true)}><Icon name="check" /> {tr('تسجيل دفعة')}</button></span> : <span />}<XL onClick={exportPayments} /></div>
             <div className="card list" style={{ padding: '4px 14px' }}>
               {p.payments.length === 0 && <div className="empty">{tr('ما فيه دفعات في هالفترة')}</div>}
               {p.payments.map((x) => (
@@ -381,7 +384,8 @@ export default function SupplierProfile() {
                   {x.receipt && <button className="chip" style={{ minHeight: 30 }} onClick={async () => { const { data } = await supabase.storage.from('invoices').createSignedUrl(x.receipt, 600); if (data) window.open(data.signedUrl, '_blank') }}>{tr('الإيصال')}</button>}
                   <span className="num" style={{ fontWeight: 600 }}>{kwd(x.amount)}</span>
                 </div>))}
-            </div></>}
+            </div>
+            <ReceiptList supplierId={id} stamp={p} onChanged={() => { loadBase(); loadProfile() }} /></>}
         </div>)}
 
       {tab === 'statement' && (
@@ -467,6 +471,7 @@ export default function SupplierProfile() {
 
       {edit && <SupplierForm supplier={sup} onClose={() => setEdit(false)} onSaved={() => { loadBase(); loadProfile() }} />}
       {ordering && <OrderSheet supplier={sup} contacts={contacts.filter((c) => c.whatsapp)} onClose={() => setOrdering(false)} />}
+      {receipt && <ReceiptSheet supplierId={id} supplierName={sup.name} onClose={() => setReceipt(false)} onSaved={() => { loadBase(); loadProfile() }} />}
       {paying && <PaymentForm supplierId={id} supplierName={sup.name} openInvoices={(p?.invoices || []).filter((v) => v.status === 'approved' && v.payment_status !== 'paid').map((v) => ({ id: v.id, invoice_no: v.no, total_due: v.total, paid_amount: v.paid }))}
         onClose={() => setPaying(false)} onSaved={() => { loadBase(); loadProfile() }} />}
     </div>

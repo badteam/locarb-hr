@@ -488,9 +488,12 @@ export function LangPicker({ compact }) {
 const arT = (key, p = {}) => (D[key]?.ar ?? key).replace(/\{(\w+)\}/g, (_, k) => (p[k] ?? ''))
 const arDate = (d) => d ? new Intl.DateTimeFormat('ar-KW', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuwait', numberingSystem: 'latn' }).format(new Date(d)) : '—'
 const arTime = (d) => d ? new Intl.DateTimeFormat('ar-KW', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kuwait', numberingSystem: 'latn' }).format(new Date(d)) : '—'
-export function useT(forceAr) {
+// force: true = Arabic, 'en' = English (a paper printed in English from an Arabic screen)
+export function useT(force) {
   const c = useLang()
-  if (!forceAr) return c
+  if (!force) return c
+  if (force === 'en') return { ...c, lang: 'en', dir: 'ltr', t: (key, p = {}) => (D[key]?.en ?? key).replace(/\{(\w+)\}/g, (_, k) => (p[k] ?? '')), tn: (n) => (n ? NAMES[n]?.en ?? DB_NAMES[n] ?? PHRASES[n]?.en ?? n : n),
+    fmtDate: (d) => (d ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kuwait' }).format(new Date(d)) : '—') }
   return { ...c, lang: 'ar', dir: 'rtl', t: arT, tr: (a, p = {}) => String(a).replace(/\{(\w+)\}/g, (_, k) => (p[k] ?? '')), tn: (n) => n, fmtDate: arDate, fmtTime: arTime }
 }
 
