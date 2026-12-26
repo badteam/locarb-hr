@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>منصات التوصيل · LoCarb</title>
+<meta name="theme-color" content="#F5EEE3">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="reader.js?v=1"></script>
+<!-- Delivery platforms: daily reports, refunds and disputes. Same look as the owner's phone portal /my/m/.
+     Data comes only from dp_dashboard / dp_day_orders; a report is loaded with dp_load. SQL: supabase/pending/20261226_delivery_platforms.sql -->
+<style>
+:root{color-scheme:light;--bg:#F5EEE3;--card:#fff;--ink:#2A1C12;--soft:#6F5C4B;--line:#E4D8C7;--go:#1D6B38;--red:#A62B1F;--amber:#B35C00;--green:#2F7A3D;--bar:#FFFDF9;
+  --kitchen:#D65A00;--platform:#1F6FB8;--both:#A23E8C;--customer:#5E8C1A;--unclear:#A89C8E;
+  --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1rem/1.45 Tajawal,'Geeza Pro',Tahoma,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #FF7A00;outline-offset:2px}
+[hidden]{display:none!important}
+main{max-width:640px;margin:0 auto;padding:calc(var(--t) + 14px) 16px calc(var(--b) + 96px)}
+h1,h2,h3,p{margin:0}
+h1{font-weight:900;font-size:1.75rem;line-height:1.2}
+h2{font-weight:800;font-size:1.1rem;margin-top:24px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.back{min-height:44px;display:inline-flex;align-items:center;font-weight:700;text-decoration:none;color:var(--soft);white-space:nowrap}
+.sub{color:var(--soft);font-size:.94rem}
+.chips{display:flex;gap:8px;margin:12px -16px 0;padding:2px 16px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:42px;padding:2px 15px 0;border-radius:21px;border:1px solid #CDBDA8;background:var(--card);font-weight:700}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chips .off{border-style:dashed;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-top:11px}
+.item{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.item>.no{grid-row:span 9;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:900;line-height:36px;text-align:center}
+.no.r{background:var(--red)}.no.o{background:var(--amber)}.no.g{background:var(--green)}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.9rem;font-weight:700;color:var(--soft)}
+.lv{font-weight:800;white-space:nowrap}.lv.r{color:var(--red)}.lv.o{color:var(--amber)}.lv.g{color:var(--green)}
+.item h3{font-size:1.14rem;font-weight:800;line-height:1.35}
+.item p{overflow-wrap:anywhere}
+.fix{margin-top:5px}.fix b{font-weight:800}
+.dim{color:var(--soft);font-size:.92rem}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.b{min-height:44px;border-radius:12px;font-weight:800;padding:3px 16px 1px;border:1px solid #CDBDA8;background:var(--card);line-height:1.2}
+.b.go{background:var(--go);border-color:var(--go);color:#fff}
+.b:disabled{opacity:.5}
+details{margin-top:8px}summary{font-weight:800;min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--go);text-decoration:underline;text-underline-offset:4px;list-style:none}
+summary::-webkit-details-marker{display:none}
+.quote{background:#FAF5EC;border-radius:12px;padding:10px 12px}
+.four{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin-top:8px}
+.four b{display:block;font-weight:900;font-size:1.5rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.four span{font-size:.86rem;color:var(--soft)}
+.pf{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pf h3{font-weight:900;font-size:1.25rem}
+.stack{display:flex;gap:2px;height:16px;margin-top:14px}
+.stack i{display:block;min-width:3px}.stack i:first-child{border-radius:0 4px 4px 0}.stack i:last-child{border-radius:4px 0 0 4px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;margin-top:9px;font-size:.94rem}
+.legend div{display:flex;align-items:center;gap:7px}.legend b{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.sw{flex:none;width:11px;height:11px;border-radius:3px}
+.kitchen{background:var(--kitchen)}.platform{background:var(--platform)}.both{background:var(--both)}.customer{background:var(--customer)}.unclear{background:var(--unclear)}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+th{font-size:.84rem;font-weight:700;color:var(--soft);text-align:start;padding:7px 0;border-bottom:1px solid var(--line)}
+td{padding:9px 0;border-bottom:1px solid #EFE6D9;font-weight:700}tr:last-child td{border-bottom:0}
+th+th,td+td{text-align:center}
+.cols{display:flex;align-items:flex-end;height:150px;gap:3px;margin-top:12px;border-bottom:1px solid var(--line)}
+.cols button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
+.cols i{display:block;width:100%;max-width:24px}.cols i:first-of-type{border-radius:4px 4px 0 0}
+.cols em{font:700 .84rem/1.2 Tajawal,sans-serif;margin-bottom:1px}
+.xs{display:flex;gap:3px;font-size:.78rem;color:var(--soft)}.xs span{flex:1;text-align:center;white-space:nowrap}
+.row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:8px 0;border-bottom:1px solid #EFE6D9;text-align:start;text-decoration:none;color:inherit}
+.row:last-child{border-bottom:0}.row b{display:block;font-weight:800}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:0 15px}
+.row .v{font-weight:800;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{text-align:center;padding:14vh 12px;color:var(--soft)}
+.warn{color:var(--red);font-weight:700}
+select{width:100%;min-height:48px;border:1px solid #CDBDA8;border-radius:12px;background:var(--card);padding:4px 12px;margin:4px 0 8px}
+#dock{position:fixed;inset:auto 0 0 0;z-index:3;background:var(--bar);border-top:1px solid var(--line);padding:0 12px var(--b)}
+#dock nav{max-width:640px;margin:0 auto;display:flex}
+#dock button{flex:1;min-height:58px;font-weight:700;color:#7B6957;position:relative}
+#dock [aria-current]{color:var(--ink);font-weight:900}
+#dock [aria-current]::before{content:'';position:absolute;top:-1px;inset-inline:22%;height:3px;background:var(--ink);border-radius:0 0 3px 3px}
+#dock i{font:900 .78rem/20px Tajawal,sans-serif;display:inline-block;min-width:20px;height:20px;padding:1px 5px 0;border-radius:10px;background:var(--red);color:#fff;margin-inline-start:5px}
+#toast{position:fixed;z-index:4;bottom:calc(var(--b) + 72px);left:16px;right:16px;max-width:608px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:13px 16px 11px;font-weight:700;text-align:center}
+#paper{display:none}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;font-size:10.5pt}main,#dock,#toast{display:none!important}#paper{display:block}
+  #paper h1{font-size:17pt}#paper h2{font-size:12pt;margin-top:14pt}#paper table{page-break-inside:auto}#paper tr{page-break-inside:avoid}#paper th{color:#000;border-bottom:1.2pt solid #000}#paper td{border-bottom:.5pt solid #999;padding:4pt 3pt;font-weight:500;vertical-align:top}
+  #paper .en{direction:ltr;unicode-bidi:isolate;color:#444;font-size:9pt}#paper th .en{display:block;text-align:center}#paper th:first-child .en{text-align:right}}
+</style>
+</head>
+<body>
+<main id="app"><p class="empty">ثانية بنحمّل...</p></main>
+<section id="paper" aria-hidden="true"></section>
+<div id="toast" role="status" hidden></div>
+<div id="dock" hidden><nav id="nav"></nav></div>
+<input id="file" type="file" accept=".xlsx" hidden>
+<script>
+(function () {
+'use strict';
+var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_', { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+var $ = function (i) { return document.getElementById(i); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var D = null, NOW = Date.now(), S = { tab: 'top', days: 7, day: null, pf: 'all', seg: 'decide', up: null, orders: null, more: 0 };
+var CAUSE = { kitchen: ['مطبخنا', 'Our kitchen'], platform: ['المنصة أو السائق', 'Platform or driver'], both: ['الطرفين', 'Both'], customer: ['العميل', 'Customer'], unclear: ['مو واضح', 'Unclear'] };
+var CK = ['kitchen', 'platform', 'both', 'customer', 'unclear'];
+var BEN = { 'صباح السالم': 'Sabah Al-Salem', 'الجهراء': 'Jahra', 'المهبولة': 'Mahboula', 'الجابرية': 'Jabriya', 'العارضية': 'Ardiya' };
+var ST = { none: ['ما قدمنا اعتراض', 'No dispute sent'], missed: ['خلصت مدته', 'Deadline passed'], review: ['قيد المراجعة', 'Under review'], accepted: ['انقبل', 'Accepted'], rejected: ['انرفض', 'Rejected'], removed: ['انشال من حسابنا', 'Removed from our account'], compensated: ['المنصة عوضتنا', 'Platform paid us'], na: ['ما في خصم', 'No deduction'] };
+var LV = { r: 'عاجل', o: 'مهم', g: 'عادي' };
+
+/* ---------- words ---------- */
+var money = function (n) { return Number(n || 0).toFixed(3); };
+var kd = function (n) { return money(n) + '\u00a0د.ك'; };
+function cnt(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : n + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? few : many); }
+var ords = function (n) { return cnt(n, 'طلب واحد', 'طلبين', 'طلبات', 'طلب'); };
+var dt = function (d) { return new Date(d + 'T12:00:00+03:00'); };
+var add = function (d, n) { return new Date(dt(d).getTime() + n * 864e5).toISOString().slice(0, 10); };
+var fmt = function (o) { return new Intl.DateTimeFormat('ar', Object.assign({ timeZone: 'Asia/Kuwait', numberingSystem: 'latn' }, o)); };
+var dm = function (d) { return fmt({ day: 'numeric', month: 'long' }).format(dt(d)); };
+var wdm = function (d) { return fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(dt(d)).replace('،', ''); };
+var stamp = function (t) { return fmt({ weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(t)).replace(/،/g, '').replace(' في ', ' '); };
+var clock = function (t) { return fmt({ hour: 'numeric', minute: '2-digit' }).format(new Date(t)); };
+var today = function () { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuwait' }).format(new Date(NOW)); };
+function left(t) {
+  var h = Math.floor((new Date(t) - NOW) / 36e5), d = Math.floor(h / 24);
+  if (h < 1) return 'أقل من ساعة';
+  if (d < 1) return cnt(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة');
+  return cnt(d, 'يوم', 'يومين', 'أيام', 'يوم') + (d < 3 && h % 24 ? ' و' + cnt(h % 24, 'ساعة', 'ساعتين', 'ساعات', 'ساعة') : '');
+}
+var P = function (k) { return D.platforms.filter(function (p) { return p.key === k; })[0] || { ar: k, en: k }; };
+var short = function (c) { return P(c.platform).ar + ' ' + c.ref; };
+
+/* ---------- numbers ---------- */
+function last() { return D.reports.length ? D.reports[0].day : null; }
+function range() { var e = S.day || last(); return S.day ? [e, e] : [add(e, 1 - S.days), e]; }
+function covered(pf, kind) {   // part of the range this platform's reports cover for this kind: outside it a number is unknown, not zero
+  var r = range(), a = null, b = null;
+  D.reports.forEach(function (x) { var c = x.platform === pf && x.covers[kind]; if (!c || c[1] < r[0] || c[0] > r[1]) return; var s = c[0] > r[0] ? c[0] : r[0], e = c[1] < r[1] ? c[1] : r[1]; a = a && a < s ? a : s; b = b && b > e ? b : e; });
+  return a && [a, b];
+}
+var inside = function (d, c) { return c && d >= c[0] && d <= c[1]; };
+function stats(pf) {
+  var o = { pf: pf, c: { late: covered(pf, 'late'), cancelled: covered(pf, 'cancelled'), money: covered(pf, 'money') }, late: 0, cancelled: 0, us: 0, by: {}, br: {}, days: {} };
+  o.main = o.c.late ? 'late' : 'cancelled';
+  D.rows.forEach(function (r) {
+    if (r.platform !== pf || !inside(r.day, o.c[r.kind])) return;
+    o[r.kind] += r.n; if (r.kind === 'cancelled') o.us += r.us;
+    if (r.kind !== o.main) return;
+    o.by[r.cause] = (o.by[r.cause] || 0) + r.n;
+    var b = o.br[r.branch] = o.br[r.branch] || { n: 0, kitchen: 0, platform: 0, lost: 0 }; b.n += r.n; if (b[r.cause] !== undefined && r.cause !== 'n') b[r.cause] += r.n;
+    var d = o.days[r.day] = o.days[r.day] || { n: 0 }; d.n += r.n; d[r.cause] = (d[r.cause] || 0) + r.n;
+  });
+  o.refunds = 0; o.lost = 0; o.back = 0;
+  D.cases.forEach(function (c) {
+    if (c.platform !== pf || !inside(c.day, o.c.money) || !(c.amount > 0)) return;
+    o.refunds++; if (c.charged_to !== 'us') return;
+    o.lost += c.amount - c.returned; o.back += c.returned;
+    if (o.br[c.branch]) o.br[c.branch].lost += c.amount - c.returned;
+  });
+  return o;
+}
+/* ---------- disputes: what waits for a decision, what waits for the platform, what is over ---------- */
+function place(c) {
+  if (c.status === 'review') return 'wait';
+  if (c.deadline && new Date(c.deadline) < NOW) return 'done';
+  if (c.charged_to === 'us' && /^(نعترض|نسأل)/.test(c.advice || '') && (c.status === 'none' || c.status === 'rejected')) return 'decide';
+  return 'done';
+}
+function level(c) {
+  var h = c.deadline ? (new Date(c.deadline) - NOW) / 36e5 : 1e9;
+  if (place(c) !== 'decide') return 'g';
+  return h < 48 && c.amount >= 1 ? 'r' : (h < 48 || c.amount >= 1) ? 'o' : 'g';
+}
+function sortCases(a) { var o = { r: 0, o: 1, g: 2 }; return a.sort(function (x, y) { return o[level(x)] - o[level(y)] || (level(x) === 'r' ? new Date(x.deadline) - new Date(y.deadline) : y.amount - x.amount); }); }
+function plan(c) {   // the solution, in one line
+  if (c.status === 'review') return (NOW - new Date(c.at)) > 30 * 864e5 ? 'نطالب المنصة بالرد' : 'ننتظر رد المنصة';
+  if (place(c) === 'done') return c.status === 'none' ? (c.advice || 'ما نعترض') : ST[c.status][0];
+  var a = c.advice, r = c.appeal_ready;
+  if (/^نسأل/.test(a)) return (a === 'نسأل الفرع' ? 'نسأل فرع ' : a + ' في ') + c.branch + (r ? '، ونعترض ' + r : ' قبل ما نقرر');
+  return a + (r ? '، ' + r : c.appeal_text ? '، والنص جاهز' : '');
+}
+/* ---------- the important list: made from the numbers, most urgent first ---------- */
+function peak(pf, br) {
+  var h = Array(24).fill(0), t = 0, r = range(); D.hours.forEach(function (x) { if (x.platform === pf && x.branch === br && x.day >= r[0] && x.day <= r[1]) { h[x.h] += x.n; t += x.n; } });
+  var best = 0, at = 0; for (var i = 0; i < 24; i++) { var s = h[i] + h[(i + 1) % 24] + h[(i + 2) % 24]; if (s > best) { best = s; at = i; } }
+  var c = function (x) { return clock('2026-01-01T' + String(x % 24).padStart(2, '0') + ':00:00+03:00').replace(':00', ''); };
+  return t >= 10 && best / t >= .3 ? { a: c(at), b: c(at + 3), n: best, t: t } : null;
+}
+function top() {
+  var L = [], dec = sortCases(D.cases.filter(function (c) { return place(c) === 'decide'; }));
+  dec.filter(function (c) { return level(c) === 'r'; }).forEach(function (c) { L.push({ lv: 'r', w: 9e3 - (new Date(c.deadline) - NOW) / 36e5, tag: short(c) + ' · ' + c.branch, t: kd(c.amount) + ' تروح علينا بعد ' + left(c.deadline), p: c.reason, fix: plan(c), go: ['cases', c.platform] }); });
+  D.platforms.forEach(function (p) {
+    if (!p.on) return;
+    var s = stats(p.key), nm = p.ar;
+    var ready = dec.filter(function (c) { return c.platform === p.key && c.appeal_text && !c.appeal_ready && level(c) !== 'r'; }), sum = ready.reduce(function (a, c) { return a + c.amount; }, 0);
+    if (ready.length) { var dl = ready.map(function (c) { return c.deadline; }).filter(Boolean).sort()[0];
+      L.push({ lv: 'o', w: 500 + sum, tag: nm, t: cnt(ready.length, 'اعتراض واحد جاهز', 'اعتراضين جاهزين', 'اعتراضات جاهزة', 'اعتراض جاهز') + ' بـ ' + kd(sum), p: dl ? 'أول موعد ' + stamp(dl) : 'المنصة ما تكتب موعد، فكل ما بدري أحسن', fix: 'توافق على النصوص ونقدمها', go: ['cases', p.key] }); }
+    Object.keys(s.br).sort(function (a, b) { return s.br[b].kitchen - s.br[a].kitchen; }).slice(0, 2).forEach(function (b) {
+      var x = s.br[b], span = Math.round((dt(range()[1]) - dt(range()[0])) / 864e5) + 1; if (s.main !== 'late' || x.kitchen < 5 * span || x.kitchen / x.n < .5) return; var k = peak(p.key, b);
+      L.push({ lv: 'o', w: 100 + x.kitchen, tag: nm + ' · ' + b, t: ords(x.kitchen) + ' تأخيرها من المطبخ', p: 'من أصل ' + x.n + ' متأخر بالفرع' + (k ? '، وأكثرها من ' + k.a + ' إلى ' + k.b : ''), fix: 'مدير الفرع يزيد واحد على التجهيز ' + (k ? 'بهالوقت' : 'وقت الزحمة') + ' ونقارن بعد أسبوع', go: ['nums', p.key] });
+    });
+    var rs = {}; D.reasons.forEach(function (r) { if (r.platform === p.key && inside(r.day, s.c.cancelled)) rs[r.reason] = (rs[r.reason] || 0) + r.n; });
+    var tr = Object.keys(rs).sort(function (a, b) { return rs[b] - rs[a]; })[0];
+    if (tr && rs[tr] >= 3) L.push({ lv: 'o', w: 60 + rs[tr], tag: nm, t: cnt(rs[tr], '', '', 'إلغاءات', 'إلغاء') + ' علينا بسبب «' + tr + '»', p: 'من أصل ' + cnt(s.us, 'واحد', 'اثنين', 'إلغاءات', 'إلغاء') + ' محسوبة على المطعم',
+      fix: { 'المطعم مشغول': 'الفرع يوقف المنصة مؤقتاً وقت الزحمة بدل ما يرفض الطلب', 'أكل مسكوب': 'نغير التغليف أو ننبه الفرع على إحكام العلب', 'صنف خطأ': 'واحد يراجع الكيس على الفاتورة قبل التسليم', 'تأخر المطعم': 'نراجع وقت التجهيز المكتوب بالمنصة', 'صنف مو متوفر': 'الفرع يقفل الصنف الخلصان أول ما يخلص', 'المطعم مغلق': 'نراجع ساعات الدوام المكتوبة بالمنصة' }[tr] || 'نسأل الفروع عن السبب', go: ['nums', p.key] });
+    var old = D.cases.filter(function (c) { return c.platform === p.key && c.status === 'review' && NOW - new Date(c.at) > 30 * 864e5; }), os = old.reduce(function (a, c) { return a + c.amount; }, 0);
+    if (old.length) L.push({ lv: 'o', w: 40 + os, tag: nm, t: cnt(old.length, 'اعتراض واحد', 'اعتراضين', 'اعتراضات', 'اعتراض') + ' من زمان بدون رد، ' + kd(os), p: 'أقدمها من ' + dm(old.map(function (c) { return c.day; }).sort()[0]), fix: 'رسالة وحدة للمنصة بأرقامها كلها', go: ['cases', p.key, 'wait'] });
+    var ask = dec.filter(function (c) { return c.platform === p.key && level(c) !== 'r' && (c.appeal_ready || !c.appeal_text); }), as = ask.reduce(function (a, c) { return a + c.amount; }, 0);
+    if (ask.length) L.push({ lv: 'g', w: as, tag: nm, t: cnt(ask.length, 'خصم واحد ينتظر', 'خصمين ينتظرون', 'خصومات تنتظر', 'خصم ينتظر') + ' جواب الفرع أو الشيف، ' + kd(as), p: 'ما نقدر نعترض قبل ما يأكدون', fix: 'نرسل لكل فرع أسئلته', go: ['cases', p.key] });
+    var lr = D.reports.filter(function (r) { return r.platform === p.key; })[0];
+    if (lr && lr.day < add(today(), -1)) L.push({ lv: 'o', w: 700, tag: nm, t: 'ما في تقرير من ' + wdm(add(lr.day, 1)), p: 'الأرقام اللي تشوفها لين ' + dm(lr.day), fix: 'نرفع تقرير الأيام الناقصة', go: ['files'] });
+  });
+  var o = { r: 0, o: 1, g: 2 }; return L.sort(function (a, b) { return o[a.lv] - o[b.lv] || b.w - a.w; });
+}
+
+/* ---------- screens ---------- */
+var copyText = {};
+function keep(t) { var k = 'c' + Object.keys(copyText).length; copyText[k] = t; return k; }
+function item(no, x) {
+  var t = 'منصات التوصيل، رقم ' + no + ' (' + LV[x.lv] + ')\n' + x.tag + '\nالمشكلة: ' + x.t + '. ' + (x.p || '') + '\nالحل: ' + x.fix + '.';
+  return '<article class="card item"><span class="no ' + x.lv + '">' + no + '</span><div class="top"><span>' + esc(x.tag) + '</span><span class="lv ' + x.lv + '">' + LV[x.lv] + '</span></div><h3>' + esc(x.t) + '</h3>' + (x.p ? '<p class="dim">' + esc(x.p) + '</p>' : '') +
+    '<p class="fix"><b>الحل:</b> ' + esc(x.fix) + '</p><div class="acts"><button class="b" data-copy="' + keep(t) + '">انسخ</button><button class="b" data-go="' + esc(x.go.join('|')) + '">افتح</button></div></article>';
+}
+function rangeChips() {
+  return '<div class="chips">' + [[7, 'آخر 7 أيام'], [30, '30 يوم'], [1, dm(last())]].map(function (r) { return '<button data-days="' + r[0] + '" aria-pressed="' + (!S.day && S.days === r[0]) + '">' + esc(r[1]) + '</button>'; }).join('') +
+    (S.day ? '<button aria-pressed="true" data-days="' + S.days + '">' + esc(dm(S.day)) + ' ✕</button>' : '') + '</div>';
+}
+function pfChips(all) { return '<div class="chips">' + (all ? '<button data-pf="all" aria-pressed="' + (S.pf === 'all') + '">الكل</button>' : '') + D.platforms.map(function (p) { return '<button data-pf="' + p.key + '" class="' + (p.on ? '' : 'off') + '" aria-pressed="' + (S.pf === p.key) + '">' + esc(p.ar) + '</button>'; }).join('') + '</div>'; }
+function offCard(p) { return '<section class="card"><div class="pf"><h3>' + esc(p.ar) + '</h3><span class="dim">مو مربوط</span></div><p class="dim">ينقصه: ' + esc(p.needs || 'أول تقرير') + '</p></section>'; }
+function pfCard(p) {
+  if (!p.on) return offCard(p);
+  var s = stats(p.key), r = range(), one = r[0] === r[1], tot = s[s.main], q = function (k, v) { return s.c[k] ? v : '—'; }, notes = [];
+  if (!s.c.late) notes.push('المتأخر: ' + p.ar + ' ما تعطينا قائمته'); if (!s.c.cancelled) notes.push('الملغي: ما انسحب من ' + p.ar + ' للحين');
+  if (s.c.money && s.c.money[0] > r[0]) notes.push('الخصومات محسوبة من ' + dm(s.c.money[0]) + ' بس'); if (s.back) notes.push('رجع لنا ' + kd(s.back));
+  if (!s.c.late && !s.c.cancelled && !s.c.money) return '<section class="card"><div class="pf"><h3>' + esc(p.ar) + '</h3></div><p class="dim">ما في تقرير لهالفترة.</p></section>';
+  var h = '<section class="card"><div class="pf"><h3>' + esc(p.ar) + '</h3><span class="dim">' + (one ? wdm(r[0]) : dm(r[0]) + ' إلى ' + dm(r[1])) + '</span></div>' +
+    '<div class="four"><div><b>' + q('late', s.late) + '</b><span>متأخر</span></div><div><b>' + q('cancelled', s.cancelled) + '</b><span>ملغي</span></div><div><b>' + q('money', s.refunds) + '</b><span>عليه خصم</span></div><div><b>' + q('money', money(s.lost)) + '</b><span>خصم علينا د.ك</span></div></div>';
+  if (tot) h += '<div class="stack" role="img" aria-label="من منو السبب">' + CK.filter(function (k) { return s.by[k]; }).map(function (k) { return '<i class="' + k + '" style="flex:' + s.by[k] + '"></i>'; }).join('') + '</div><div class="legend">' +
+    CK.filter(function (k) { return s.by[k]; }).map(function (k) { return '<div><span class="sw ' + k + '"></span>' + CAUSE[k][0] + '<b>' + s.by[k] + '</b></div>'; }).join('') + '</div>';
+  if (notes.length) h += '<p class="dim" style="margin-top:9px">' + notes.map(esc).join('. ') + '.</p>';
+  h += '</section>';
+  if (S.pf !== p.key || !tot) return h;
+  var bs = Object.keys(s.br).sort(function (a, b) { return s.br[b].kitchen - s.br[a].kitchen; });
+  h += '<h2>الفروع</h2><div class="list"><table><tr><th>الفرع</th><th>' + (s.main === 'late' ? 'متأخر' : 'ملغي') + '</th><th>من مطبخنا</th><th>خصم د.ك</th></tr>' + bs.map(function (b) { var x = s.br[b]; return '<tr><td>' + esc(b) + '</td><td>' + x.n + '</td><td>' + x.kitchen + '</td><td>' + (s.c.money ? money(x.lost) : '—') + '</td></tr>'; }).join('') + '</table></div>';
+  if (!one) h += chart(s, r); else h += orderList(p.key);
+  return h;
+}
+function chart(s, r) {
+  var ds = []; for (var d = r[0]; d <= r[1]; d = add(d, 1)) ds.push(d);
+  var mx = Math.max.apply(null, ds.map(function (d) { return (s.days[d] || { n: 0 }).n; })) || 1, many = ds.length > 10;
+  return '<h2>' + (s.main === 'late' ? 'المتأخر' : 'الملغي') + ' كل يوم</h2><div class="card"><div class="cols">' + ds.map(function (d) {
+    var x = s.days[d] || { n: 0 }; return '<button data-day="' + d + '" aria-label="' + esc(wdm(d) + ': ' + x.n) + '">' + (!many && inside(d, s.c[s.main]) || x.n === mx ? '<em>' + x.n + '</em>' : '') + CK.filter(function (k) { return x[k]; }).map(function (k) { return '<i class="' + k + '" style="height:' + (x[k] / mx * 118) + 'px"></i>'; }).join('') + '</button>';
+  }).join('') + '</div><div class="xs">' + ds.map(function (d, i) { return '<span>' + (many ? (i % 7 === 0 ? +d.slice(8) + '/' + +d.slice(5, 7) : '') : fmt({ weekday: 'short' }).format(dt(d)) + '<br>' + +d.slice(8)) + '</span>'; }).join('') + '</div></div>' +
+    '<h2>افتح يوم</h2><div class="list">' + ds.slice().reverse().slice(0, 7 + S.more * 30).map(function (d) { var x = s.days[d] || { n: 0 }; var l = D.cases.filter(function (c) { return c.platform === s.pf && c.day === d && c.charged_to === 'us' && inside(d, s.c.money); }).reduce(function (a, c) { return a + c.amount - c.returned; }, 0);
+      return '<button class="row" data-day="' + d + '"><span><b>' + esc(wdm(d)) + '</b><span class="dim">' + (inside(d, s.c[s.main]) ? (s.main === 'late' ? 'متأخر ' : 'ملغي ') + x.n + '، من مطبخنا ' + (x.kitchen || 0) : 'ما في تقرير لهاليوم') + '</span></span><span class="v">' + (inside(d, s.c.money) ? kd(l) : '—') + '</span></button>'; }).join('') + '</div>' +
+    (ds.length > 7 && !S.more ? '<div class="acts"><button class="b" data-more="1">باقي الأيام</button></div>' : '');
+}
+function orderList(pf) {
+  var key = pf + range()[0]; if (!S.orders || S.orders.key !== key) { loadOrders(pf, range()[0], key); return '<h2>الطلبات</h2><p class="dim">ثانية بنحمّل...</p>'; }
+  var a = S.orders.rows; if (!a) return '<h2>الطلبات</h2><p class="warn">ما قدرت أحمّل الطلبات. جرّب مرة ثانية.</p>'; var n = S.more ? a.length : 12;
+  return '<h2>الطلبات</h2><div class="list">' + a.slice(0, n).map(function (o) {
+    return '<div class="row"><span><b><span class="sw ' + o.cause + '" style="display:inline-block"></span> ' + esc(o.branch) + ' · ' + esc(o.order_no.slice(-4)) + '</b><span class="dim">' + clock(o.at) + '. ' + esc((o.reason ? o.reason + '. ' : '') + (o.evidence || '')) + '</span></span><span class="v">' + money(o.value) + '</span></div>';
+  }).join('') + '</div>' + (a.length > n ? '<div class="acts"><button class="b" data-more="1">باقي الطلبات (' + (a.length - n) + ')</button></div>' : '');
+}
+async function loadOrders(pf, day, key) { S.orders = { key: key }; var r = await sb.rpc('dp_day_orders', { p_day: day, p_platform: pf }); if (S.orders.key !== key) return; S.orders.rows = r.error ? null : r.data; render(); }
+
+function caseCard(no, c) {
+  var pl = place(c), lv = level(c), sum = c.charged_to === 'us' ? kd(c.amount) : kd(c.amount) + '، مو علينا', d = c.deadline && pl === 'decide' ? 'باقي ' + left(c.deadline) + '، لين ' + stamp(c.deadline) : pl === 'decide' ? 'بدون موعد مكتوب' : ST[c.status][0] + (c.returned ? '، رجع ' + kd(c.returned) : '') + '، ' + dm(c.day);
+  var t = 'منصات التوصيل، اعتراض رقم ' + no + ' (' + LV[lv] + ')\n' + short(c) + '، ' + c.branch + '، ' + kd(c.amount) + '\nالمشكلة: ' + (c.reason || '') + (c.evidence ? '. ' + c.evidence : '') + '\n' + d + '\nالحل: ' + plan(c) + '.';
+  return '<article class="card item"><span class="no ' + lv + '">' + no + '</span><div class="top"><span>' + esc(short(c)) + ' · ' + esc(c.branch) + '</span><span class="lv ' + lv + '">' + LV[lv] + '</span></div><h3>' + esc(sum) + '</h3><p>' + esc(c.reason || '') + '</p><p class="' + (lv === 'r' ? 'warn' : 'dim') + '">' + esc(d) + '</p>' +
+    (pl !== 'done' || c.status === 'none' ? '<p class="fix"><b>الحل:</b> ' + esc(plan(c)) + '</p>' : '') +
+    (c.evidence || (c.appeal_text && pl === 'decide') ? '<details><summary>' + (c.appeal_text && pl === 'decide' ? 'الدليل ونص الاعتراض' : 'الدليل') + '</summary>' + (c.evidence ? '<p>' + esc(c.evidence) + '</p>' : '') +
+      (c.appeal_text && pl === 'decide' ? '<p class="quote" style="margin-top:8px">' + esc(c.appeal_text) + '</p><div class="acts"><button class="b" data-copy="' + keep(c.appeal_text) + '">انسخ النص</button></div>' : '') + '</details>' : '') +
+    '<div class="acts"><button class="b" data-copy="' + keep(t) + '">انسخ</button></div></article>';
+}
+function casesTab() {
+  var p = S.pf !== 'all' && P(S.pf); if (p && !p.on) return pfChips(true) + offCard(p);
+  var a = D.cases.filter(function (c) { return S.pf === 'all' || c.platform === S.pf; }), g = { decide: [], wait: [], done: [] }; a.forEach(function (c) { g[place(c)].push(c); });
+  var sum = function (x) { return x.reduce(function (n, c) { return n + (c.charged_to === 'us' ? c.amount - c.returned : 0); }, 0); };
+  var l = S.seg === 'done' ? g.done : sortCases(g[S.seg]), n = S.more ? l.length : 15;
+  return pfChips(true) + '<div class="chips">' + [['decide', 'تحتاج قرار'], ['wait', 'ننتظر الرد'], ['done', 'خلصت']].map(function (x) { return '<button data-seg="' + x[0] + '" aria-pressed="' + (S.seg === x[0]) + '">' + x[1] + ' ' + g[x[0]].length + '</button>'; }).join('') + '</div>' +
+    (l.length ? '<p class="sub" style="margin-top:12px">' + { decide: 'المبلغ اللي ينتظر القرار: ', wait: 'قدمناها وما وصل رد: ', done: 'المحسوب علينا منها: ' }[S.seg] + '<b>' + kd(sum(l)) + '</b></p>' + l.slice(0, n).map(function (c, i) { return caseCard(i + 1, c); }).join('') + (l.length > n ? '<div class="acts"><button class="b" data-more="1">الباقي (' + (l.length - n) + ')</button></div>' : '') : '<p class="empty">ما في شي هني.</p>');
+}
+function filesTab() {
+  if (S.up) return upCard();
+  var ds = []; D.reports.forEach(function (r) { if (ds.indexOf(r.day) < 0) ds.push(r.day); });
+  return (D.can_manage ? '<div class="acts"><button class="b go" id="pick">ارفع تقرير</button></div>' : '') + ds.map(function (d) {
+    return '<h2>' + esc(wdm(d)) + '</h2><div class="list">' + D.reports.filter(function (r) { return r.day === d; }).map(function (r) {
+      var c = Object.keys(r.covers).map(function (k) { return r.covers[k][0]; }).sort()[0];
+      return '<button class="row" data-file="' + r.id + '"><span><b>' + esc(P(r.platform).ar) + '</b><span class="dim">' + esc(r.file) + (c && c < d ? '، من ' + dm(c) : '') + '</span></span><span class="v">' + (r.path || r.url ? 'افتح' : '') + '</span></button>'; }).join('') + '</div>';
+  }).join('') + D.platforms.filter(function (p) { return !p.on; }).map(offCard).join('');
+}
+function upCard() {
+  var u = S.up; if (u.busy) return '<p class="empty">' + esc(u.busy) + '</p>';
+  if (u.err) return '<section class="card"><h3 class="warn">' + esc(u.err) + '</h3><div class="acts"><button class="b" id="pick">اختر ملف ثاني</button><button class="b" data-cancel="1">رجوع</button></div></section>';
+  var x = u.x, late = x.orders.filter(function (o) { return o.kind === 'late'; }).length, probs = [];
+  if (x.oddBranches.length) probs.push('فروع ما نعرفها: ' + x.oddBranches.join('، ')); if (x.skipped.length) probs.push(ords(x.skipped.length) + ' ما انقرت، أولها ' + x.skipped[0]);
+  return '<section class="card"><h3>تأكد قبل الرفع</h3><p class="dim">' + esc(u.file.name) + '</p><label>المنصة<select id="up-pf"><option value="">اختر المنصة</option>' + D.platforms.map(function (p) { return '<option value="' + p.key + '"' + (p.key === x.platform ? ' selected' : '') + '>' + esc(p.ar) + '</option>'; }).join('') + '</select></label>' +
+    '<table><tr><td>يوم التقرير</td><td>' + esc(wdm(x.day)) + '</td></tr><tr><td>متأخر</td><td>' + late + '</td></tr><tr><td>ملغي</td><td>' + (x.orders.length - late) + '</td></tr><tr><td>خصومات واعتراضات</td><td>' + x.cases.length + '</td></tr></table>' +
+    (probs.length ? '<p class="warn">' + probs.map(esc).join('<br>') + '</p>' : '') + '<div class="acts"><button class="b go" id="up-go">ارفع</button><button class="b" data-cancel="1">إلغاء</button></div></section>';
+}
+function render() {
+  copyText = {};
+  var T = [['top', 'المهم'], ['nums', 'الأرقام'], ['cases', 'الاعتراضات'], ['files', 'الملفات']], l = last();
+  var h = '<div class="head"><div><h1>منصات التوصيل</h1><p class="sub">' + (l ? 'آخر تقرير ' + esc(wdm(l)) : 'ما في تقارير للحين') + '</p></div><a class="back" href="/my/">البوابة</a></div>', red = 0;
+  if (!l) { h += filesTab(); $('dock').hidden = true; }
+  else {
+    var tp = top(); red = tp.filter(function (x) { return x.lv === 'r'; }).length;
+    if (S.tab === 'top') h += tp.length ? tp.map(function (x, i) { return item(i + 1, x); }).join('') : '<p class="empty">ما في شي يحتاجك اليوم.</p>';
+    if (S.tab === 'nums') h += rangeChips() + pfChips(true) + (S.pf === 'all' ? D.platforms : [P(S.pf)]).map(pfCard).join('') + (S.pf === 'all' || P(S.pf).on ? '<div class="acts"><button class="b" id="print">اطبع التقرير</button></div>' : '');
+    if (S.tab === 'cases') h += casesTab();
+    if (S.tab === 'files') h += filesTab();
+    $('dock').hidden = false; $('nav').innerHTML = T.map(function (t) { return '<button data-tab="' + t[0] + '"' + (S.tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[0] === 'top' && red ? '<i>' + red + '</i>' : '') + '</button>'; }).join('');
+  }
+  $('app').innerHTML = h;
+}
+/* ---------- paper: Arabic and English ---------- */
+function paper() {
+  var r = range(), th = function (a, e) { return '<th>' + a + '<span class="en">' + e + '</span></th>'; }, on = D.platforms.filter(function (p) { return p.on && (S.pf === 'all' || S.pf === p.key); });
+  var en = function (d) { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuwait', day: 'numeric', month: 'short', year: 'numeric' }).format(dt(d)); };
+  var h = '<h1>منصات التوصيل <span class="en">Delivery platforms</span></h1><p>' + esc(dm(r[0]) + ' إلى ' + dm(r[1])) + ' <span class="en">' + en(r[0]) + ' to ' + en(r[1]) + '</span></p>';
+  h += '<table><tr>' + th('المنصة', 'Platform') + th('متأخر', 'Late') + th('ملغي', 'Cancelled') + th('عليه خصم', 'Refunded') + th('خصم علينا د.ك', 'Charged to us KD') + '</tr>' + on.map(function (p) { var s = stats(p.key); return '<tr><td>' + esc(p.ar) + ' <span class="en">' + esc(p.en) + '</span></td><td>' + (s.c.late ? s.late : '—') + '</td><td>' + (s.c.cancelled ? s.cancelled : '—') + '</td><td>' + (s.c.money ? s.refunds : '—') + '</td><td>' + (s.c.money ? money(s.lost) : '—') + '</td></tr>'; }).join('') + '</table>';
+  on.forEach(function (p) {
+    var s = stats(p.key), bs = Object.keys(s.br); if (!bs.length) return; var ks = CK.filter(function (k) { return s.by[k]; });
+    h += '<h2>' + esc(p.ar) + (s.main === 'late' ? ': المتأخر حسب السبب' : ': الملغي حسب السبب') + ' <span class="en">' + esc(p.en) + (s.main === 'late' ? ', late orders by cause' : ', cancelled orders by cause') + '</span></h2><table><tr>' + th('الفرع', 'Branch') + ks.map(function (k) { return th(CAUSE[k][0], CAUSE[k][1]); }).join('') + th('المجموع', 'Total') + '</tr>' +
+      bs.map(function (b) { var m = {}; D.rows.forEach(function (x) { if (x.platform === p.key && x.branch === b && x.kind === s.main && inside(x.day, s.c[s.main])) m[x.cause] = (m[x.cause] || 0) + x.n; }); return '<tr><td>' + esc(b) + ' <span class="en">' + esc(BEN[b] || '') + '</span></td>' + ks.map(function (k) { return '<td>' + (m[k] || 0) + '</td>'; }).join('') + '<td>' + s.br[b].n + '</td></tr>'; }).join('') + '</table>';
+  });
+  var dc = sortCases(D.cases.filter(function (c) { return place(c) === 'decide' && (S.pf === 'all' || c.platform === S.pf); }));
+  if (dc.length) h += '<h2>اعتراضات تحتاج قرار <span class="en">Disputes waiting for a decision</span></h2><table><tr>' + th('الرقم', 'No.') + th('الطلب', 'Order') + th('الفرع', 'Branch') + th('المبلغ د.ك', 'Amount KD') + th('آخر موعد', 'Deadline') + '</tr>' + dc.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(short(c)) + ' <span class="en">' + esc(P(c.platform).en) + '</span></td><td>' + esc(c.branch) + ' <span class="en">' + esc(BEN[c.branch] || '') + '</span></td><td>' + money(c.amount) + '</td><td>' + (c.deadline ? '<span class="en">' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuwait', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(c.deadline)) + '</span>' : '—') + '</td></tr>'; }).join('') + '</table>';
+  $('paper').innerHTML = h;
+}
+/* ---------- taps ---------- */
+function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { $('toast').hidden = true; }, 2200); }
+document.addEventListener('click', async function (e) {
+  var b = e.target.closest('button'); if (!b) return; var d = b.dataset, up = function () { render(); window.scrollTo(0, 0); };
+  if (d.tab) { S.tab = d.tab; S.more = 0; S.up = null; return up(); }
+  if (d.days) { S.days = +d.days; S.day = null; S.more = 0; return render(); }
+  if (d.pf) { S.pf = d.pf; S.more = 0; return render(); }
+  if (d.seg) { S.seg = d.seg; S.more = 0; return render(); }
+  if (d.day) { S.day = d.day; S.more = 0; return up(); }
+  if (d.more) { S.more = 1; return render(); }
+  if (d.go) { var g = d.go.split('|'); S.tab = g[0]; S.pf = g[1] || 'all'; S.seg = g[2] || 'decide'; S.more = 0; return up(); }
+  if (d.copy) { try { await navigator.clipboard.writeText(copyText[d.copy]); toast('انتسخ'); } catch (x) { toast('ما قدرت أنسخ'); } return; }
+  if (d.cancel) { S.up = null; return render(); }
+  if (d.file) return openFile(D.reports.filter(function (r) { return String(r.id) === d.file; })[0]);
+  if (b.id === 'pick') return $('file').click();
+  if (b.id === 'print') { paper(); return window.print(); }
+  if (b.id === 'up-go') return send();
+});
+document.addEventListener('change', async function (e) {
+  if (e.target.id === 'up-pf') { S.up.x.platform = e.target.value || null; return; }
+  if (e.target.id !== 'file' || !e.target.files[0]) return;
+  var f = e.target.files[0]; e.target.value = ''; S.tab = 'files'; S.up = { file: f, busy: 'نقرا الملف...' }; render();
+  try { if (f.size > 15e6) throw new Error('الملف كبير وايد'); S.up = { file: f, x: await window.PlatformReader.read(await f.arrayBuffer(), D.platforms) }; }
+  catch (x) { S.up = { file: f, err: /[\u0600-\u06FF]/.test(x.message) ? x.message : 'ما قدرت أقرا الملف' }; }
+  render();
+});
+async function openFile(r) {
+  if (!r) return; if (!r.path) { if (/^https:\/\/(drive|docs)\.google\.com\//.test(r.url || '')) window.open(r.url, '_blank', 'noopener'); return; }
+  var u = await sb.storage.from('delivery-reports').createSignedUrl(r.path, 300, { download: r.file }); if (u.error) return toast('ما قدرت أفتح الملف'); location.href = u.data.signedUrl;
+}
+async function send() {
+  var u = S.up, x = u.x; if (!x.platform) return toast('اختر المنصة'); var path = x.platform + '/' + x.day + '-' + Date.now() + '.xlsx';
+  S.up = { file: u.file, busy: 'نرفع التقرير...' }; render();
+  var f = await sb.storage.from('delivery-reports').upload(path, u.file, { contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  var r = f.error ? f : await sb.rpc('dp_load', { p: { platform: x.platform, day: x.day, covers: x.covers, file_name: u.file.name, storage_path: path, orders: x.orders, cases: x.cases } });
+  if (r.error) { S.up = { file: u.file, err: 'ما انرفع التقرير. ' + (/[\u0600-\u06FF]/.test(r.error.message) ? r.error.message : 'جرّب مرة ثانية.') }; return render(); }
+  S.up = null; S.orders = null; await load(); toast('انرفع التقرير');
+}
+async function load() {
+  var s = (await sb.auth.getSession()).data.session; if (!s) { location.replace('/my/'); return; }
+  NOW = Date.now(); var t = today(), r = await sb.rpc('dp_dashboard', { p_from: add(t, -60), p_to: t });
+  if (r.error) { $('app').innerHTML = '<p class="empty">' + (r.error.code === '42501' ? 'هالصفحة للملاك بس.' : 'ما قدرت أحمّل التقارير. جرّب مرة ثانية.') + '<br><a class="back" href="/my/">البوابة</a></p>'; return; }
+  D = r.data; ['amount', 'returned'].forEach(function (k) { D.cases.forEach(function (c) { c[k] = Number(c[k]); }); }); render();
+}
+load();
+})();
+</script>
+</body>
+</html>
