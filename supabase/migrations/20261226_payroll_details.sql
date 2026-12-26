@@ -1,4 +1,4 @@
--- 24 Dec 2026 — payroll boxes asked by Abdullah Al-Failakawi, trial approved by Badr («ابدأ على نسخة تجربة»), live on 26 Dec 2026 («نزلها»).
+-- 24 Dec 2026 — payroll boxes asked by Abdullah Al-Failakawi, trial approved by Badr («ابدأ على نسخة تجربة»), live on 27 Dec 2026 («نزلها»).
 --   work-permit salary (its own box, for comparison; never replaces basic_salary) · cash or K-Net · advances with a monthly deduction ·
 --   a month sheet with absences, lateness, forgotten punches, warnings and rewards beside each name · saved months keep the numbers they were approved with.
 -- Everything new is readable and writable only with manage_payroll (owners included), by database rules.
