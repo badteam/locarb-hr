@@ -114,3 +114,18 @@ select set_config('test.uid','00000000-0000-0000-0000-00000000f106',false);
 select receive_branch_request(:'s1','[]') is not null as received;
 select kind, qty from stock_movements where branch_id='d1771227-75b4-4b68-9f0f-9b57ab14015f' order by created_at;
 select * from v;
+
+\echo '=== T11 an item not marked as made at Joel still goes into Qurain (shawarma -> Joel, burger -> Qurain); cancel returns each'
+insert into inv_items(id,name_ar,unit_id,avg_cost,category_id) values ('00000000-0000-0000-0000-0000000000d4','برجر متبل','00000000-0000-0000-0000-0000000000b1',null,'00000000-0000-0000-0000-0000000000a9');
+select set_config('test.uid','00000000-0000-0000-0000-00000000f104',false);
+select post_production_multi('3c8b88ac-af1b-45ef-8e2c-31ad00cd1366',
+ '[{"item_id":"00000000-0000-0000-0000-0000000000d1","qty":50},{"item_id":"00000000-0000-0000-0000-0000000000d4","qty":40}]',
+ '[{"item_id":"00000000-0000-0000-0000-0000000000c1","qty":100}]')->>'stored_at' as stored_at;
+select b.name, i.name_ar, m.qty from stock_movements m join branches b on b.id=m.branch_id join inv_items i on i.id=m.item_id where m.kind='production_out' and m.created_at = (select max(created_at) from stock_movements where kind='production_out') order by 2;
+select set_config('test.uid','00000000-0000-0000-0000-00000000f101',false);
+select reverse_production((select id from prod_runs where status='posted' and site_branch_id='3c8b88ac-af1b-45ef-8e2c-31ad00cd1366' order by created_at desc limit 1));
+select b.name, i.name_ar, sum(m.qty) net from stock_movements m join branches b on b.id=m.branch_id join inv_items i on i.id=m.item_id
+ where m.ref_id=(select id from prod_runs where site_branch_id='3c8b88ac-af1b-45ef-8e2c-31ad00cd1366' order by created_at desc limit 1) group by 1,2 order by 2;
+\echo '=== T12 single item not marked at Joel goes into Qurain'
+select set_config('test.uid','00000000-0000-0000-0000-00000000f104',false);
+select post_production('3c8b88ac-af1b-45ef-8e2c-31ad00cd1366','00000000-0000-0000-0000-0000000000d4',8,'[{"item_id":"00000000-0000-0000-0000-0000000000c1","qty":10}]')->>'stored_at' stored_at;
