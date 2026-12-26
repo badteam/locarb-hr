@@ -60,12 +60,15 @@ export default function NewOrder() {
       selectAll(() => supabase.from('inv_stock').select('id,name_ar,name_en,unit,unit_pieces,unit_grams,branch_by_piece,category_id,category,active').eq('active', true).order('name_ar').order('id')),
       selectAll(() => supabase.from('inv_items').select('id,branch_order,branch_order_note').neq('branch_order', 'open').order('id')).catch(() => []),
       selectAll(() => supabase.from('inv_item_branch_access').select('item_id,branch_id').order('item_id').order('branch_id')).catch(() => []),
-    ]).then(([data, rules, acc]) => {
+      // items made at a production unit (Joel, Sweets) are ordered from that unit, not from Qurain
+      selectAll(() => supabase.from('inv_items').select('id,made_at').not('made_at', 'is', null).order('id')).catch(() => []),
+    ]).then(([data, rules, acc, made]) => {
+      const mk = Object.fromEntries((made || []).map((x) => [x.id, x.made_at]))
       const a = {}
       for (const x of acc || []) (a[x.item_id] = a[x.item_id] || []).push(x.branch_id)
       setAllow(a)
       const m = Object.fromEntries((rules || []).map((x) => [x.id, x]))
-      setItems((data || []).filter((i) => m[i.id]?.branch_order !== 'hidden').map((i) => (m[i.id] ? { ...i, paused: true, pause_note: m[i.id].branch_order_note } : i)))
+      setItems((data || []).filter((i) => m[i.id]?.branch_order !== 'hidden').map((i) => ({ ...(m[i.id] ? { ...i, paused: true, pause_note: m[i.id].branch_order_note } : i), made_at: mk[i.id] || null })))
     })
   }, [access.employee.branch_id, anyBranch])
 
@@ -204,6 +207,7 @@ export default function NewOrder() {
           <div className="grow">
             <div style={{ fontWeight: 600 }}>{itemNames(i, lang)[0]}</div>
             {itemNames(i, lang)[1] && <div className="cell-sub">{itemNames(i, lang)[1]}</div>}
+            {i.made_at && i.made_at !== branch && <div className="pill gray" style={{ fontSize: 12, marginTop: 2 }}>{tr('من')} {tn(lookups?.branches?.find((b) => b.id === i.made_at)?.name || '')}</div>}
             {i.paused && <div className="pill amber" style={{ fontSize: 12, marginTop: 2 }}>⏸ {tr('موقوف مؤقتاً من المطبخ')}{i.pause_note ? ` · ${i.pause_note}` : ''}</div>}
             <div className="cell-sub">{tn(i.unit || '')}{par != null && Number(par) > 0 ? ` · ${tr('العادي عندكم {n}', { n: qtyFmt(par) })}` : ''}{cur != null ? ` · ${tr('آخر رصيد {n}', { n: branchPieces(i, false) ? `${qtyFmt(toPieces(cur, branchPieces(i, false)))} ${tr('حبة')}` : qtyFmt(cur) })}` : ''}</div>
           </div>
