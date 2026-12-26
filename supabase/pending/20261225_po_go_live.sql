@@ -1,14 +1,17 @@
 -- 25 Dec 2026: the real start of the Qurain purchase orders. NOT APPLIED. Waits for Badr's «نزّله» after the shared trial.
--- Runs on top of supabase/migrations/20261225_po_shared_trial.sql. It empties the trial orders, so Badr is asked about that first.
+-- Runs on top of supabase/migrations/20261225_po_shared_trial.sql and 20261225_po_short_and_prices.sql.
+-- It empties the trial orders and price requests, so Badr is asked about that first. Counts of the main store stay. Alerts have their own file (20261225_po_alerts_on.sql).
 -- The page needs no change: it reads po_settings.trial.
 -- One extra AFTER trigger on purchase_invoices; it can never stop an invoice (errors are swallowed).
 
+delete from public.po_asks;
+delete from public.po_alerts;
 delete from public.purchase_orders;   -- trial orders only; lines, events and receipts go with them
 drop function public.po_trial_arrive(uuid, jsonb);
 drop table public.po_trial_receipts cascade;
 alter table public.purchase_orders alter column po_no set default 'PO-' || to_char(now() at time zone 'Asia/Kuwait', 'YY') || '-' || lpad(nextval('public.po_no_seq')::text, 4, '0');
 alter sequence public.po_no_seq restart with 1;
-update public.po_settings set trial = false, alerts = true where id = 1;
+update public.po_settings set trial = false where id = 1;
 
 -- ---------- order against invoice against what arrived ----------
 create or replace function private.po_match(p_id uuid) returns jsonb language sql stable security definer set search_path = public as $$
@@ -107,4 +110,4 @@ drop function if exists public.po_trial(uuid), private.po_trial_items(uuid);
 
 -- ROLLBACK:
 -- drop trigger if exists t_po_on_invoice on public.purchase_invoices; drop function if exists private.po_on_invoice();
--- update public.po_settings set trial = true, alerts = false where id = 1; update public.portal_apps set name = 'طلبات الموردين (تجربة)' where key = 'po';
+-- update public.po_settings set trial = true where id = 1; update public.portal_apps set name = 'طلبات الموردين (تجربة)' where key = 'po';
