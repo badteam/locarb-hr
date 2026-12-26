@@ -5,11 +5,13 @@
 --         Production units can't order raw food from Qurain any more (only packaging, cleaning, stationery, tools),
 --         so the same raw can't leave Qurain twice. Finished goods stay at the unit, and restaurants' orders for
 --         an item made there go to that unit (one cart is split into one order per place), which dispatches it.
--- Which items each unit makes is set per item (inv_items.made_at); nothing is routed until that is set.
+-- Which items each unit makes is set per item (inv_items.made_at). A finished item stays at the unit only when it is
+-- marked as made there; otherwise it still goes into Qurain as before, so restaurants' orders keep matching the stock.
 
 alter table public.branches add column if not exists production_unit boolean not null default false;
 alter table public.inv_items add column if not exists made_at uuid references public.branches(id);
 alter table public.prod_runs add column if not exists raw_branch_id uuid references public.branches(id);
+alter table public.prod_run_outputs add column if not exists dest_branch_id uuid references public.branches(id);
 update public.prod_runs set raw_branch_id = site_branch_id where raw_branch_id is null;
 update public.branches set production_unit = true
  where id in ('3c8b88ac-af1b-45ef-8e2c-31ad00cd1366' /* جويل */, '98933f65-be90-4131-8aa1-bf9eeff342e1' /* قسم الحلويات */);
@@ -53,7 +55,7 @@ begin
   if not exists (select 1 from inv_items where id = p_output and active) then raise exception 'المنتج الناتج غير موجود أو موقوف'; end if;
   select production_unit into v_is_unit from branches where id = p_site;
   v_raw := case when v_is_unit then private.kitchen_id() else p_site end;
-  v_dest := coalesce(p_dest, case when v_is_unit then p_site else private.kitchen_id() end);
+  v_dest := coalesce(p_dest, case when v_is_unit and (select made_at from inv_items where id = p_output) = p_site then p_site else private.kitchen_id() end);
   if not exists (select 1 from branches where id = v_dest and active and holds_stock) then raise exception 'مكان استلام الناتج غير صحيح'; end if;
   if jsonb_array_length(coalesce(p_lines, '[]')) = 0 then raise exception 'اكتب المواد الخام اللي انصرفت'; end if;
   for x in select * from jsonb_array_elements(p_lines) loop
@@ -116,13 +118,13 @@ returns json language plpgsql security definer set search_path = public as $$
 declare v_me uuid := private.current_employee_id(); v_dest uuid; v_run uuid; x jsonb; v_item uuid; v_qty numeric; v_cost numeric;
         v_total numeric := 0; v_unit numeric; v_short text[] := '{}'; v_have numeric; v_name text; n int := 0;
         v_out_total numeric := 0; v_first uuid; v_old_qty numeric; v_old_avg numeric; v_outs uuid[] := '{}'; v_names text;
-        v_raw uuid; v_is_unit boolean;
+        v_raw uuid; v_is_unit boolean; v_odest uuid; v_places text[] := '{}';
 begin
   if not private.can_produce_at(p_site) then raise exception 'not allowed'; end if;
   if not exists (select 1 from branches where id = p_site and active and holds_stock) then raise exception 'مكان التصنيع غير صحيح'; end if;
   select production_unit into v_is_unit from branches where id = p_site;
   v_raw := case when v_is_unit then private.kitchen_id() else p_site end;
-  v_dest := coalesce(p_dest, case when v_is_unit then p_site else private.kitchen_id() end);
+  v_dest := coalesce(p_dest, private.kitchen_id());
   if not exists (select 1 from branches where id = v_dest and active and holds_stock) then raise exception 'مكان استلام الناتج غير صحيح'; end if;
 
   for x in select * from jsonb_array_elements(coalesce(p_outputs, '[]')) loop
@@ -171,7 +173,9 @@ begin
   v_unit := round(v_total / v_out_total, 4);
   for x in select * from jsonb_array_elements(p_outputs) loop
     v_item := (x->>'item_id')::uuid; v_qty := (x->>'qty')::numeric;
-    insert into prod_run_outputs(run_id, item_id, qty, unit_cost) values (v_run, v_item, v_qty, v_unit);
+    v_odest := case when p_dest is null and v_is_unit and (select made_at from inv_items where id = v_item) = p_site then p_site else v_dest end;
+    v_places := v_places || (select name from branches where id = v_odest);
+    insert into prod_run_outputs(run_id, item_id, qty, unit_cost, dest_branch_id) values (v_run, v_item, v_qty, v_unit, v_odest);
     select coalesce(sum(qty), 0) into v_old_qty from stock_levels where item_id = v_item;
     select avg_cost into v_old_avg from inv_items where id = v_item;
     if v_old_qty > 0 and v_old_avg is not null then
@@ -180,13 +184,14 @@ begin
       update inv_items set avg_cost = v_unit where id = v_item;
     end if;
     insert into stock_movements(branch_id,item_id,qty,kind,unit_cost,ref_type,ref_id,note,created_by)
-    values (v_dest, v_item, v_qty, 'production_out', v_unit, 'production', v_run,
+    values (v_odest, v_item, v_qty, 'production_out', v_unit, 'production', v_run,
             'ناتج تصنيع من ' || (select name from branches where id = p_site), v_me);
   end loop;
 
   update prod_runs set input_cost = round(v_total, 3), unit_cost = v_unit where id = v_run;
   return json_build_object('run_id', v_run, 'input_cost', round(v_total, 3), 'unit_cost', v_unit, 'outputs', jsonb_array_length(p_outputs),
-                           'raw_from', (select name from branches where id = v_raw), 'stored_at', (select name from branches where id = v_dest));
+                           'raw_from', (select name from branches where id = v_raw),
+                           'stored_at', (select string_agg(distinct p, ' و') from unnest(v_places) p));
 end $$;
 
 -- reverse: raw goes back where it was taken from
@@ -199,9 +204,9 @@ begin
   select * into r from prod_runs where id = p_run for update;
   if r.id is null then raise exception 'not found'; end if;
   if r.status <> 'posted' then raise exception 'العملية ملغية من قبل'; end if;
-  for o in select item_id, qty, unit_cost from prod_run_outputs where run_id = r.id
+  for o in select item_id, qty, unit_cost, coalesce(dest_branch_id, r.dest_branch_id) dest from prod_run_outputs where run_id = r.id
            union all
-           select r.output_item_id, r.output_qty, r.unit_cost where not exists (select 1 from prod_run_outputs where run_id = r.id) loop
+           select r.output_item_id, r.output_qty, r.unit_cost, r.dest_branch_id where not exists (select 1 from prod_run_outputs where run_id = r.id) loop
     select coalesce(sum(qty), 0) into v_old_qty from stock_levels where item_id = o.item_id;
     select avg_cost into v_old_avg from inv_items where id = o.item_id;
     if v_old_qty - o.qty > 0 and v_old_avg is not null then
@@ -209,7 +214,7 @@ begin
        where id = o.item_id;
     end if;
     insert into stock_movements(branch_id,item_id,qty,kind,unit_cost,ref_type,ref_id,note,created_by)
-    values (r.dest_branch_id, o.item_id, -o.qty, 'production_out', o.unit_cost, 'production', r.id, v_note, v_me);
+    values (o.dest, o.item_id, -o.qty, 'production_out', o.unit_cost, 'production', r.id, v_note, v_me);
   end loop;
   for l in select * from prod_run_lines where run_id = r.id loop
     insert into stock_movements(branch_id,item_id,qty,kind,unit_cost,ref_type,ref_id,note,created_by)
