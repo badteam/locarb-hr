@@ -1,5 +1,5 @@
 'use strict';
-/* Test copy: the same functions as supabase/migrations/20261225_po_shared_trial.sql, run inside the page on demo-data.json.
+/* Test copy: the same order functions as supabase/migrations/20261225_po_*.sql (without shortage and price requests), run inside the page on demo-data.json.
    Orders stay in this browser. Change one side and change the other: both must give the same answers. */
 window.poDemo = async function () {
   const data = await (await fetch('demo-data.json')).json();
@@ -48,7 +48,7 @@ window.poDemo = async function () {
   const F = {
     po_home() { need('view');
       return { me: { id: db.role, name: nameOf(db.role), owner: db.role === 'owner', create: can('create'), approve: can('approve') }, settings: db.settings,
-        orders: [...db.orders].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(o => ({ id: o.id, no: o.no, status: o.status, supplier: o.supplier, supplier_id: o.supplier_id, total: o.total, reasons: o.reasons, needed_by: o.needed_by, created_by: o.created_by, created_at: o.created_at, submitted_at: o.submitted_at, sent_at: o.sent_at, who: nameOf(o.created_by), n: o.lines.length })),
+        orders: [...db.orders].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(o => ({ id: o.id, no: o.no, status: o.status, supplier: o.supplier, supplier_id: o.supplier_id, total: o.total, reasons: o.reasons, needed_by: o.needed_by, created_by: o.created_by, created_at: o.created_at, submitted_at: o.submitted_at, sent_at: o.sent_at, decided_at: o.decided_at, decider: nameOf(o.decided_by), who: nameOf(o.created_by), n: o.lines.length })),
         suppliers: data.suppliers.map(({ items, ...s }) => ({ ...s, n: items.length })) }; },
     po_items({ p_supplier }) { if (!can('create') && !can('approve')) fail('ما عندك صلاحية'); return catalog(p_supplier); },
     po_get({ p_id }) { need('view'); const o = find(p_id), c = o.status === 'pending' ? catalog(o.supplier_id) : [];
@@ -75,7 +75,7 @@ window.poDemo = async function () {
     },
     po_decide({ p_id, p_ok, p_note }) { const o = find(p_id), t = (p_note || '').trim();
       if (o.status !== 'pending') fail('الطلب مو بانتظار الموافقة'); if (!can('approve')) fail('ما عندك صلاحية توافق');
-      if (db.role !== 'owner') { if (o.created_by === db.role) fail('ما ينفع توافق على طلب كتبته إنت'); if (p_ok && o.reasons.length) fail('هالطلب يحتاج موافقة المالك'); }
+      if (db.role !== 'owner' && o.created_by === db.role) fail('ما ينفع توافق على طلب كتبته إنت');
       if (!p_ok && !t) fail('اكتب سبب الرجوع');
       Object.assign(o, { status: p_ok ? 'approved' : 'returned', decided_by: db.role, decided_at: now(), decision_note: t || null }); log(o, o.status, t); },
     po_mark_sent({ p_id, p_via }) { if (!can('create') && !can('approve')) fail('ما عندك صلاحية'); const o = find(p_id); if (o.status !== 'approved') fail('الطلب لازم يكون معتمد'); Object.assign(o, { status: 'sent', sent_at: now(), sent_via: p_via }); log(o, 'sent', p_via); },

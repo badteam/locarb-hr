@@ -1,4 +1,4 @@
--- For the real start: run after 20261225_po_shared_trial.sql and pending/20261225_po_go_live.sql.
+-- For the real start: run after 20261225_po_shared_trial.sql, 20261225_po_short_and_prices.sql and pending/20261225_po_go_live.sql.
 -- Walks one order from writing to receiving, with every role. Run on a copy only; everything is rolled back.
 -- Needs one outside supplier with at least two priced items (picked automatically).
 begin;
@@ -37,8 +37,8 @@ begin
   g := po_get(po);
   assert g #>> '{order,status}' = 'pending' and g #> '{order,reasons}' = '[]', 'TEST plain order: ' || (g -> 'order')::text;
   assert (g #>> '{order,total}')::numeric = round(3 * (a ->> 'p')::numeric + 2 * (b ->> 'p')::numeric, 3), 'TEST total';
-  select count(*) into n from notifications where employee_id = '00000000-0000-0000-0000-000000000002'; assert n = 1, 'TEST approver told';
-  select count(*) into n from notifications where employee_id = '00000000-0000-0000-0000-000000000003'; assert n = 0, 'TEST owner not disturbed';
+  select count(*) into n from po_alerts where employee_id = '00000000-0000-0000-0000-000000000002'; assert n = 1, 'TEST approver told';
+  select count(*) into n from po_alerts where employee_id = '00000000-0000-0000-0000-000000000003'; assert n = 0, 'TEST owner not disturbed';
   perform pg_temp.must_fail(format('select po_decide(%L, true)', po), 'ما عندك صلاحية توافق');
   perform pg_temp.must_fail(format('select po_mark_sent(%L, ''whatsapp'')', po), 'معتمد');
   perform pg_temp.be(2);
@@ -54,7 +54,7 @@ begin
   -- dearer price: owner only, and the approver cannot pass it
   po2 := po_save(jsonb_build_object('supplier_id', v_sup, 'submit', true, 'lines', jsonb_build_array(jsonb_build_object('id', a ->> 'id', 'qty', 1, 'price', (a ->> 'p')::numeric + 0.1))));
   assert po_get(po2) #> '{order,reasons}' = '["rise"]', 'TEST rise flagged';
-  perform pg_temp.be(2); perform pg_temp.must_fail(format('select po_decide(%L, true)', po2), 'موافقة المالك');
+  perform pg_temp.be(1); perform pg_temp.must_fail(format('select po_decide(%L, true)', po2), 'ما عندك صلاحية');
   perform pg_temp.be(3); perform po_decide(po2, true); perform po_end(po2, 'x');
   assert (po_get(po2) #>> '{order,status}') = 'cancelled', 'TEST cancelled';
 
@@ -72,7 +72,7 @@ begin
   g := po_get(po);
   assert g #>> '{order,status}' = 'partial', 'TEST partial ' || (g -> 'order')::text;
   assert (g #>> array['match', 'lines', a ->> 'id', 'got'])::numeric = 3 and (g #>> array['match', 'lines', b ->> 'id', 'price'])::numeric = (b ->> 'p')::numeric + 0.25, 'TEST match ' || (g -> 'match')::text;
-  select count(*) into n from notifications where title like 'فاتورة أغلى من الطلب%' and employee_id = '00000000-0000-0000-0000-000000000003'; assert n = 1, 'TEST owner told about the dearer invoice';
+  select count(*) into n from po_alerts where title like '%فاتورة أغلى من الطلب%' and employee_id = '00000000-0000-0000-0000-000000000003'; assert n = 1, 'TEST owner told about the dearer invoice';
   -- the missing one comes on a second invoice
   insert into purchase_invoices(supplier_id, invoice_no, invoice_date, branch_id, status) values (v_sup, 'T-2', current_date, k, 'review') returning id into inv;
   insert into purchase_invoice_lines(invoice_id, line_no, raw_name, item_id, qty, unit_price, received_qty, pack_factor) values (inv, 1, 'a', (a ->> 'id')::uuid, 1, (a ->> 'p')::numeric, null, (a ->> 'f')::numeric);
