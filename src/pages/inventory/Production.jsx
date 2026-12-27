@@ -64,19 +64,33 @@ export default function Production() {
     return manager ? lookups.stockBranches : lookups.stockBranches.filter((b) => b.id === access.employee.branch_id)
   }, [lookups, manager, access.employee.branch_id])
   const byId = useMemo(() => Object.fromEntries(items.map((i) => [i.id, i])), [items])
+  // at a production unit (Joel, Sweets) the raw comes off Qurain's stock and the finished goods stay at the unit
+  const siteRow = options.find((b) => b.id === site)
+  const isUnit = !!siteRow?.production_unit
+  const rawSrc = isUnit ? lookups?.kitchen?.id : site
+  const rawName = isUnit ? tn(lookups?.kitchen?.name || '') : ''
+  const [madeHere, setMadeHere] = useState([])   // item ids this unit makes (restaurants order them from here)
 
   const loadSite = useCallback(async () => {
-    if (!site) return
-    const [lv, fm, rn] = await Promise.all([
-      selectAll(() => supabase.from('stock_levels').select('item_id,qty').eq('branch_id', site).order('item_id')).catch(() => []),
+    if (!site || !rawSrc) return
+    const [lv, fm, rn, mh] = await Promise.all([
+      selectAll(() => supabase.from('stock_levels').select('item_id,qty').eq('branch_id', rawSrc).order('item_id')).catch(() => []),
       supabase.from('prod_formulas').select('id,output_item_id,batch_qty,prod_formula_lines(item_id,qty)').eq('site_branch_id', site).eq('active', true),
       supabase.from('prod_runs').select('id,output_item_id,output_qty,expected_qty,unit_cost,input_cost,status,created_at,note,short_confirmed,prod_run_lines(item_id,qty),prod_run_outputs(item_id,qty)').eq('site_branch_id', site).order('created_at', { ascending: false }).limit(20),
+      supabase.from('inv_items').select('id').eq('made_at', site),
     ])
+    setMadeHere((mh.data || []).map((x) => x.id))
     setLevels(Object.fromEntries((lv || []).map((x) => [x.item_id, Number(x.qty)])))
     setFormulas(Object.fromEntries((fm.data || []).map((f) => [f.output_item_id, { batch_qty: Number(f.batch_qty), lines: (f.prod_formula_lines || []).map((l) => ({ item_id: l.item_id, qty: Number(l.qty) })) }])))
     setRuns(rn.data || [])
-  }, [site])
+  }, [site, rawSrc])
   useEffect(() => { loadSite() }, [loadSite])
+  const setMade = async (itemId, on) => {
+    setErr('')
+    const { error } = await supabase.rpc('set_item_made_at', { p_item: itemId, p_branch: on ? site : null })
+    if (error) { setErr(tr(invErr(error))); return }
+    setMadeHere((m) => (on ? [...m, itemId] : m.filter((x) => x !== itemId)))
+  }
 
   const single = outs.length === 1
   const output = single ? byId[outs[0].item_id] : null
@@ -153,7 +167,9 @@ export default function Production() {
   return (
     <div style={{ display: 'grid', gap: 14, maxWidth: 760 }}>
       <div className="page-head">
-        <div><h1>{tr('التصنيع الداخلي')}</h1><div className="sub">{money ? tr('سجّل اللي صنعته: الخام ينخصم من رصيدكم، والناتج ينضاف للمخزون بتكلفته وتقدر الفروع تطلبه.') : tr('سجّل اللي صنعته: الخام ينخصم من رصيدكم، والناتج ينضاف للمخزون وتقدر الفروع تطلبه.')}</div></div>
+        <div><h1>{tr('التصنيع الداخلي')}</h1><div className="sub">{isUnit
+          ? tr('سجّل اللي صنعته: الخام ينخصم من القرين مرة وحدة، والجاهز يبقى عندكم والمطاعم تطلبه منكم.')
+          : money ? tr('سجّل اللي صنعته: الخام ينخصم من رصيدكم، والناتج ينضاف للمخزون بتكلفته وتقدر الفروع تطلبه.') : tr('سجّل اللي صنعته: الخام ينخصم من رصيدكم، والناتج ينضاف للمخزون وتقدر الفروع تطلبه.')}</div></div>
         {options.length > 1
           ? <select className="input" style={{ width: 'auto' }} value={site} onChange={(e) => { setSite(e.target.value); setOuts([]); setLines([]); setDone(null) }} aria-label={tr('مكان التصنيع')}>
               {options.map((b) => <option key={b.id} value={b.id}>{tn(b.name)}</option>)}
@@ -161,7 +177,7 @@ export default function Production() {
           : <span className="pill gray">{siteName || tr('ما لك فرع')}</span>}
       </div>
 
-      {done && <div className="notice">{tr('انسجل')}: {done.list.map((d) => `${tn(d.name)} ${qtyFmt(d.qty)} ${tn(d.unit || '')}`).join(' + ')}{money && <> · {tr('تكلفة الوحدة')} {kwd(done.unit_cost)}</>}</div>}
+      {done && <div className="notice">{tr('انسجل')}: {done.list.map((d) => `${tn(d.name)} ${qtyFmt(d.qty)} ${tn(d.unit || '')}`).join(' + ')}{done.raw_from && <> · {tr('الخام من')} {tn(done.raw_from)} · {tr('الجاهز في')} {tn(done.stored_at)}</>}{money && <> · {tr('تكلفة الوحدة')} {kwd(done.unit_cost)}</>}</div>}
       {err && <div className="error">{err}</div>}
 
       {site && <div className="card form" style={{ gap: 10 }}>
@@ -185,6 +201,7 @@ export default function Production() {
 
       {outs.length > 0 && <div className="card form" style={{ gap: 10 }}>
         <strong>{tr('٢. الخام اللي انصرف')}</strong>
+        {isUnit && <div className="sub">{tr('ينخصم من القرين وقت ما تسجّل. ما تطلبونه من القرين بطلب توريد.')}</div>}
         {lines.map((l) => {
           const it = byId[l.item_id] || {}
           const have = levels[l.item_id] ?? 0
@@ -193,7 +210,7 @@ export default function Production() {
             <div key={l.item_id} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap', borderBottom: '1px solid var(--line)', paddingBottom: 8 }}>
               <div style={{ flex: '1 1 180px' }}>
                 <div>{tn(it.name_ar)}</div>
-                <div className={'sub' + (over ? ' error' : '')}>{tr('عندكم')} {qtyFmt(have)} {tn(it.unit || '')}{money ? (Number(it.avg_cost) > 0 ? ` · ${kwd(it.avg_cost)}` : ` · ${tr('بدون تكلفة')}`) : ''}</div>
+                <div className={'sub' + (over ? ' error' : '')}>{isUnit ? `${tr('في')} ${rawName}` : tr('عندكم')} {qtyFmt(have)} {tn(it.unit || '')}{money ? (Number(it.avg_cost) > 0 ? ` · ${kwd(it.avg_cost)}` : ` · ${tr('بدون تكلفة')}`) : ''}</div>
               </div>
               <input className="input" style={{ width: 110 }} inputMode="decimal" value={l.qty} onChange={(e) => setLine(l.item_id, e.target.value)} aria-label={tr('الكمية')} />
               <span className="sub">{tn(it.unit || '')}</span>
@@ -232,13 +249,23 @@ export default function Production() {
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr('ملاحظة (اختياري)')} />
         {short
           ? <div className="error" style={{ display: 'grid', gap: 8 }}>
-              <div>{tr('الرصيد عندكم أقل من اللي كتبته')}: {short.replace(/^.*?:\s*/, '')}</div>
+              <div>{short}</div>
               <div className="row" style={{ gap: 8 }}>
                 <button className="btn primary" disabled={busy} onClick={() => post(true)}>{tr('سجّل برضو')}</button>
                 <button className="btn" onClick={() => setShort('')}>{tr('أعدّل الكميات')}</button>
               </div>
             </div>
           : <button className="btn primary" disabled={busy || !ready} onClick={() => post(false)}>{busy ? tr('لحظة…') : tr('سجّل التصنيع')}</button>}
+      </div>}
+
+      {site && isUnit && <div className="card" style={{ display: 'grid', gap: 8 }}>
+        <strong>{tr('اللي يطلع من هنا للمطاعم')}</strong>
+        <div className="sub">{tr('المطاعم تطلب هالأصناف من')} {siteName} {tr('مو من القرين، و')}{siteName} {tr('يرسلها.')}</div>
+        {!madeHere.length && <div className="sub">{tr('ما فيه أصناف للحين')}</div>}
+        {madeHere.length > 0 && <div className="chips">{madeHere.map((id) => (
+          <span key={id} className="chip">{tn(byId[id]?.name_ar || '')}{manager && <button type="button" className="btn" style={{ marginInlineStart: 6, padding: '0 6px' }} onClick={() => setMade(id, false)} aria-label={tr('شيل')}>✕</button>}</span>
+        ))}</div>}
+        {manager && <ItemSearch items={items} exclude={madeHere} placeholder="أضف صنف ينصنع هنا (مثلاً دجاج طاووق متبل)" onPick={(i) => setMade(i.id, true)} />}
       </div>}
 
       {site && <div className="card" style={{ display: 'grid', gap: 8 }}>

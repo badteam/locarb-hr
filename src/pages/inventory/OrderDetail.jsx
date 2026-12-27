@@ -31,7 +31,7 @@ export default function OrderDetail() {
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('branch_requests')
-      .select('*, branches:branch_id(name,name_en), creator:created_by(full_name), sender:dispatched_by(full_name), receiver:received_by(full_name), branch_request_lines(*, inv_items(name_ar,name_en,category_id,unit_pieces,unit_grams,branch_by_piece,inv_units(name,name_en)))')
+      .select('*, branches:branch_id(name,name_en), source:source_branch_id(name,name_en,is_central_kitchen,production_unit), creator:created_by(full_name), sender:dispatched_by(full_name), receiver:received_by(full_name), branch_request_lines(*, inv_items(name_ar,name_en,category_id,unit_pieces,unit_grams,branch_by_piece,inv_units(name,name_en)))')
       .eq('id', id).maybeSingle()
     if (!data) { setR(false); return }
     setR(data)
@@ -47,7 +47,13 @@ export default function OrderDetail() {
     setEdit(Object.fromEntries(ls.map((l) => [l.id, String(data.status === 'dispatched' ? (l.sent_qty ?? 0) : l.requested_qty)])))
     if (data.status === 'submitted') {
       const ids = ls.map((l) => l.item_id)
-      supabase.from('inv_stock').select('id,kitchen_qty').in('id', ids).then(({ data: s }) => setKitchenQty(Object.fromEntries((s || []).map((x) => [x.id, x.kitchen_qty]))))
+      // what the sending place holds: Qurain, or the production unit the order is addressed to
+      if (data.source && !data.source.is_central_kitchen) {
+        supabase.from('stock_levels').select('item_id,qty').eq('branch_id', data.source_branch_id).in('item_id', ids)
+          .then(({ data: s }) => setKitchenQty(Object.fromEntries(ids.map((i) => [i, Number((s || []).find((x) => x.item_id === i)?.qty || 0)]))))
+      } else {
+        supabase.from('inv_stock').select('id,kitchen_qty').in('id', ids).then(({ data: s }) => setKitchenQty(Object.fromEntries((s || []).map((x) => [x.id, x.kitchen_qty]))))
+      }
     }
   }, [id])
   useEffect(() => { loadLookups().catch(() => {}).finally(load) }, [load])
@@ -63,7 +69,9 @@ export default function OrderDetail() {
 
   const kitchen = can('approve_branch_requests')
   const branchSide = can('manage_inventory') || access.is_owner || (can('branch_orders') && (access.branch_scope === 'all' || access.employee.branch_id === r.branch_id))
-  const canDispatch = kitchen && r.status === 'submitted'
+  const unitSource = !!r.source?.production_unit
+  const sender = kitchen || (unitSource && can('production_run') && access.employee.branch_id === r.source_branch_id)
+  const canDispatch = sender && r.status === 'submitted'
   const canReceive = branchSide && r.status === 'dispatched'
   const st = ORDER_STATUS[r.status]
   const value = lines.reduce((a, l) => a + (Number(l.sent_qty) || 0) * (Number(l.unit_cost) || 0), 0)
@@ -135,7 +143,7 @@ export default function OrderDetail() {
       <div className="page-head">
         <div><Link to="/inventory/orders" className="sub" style={{ textDecoration: 'none' }}>{tr('→ طلبات الفروع')}</Link>
           <h1 style={{ marginTop: 4 }}>{tr('طلب {b}', { b: tn(r.branches?.name) })}</h1>
-          <div className="sub">{r.creator?.full_name ? `${r.creator.full_name} · ` : ''}{fmtDate(r.created_at)} {fmtTime(r.created_at)}</div></div>
+          <div className="sub">{r.creator?.full_name ? `${r.creator.full_name} · ` : ''}{fmtDate(r.created_at)} {fmtTime(r.created_at)}{r.source?.name ? ` · ${tr('من')} ${tn(r.source.name)}` : ''}</div></div>
         <span className={'pill ' + st[0]} style={{ fontSize: 14, padding: '6px 14px' }}>{tr(st[1])}</span>
       </div>
 
@@ -167,7 +175,7 @@ export default function OrderDetail() {
                   <div className="cell-sub">
                     {l.on_hand != null ? `${tr('عندهم {n}', { n: branchPieces({ ...l.inv_items, unit: l.inv_items?.inv_units?.name }, false) ? `${qtyFmt(toPieces(l.on_hand, branchPieces({ ...l.inv_items, unit: l.inv_items?.inv_units?.name }, false)))} ${tr('حبة')}` : qtyFmt(l.on_hand) })} · ` : ''}{tr('طلبوا {n}', { n: qtyFmt(l.requested_qty) })} {unit}
                     {l.sent_qty != null ? ` · ${tr('انرسل {n}', { n: qtyFmt(l.sent_qty) })}` : ''}{l.picked_qty != null && Number(l.picked_qty) !== Number(l.sent_qty) ? ` · ${tr('السواق استلم {n}', { n: qtyFmt(l.picked_qty) })}` : ''}{l.received_qty != null ? ` · ${tr('وصل {n}', { n: qtyFmt(l.received_qty) })}` : ''}
-                    {canDispatch && kq != null ? ` · ${tr('في المطبخ {n}', { n: qtyFmt(kq) })}` : ''}</div>
+                    {canDispatch && kq != null ? ` · ${unitSource ? `${tr('في')} ${tn(r.source.name)} ${qtyFmt(kq)}` : tr('في المطبخ {n}', { n: qtyFmt(kq) })}` : ''}</div>
                 </div>
                 {ch && r.status === 'submitted' && <span className="pill blue" title={tr('تعديل الفرع')}>{ch.old == null ? tr('انضاف') : tr('كان {n}', { n: fmtQ(ch.old) })}</span>}
                 {short && <span className="pill amber">{tr('المطبخ ما يكفي')}</span>}
