@@ -20,6 +20,11 @@
 //   hours ahead, so the search ends 4 hours after now (it used to miss payments of the last 3 hours).
 // v14 (28 Dec, Badr «نزّله»): each Tap account keeps its own last day of the copy. The notice shows the date of the account Tap
 //   refuses, and once Tap opens an account the live search starts from that account's own last day.
+// v15 (29 Dec): since 26 Dec Tap refuses refunds too (2108) from any address but our server's, so while private.app_secrets
+//   'tap_relay_refunds' = 'on' refunds and single reads go through the relay as well. A refund is sent once and never
+//   falls back to the direct way. Tap's own 401/403 refusal, or a relay that never sent it, is 'failed' with a clear
+//   message instead of a row stuck on 'processing'. check_refund also settles a row without a refund number, from the
+//   refunds Tap itself lists on the charge.
 import postgres from "npm:postgres@3.4.4";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -53,9 +58,16 @@ async function secret(slot: string): Promise<string | null> {
   SEC.set(slot, { k, at: Date.now() });
   return k;
 }
-async function tap(slot: string, path: string, method = "GET", body?: unknown) {
+type TapReply = { ok: boolean; status: number; data: any; sent?: boolean };
+// sent: false = Tap certainly never got the request.
+async function tap(slot: string, path: string, method = "GET", body?: unknown): Promise<TapReply> {
   const k = await secret(slot);
-  if (!k) return { ok: false, status: 0, data: null };
+  if (!k) return { ok: false, status: 0, data: null, sent: false };
+  const via = await relay();
+  if (via.url && via.refunds) {
+    const r = await viaRelay(via, k, path, method, body);
+    if (method !== "GET" || r.status !== 0) return r;            // only a read may try the direct way after the relay
+  }
   const res = await fetch(TAP + path, {
     method, headers: { Authorization: "Bearer " + k, "Content-Type": "application/json", accept: "application/json" },
     body: body ? JSON.stringify(body) : undefined,
@@ -63,30 +75,36 @@ async function tap(slot: string, path: string, method = "GET", body?: unknown) {
   let data: any = null; try { data = await res.json(); } catch { /* ignore */ }
   return { ok: res.ok, status: res.status, data };
 }
-// Our server's fixed address, for the list of charges only.
-let RELAY: { url: string; token: string; at: number } | null = null;
+// Our server's fixed address: the list of charges, and with 'tap_relay_refunds' = 'on' also refunds and single reads.
+let RELAY: { url: string; token: string; refunds: boolean; at: number } | null = null;
 async function relay() {
   if (RELAY && Date.now() - RELAY.at < 60000) return RELAY;
-  const rows = await sql`select key, value from private.app_secrets where key in ('tap_relay_url', 'tap_relay_token')`;
+  const rows = await sql`select key, value from private.app_secrets where key in ('tap_relay_url', 'tap_relay_token', 'tap_relay_refunds')`;
   const v = (k: string) => String(rows.find((r: any) => r.key === k)?.value || "").trim();
   const url = v("tap_relay_url").replace(/\/+$/, "");
-  RELAY = { url: /^https:\/\//.test(url) && v("tap_relay_token") ? url : "", token: v("tap_relay_token"), at: Date.now() };
+  RELAY = { url: /^https:\/\//.test(url) && v("tap_relay_token") ? url : "", token: v("tap_relay_token"), refunds: v("tap_relay_refunds") === "on", at: Date.now() };
   return RELAY;
 }
-async function tapList(slot: string, body: unknown): Promise<{ ok: boolean; status: number; data: any }> {
+async function viaRelay(via: { url: string; token: string }, k: string, path: string, method: string, body?: unknown): Promise<TapReply> {
+  try {
+    const res = await fetch(via.url + "/v2" + path, {
+      method, redirect: "error", signal: AbortSignal.timeout(35000), body: body ? JSON.stringify(body) : undefined,
+      headers: { Authorization: "Bearer " + k, "x-relay-token": via.token, "Content-Type": "application/json", accept: "application/json" },
+    });
+    const data = await res.json().catch(() => null);
+    // Not Tap's answer: our relay refused, or something in front of it did.
+    if (res.headers.get("x-relay-error")) return { ok: false, status: 0, data: { relay: res.status, why: data?.relay_error ?? null }, sent: data?.sent !== false };
+    if (data === null) return { ok: false, status: 0, data: { relay: res.status, why: null } };
+    return { ok: res.ok, status: res.status, data };
+  } catch (e) { return { ok: false, status: 0, data: { network: (e as Error)?.name || "error" } }; }
+}
+async function tapList(slot: string, body: unknown): Promise<TapReply> {
   try {
     const via = await relay();
     if (!via.url) return await tap(slot, "/charges/list", "POST", body);
     const k = await secret(slot);
     if (!k) return { ok: false, status: 0, data: null };
-    const res = await fetch(via.url + "/v2/charges/list", {
-      method: "POST", redirect: "error", signal: AbortSignal.timeout(35000), body: JSON.stringify(body),
-      headers: { Authorization: "Bearer " + k, "x-relay-token": via.token, "Content-Type": "application/json", accept: "application/json" },
-    });
-    const data = await res.json().catch(() => null);
-    // Not Tap's answer: our relay refused, or something in front of it did.
-    if (res.headers.get("x-relay-error") || data === null) return { ok: false, status: 0, data: { relay: res.status, why: data?.relay_error ?? null } };
-    return { ok: res.ok, status: res.status, data };
+    return await viaRelay(via, k, "/charges/list", "POST", body);
   } catch (e) { return { ok: false, status: 0, data: { network: (e as Error)?.name || "error" } }; }
 }
 // Tap answers 400/1249 when a period simply has no charges.
@@ -105,7 +123,7 @@ async function saveCopy(rows: any[]) {
     }
   });
 }
-function refundOutcome(row: any, r: { ok: boolean; status: number; data: any }, expectedId?: string) {
+function refundOutcome(row: any, r: TapReply, expectedId?: string) {
   const d = r.data;
   const valid = typeof d?.id === "string" && /^re_[A-Za-z0-9_-]+$/.test(d.id) &&
     (!expectedId || d.id === expectedId) && d.charge_id === row.charge_id &&
@@ -116,6 +134,9 @@ function refundOutcome(row: any, r: { ok: boolean; status: number; data: any }, 
   let status = "processing";
   if (valid && r.ok && tapStatus === "REFUNDED") status = "done";
   if (valid && r.ok && ["DECLINED","FAILED","RESTRICTED","REJECTED","CANCELED","CANCELLED"].includes(tapStatus)) status = "failed";
+  // Certain that no refund was made: Tap's own error answer to who is asking, or a request that never left us.
+  if (!expectedId && r.sent === false) return { status: "failed", refundId: null, tapStatus: "NOT_SENT" };
+  if (!expectedId && !d?.id && (r.status === 401 || r.status === 403) && d?.errors?.[0]?.code) return { status: "failed", refundId: null, tapStatus: "REFUSED" };
   return { status, refundId: valid ? d.id : null, tapStatus };
 }
 const isDenied = (r: { ok: boolean; status: number; data: any }) =>
@@ -182,17 +203,51 @@ const refundDirect = async () => (await sql`select 1 from private.app_secrets wh
 // Sends one claimed ('processing') row to Tap, once.
 async function sendRefund(row: any, by: string, byUser: string) {
   const id = String(row.id);
+  // Refunded meanwhile from Tap's own dashboard or by another request? Then this one must not go.
+  const now = await tap(row.slot, "/charges/" + encodeURIComponent(row.charge_id)).catch(() => null);
+  if (now?.ok && now.data?.id === row.charge_id && Number(row.amount) > Number(now.data.amount) - Number(refundedOf(now.data) || 0) + 1e-9) {
+    await sql`update private.tap_refunds set status='failed', tap_status='ALREADY_REFUNDED', error=${JSON.stringify({ refunded: refundedOf(now.data) })} where id=${id} and status='processing'`;
+    await refundNews("failed", row, row.requested_by_name || by, byUser);
+    return { ok: false, outcome: "failed", tap_status: "ALREADY_REFUNDED" };
+  }
   const r = await tap(row.slot, "/refunds", "POST", {
     charge_id: row.charge_id, amount: Number(row.amount), currency: row.currency, reason: String(row.reason).slice(0, 255),
     reference: { merchant: "lc-refund-" + id.slice(0, 8), idempotent: "lc-refund-" + id },
     metadata: { requested_by: row.requested_by_name, approved_by: by },
-  }).catch((e) => ({ ok: false, status: 0, data: { network_error: String((e as Error)?.message || e).slice(0, 200) } }));
+  }).catch((e): TapReply => ({ ok: false, status: 0, data: { network_error: String((e as Error)?.message || e).slice(0, 200) } }));
   const result = refundOutcome(row, r);
   const reply = result.status === "done" ? null : JSON.stringify({ http: r.status, tap: r.data ?? null }).slice(0, 1500);
   await sql`update private.tap_refunds set status=${result.status}, tap_refund_id=${result.refundId}, tap_status=${result.tapStatus},
     error=${reply} where id=${id} and status='processing'`;
   await refundNews(result.status, row, row.requested_by_name || by, byUser);
   return { ok: result.status === "done", outcome: result.status, tap_status: result.tapStatus };
+}
+// A row with no refund number: Tap lists the refunds of a charge on the charge itself. Ours is the one that no other row of
+// ours has. None there = it was never made: at once when Tap had answered 401/403, else only a day after sending.
+async function settleFromCharge(row: any) {
+  let c: any = null;
+  for (const s of [row.slot, ...SLOTS.filter((x) => x !== row.slot)]) {
+    const r = await tap(s, "/charges/" + encodeURIComponent(row.charge_id)).catch(() => null);
+    if (r?.ok && r.data?.id === row.charge_id) { c = r.data; break; }
+  }
+  const waiting = { ok: false, outcome: "processing", tap_status: "UNKNOWN" };
+  if (!c) return { ...waiting, error: "Tap ما رد على قراءة الدفعة. جرّب بعد شوي." };
+  const known = (await sql`select tap_refund_id from private.tap_refunds where charge_id=${row.charge_id} and tap_refund_id is not null`).map((x: any) => x.tap_refund_id);
+  const others = (Array.isArray(c.refunds?.refund) ? c.refunds.refund : []).filter((x: any) => !known.includes(x?.id));
+  const save = async (status: string, refundId: string | null, tag: string, error: string | null) => {
+    await sql`update private.tap_refunds set status=${status}, tap_refund_id=${refundId}, tap_status=${tag}, error=${error} where id=${row.id} and status='processing' and tap_refund_id is null`;
+    return { ok: status === "done", outcome: status, tap_status: tag };
+  };
+  if (others.length) {
+    const same = others.filter((x: any) => Number(x.amount) === Number(row.amount) && /^re_[A-Za-z0-9_-]+$/.test(x.id || ""));
+    if (others.length > 1 || !same.length) return { ...waiting, error: "على الدفعة مرتجع في Tap ما يطابق طلبنا. راجع لوحة Tap ولا تعيد الإرسال." };
+    const o = refundOutcome(row, { ok: true, status: 200, data: { currency: row.currency, ...same[0], charge_id: row.charge_id } }, same[0].id);
+    return await save(o.status, same[0].id, o.tapStatus, o.status === "done" ? null : row.error);
+  }
+  let http = 0; try { http = Number(JSON.parse(row.error || "{}").http); } catch { http = Number(/^\{"http":(\d+)/.exec(row.error || "")?.[1] || 0); }
+  if (http === 401 || http === 403) return await save("failed", null, "REFUSED", row.error);
+  if (Date.now() - new Date(row.decided_at || Date.now()).getTime() > 86400000) return await save("failed", null, "NOT_FOUND", row.error);
+  return { ...waiting, error: "ما في مرتجع على الدفعة في Tap للحين. لا تعيد الإرسال، وتحقّق باجر." };
 }
 
 Deno.serve(async (req) => {
@@ -358,15 +413,14 @@ Deno.serve(async (req) => {
       return j(await sendRefund(row, me.full_name, u.user.id));
     }
 
-    // A read-only provider lookup for the refund ID already stored on this authorized row; never creates or retries a refund.
+    // Read-only: asks Tap what happened to a row that is still 'processing'; never creates or retries a refund.
     if (act === "check_refund") {
       if (!me.owner) return j({ error: "التحقق للملاك فقط" }, 403);
       const id = String(b.id || "");
       if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return j({ error: "رقم الطلب غير صالح" }, 400);
-      const row = (await sql`select id, slot, charge_id, amount, currency, status, tap_refund_id from private.tap_refunds where id=${id}`)[0];
-      if (!row || row.status !== "processing" || !/^re_[A-Za-z0-9_-]+$/.test(row.tap_refund_id || "")) {
-        return j({ error: "ما في رقم مرتجع من Tap للتحقق. راجع Tap يدوياً ولا تعيد الإرسال." }, 409);
-      }
+      const row = (await sql`select id, slot, charge_id, amount, currency, status, tap_refund_id, error, decided_at from private.tap_refunds where id=${id}`)[0];
+      if (!row || row.status !== "processing") return j({ error: "المرتجع مو بانتظار تأكيد. حدّث الصفحة." }, 409);
+      if (!/^re_[A-Za-z0-9_-]+$/.test(row.tap_refund_id || "")) return j(await settleFromCharge(row));
       const r = await tap(row.slot, "/refunds/" + encodeURIComponent(row.tap_refund_id)).catch(() => ({ ok:false, status:0, data:null }));
       const result = refundOutcome(row, r, row.tap_refund_id);
       if (result.status !== "processing") {

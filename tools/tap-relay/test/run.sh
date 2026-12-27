@@ -60,11 +60,23 @@ ok "health" "$(code $R/health)" 200
 ok "good call goes through" "$(code $R/v2/charges/list -H "$A" -H "$X" -d "$B")" 200
 ok "no secret" "$(code $R/v2/charges/list -H "$A" -d "$B")" 401
 ok "wrong secret" "$(code $R/v2/charges/list -H "$A" -H "x-relay-token: x" -d "$B")" 401
-ok "refund path closed" "$(code $R/v2/refunds -H "$A" -H "$X" -d "$B")" 404
-ok "refund path closed inside nginx too" "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18082/v2/refunds -H "$A" -H "$X" -d "$B")" 404
+RF() { printf '{"charge_id":"%s","amount":%s,"currency":"KWD","reason":"r","reference":{"merchant":"lc-refund-%s","idempotent":"lc-refund-%s"}}' "$1" "$2" "$3" "$3"; }
+ok "refund: no secret" "$(code $R/v2/refunds -H "$A" -d "$(RF chg_N90 1 aaaaaaaa)")" 401
+ok "refund: a list body is refused" "$(code $R/v2/refunds -H "$A" -H "$X" -d "$B")" 400
+ok "refund: amount 0, over 1000 or as text refused" "$(for a in 0 -1 1001 '"5"' true NaN; do code $R/v2/refunds -H "$A" -H "$X" -d "$(RF chg_N90 $a aaaaaaaa)"; done)" 400400400400400400
+ok "refund: other reference refused" "$(code $R/v2/refunds -H "$A" -H "$X" -d "$(RF chg_N90 1 zzz)")" 400
+ok "refund: goes through" "$(code $R/v2/refunds -H "$A" -H "$X" -d "$(RF chg_N90 1 aaaaaaaa)")" 200
+ok "refund: same reference never goes twice" "$($C $R/v2/refunds -H "$A" -H "$X" -d "$(RF chg_N90 1 aaaaaaaa)")" '{"relay_error": "repeat", "sent": true}'
+ok "refund: Tap got it once" "$(curl -s http://127.0.0.1:19080/seen | python3 -c "import sys,json;print(sum(x['url']=='/v2/refunds' for x in json.load(sys.stdin)))")" 1
+ok "refund: GET closed" "$(code $R/v2/refunds -H "$A" -H "$X")" 403
+ok "one charge, read" "$(code $R/v2/charges/chg_N90 -H "$A" -H "$X")" 200
+ok "one refund, read" "$(code $R/v2/refunds/re_T1 -H "$A" -H "$X")" 200
+ok "read: no secret" "$(code $R/v2/charges/chg_N90 -H "$A")" 401
+ok "read: other paths closed" "$(for p in charges/cus_1 customers/chg_1 refunds/chg_1 charges/chg_1/void charges/chg_1%2e; do code $R/v2/$p -H "$A" -H "$X"; done)" 404404404404404
+ok "read: POST closed" "$(code $R/v2/charges/chg_N90 -H "$A" -H "$X" -d "$B")" 403
 ok "create-charge path closed" "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18082/v2/charges -H "$A" -H "$X" -d "$B")" 404
 ok "full address in the path closed" "$(curl -s -o /dev/null -w '%{http_code}' --request-target http://example.com/ http://127.0.0.1:18082/ -H "$A" -H "$X" -d "$B")" 404
-ok "climbing out of the path closed" "$(curl -s -o /dev/null -w '%{http_code}' --path-as-is http://127.0.0.1:18082/v2/charges/list/../../refunds -H "$A" -H "$X" -d "$B")" 404
+ok "climbing out of the path closed" "$(curl -s -o /dev/null -w '%{http_code}' --path-as-is http://127.0.0.1:18082/v2/charges/list/../../charges -H "$A" -H "$X" -d "$B")" 404
 ok "reading with GET closed" "$(code $R/v2/charges/list -H "$X")" 403
 ok "extra field refused" "$(code $R/v2/charges/list -H "$A" -H "$X" -d '{"amount":5}')" 400
 ok "limit over 50 refused" "$(code $R/v2/charges/list -H "$A" -H "$X" -d '{"limit":500}')" 400
@@ -119,15 +131,56 @@ curl -s http://127.0.0.1:19080/mode/both >/dev/null
 ok "approved later: its missing days are searched" "$(look 55550001 | ids)" "chg_JUSTNOW,chg_N100,chg_OLD,chg_OLD2,chg_SECOND | "
 ok "an account with nothing new moves on too" "$($P -c "select max(synced_at)>now()-interval '1 hour' from private.tap_charges where slot='68020531'")" t
 curl -s http://127.0.0.1:19080/mode/ok >/dev/null
+
+echo "== refunds"
+act() { curl -s -X POST http://127.0.0.1:19001 -H "authorization: Bearer $1" -d "$2"; }
+rq() { act staff "{\"action\":\"request\",\"charge_id\":\"$1\",\"amount\":$2,\"reason\":\"test\"}"; }
+out() { python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('outcome'),d.get('tap_status'),'error' if d.get('error') else '')"; }
+sentn() { curl -s http://127.0.0.1:19080/seen | python3 -c "import sys,json;d=[x for x in json.load(sys.stdin) if x['url']=='/v2/refunds'];print(len(d),'direct' if any(x['direct'] for x in d) else 'relay')"; }
+row() { $P -c "select status||' '||coalesce(tap_status,'-')||' '||coalesce(tap_refund_id,'-') from private.tap_refunds where charge_id='$1' order by requested_at desc limit 1"; }
+rid() { $P -c "select id from private.tap_refunds where charge_id='$1' order by requested_at desc limit 1"; }
+chk() { act "${2:-owner}" "{\"action\":\"check_refund\",\"id\":\"$(rid $1)\"}"; }
+mode() { curl -s http://127.0.0.1:19080/mode/$1 >/dev/null; }
+$P -c "insert into private.app_secrets(key,value) values ('refund_direct','on')"
+sentn >/dev/null
+ok "switch off, as today: Tap refuses the direct way" "$(rq chg_N1 5 | out)" "failed REFUSED "
+ok "asked once, directly" "$(sentn)" "1 direct"
+ok "row says failed, not waiting" "$(row chg_N1)" "failed REFUSED -"
+$P -c "insert into private.app_secrets(key,value) values ('tap_relay_refunds','on')"; restart_fn; sentn >/dev/null
+ok "switch on: refund done" "$(rq chg_N1 5 | out)" "done REFUNDED "
+ok "asked once, through the relay" "$(sentn)" "1 relay"
+ok "more than what is left: not sent" "$(rq chg_N1 16 | out)" "None None error"
+ok "the rest can go" "$(rq chg_N1 15 | out)" "done REFUNDED "
+sentn >/dev/null; mode denied
+ok "Tap refuses our server too: failed at once" "$(rq chg_N2 5 | out)" "failed REFUSED "
+mode decline; ok "Tap declines: failed" "$(rq chg_N3 5 | out)" "failed DECLINED "
+mode cut; ok "answer lost: waits, not failed" "$(rq chg_N4 5 | out)" "processing UNKNOWN "
+ok "a second request on it is refused" "$(rq chg_N4 5 | out)" "None None error"
+mode ok; ok "each asked once" "$(sentn)" "3 relay"
+ok "staff can't settle it" "$(chk chg_N4 staff | out)" "None None error"
+ok "check finds it at Tap" "$(chk chg_N4 | out)" "done REFUNDED "
+ok "with its number, and no new refund" "$(row chg_N4 | cut -c1-19) $(sentn)" "done REFUNDED re_T5 0 relay"
+stuck() { $P -c "insert into private.tap_refunds(slot,charge_id,amount,reason,status,tap_status,error,decided_at) values ('897543','$1',5,'x','processing','UNKNOWN','$2',now()-interval '$3')"; }
+stuck chg_N6 '{"http":403,"tap":{"errors":[{"code":"2108"}]}}' '1 hour'; ok "old stuck row Tap had refused: failed after a look" "$(chk chg_N6 | out)" "failed REFUSED "
+stuck chg_N7 '{"http":0}' '1 hour'; ok "unknown and fresh: keeps waiting" "$(chk chg_N7 | out)" "processing UNKNOWN error"
+stuck chg_N8 '{"http":0}' '2 days'; ok "unknown, a day later, nothing at Tap: failed" "$(chk chg_N8 | out)" "failed NOT_FOUND "
+code $R/v2/refunds -H "$A" -H "$X" -d "$(RF chg_N9 7 bbbbbbbb)" >/dev/null; stuck chg_N9 '{"http":403}' '1 hour'
+ok "another refund on the charge: left for a person" "$(chk chg_N9 | out)" "processing UNKNOWN error"
+$P -c "insert into private.tap_refunds(slot,charge_id,charge_amount,amount,reason,requested_by_name) values ('897543','chg_N10',20,20,'x','S')"
+code $R/v2/refunds -H "$A" -H "$X" -d "$(RF chg_N10 20 cccccccc)" >/dev/null; sentn >/dev/null
+ok "refunded in Tap before the owner approves: not sent again" "$(act owner "{\"action\":\"approve\",\"id\":\"$(rid chg_N10)\"}" | out) $(sentn)" "failed ALREADY_REFUNDED  0 relay"
 kill "$(cat $W/relay.pid)"; sleep 0.5
+ok "relay down: refund waits, never goes direct" "$(rq chg_N11 5 | out) $(sentn)" "processing UNKNOWN  0 relay"
 ok "relay down: page still answers, says unfinished" "$(look 55550001 | ids)" "chg_JUSTNOW,chg_N100,chg_OLD,chg_OLD2,chg_SECOND | البحث المباشر في Tap"
 $P -c "update private.app_secrets set value='' where key='tap_relay_url'"; restart_fn; curl -s http://127.0.0.1:19080/seen >/dev/null
 look 55550001 >/dev/null; ok "switch off: back to asking Tap directly" "$(listed)" "3 direct"
 
 echo "== limits, logs, removal"
 PER_MINUTE=5 bash $W/kit/install.sh >/dev/null 2>&1; ok "installs again over itself" "$?" 0
+cp $W/broken.py $W/kit/relay.py; PER_MINUTE=5 bash $W/kit/install.sh >/dev/null 2>&1; ok "an update that can't start fails" "$([ $? -ne 0 ] && echo yes)" yes; sleep 1
+ok "and the version before is back" "$(code $R/health)" 200; cp $W/good.py $W/kit/relay.py; PER_MINUTE=5 bash $W/kit/install.sh >/dev/null 2>&1
 L=""; for _ in 1 2 3 4 5 6 7; do L="$L $(code $R/v2/charges/list -H "$A" -H "$X" -d "$B")"; done; ok "stops after the limit" "$L" " 200 200 200 200 200 429 429"
-ok "logs hold no key, secret or phone" "$(cat $W/*.log | grep -Ec "sk_test|$TOKEN|5555000|6000[0-9]{4}")" 0
+ok "logs hold no key, secret or phone" "$(cat $W/*.log | grep -Ec "chg_N[0-9]|lc-refund|sk_test|$TOKEN|5555000|6000[0-9]{4}")" 0
 bash $W/kit/install.sh remove >/dev/null 2>&1; ok "removes" "$?" 0
 ok "nothing left behind" "$(ls /etc/nginx/conf.d/tap-relay.conf /etc/systemd/system/tap-relay.service /opt/tap-relay 2>/dev/null | wc -l)" 0
 sleep 0.5; ok "site answers after removal" "$($C https://locarbkw.com:9443/)" site
