@@ -2,6 +2,7 @@ import { PGlite } from '@electric-sql/pglite'
 import base from '../base.sql?raw'
 import receipts from '../../../supabase/migrations/20261226_supplier_receipts.sql?raw'
 import payroll from '../../../supabase/migrations/20261226_payroll_details.sql?raw'
+import lock from '../../../supabase/migrations/20261227_payslip_lock.sql?raw'
 import seed from './seed.sql?raw'
 import { connect } from './shim.js'
 
@@ -24,7 +25,7 @@ async function parts(say) {
 export async function start(say = () => {}, opts) {
   const db = await PGlite.create(opts || await parts(say))
   say(3)
-  for (const sql of [base, receipts, payroll, seed]) await db.exec(sql)
+  for (const sql of [base, receipts, payroll, lock, seed]) await db.exec(sql)
   await connect(db)
   return db
 }
