@@ -212,6 +212,26 @@ insert into employees(id, user_id, full_name, role_id) values ('00000000-0000-00
 set local role authenticated;
 do $$ begin perform tt.be(6); perform tt.ok((select array_agg(name) = '{u/00000000-0000-0000-0000-000000000002/id.jpg}' from storage.objects), 'another HR person without payroll does not see the permit copy'); end $$;
 reset role;
+-- an approved payslip is locked, also for a direct call by someone with manage_payroll
+set local role authenticated;
+do $$ declare n int; ap uuid; dr uuid; a uuid; begin
+  perform tt.be(2);
+  select id into ap from payslips where status = 'approved' limit 1; select id into dr from payslips where status = 'draft' limit 1;
+  if dr is null then perform generate_payslips('2027-02-01'); select id into dr from payslips where status = 'draft' limit 1; end if;
+  update payslips set basic_salary = 1 where id = ap; get diagnostics n = row_count; perform tt.ok(n = 0, 'HR cannot edit an approved payslip');
+  update payslips set status = 'draft' where id = ap; get diagnostics n = row_count; perform tt.ok(n = 0, 'nor open it again');
+  delete from payslips where id = ap; get diagnostics n = row_count; perform tt.ok(n = 0, 'nor delete it');
+  perform tt.no(format('update payslips set status = ''approved'' where id = %L', dr), 'row-level security', 'nor approve a draft around the approve button');
+  update payslips set no_attendance = no_attendance where id = dr; get diagnostics n = row_count; perform tt.ok(n = 1, 'a draft is still editable');
+  perform tt.be(1); update payslips set basic_salary = 1 where id = ap; get diagnostics n = row_count; perform tt.ok(n = 0, 'the owner neither');
+  perform tt.be(2); insert into salary_adjustments(employee_id, period, kind, amount, reason) values ('00000000-0000-0000-0000-000000000004', '2027-03-01', 'bonus', 5, 'x') returning id into a;
+  perform generate_payslips('2027-03-01'); perform approve_payslips('2027-03-01');
+  perform tt.no(format('update salary_adjustments set period = ''2027-06-01'' where id = %L', a), 'already approved', 'a line cannot be moved out of an approved month');
+  perform tt.no(format('delete from salary_adjustments where id = %L', a), 'already approved', 'nor deleted from it');
+  insert into salary_adjustments(employee_id, period, kind, amount, reason) values ('00000000-0000-0000-0000-000000000004', '2027-06-01', 'bonus', 5, 'x') returning id into a;
+  update salary_adjustments set amount = 6 where id = a; delete from salary_adjustments where id = a; get diagnostics n = row_count; perform tt.ok(n = 1, 'an open month is edited as before');
+end $$;
+reset role;
 -- receipt files: a cook who receives goods opens invoice photos but not payment receipts, and only an owner deletes one
 update employees set active = true where id = '00000000-0000-0000-0000-000000000003';
 update roles set permissions = '{receive_goods}' where id = '00000000-0000-0000-0000-0000000000a3';
