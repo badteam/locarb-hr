@@ -50,7 +50,8 @@ jobs:
       - name: Copy to server (no delete)
         run: |
           # site files belong to the web user www-data (33:33); rsync -a as root would copy the runner's uid 1001
-          rsync -a --chown=33:33 --itemize-changes --exclude '.server' -e "ssh -o BatchMode=yes" vps/ "root@${{ steps.srv.outputs.host }}:${{ steps.srv.outputs.root }}/"
+          # appv2: the server refreshes these three pages by itself from the live kitchen dashboard (locarb-system), so the old copies in git must never go over them
+          rsync -a --chown=33:33 --itemize-changes --exclude '.server' --exclude /appv2/index.html --exclude /appv2/customer.html --exclude /appv2/driver.html -e "ssh -o BatchMode=yes" vps/ "root@${{ steps.srv.outputs.host }}:${{ steps.srv.outputs.root }}/"
       - name: Check the site answers
         run: |
           for u in https://locarbkw.com/ https://locarbkw.com/my/ https://locarbkw.com/my/vacuum-sales/forecast.js; do
