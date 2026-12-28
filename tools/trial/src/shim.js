@@ -5,6 +5,7 @@ let db = null, uid = null, queue = Promise.resolve()
 const listeners = new Set()
 const files = new Map() // bucket/path -> Blob
 const shown = new Map() // blob: address -> Blob
+export const putFile = (name, blob) => files.set(name, blob)
 export const blobOf = (url) => shown.get(url)
 const address = (b) => { const u = URL.createObjectURL(b); shown.set(u, b); return u }
 const catalog = { fns: {}, pk: {} }
@@ -34,6 +35,7 @@ export function run(sql, params = [], { admin = false } = {}) {
 const q = (s) => '"' + String(s).replace(/"/g, '""') + '"'
 // embedded tables used by these screens: [table, column here, column there, many]
 const LINK = {
+  'attendance.punch_selfies': ['punch_selfies', 'id', 'attendance_id', true],
   'purchase_invoices.suppliers': ['suppliers', 'supplier_id', 'id'], 'purchase_invoices.branches': ['branches', 'branch_id', 'id'], 'purchase_invoices.purchase_invoice_lines': ['purchase_invoice_lines', 'id', 'invoice_id', true],
   'purchase_invoices.created_by': ['employees', 'created_by', 'id'], 'purchase_invoice_lines.inv_items': ['inv_items', 'item_id', 'id'], 'supplier_items.inv_items': ['inv_items', 'item_id', 'id'], 'inv_items.inv_units': ['inv_units', 'unit_id', 'id'], 'supplier_notes.created_by': ['employees', 'created_by', 'id'],
 }

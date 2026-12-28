@@ -22,10 +22,11 @@ async function parts(say) {
   return { pgliteWasmModule, initdbWasmModule, fsBundle: new Blob([fs]) }
 }
 // opts given by the tests, which run outside a browser
-export async function start(say = () => {}, opts) {
+export const start = (say, opts) => boot([base, receipts, payroll, lock, seed], say, opts)
+export async function boot(files, say = () => {}, opts) {
   const db = await PGlite.create(opts || await parts(say))
   say(3)
-  for (const sql of [base, receipts, payroll, lock, seed]) await db.exec(sql)
+  for (const sql of files) await db.exec(sql)
   await connect(db)
   return db
 }

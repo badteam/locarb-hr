@@ -4,6 +4,7 @@ import { supabase, todayKuwait, fmtTime, fmtDate, errMsg, selectAll } from '../l
 import { useAccess } from '../lib/access.jsx'
 import Avatar from '../components/Avatar.jsx'
 import Icon from '../components/Icon.jsx'
+import { loadSelfies, missing, SelfieThumb, SelfieSheetView } from '../components/PunchSelfies.jsx'
 
 const monthEnd = (d) => { const x = new Date(d.slice(0, 8) + '01T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + 1); x.setUTCDate(0); return x.toISOString().slice(0, 10) }
 const shiftDay = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
@@ -27,6 +28,9 @@ export default function AttendanceBoard() {
   const [busy, setBusy] = useState('')
   const [sort, setSort] = useState('absent')
   const [openEmp, setOpenEmp] = useState(null)
+  const [pics, setPics] = useState(null)   // photos with the punches of the day
+  const [noPic, setNoPic] = useState(false) // show only punches without a photo
+  const [view, setView] = useState(null)
 
   useEffect(() => { supabase.from('branches').select('id,name').eq('active', true).order('name').then(({ data }) => setBranches(data || [])) }, [])
   const bName = Object.fromEntries(branches.map((b) => [b.id, b.name]))
@@ -45,6 +49,12 @@ export default function AttendanceBoard() {
     } catch (error) { setErr(errMsg(error)); setRows([]) }
   }, [branch, mode, date, month])
   useEffect(() => { load() }, [load])
+  useEffect(() => {
+    let on = true
+    setPics(null); setNoPic(false); setView(null)
+    if (mode === 'day') loadSelfies(date).then((x) => on && setPics(x.on ? x : null))
+    return () => { on = false }
+  }, [mode, date, branch])
 
   const notify = async (ids) => {
     setBusy(ids.length > 1 ? 'all' : ids[0]); setMsg(null)
@@ -89,6 +99,9 @@ export default function AttendanceBoard() {
     </div>)
 
   const absentIds = groups.absent.filter((r) => !r.notified).map((r) => r.employee_id)
+  const without = pics ? groups.present.filter((r) => missing(pics.by[r.employee_id])) : []
+  const shown = noPic ? without : groups.present
+  const withPhone = pics ? shown.filter((r) => pics.by[r.employee_id]) : []
   const title = branch ? bName[branch] || 'الفرع' : 'كل الفروع'
 
   return (
@@ -144,17 +157,21 @@ export default function AttendanceBoard() {
           </section>}
 
           <section className="card" style={{ marginBottom: 14 }}>
-            <h2 style={{ fontSize: 17, marginBottom: 6, color: 'var(--ok)' }}>حضروا ({groups.present.length})</h2>
-            {groups.present.length === 0 ? <div className="empty">ما حضر أحد</div> : <div className="list">{groups.present.map((r) => (
+            <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', marginBottom: 6 }}><h2 style={{ fontSize: 17, color: 'var(--ok)' }}>حضروا ({groups.present.length})</h2>
+              {without.length > 0 && <button type="button" className={'chip' + (noPic ? ' on' : '')} onClick={() => setNoPic(!noPic)}>بدون صورة ({without.length})</button>}</div>
+            {shown.length === 0 ? <div className="empty">ما حضر أحد</div> : <div className="list">{shown.map((r) => (
               <Person key={r.employee_id} r={r}
                 sub={r.att_branch_id && r.att_branch_id !== r.branch_id ? `حضر بفرع ${bName[r.att_branch_id] || 'ثاني'}` : null}
-                right={<div style={{ textAlign: 'left' }}>
+                right={<><div style={{ textAlign: 'left' }}>
                   <div className="ltr num">{fmtTime(r.check_in_at)}{r.check_out_at ? ` – ${fmtTime(r.check_out_at)}` : ''}</div>
                   <div className="row" style={{ gap: 4, justifyContent: 'flex-end' }}>
                     {r.late_minutes > 0 && <span className="pill amber">متأخر {r.late_minutes} د</span>}
                     {r.outside && <span className="pill red">برا الفرع</span>}
-                  </div></div>} />))}</div>}
+                  </div></div>
+                  {pics?.by[r.employee_id] && <SelfieThumb punches={pics.by[r.employee_id]} urls={pics.urls} onClick={() => setView(withPhone.findIndex((x) => x.employee_id === r.employee_id))} />}</>} />))}</div>}
           </section>
+
+          {view !== null && withPhone[view] && <SelfieSheetView people={withPhone} index={view} urls={pics.urls} by={pics.by} onIndex={setView} onClose={() => setView(null)} />}
 
           {(groups.leave.length + groups.off.length) > 0 && <section className="card">
             <h2 style={{ fontSize: 17, marginBottom: 6 }}>ما عليهم دوام ({groups.leave.length + groups.off.length})</h2>

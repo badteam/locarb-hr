@@ -3,6 +3,8 @@
 // (manpower.gov.kw copy). These are TEMPLATES: every printed form says to review it with the company lawyer before first use.
 // No company or employee data lives here (this repo is public): company details come from legal_settings, people from HR.
 
+import { EOS_REASONS } from './eos.js'
+
 export const LAW = {
   probationMaxDays: 100, // art. 32: «ألا تزيد على مائة يوم عمل»
   annualLeaveMin: 30, // art. 70
@@ -10,18 +12,6 @@ export const LAW = {
   noticeMonthsOther: 1, // art. 44 (others)
   maxHoursDay: 8, // art. 64
   maxHoursWeek: 48, // art. 64
-}
-
-// End-of-service estimate (art. 51 monthly-paid: 15 days a year for the first 5 years, then a month a year, cap 1.5 years' pay;
-// art. 53 resignation from an indefinite contract: <3 years none, 3–5 half, 5–10 two thirds, 10+ full). An estimate only.
-export function eosEstimate({ years, monthly, resigned }) {
-  const y = Math.max(0, Number(years) || 0), m = Math.max(0, Number(monthly) || 0)
-  const day = m / 26 // a common daily-wage divisor; the lawyer confirms the divisor and which pay counts
-  let full = Math.min(y, 5) * 15 * day + Math.max(0, y - 5) * m
-  full = Math.min(full, m * 18)
-  let share = 1
-  if (resigned) share = y < 3 ? 0 : y < 5 ? 1 / 2 : y < 10 ? 2 / 3 : 1
-  return { full: Math.round(full * 1000) / 1000, due: Math.round(full * share * 1000) / 1000, share }
 }
 
 const yesNo = [['yes', 'نعم'], ['no', 'لا']]
@@ -77,8 +67,7 @@ export const FORMS = {
       ['last_day', 'آخر يوم عمل', 'date'],
       ['pay_in_lieu', 'يُدفع بدل مهلة الإخطار بدل العمل فيها', 'select', [['no', 'لا، يعمل مدة الإخطار'], ['yes', 'نعم، بدل مهلة']]],
       ['reason', 'السبب (اختياري)', 'textarea'],
-      ['years', 'سنوات الخدمة (للتقدير)', 'number'],
-      ['monthly', 'الأجر الشهري المعتمد للمكافأة (د.ك)', 'number'],
+      ['eos', '', 'eos'],
     ],
   },
   resignation: {
@@ -115,18 +104,17 @@ export const FORMS = {
   },
   settlement: {
     title: 'مخالصة نهائية', en: 'Final settlement',
-    hint: 'الموظف يستلم مستحقاته ويقر بالاستلام. المبالغ تدخلها الإدارة من الرواتب.',
+    hint: 'الموظف يستلم مستحقاته ويقر بالاستلام. المكافأة وبدل الإجازة ينحسبون من ملفه، والرواتب المستحقة والخصومات تكتبونها.',
     fields: [
       ['employee_id', 'الموظف', 'employee'],
       ['end_date', 'تاريخ انتهاء الخدمة', 'date'],
-      ['end_reason', 'سبب الانتهاء', 'select', [['resignation', 'استقالة'], ['termination', 'إنهاء من الشركة'], ['contract_end', 'انتهاء العقد']]],
-      ['salary_due', 'رواتب مستحقة (د.ك)', 'number'],
+      ['end_reason', 'سبب الانتهاء', 'select', EOS_REASONS],
       ['leave_days', 'أيام إجازة مستحقة', 'number'],
-      ['leave_amount', 'بدل الإجازة (د.ك)', 'number'],
-      ['eos_amount', 'مكافأة نهاية الخدمة (د.ك)', 'number'],
+      ['eos', '', 'eos'],
+      ['eos_amount', 'مكافأة نهاية الخدمة (د.ك)', 'number', { calc: 'due' }],
+      ['leave_amount', 'بدل الإجازة (د.ك)', 'number', { calc: 'leave' }],
+      ['salary_due', 'رواتب مستحقة (د.ك)', 'number'],
       ['deductions', 'خصومات / سلف (د.ك)', 'number'],
-      ['years', 'سنوات الخدمة (للتقدير)', 'number'],
-      ['monthly', 'الأجر الشهري المعتمد للمكافأة (د.ك)', 'number'],
     ],
   },
 }
@@ -148,6 +136,10 @@ export function legalChecks(type, f) {
   if (type === 'termination' && f.notice_date && f.last_day && f.pay_in_lieu !== 'yes') {
     const min = new Date(f.notice_date); min.setMonth(min.getMonth() + LAW.noticeMonthsMonthly)
     if (new Date(f.last_day) < min) out.push('آخر يوم قبل نهاية الإخطار (3 شهور، المادة 44). اختر «بدل مهلة» أو أخّر آخر يوم.')
+  }
+  if (type === 'settlement') {
+    if (!f.end_date) out.push('اكتب تاريخ انتهاء الخدمة.')
+    if (n('eos_amount') === null) out.push('مكافأة نهاية الخدمة فاضية. كمّل الحساب أو اكتبها.')
   }
   if (!f.employee_id && !(type === 'offer' && f.candidate_name)) out.push('اختر الموظف.')
   return out
@@ -208,7 +200,6 @@ export function buildForm(type, f, ctx) {
     sign: [['عن الشركة', 'For the company'], ['موافقة المرشح', 'Candidate acceptance']],
   }
   if (type === 'termination') {
-    const est = eosEstimate({ years: f.years, monthly: f.monthly, resigned: false })
     return { ...base,
       parties: [[`إلى: ${who}، الرقم المدني ${e.civil_id || '……'}`, `To: ${whoEn}, Civil ID ${e.civil_id || '……'}`]],
       clauses: [
@@ -219,7 +210,6 @@ export function buildForm(type, f, ctx) {
         ...L(f.reason).map((r) => [`السبب: ${r}`, '']),
         ['تصرف لكم مستحقاتكم ومكافأة نهاية الخدمة وفق القانون بعد تسليم عهدة الشركة.', 'Your dues and end-of-service indemnity are paid under the law after you return company property.'],
       ],
-      note: est.full ? `تقدير داخلي (ما يطبع للموظف إلا إذا تبون): المكافأة حوالي ${kd(est.full)} د.ك حسب المادة 51. يتأكد مع المحامي.` : null,
       sign: [['عن الشركة', 'For the company'], ['استلمت الإخطار', 'Received by']],
     }
   }
@@ -254,7 +244,6 @@ export function buildForm(type, f, ctx) {
   }
   if (type === 'settlement') {
     const total = ['salary_due', 'leave_amount', 'eos_amount'].reduce((a, k) => a + (Number(f[k]) || 0), 0) - (Number(f.deductions) || 0)
-    const est = eosEstimate({ years: f.years, monthly: f.monthly, resigned: f.end_reason === 'resignation' })
     return { ...base,
       parties: [[`أنا ${who}، الرقم المدني ${e.civil_id || '……'}`, `I, ${whoEn}, Civil ID ${e.civil_id || '……'}`]],
       clauses: [
@@ -266,7 +255,6 @@ export function buildForm(type, f, ctx) {
         [`الصافي المستلم: ${kd(total)} د.ك`, `Net received: KD ${kd(total)}`],
         ['أقر باستلام المبلغ أعلاه كاملاً.', 'I confirm I received the amount above in full.'],
       ],
-      note: est.full ? `تقدير داخلي حسب المادتين 51 و53: المكافأة الكاملة حوالي ${kd(est.full)} د.ك${est.share < 1 ? `، والمستحق للاستقالة حوالي ${kd(est.due)} د.ك` : ''}. يتأكد مع المحامي قبل الدفع.` : null,
       sign: [['توقيع الموظف', 'Employee signature'], ['عن الشركة', 'For the company']],
     }
   }

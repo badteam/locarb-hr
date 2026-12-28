@@ -8,6 +8,8 @@ import { useLang, LangPicker } from '../lib/i18n.jsx'
 import Icon from '../components/Icon.jsx'
 import PunchCode from '../components/PunchCode.jsx'
 import { pushGateActive, pushState, enablePush, openPushGuide } from '../lib/push.js'
+import SelfieSheet from '../components/SelfieSheet.jsx'
+import { selfieActive, saveSelfie } from '../lib/selfie.js'
 import AiBalanceCard from '../components/AiBalanceCard.jsx'
 import CvCard from '../components/CvCard.jsx'
 import SkillsCard from '../components/SkillsCard.jsx'
@@ -96,6 +98,20 @@ export default function Home() {
     }
   }
 
+  // photo with the punch (see SELFIE in lib/selfie.js). ask() opens the camera and waits: a photo, «no photo», or null = cancelled.
+  const [camera, setCamera] = useState(null) // { out, done }
+  const [unsent, setUnsent] = useState(null) // a photo that did not go through: { id, kind, shot }
+  // The location was read just before: a camera left open for more than two minutes can't be used to punch from somewhere else.
+  const askSelfie = (out) => {
+    if (owner || !selfieActive()) return Promise.resolve(false)
+    const from = Date.now()
+    return new Promise((done) => setCamera({ out, done: (x) => {
+      setCamera(null)
+      if (x && Date.now() - from > 120000) { setMsg({ ok: false, text: t('selfie_slow') }); done(null) } else done(x)
+    } }))
+  }
+  const sendSelfie = async (id, kind, shot) => setUnsent(await saveSelfie(id, emp.id, kind, shot) || !shot.blob ? null : { id, kind, shot })
+
   const load = useCallback(async () => {
     const docs = () => supabase.from('employee_documents_status').select('document_type_name,days_left,status').eq('employee_id', emp.id).in('status', ['expired', 'expiring']).order('days_left').limit(1).then(({ data }) => setDocAlert(data?.[0] || null))
     if (owner) { docs(); return } // owners don't punch: nothing about attendance to load
@@ -129,20 +145,26 @@ export default function Home() {
   const copyLink = async () => { try { await navigator.clipboard.writeText(window.location.href); setCopied(true) } catch { setCopied(false) } }
 
   const act = async () => {
-    setBusy(true); setMsg(null)
+    setBusy(true); setMsg(null); setUnsent(null)
     try {
       if (open) {
         const pos = await getPosition()
         if (pos.err) { locFailed(pos.err, 'out'); return }
-        const { error } = await supabase.rpc('check_out', { p_lat: pos.lat, p_lng: pos.lng })
+        const shot = await askSelfie(true)
+        if (shot === null) { setBusy(false); return }
+        const { data, error } = await supabase.rpc('check_out', { p_lat: pos.lat, p_lng: pos.lng })
         if (error) throw error
+        if (shot) await sendSelfie(data.id, 'out', shot)
         setMsg({ ok: true, text: t('checked_out_ok') })
       } else {
         if (!(await pushGate())) { setBusy(false); return }
         const pos = await getPosition()
         if (pos.err) { locFailed(pos.err, 'in'); return }
+        const shot = await askSelfie(false)
+        if (shot === null) { setBusy(false); return }
         const { data, error } = await supabase.rpc('check_in', { p_lat: pos.lat, p_lng: pos.lng, p_method: 'app' })
         if (error) throw error
+        if (shot) await sendSelfie(data.id, 'in', shot)
         let text = t('checked_in_ok')
         if (data?.late_minutes > 0) text += ' · ' + t('late_by', { n: data.late_minutes })
         if (data?.inside_geofence === false) text += ' · ' + t('outside_branch')
@@ -239,6 +261,9 @@ export default function Home() {
           </div>
         )}
         {msg && <div className={msg.ok ? 'notice' : 'error'}>{msg.text}</div>}
+        {unsent && <div className="warn"><span className="grow">{t('selfie_not_sent')}</span>
+          <button type="button" className="btn" disabled={busy} onClick={async () => { setBusy(true); await sendSelfie(unsent.id, unsent.kind, unsent.shot); setBusy(false) }}>{t('selfie_resend')}</button></div>}
+        {camera && <SelfieSheet out={camera.out} onDone={camera.done} onCancel={() => camera.done(null)} />}
         {moved && !moved.sent && (
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'center', width: '100%' }}>
             <strong style={{ fontSize: 17 }}>{t('ask_moved', { b: tn(moved.name) })}</strong>

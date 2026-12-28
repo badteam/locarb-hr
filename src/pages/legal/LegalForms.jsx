@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase, errMsg, fmtDate } from '../../lib/supabase'
 import Icon from '../../components/Icon.jsx'
 import { SignatureImage } from '../../components/SignaturePad.jsx'
+import EosCard, { loadBasis, settle } from '../../components/EosCard.jsx'
 import { FORMS, defaults, legalChecks, buildForm } from '../../lib/legalForms'
 
 const ta = { height: 'auto', padding: 12 }
-const EMP_COLS = 'id,full_name,name_ar,name_en,job_title,nationality,civil_id,passport_no,hire_date'
+const EMP_COLS = 'id,full_name,name_ar,name_en,job_title,nationality,civil_id,passport_no,hire_date,leave_balance,weekly_holidays'
 
 // Forms library: pick a form, fill the boxes, check the legal minimums, print.
 export default function LegalForms({ me }) {
@@ -62,7 +63,12 @@ export default function LegalForms({ me }) {
 
 export function FormEditor({ form, emps, company, me, onClose, signature }) {
   const def = FORMS[form.form_type]
-  const [f, setF] = useState(form.fields || {})
+  // a settlement saved before the working existed keeps the amounts somebody typed in it
+  const [f, setF] = useState(() => {
+    const o = form.fields || {}
+    if (!form.id || o.basis) return o
+    return { ...o, typed: Object.fromEntries(def.fields.filter((x) => x[3]?.calc && o[x[0]]).map((x) => [x[0], true])) }
+  })
   const [en, setEn] = useState(true)
   const [msg, setMsg] = useState('')
   const [id, setId] = useState(form.id || null)
@@ -70,12 +76,24 @@ export function FormEditor({ form, emps, company, me, onClose, signature }) {
   // first time an employee is picked: fill job title and start date from HR
   const pick = (eid) => {
     const e = emps.find((x) => x.id === eid)
-    setF((o) => ({ ...o, employee_id: eid, job_title: o.job_title || e?.job_title || '', start_date: o.start_date || e?.hire_date || '' }))
+    setF((o) => ({ ...o, ...(hasEos && { basis: null, typed: {}, leave_days: '' }), employee_id: eid, job_title: o.job_title || e?.job_title || '', start_date: o.start_date || e?.hire_date || '' }))
   }
-  const doc = buildForm(form.form_type, f, { company, employee: emp })
-  const problems = legalChecks(form.form_type, f)
+  // end of service: what the person typed over a worked-out figure stays (f.typed), the rest follows the working
+  const type = form.form_type, hasEos = def.fields.some((x) => x[2] === 'eos')
+  const readBasis = async (e, again) => {
+    try {
+      const basis = await loadBasis(e)
+      setF((o) => (o.employee_id === e.id ? { ...o, basis, leave_days: !again && o.leave_days ? o.leave_days : String(Math.max(0, basis.leave)) } : o))
+    } catch (x) { setMsg(errMsg(x)) }
+  }
+  useEffect(() => { if (hasEos && emp && !f.basis) readBasis(emp) }, [hasEos, emp, f.basis]) // eslint-disable-line react-hooks/exhaustive-deps
+  const worked = hasEos ? settle(type, f) : null
+  const full = { ...f }
+  if (hasEos) for (const [k, , , x] of def.fields) if (x?.calc && !f.typed?.[k]) full[k] = worked?.ok ? worked[x.calc].toFixed(3) : ''
+  const doc = buildForm(type, full, { company, employee: emp })
+  const problems = legalChecks(type, full)
   const save = async (status) => {
-    const row = { form_type: form.form_type, employee_id: f.employee_id || null, fields: f, status, title: def.title, created_by: me }
+    const row = { form_type: form.form_type, employee_id: f.employee_id || null, fields: full, status, title: def.title, created_by: me }
     const r = id ? await supabase.from('legal_forms').update(row).eq('id', id) : await supabase.from('legal_forms').insert(row).select('id').single()
     if (r.error) return setMsg(errMsg(r.error))
     if (!id && r.data) setId(r.data.id)
@@ -87,8 +105,9 @@ export function FormEditor({ form, emps, company, me, onClose, signature }) {
         <label className="row sub" style={{ gap: 6 }}><input type="checkbox" checked={en} onChange={(e) => setEn(e.target.checked)} /> مع الإنجليزي</label></div>
       <div className="grid legal-split" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}>
         <div className="card form no-print">
-          {def.fields.map(([k, label, type, extra]) => (
-            <div key={k} className="field"><label htmlFor={`lf-${k}`}>{label}</label>
+          {def.fields.map(([k, label, type, extra]) => (type === 'eos'
+            ? <EosCard key={k} type={form.form_type} f={f} onBasis={(basis) => setF((o) => ({ ...o, basis }))} onReload={() => emp && readBasis(emp, true)} />
+            : <div key={k} className="field"><label htmlFor={`lf-${k}`}>{label}</label>
               {type === 'employee' ? (
                 <select id={`lf-${k}`} className="input" value={f[k] || ''} onChange={(e) => pick(e.target.value)}><option value="">—</option>{emps.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}</select>
               ) : type === 'select' ? (
@@ -96,8 +115,10 @@ export function FormEditor({ form, emps, company, me, onClose, signature }) {
               ) : type === 'textarea' ? (
                 <textarea id={`lf-${k}`} className="input" style={ta} rows={3} value={f[k] || ''} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
               ) : (
-                <input id={`lf-${k}`} className="input" type={type === 'number' ? 'text' : type} inputMode={type === 'number' ? 'decimal' : undefined} value={f[k] ?? ''} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+                <input id={`lf-${k}`} className="input" type={type === 'number' ? 'text' : type} inputMode={type === 'number' ? 'decimal' : undefined} value={full[k] ?? ''} onChange={(e) => setF({ ...f, [k]: e.target.value, ...(extra?.calc && { typed: { ...f.typed, [k]: true } }) })} />
               )}
+              {extra?.calc && f.typed?.[k] && worked?.ok && Number(f[k]) !== worked[extra.calc] && <div className="warn" style={{ marginTop: 6 }}><span className="grow">كتبت رقم غير المحسوب ({worked[extra.calc].toFixed(3)}).</span>
+                <button type="button" className="chip" onClick={() => setF({ ...f, typed: { ...f.typed, [k]: false } })}>رجّع المحسوب</button></div>}
             </div>
           ))}
           {problems.length > 0 && <div className="error">{problems.map((p) => <div key={p}>• {p}</div>)}</div>}
