@@ -92,6 +92,8 @@
   .lbl .pr { position: absolute; top: 3mm; inset-inline-end: 3mm; background: #fff; color: var(--k); font-weight: 800; font-size: 11pt; border-radius: 2.5mm; padding: .8mm 2.6mm; }
   .lbl .bd { padding: 3mm 4mm 2mm; display: grid; gap: 1.8mm; align-content: start; min-height: 0; overflow: hidden;
     background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 3mm, transparent 3mm 6mm); }
+  /* one column that can never grow wider than the label: without it a long allergen line (3+ allergens) pushed the text and the nutrition boxes out of the left edge */
+  .lbl .bd { grid-template-columns: minmax(0, 1fr); }
   .lbl h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 19pt; line-height: 1.02; color: var(--k); }
   .lbl .en { direction: ltr; text-align: left; font-weight: 700; font-size: 8.5pt; color: rgba(22,25,15,.78); margin-top: -1mm; }
   .lbl .nut { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 1.4mm; }
@@ -118,6 +120,11 @@
   /* sizes */
   .lbl.sz-100x100 { --h: 100mm; --ph: 30%; }
   .lbl.sz-100x100 .ing.en2, .lbl.sz-100x100 .p100 { display: none; }
+  /* the square label is short: a smaller photo, so the nutrition and the allergen line are never cut at the bottom (!important beats the inline --ph) */
+  .lbl.sz-100x100:not(.t-hero) { --ph: 20% !important; }
+  .lbl.sz-100x100.t-rings { --ph: 18% !important; }
+  .lbl.sz-100x100.t-facts { --ph: 12% !important; }
+  .lbl.sz-100x100.t-facts .logo { width: 8.5mm; height: 8.5mm; top: 1mm; border-radius: 2.2mm; }
   .lbl.sz-100x100 h3 { font-size: 16pt; }
   .lbl.sz-80x120 { --z: .8; }
   .lbl.sz-60x100 { --z: .6; --h: 166.7mm; }
@@ -202,6 +209,10 @@
   .lbl.sz-100x100 .rg { width: 12.5mm; height: 12.5mm; }
   .lbl.sz-100x100 .rg i { width: 9.4mm; height: 9.4mm; font-size: 8.5pt; }
   .lbl.sz-100x100 .nf .r.h, .lbl.sz-100x100 .nf .r em { display: none; }
+  .lbl.sz-100x100 .nf { font-size: 6.4pt; padding: .3mm 1.4mm .5mm; }
+  .lbl.sz-100x100 .nf .t { font-size: 8.5pt; border-bottom-width: .8mm; }
+  .lbl.sz-100x100 .nf .r { padding: .15mm 0; }
+  .lbl.sz-100x100 .nf .r.k { font-size: 8pt; border-bottom-width: .6mm; }
   .lbl.bw .ht { display: none !important; }
   .lbl.bw.t-hero .bd > h3, .lbl.bw.t-hero .bd > .en { display: block; }
   .lbl.bw .rg { --rc: #000 !important; }
