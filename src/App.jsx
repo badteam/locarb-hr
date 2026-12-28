@@ -71,6 +71,7 @@ import VerifyCard from './pages/VerifyCard.jsx'
 import AppTest from './pages/AppTest.jsx'
 import Equipment, { EquipmentStickers, EquipmentReports, EquipmentReport, EquipmentUnit, EquipmentCensus, CensusReview, censusLabel } from './pages/equipment/Equipment.jsx'
 import { registerSW, refreshPushOwner } from './lib/push.js'
+import { openLink, resolveLink } from './lib/links.js'
 
 // sections that are their own app (سند, GPS) keep their own notifications: only the ones whose link points into them
 const SECTION_NOTIFS = { '/monitor': '/monitor', '/fleet': '/fleet' }
@@ -120,12 +121,23 @@ const ADMIN_PATHS = ['/legal', '/equipment', '/roster', '/messages', '/id-cards'
 // a page this account can't open (or an old link): say so instead of silently jumping to the home page
 function NotAllowed() {
   const { tr } = useLang()
+  const { access } = useAccess()
   const location = useLocation()
+  // a portal address opened inside this app (phones still on the old service worker), or a page that moved: go there
+  const hash = /access_token=/.test(location.hash) ? '' : location.hash // a sign-in from the portal never travels on
+  const here = location.pathname + location.search + hash
+  const to = resolveLink(here)
+  const url = to?.url
+  useEffect(() => { if (url) window.location.replace(url) }, [url])
   if (location.pathname === '/' || location.pathname === '') return <Navigate to="/" replace />
+  if (url) return <div className="center sub"><span className="spinner" /></div>
+  if (to?.path && to.path !== here) return <Navigate to={to.path} replace />
+  // owners have every permission, so for them it can only be an address with no page
+  const owner = !!access?.is_owner
   return (
     <div className="card form" style={{ maxWidth: 480, margin: '40px auto', textAlign: 'center' }}>
-      <h2 style={{ fontSize: 18 }}>{tr('الصفحة هذي مو ضمن صلاحياتك')}</h2>
-      <div className="sub">{tr('إذا تحتاجها كلم الإدارة يضيفون لك الصلاحية.')}</div>
+      <h2 style={{ fontSize: 18 }}>{owner ? tr('ما لقينا هالصفحة') : tr('الصفحة هذي مو ضمن صلاحياتك')}</h2>
+      <div className="sub">{owner ? tr('الرابط قديم أو فيه غلط.') : tr('إذا تحتاجها كلم الإدارة يضيفون لك الصلاحية.')}</div>
       <Link className="btn primary" to="/">{tr('الصفحة الرئيسية')}</Link>
     </div>)
 }
@@ -152,7 +164,7 @@ function Shell() {
   useEffect(() => { if (access?.employee?.id) refreshPushOwner() }, [access?.employee?.id])
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
-    const f = (e) => { if (e.data?.type === 'open' && e.data.link) navigate(e.data.link) }
+    const f = (e) => { if (e.data?.type === 'open' && e.data.link) openLink(e.data.link, navigate) }
     navigator.serviceWorker.addEventListener('message', f)
     return () => navigator.serviceWorker.removeEventListener('message', f)
   }, [navigate])

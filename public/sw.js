@@ -3,6 +3,7 @@
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()))
 
+const PORTAL = 'https://locarbkw.com'
 const BASE = new URL('./', self.location).pathname // "/locarb-hr/" on GitHub Pages
 
 self.addEventListener('push', (event) => {
@@ -24,12 +25,16 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const link = (event.notification.data && event.notification.data.link) || '/'
-  const url = new URL(BASE.replace(/\/$/, '') + (link.startsWith('/') ? link : '/' + link), self.location.origin).href
+  // portal pages live on locarbkw.com, not in this app (same rule as src/lib/links.js; change both together)
+  const portal = link.startsWith(PORTAL + '/') ? link : /^\/my(\/|$)/.test(link) ? PORTAL + link : null
+  const url = portal || new URL(BASE.replace(/\/$/, '') + (link.startsWith('/') ? link : '/' + link), self.location.origin).href
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
     for (const c of all) {
       if (c.url.startsWith(self.location.origin + BASE)) {
         await c.focus()
+        // the open app goes there itself (iPhone often can't move an open page to another site from here)
+        if (portal) { c.postMessage({ type: 'open', link }); return }
         try { await c.navigate(url) } catch { c.postMessage({ type: 'open', link }) }
         return
       }

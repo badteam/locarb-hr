@@ -5,6 +5,7 @@ import { useLang } from '../lib/i18n.jsx'
 import Icon from '../components/Icon.jsx'
 import Pager from '../components/Pager.jsx'
 import { usePaged } from '../lib/usePaged'
+import { openLink } from '../lib/links'
 
 // linkPrefix: inside a section app (سند, GPS) only that section's notifications are listed
 export default function Notifications({ linkPrefix }) {
@@ -54,7 +55,7 @@ export default function Notifications({ linkPrefix }) {
   }
   const open = async (n) => {
     if (!n.read_at) { await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', n.id); window.dispatchEvent(new Event('notifications-changed')) }
-    if (n.link) nav(n.link)
+    if (n.link) openLink(n.link, nav)
   }
 
   return (
