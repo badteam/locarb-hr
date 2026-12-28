@@ -1,0 +1,58 @@
+# Read only: looks at one service's port settings on the server. Changes nothing there.
+# This repo and its run logs are public, so the answer is printed encrypted.
+name: Server port check
+on:
+  push:
+    branches: [claude/server-port-check]
+permissions:
+  contents: read
+concurrency:
+  group: vps
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s' "$VPS_SSH_KEY" | python3 -c "
+          import sys,re
+          t=sys.stdin.read().replace('\\r','')
+          b=re.sub(r'-----(BEGIN|END) OPENSSH PRIVATE KEY-----','',t)
+          b=re.sub(r'\\s+','',b)
+          print('-----BEGIN OPENSSH PRIVATE KEY-----'); [print(b[i:i+70]) for i in range(0,len(b),70)]; print('-----END OPENSSH PRIVATE KEY-----')
+          " > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          for i in 1 2 3 4; do ssh-keyscan -T 10 -t ed25519 "$(sed -n 's/^host=//p' vps/.server)" >> ~/.ssh/known_hosts && break; sleep 10; done
+          [ -s ~/.ssh/known_hosts ]
+      - name: Read the settings
+        run: |
+          cat > pub.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAiz0CHPpOrh/xKd5Y7CXY
+          Nvc8nSprHYKR/nPvfPHtcsb6xaGirp8v7Oh8N2MP4bcDQ5BWA8qODz3Hi60u8WeF
+          PXtd3nqMvRBBVCGJXfuy3DE3lX0F+chy70CzfG3mocqlOKk/F8rrzh/wYO0fG9+o
+          ZhAFtsOTufs1wfX5R0vpf0W4T+Hco7TPxfVwJxkmMkDGQvBI0upwgJWHuw2OBUsT
+          Ms1y+DmzS2znZ7LGv5cpSD3BMbwmRxXi4rjdnhw+RugO9qDMuYetbR+3aaIK3G4G
+          9aZKDlUzUOYhMNj5/+NiaTcfY3WSsD0eW2xRJc9hyTtWRjY/xKW+aMazqBREzPYy
+          VnTuhXfgcAWAmbcgDnDxFejobQnHZNT3zLRsmCvHhzZGmOVj9czrh9s8fSW/cuG1
+          SyjHwesLvdbCLsJ9Tr6WOddKfF0ksx0RGKsLfhGNjP00NWn75Up+I5sREvnlbpIr
+          gstzuOK0wTRbUjUKyHD0ZPvAjXZlZ8GFGMTT9ukLSnmpYY6PI0ilATBTM8AID9IM
+          tVKI04pTd/END+kqYuwOlbZh+7SkTL0QyfXO069uCTCfXdexeTD/ql5TEwtuYCvw
+          iIGXjRmBu+fTvYqpgI9mWJY0T/PsQDr0WE9xi7RxxL6Hc0LXzSd/EATtWcnT/SEv
+          L/3hozSra5gYgC1ys1oxG9sCAwEAAQ==
+          -----END PUBLIC KEY-----
+          PEM
+          host=$(sed -n 's/^host=//p' vps/.server)
+          ssh -o BatchMode=yes "root@$host" bash -s > out.txt 2>/dev/null <<'SH' || true
+          P=$(systemctl show adms-relay -p Environment --value | sed -n 's/.*PORT=\([0-9]*\).*/\1/p')
+          echo "svc=$(systemctl is-active adms-relay) port=$P since=$(systemctl show adms-relay -p ActiveEnterTimestamp --value)"
+          echo "listen=$(ss -ltnH "( sport = :$P )" | awk '{print $4}' | tr '\n' ' ')"
+          echo "ufw=$(ufw status | grep -E "^$P(/tcp)?[ (]" | tr -s ' ' | tr '\n' ';')"
+          echo "sha=$(sha256sum /opt/adms-relay/relay.py | cut -c1-16) mode=$(stat -c %a /opt/adms-relay/token)"
+          echo "peers=$(ss -tnH state all "( sport = :$P )" | awk '{print $NF}' | sed 's/:[0-9]*$//' | sort | uniq -c | sort -rn | head -4 | tr -s ' ' | tr '\n' ';')"
+          SH
+          head -c 440 out.txt > o1; openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in o1 | base64 -w0 | sed 's/^/ANSWER /'; echo
