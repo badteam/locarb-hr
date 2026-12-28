@@ -108,8 +108,19 @@ True"
 M=$(date -u -d '+3 hours' +%Y-%m)
 ok "history pull works through the relay" "$(curl -s -X POST http://127.0.0.1:19002 -H 'x-monitor-token: mon' -d "{\"months\":[\"$M\"],\"slots\":[\"897543\"]}" | python3 -c "import sys,json;o=json.load(sys.stdin)['out'][0];print(o['done'],o['err'],o['rows']>0)")" "True None True"
 ok "and never direct" "$(listed | cut -d' ' -f2)" relay
+# one account approved and fresh, the other still refused with an older copy (live since 27 Dec 2026)
+$P -c "insert into private.tap_charges(charge_id,slot,status,amount,currency,charged_at,customer_phone,synced_at) values ('chg_OLD2','68020530','CAPTURED',5,'KWD',now()-interval '20 days','96555550001',now()-interval '18 days'),('chg_IDLE','68020531','FAILED',5,'KWD',now()-interval '60 days','1',now()-interval '18 days'); update private.tap_charges set synced_at=now()-interval '2 days' where slot='897543'"
+until_day() { look 55550001 | python3 -c "import sys,json,re;m=re.search(r'\d{4}-\d\d-\d\d',json.load(sys.stdin).get('warn') or '');print(m and m[0])"; }
+curl -s http://127.0.0.1:19080/mode/partial >/dev/null
+ok "one account refused: date shown is that account's" "$(until_day)" "$(date -u -d '-18 days' +%F)"
+ok "the approved account is kept fresh" "$($P -c "select max(synced_at)>now()-interval '1 hour' from private.tap_charges where slot='897543'")" t
+ok "the refused one is not" "$($P -c "select max(synced_at)<now()-interval '17 days' from private.tap_charges where slot='68020530'")" t
+curl -s http://127.0.0.1:19080/mode/both >/dev/null
+ok "approved later: its missing days are searched" "$(look 55550001 | ids)" "chg_JUSTNOW,chg_N100,chg_OLD,chg_OLD2,chg_SECOND | "
+ok "an account with nothing new moves on too" "$($P -c "select max(synced_at)>now()-interval '1 hour' from private.tap_charges where slot='68020531'")" t
+curl -s http://127.0.0.1:19080/mode/ok >/dev/null
 kill "$(cat $W/relay.pid)"; sleep 0.5
-ok "relay down: page still answers, says unfinished" "$(look 55550001 | ids)" "chg_JUSTNOW,chg_N100,chg_OLD | البحث المباشر في Tap"
+ok "relay down: page still answers, says unfinished" "$(look 55550001 | ids)" "chg_JUSTNOW,chg_N100,chg_OLD,chg_OLD2,chg_SECOND | البحث المباشر في Tap"
 $P -c "update private.app_secrets set value='' where key='tap_relay_url'"; restart_fn; curl -s http://127.0.0.1:19080/seen >/dev/null
 look 55550001 >/dev/null; ok "switch off: back to asking Tap directly" "$(listed)" "3 direct"
 

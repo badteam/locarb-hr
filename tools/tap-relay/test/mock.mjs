@@ -15,6 +15,12 @@ https.createServer({ cert: fs.readFileSync(crt), key: fs.readFileSync(key) }, (q
     if (q.url === '/v2/charges/list') {
       if (direct || ctl.mode === 'denied') return send(403, { errors: [{ code: '2108', description: 'Access denied' }] });
       if (ctl.mode === 'busy') return send(500, { errors: [{ code: '1', description: 'busy' }] });
+      // 'partial': Tap approved one account only. 'both': a second account answers too, with one payment made 10 days ago.
+      if (ctl.mode === 'partial' && !/897543$/.test(q.headers.authorization)) return send(403, { errors: [{ code: '2108', description: 'Access denied' }] });
+      if (ctl.mode === 'both' && /68020530$/.test(q.headers.authorization)) {
+        const r = JSON.parse(b), l = [mk('chg_SECOND', 240, '55550001')].filter(c => +c.transaction.created >= r.period.date.from && +c.transaction.created <= r.period.date.to);
+        return l.length ? send(200, { has_more: false, charges: l }) : send(400, { errors: [{ code: '1249', description: 'Charges not found' }] });
+      }
       if (!/897543$/.test(q.headers.authorization)) return send(400, { errors: [{ code: '1249', description: 'Charges not found' }] });
       const r = JSON.parse(b), at = c => Number(c.transaction.created);
       let l = charges.filter(c => at(c) >= r.period.date.from && at(c) <= r.period.date.to);

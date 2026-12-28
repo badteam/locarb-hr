@@ -18,6 +18,8 @@
 //   them it asks Tap directly, as before. Only the list goes that way: refunds and single charges still go straight to Tap.
 //   A finished live search is saved in our copy, so the next one asks only for the newest days. Tap stamps `created` three
 //   hours ahead, so the search ends 4 hours after now (it used to miss payments of the last 3 hours).
+// v14 (28 Dec, Badr «نزّله»): each Tap account keeps its own last day of the copy. The notice shows the date of the account Tap
+//   refuses, and once Tap opens an account the live search starts from that account's own last day.
 import postgres from "npm:postgres@3.4.4";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -224,7 +226,8 @@ Deno.serve(async (req) => {
       const DAY = 86400000, WIN = 30 * DAY, PAR = 3, BUDGET = 40000, t0 = Date.now();
       const live: string[] = [];
       for (const s of SLOTS) if (await secret(s)) live.push(s);
-      let denied = false, unfinished = false;
+      let denied = false;
+      const missed = new Set<string>();                            // accounts whose live answer is missing or cut short
       const fetched: any[] = [];
       const scan = async (s: string, from: number, to: number) => {
         const hits: any[] = []; let after: string | undefined = undefined, finished = false;
@@ -232,7 +235,7 @@ Deno.serve(async (req) => {
           const body: any = { period: { date: { from, to } }, limit: 50 };
           if (after) body.starting_after = after;
           const r = await tapList(s, body);
-          if (isDenied(r)) denied = true;
+          if (isDenied(r)) { denied = true; missed.add(s); }
           const list = r.data?.charges || [];
           let allOlder = list.length > 0;
           for (const c of list) {
@@ -248,21 +251,26 @@ Deno.serve(async (req) => {
           if (allOlder || !r.data?.has_more || !list.length) { finished = true; break; }   // allOlder: newest-first list is already past the window
           after = list[list.length - 1].id;
         }
-        if (!finished) unfinished = true;
+        if (!finished) missed.add(s);
         return hits;
       };
-      const finish = async (out: any[], meta: Record<string, unknown>, copyUntil: string | null) => {
+      const finish = async (out: any[], meta: Record<string, unknown>) => {
         const seen = new Set<string>();
         const uniq = out.filter((x) => (seen.has(x.charge_id) ? false : (seen.add(x.charge_id), true)));
         uniq.sort((a, b2) => String(b2.at || "").localeCompare(String(a.at || "")));
         const res = uniq.slice(0, 30);
-        const until = copyUntil ? new Date(copyUntil).toISOString().slice(0, 10) : "—";
-        const warn = denied ? DENIED_MSG + until + "." : unfinished ? "البحث المباشر في Tap ما اكتمل. النتائج المؤكدة من نسختنا المحفوظة لين " + until + "." : null;
+        // The date staff see is the oldest one among the accounts that didn't answer, not the newest of all accounts.
+        const ends = [...missed].map((s) => syncedAt[s] || 0);
+        const until = ends.length && Math.min(...ends) > 0 ? new Date(Math.min(...ends)).toISOString().slice(0, 10) : "—";
+        const warn = denied ? DENIED_MSG + until + "." : missed.size ? "البحث المباشر في Tap ما اكتمل. النتائج المؤكدة من نسختنا المحفوظة لين " + until + "." : null;
         return j({ results: res, history: await historyFor(res.map((x) => x.charge_id), digits), ...meta, warn, ms: Date.now() - t0 });
       };
       const cp = (await sql`select min(charged_at) as first_at, max(synced_at) as synced_at from private.tap_charges`)[0] || {};
       const copyStart = cp.first_at ? new Date(cp.first_at).getTime() : null;
       const copyUntil = cp.synced_at ? new Date(cp.synced_at).toISOString() : null;
+      // Each account has its own last day in the copy: one may be fresh while Tap still refuses another.
+      const syncedAt: Record<string, number> = {};
+      for (const x of await sql`select slot, max(synced_at) as at from private.tap_charges group by slot`) syncedAt[x.slot] = new Date(x.at).getTime();
 
       // "Older" pressed: live scan back from `before` (only reaches past what our copy holds).
       if (Number(b.before) > 0) {
@@ -275,7 +283,7 @@ Deno.serve(async (req) => {
           for (const h of await Promise.all(jobs)) out.push(...h);
           to = to - n * WIN; oldest = to; windows += n;
         }
-        return finish(out, { searched_from: new Date(oldest).toISOString(), next_before: denied ? null : oldest, windows }, copyUntil);
+        return finish(out, { searched_from: new Date(oldest).toISOString(), next_before: denied ? null : oldest, windows });
       }
 
       // 1) our copy: whole history, instant.
@@ -284,21 +292,34 @@ Deno.serve(async (req) => {
         order by c.charged_at desc limit 50`;
       const out: any[] = rows.map(fromCopy);
       // 2) live Tap only for the days after our copy (from a day before the last sync to now).
-      const from = copyUntil ? new Date(copyUntil).getTime() - DAY : Date.now() - WIN;
       const now = Date.now() + 4 * 3600000;                        // Tap's own stamps run 3 hours ahead
-      const jobs: Promise<any[]>[] = [];
-      let reached = now;
-      for (let wto = now; wto > from && jobs.length < live.length * 3; wto -= WIN) { reached = Math.max(from, wto - WIN); for (const s of live) jobs.push(scan(s, reached, wto)); }
-      for (const h of await Promise.all(jobs)) out.push(...h);
-      // Every account answered for every day since our copy: keep it, so the next search is a page or two.
-      if (live.length && !denied && !unfinished && reached <= from && fetched.length) {
-        try { await saveCopy([...new Map(fetched.map((r) => [r.charge_id, r])).values()]); }
+      let windows = 0, oldestFrom = now;
+      const whole = await Promise.all(live.map(async (s) => {
+        const from = syncedAt[s] ? syncedAt[s] - DAY : now - WIN;
+        oldestFrom = Math.min(oldestFrom, from);
+        const jobs: Promise<any[]>[] = []; let reached = now;
+        for (let wto = now; wto > from && jobs.length < 3; wto -= WIN) { reached = Math.max(from, wto - WIN); jobs.push(scan(s, reached, wto)); }
+        windows += jobs.length;
+        for (const h of await Promise.all(jobs)) out.push(...h);
+        if (reached > from) missed.add(s);                         // more than three windows behind: days in between not looked at
+        return missed.has(s) ? null : s;
+      }));
+      // An account that answered for every day since its copy is kept, so the next search is a page or two.
+      const done = whole.filter((s): s is string => !!s);
+      if (done.length) {
+        const keep = new Map(fetched.filter((r) => done.includes(r.slot)).map((r) => [r.charge_id, r]));
+        try {
+          if (keep.size) await saveCopy([...keep.values()]);
+          // An account with nothing new still answered: move its date too, on its newest row.
+          await sql`update private.tap_charges set synced_at = ${new Date(t0)} where charge_id in
+            (select distinct on (slot) charge_id from private.tap_charges where slot = any(${done}) order by slot, charged_at desc)`;
+        }
         catch (e) { console.log("copy not saved", String((e as Error)?.message || e).slice(0, 200)); }
       }
       const live_ids = new Set(out.filter((x) => !x.from_copy).map((x) => x.charge_id));
       const merged = [...out.filter((x) => !x.from_copy), ...out.filter((x) => x.from_copy && !live_ids.has(x.charge_id))];
-      const searched_from = copyStart ? new Date(copyStart).toISOString() : new Date(from).toISOString();
-      return finish(merged, { searched_from, next_before: copyStart, windows: jobs.length, copy_until: copyUntil }, copyUntil);
+      const searched_from = copyStart ? new Date(copyStart).toISOString() : new Date(oldestFrom).toISOString();
+      return finish(merged, { searched_from, next_before: copyStart, windows, copy_until: copyUntil });
     }
 
     if (act === "request") {
