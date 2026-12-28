@@ -5,7 +5,9 @@ import { unzipSync, strFromU8 } from "npm:fflate@0.8.2";
 // Public supplier quotation page locarbkw.com/q (Badr, 2026-12-12). Deployed with verify_jwt = false.
 // The page never sees our prices: it gets the product list (monthly quantity only for phones in quote_viewers)
 // and, after a quote is read, a colour per product: red / orange / seen. All comparing happens here.
-//   catalog { phone }                → sections, products, top boxes, this phone's latest result
+//   catalog { phone, key? }          → sections, products, top boxes, this phone's latest result
+//                                      key = a supplier's private link: only his products (+ quantities he may see now)
+//   request_qty { phone, key, ids }  → supplier asks to know the monthly quantity of some of his products
 //   upload  (multipart form)         → saves the file, reads it with AI (first N per phone; then held for approval)
 //   status  { phone, id }            → result of one quote of this phone
 //   release { id } + staff login     → read a held (or failed) quote (quotes_manage)
@@ -264,6 +266,20 @@ async function readQuote(admin: any, id: string) {
 }
 
 // WhatsApp to the numbers the owners chose in the portal (quote_settings.notify_phones). Empty list = nothing sent.
+async function whatsappText(admin: any, text: string) {
+  try {
+    const st = await settings(admin);
+    const to: string[] = (st.notify_phones ?? []).filter((p: string) => /^\d{8,15}$/.test(p));
+    if (!to.length) return;
+    const { data: tok } = await admin.rpc("get_app_secret", { p_key: "wa_relay_token" });
+    if (!tok) return;
+    for (const p of to) {
+      await fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json", "x-relay-token": tok as string },
+        body: JSON.stringify({ to: p, source: "hr_quotes", text }) }).catch(() => null);
+    }
+  } catch { /* never blocks */ }
+}
+
 async function whatsapp(admin: any, id: string) {
   try {
     const st = await settings(admin);
@@ -372,13 +388,42 @@ Deno.serve(async (req) => {
     return json({ ok: true, quote: await publicQuote(admin, q) });
   }
 
+  if (b.action === "request_qty") {
+    const st = await settings(admin);
+    if (!st.active) return json({ ok: false, code: "closed" }, 403);
+    const key = String(b.key ?? "").replace(/[^0-9a-f]/gi, "").slice(0, 64);
+    const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter((x: string) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 100);
+    if (!key || !ids.length) return json({ ok: false, code: "bad_request" }, 400);
+    const { data: r, error } = await admin.rpc("quote_qty_request_srv", { p_key: key, p_items: ids });
+    if (error || !r) return json({ ok: false, code: "server" }, 500);
+    if (r.ok && r.added > 0) await whatsappText(admin, ["🔎 مورد يطلب يعرف السحب الشهري — لوكارب", `المورد: ${r.name}`, `عدد المنتجات: ${r.added}`,
+      "توافق أو ترفض من هنا: https://locarbkw.com/my/quotes/#lists"].join("\n"));
+    return json(r, r.ok ? 200 : 403);
+  }
+
   if (b.action === "catalog") {
     const st = await settings(admin);
     if (!st.active) return json({ ok: false, code: "closed" }, 403);
-    const { data: v } = await admin.from("quote_viewers").select("phone").eq("phone", phone).maybeSingle();
-    const allowed = !!v;
-    const { data: cat, error } = await admin.rpc("quote_catalog_srv");
-    if (error || !cat) return json({ ok: false, code: "server" }, 500);
+    // private link of one supplier (Badr, 2026-12-19): only the products we picked for him
+    const key = String(b.key ?? "").replace(/[^0-9a-f]/gi, "").slice(0, 64);
+    let list: any = null;
+    if (key) {
+      const { data: lo, error: le } = await admin.rpc("quote_list_open_srv", { p_key: key });
+      if (le) return json({ ok: false, code: "server" }, 500);
+      if (!lo) return json({ ok: false, code: "bad_key" }, 403);
+      list = lo;
+    }
+    const { data: v } = list ? { data: null } : await admin.from("quote_viewers").select("phone").eq("phone", phone).maybeSingle();
+    const allowed = list ? !!list.show_qty : !!v;
+    const { data: catAll, error } = list ? { data: list.cat, error: null } : await admin.rpc("quote_catalog_srv");
+    if (error || !catAll) return json({ ok: false, code: "server" }, 500);
+    const onList = list ? new Set((list.items ?? []).map(String)) : null;
+    const noList = !list && st.catalog_mode === "listed_only";
+    const cat = {
+      items: noList ? [] : (catAll.items as any[]).filter((i) => !onList || onList.has(String(i.id))),
+      cats: [] as any[],
+    };
+    cat.cats = (catAll.cats as any[]).filter((c) => cat.items.some((i: any) => i.c === c.id));
     const cats = cat.cats as any[];
     const kg = (it: any) => /^(كغ|كيلو|كجم|kg)$/i.test(String(it.u ?? "").trim()) ? Number(it.m) || 0 : Number(it.g) > 0 ? (Number(it.m) || 0) * Number(it.g) / 1000 : 0;
     const catOf = (needle: RegExp) => cats.filter((c) => needle.test(c.e ?? "")).map((c) => c.id);
@@ -412,12 +457,19 @@ Deno.serve(async (req) => {
       out = out.replace(/\(\s*\)/g, " ").replace(/\s{2,}/g, " ").replace(/^[\s\-–·,]+|[\s\-–·,]+$/g, "").trim();
       return out.length >= 2 ? out : s;
     };
-    const items = (cat.items as any[]).map((i) => ({ id: i.id, n: noBrand(i.n, i.b), e: noBrand(i.e, i.b), u: i.u, c: i.c, m: allowed ? i.m : null }));
+    const vis = (list?.visible ?? {}) as Record<string, number>, req = (list?.req ?? {}) as Record<string, string>;
+    const items = (cat.items as any[]).map((i) => {
+      const open = vis[String(i.id)] != null;
+      const o: any = { id: i.id, n: noBrand(i.n, i.b), e: noBrand(i.e, i.b), u: i.u, c: i.c, m: allowed || open ? i.m : null };
+      if (list) { o.r = req[String(i.id)] ?? null; if (open) o.s = vis[String(i.id)]; }
+      return o;
+    });
     const { data: mine } = await admin.from("supplier_quotes").select("*").eq("phone", phone).neq("status", "rejected").order("created_at", { ascending: false }).limit(5);
     const lastDone = (mine ?? []).find((q: any) => q.status === "done");
     const pending = (mine ?? []).find((q: any) => q.status === "reading" || q.status === "held");
     const { count: autoUsed } = await admin.from("supplier_quotes").select("id", { count: "exact", head: true }).eq("phone", phone).in("status", ["reading", "done", "failed"]).is("released_by", null);
     return json({ ok: true, allowed, cats, items, tiles,
+      list: list ? { name: list.name } : null, no_list: noList,
       uploads_left: Math.max(0, Number(st.auto_reads_per_phone ?? 2) - (autoUsed ?? 0)),
       last: await publicQuote(admin, lastDone), pending: pending ? await publicQuote(admin, pending) : null });
   }
