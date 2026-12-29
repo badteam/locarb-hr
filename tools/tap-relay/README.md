@@ -22,7 +22,8 @@ Supabase has no fixed address, so these calls go out through the portal server, 
 5. One phone search on the refunds page. `journalctl -u tap-relay` shows `list 403` until Tap approves the address, `list 200` after.
 6. After Tap approves: run `tap-history-sync` once for the months since the copy stopped (9 Dec 2026).
 
-## Refunds through the server: going live (not done yet, waits for Badr's yes)
+## Refunds through the server: LIVE since 29 Dec 2026, 10:05 Kuwait (Badr «نزل»)
+Tap answered our address: old refunds read 200, and a refund asked on a charge number that does not exist got 400/1144 (not 403/2108). No money moved. The steps, as done:
 1. Check that live `tap-refunds` (v14) still equals git before this branch. Merge to main: `tap-relay.yml` updates the server, `vps-deploy.yml` the refunds page.
 2. Read an old refund (`GET /v2/refunds/re_…`) through the relay. Refused directly since 26 Dec, so a 200 here shows that Tap accepts our address. If it is still 403, stop: only Tap can open it.
 3. Deploy `tap-refunds` (v15), then SQL: `tap_relay_refunds` = `on`. This is the switch.
