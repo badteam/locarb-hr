@@ -7,7 +7,7 @@ const ta = { height: 'auto', padding: 12 }
 const EMPTY = { name: '', office: '', phone: '', address: '', contract_start: '', contract_end: '', contract_amount: '', notes: '' }
 
 // The lawyers' record (owners only): who they are, their contract dates, and every payment to them, entered by hand.
-export default function LegalLawyers({ me }) {
+export default function LegalLawyers({ me, ro }) {
   const [list, setList] = useState(null)
   const [pays, setPays] = useState([])
   const [cases, setCases] = useState([])
@@ -48,7 +48,7 @@ export default function LegalLawyers({ me }) {
     <div className="grid" style={{ gap: 12 }}>
       {err && <div className="error">{err}</div>}
       <div className="row"><span className="grow sub">بيانات المحامين وعقودهم والدفعات لهم. كله يدوي.</span>
-        <button type="button" className="chip" onClick={() => setEdit({ ...EMPTY })}><Icon name="plus" size={16} /> محامي</button></div>
+        {!ro && <button type="button" className="chip" onClick={() => setEdit({ ...EMPTY })}><Icon name="plus" size={16} /> محامي</button>}</div>
       {list.length === 0 && <div className="empty">ما في محامين مسجلين لين الحين.</div>}
       {list.map((l) => {
         const mine = pays.filter((p) => p.lawyer_id === l.id)
@@ -61,7 +61,7 @@ export default function LegalLawyers({ me }) {
               <b className="grow" style={{ fontSize: 17 }}>{l.name}</b>
               {left !== null && (left < 0 ? <span className="pill red">العقد خلص {fmtDate(l.contract_end)}</span>
                 : left <= 30 ? <span className="pill amber">العقد يخلص بعد {days(left)}</span> : null)}
-              <button type="button" className="chip" onClick={() => setEdit({ ...EMPTY, ...Object.fromEntries(Object.entries(l).map(([k, v]) => [k, v ?? ''])) })}><Icon name="gear" size={16} /> تعديل</button>
+              {!ro && <button type="button" className="chip" onClick={() => setEdit({ ...EMPTY, ...Object.fromEntries(Object.entries(l).map(([k, v]) => [k, v ?? ''])) })}><Icon name="gear" size={16} /> تعديل</button>}
             </div>
             <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 8 }}>
               {[['المكتب', l.office], ['الهاتف', l.phone], ['العنوان', l.address], ['بداية العقد', l.contract_start && fmtDate(l.contract_start)],
@@ -73,7 +73,7 @@ export default function LegalLawyers({ me }) {
             {l.notes && <div className="sub" style={{ whiteSpace: 'pre-wrap' }}>{l.notes}</div>}
             {linked.length > 0 && <div className="sub">قضاياه: {linked.map((c) => c.title).join('، ')}</div>}
             <div className="row"><b className="grow">الدفعات ({mine.length})</b>
-              <button type="button" className="chip" onClick={() => setPay({ lawyer_id: l.id, amount: '', paid_on: '', note: '', case_id: '' })}><Icon name="plus" size={16} /> دفعة</button></div>
+              {!ro && <button type="button" className="chip" onClick={() => setPay({ lawyer_id: l.id, amount: '', paid_on: '', note: '', case_id: '' })}><Icon name="plus" size={16} /> دفعة</button>}</div>
             {pay?.lawyer_id === l.id && (
               <div className="grid" style={{ gap: 8 }}>
                 <div className="row"><input className="input" inputMode="decimal" placeholder="المبلغ د.ك" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
@@ -88,12 +88,12 @@ export default function LegalLawyers({ me }) {
             <div className="list">{mine.map((p) => (
               <div key={p.id} className="list-item"><span className="grow">{kd(p.amount)}
                 <div className="sub">{[p.paid_on && fmtDate(p.paid_on), p.case_id && cases.find((c) => c.id === p.case_id)?.title, p.note].filter(Boolean).join(' · ')}</div></span>
-                <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} aria-label="حذف الدفعة" onClick={async () => {
+                {!ro && <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} aria-label="حذف الدفعة" onClick={async () => {
                   if (!window.confirm(`تحذف دفعة ${kd(p.amount)}؟`)) return
                   const { error } = await supabase.from('legal_payments').delete().eq('id', p.id)
                   if (error) return setErr(errMsg(error))
                   load()
-                }}><Icon name="trash" size={14} /></button></div>
+                }}><Icon name="trash" size={14} /></button>}</div>
             ))}</div>
           </div>
         )

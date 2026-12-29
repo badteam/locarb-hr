@@ -6,7 +6,7 @@ const ST = { pending: ['amber', 'تنتظر قراركم'], accepted: ['ok', 'م
 const EMP_COLS = 'id,full_name,name_ar,name_en,job_title,nationality,civil_id,passport_no,hire_date'
 
 // Resignations the staff sent from their own page. Owners accept (with the last day) or reject, and can print the signed form.
-export default function LegalResignations({ me }) {
+export default function LegalResignations({ me, ro, canForms = true }) {
   const [rows, setRows] = useState(null)
   const [emps, setEmps] = useState([])
   const [company, setCompany] = useState({})
@@ -51,7 +51,7 @@ export default function LegalResignations({ me }) {
             {r.reason && <div style={{ whiteSpace: 'pre-wrap' }}>{r.reason}</div>}
             {r.status === 'accepted' && <div className="sub">آخر يوم متفق عليه: {fmtDate(r.agreed_last_day)}</div>}
             {r.decision_note && <div className="sub">ملاحظتكم: {r.decision_note}</div>}
-            {r.status === 'pending' && (
+            {r.status === 'pending' && !ro && (
               <div className="grid" style={{ gap: 8 }}>
                 <div className="field"><label htmlFor={`rl-${r.id}`}>آخر يوم عمل نتفق عليه</label>
                   <input id={`rl-${r.id}`} className="input" type="date" value={d.last ?? (r.requested_last_day || r.notice_end || '')} onChange={(x) => setDraft({ ...draft, [r.id]: { ...d, last: x.target.value } })} /></div>
@@ -59,8 +59,8 @@ export default function LegalResignations({ me }) {
                 <div className="row"><button type="button" className="btn primary" onClick={() => decide(r, true)}>قبول</button><button type="button" className="btn danger" onClick={() => decide(r, false)}>رفض</button></div>
               </div>
             )}
-            <button type="button" className="chip" style={{ justifySelf: 'start' }}
-              onClick={() => setPrint({ signature: r.signature_path, fields: { employee_id: r.employee_id, submit_date: String(r.submitted_at).slice(0, 10), last_day: r.agreed_last_day || r.requested_last_day || '', reason: r.reason || '' } })}>طباعة نموذج الاستقالة</button>
+            {canForms && <button type="button" className="chip" style={{ justifySelf: 'start' }}
+              onClick={() => setPrint({ signature: r.signature_path, fields: { employee_id: r.employee_id, submit_date: String(r.submitted_at).slice(0, 10), last_day: r.agreed_last_day || r.requested_last_day || '', reason: r.reason || '' } })}>طباعة نموذج الاستقالة</button>}
           </div>
         )
       })}

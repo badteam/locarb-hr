@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { supabase, errMsg, fmtDate } from '../../lib/supabase'
 import { useAccess } from '../../lib/access.jsx'
 import Icon from '../../components/Icon.jsx'
-import { AREA, BOX, STATUS, FLOW, ROLE, KIND, EVENT, LEVEL, RISK, kd, daysTo, days, runCouncil, aiError, openLegalFile, deleteLegalFile } from '../../lib/legal'
+import { legalAccess, AREA, BOX, STATUS, FLOW, ROLE, KIND, EVENT, LEVEL, RISK, kd, daysTo, days, runCouncil, aiError, openLegalFile, deleteLegalFile } from '../../lib/legal'
 import { SmartUpload } from './Legal.jsx'
 
 const ta = { height: 'auto', padding: 12 }
@@ -26,6 +26,7 @@ export default function LegalCase() {
   const [owners, setOwners] = useState([])
   const [lawyers, setLawyers] = useState([])
   const [err, setErr] = useState('')
+  const ro = !access?.is_owner // legal_view: read everything, change nothing (the database enforces it too)
   const [edit, setEdit] = useState(sp.get('edit') === '1')
   const [council, setCouncil] = useState('')
   const [tab, setTab] = useState('notes')
@@ -68,7 +69,7 @@ export default function LegalCase() {
     load()
   }
 
-  if (!access?.is_owner) return <div className="empty">هذا القسم للملاك بس.</div>
+  if (!legalAccess(access).view) return <div className="empty">هذا القسم ما هو ضمن صلاحياتك.</div>
   if (c === null) return <div className="center"><div className="spinner" /></div>
   if (c === false) return <div className="empty">القضية مو موجودة. <Link to="/legal">رجوع</Link></div>
   const step = FLOW.indexOf(c.status)
@@ -87,7 +88,7 @@ export default function LegalCase() {
           {c.risk && <span className={`pill ${RISK[c.risk][0]}`}>{RISK[c.risk][1]}</span>}
           {c.needs_review && <span className="pill amber">فتحها الذكاء: تأكد من التفاصيل</span>}
           <span className="grow" />
-          <button type="button" className="chip" onClick={() => setEdit(true)}><Icon name="gear" size={16} /> تعديل</button>
+          {!ro && <button type="button" className="chip" onClick={() => setEdit(true)}><Icon name="gear" size={16} /> تعديل</button>}
         </div>
         <h1 style={{ fontSize: 22 }}>{c.title}</h1>
         {c.summary && <div>{c.summary}</div>}
@@ -100,14 +101,14 @@ export default function LegalCase() {
             <div key={k}><div className="sub">{k}</div><div style={{ fontWeight: 500 }}>{v}</div></div>
           ))}
         </div>
-        {c.needs_review && <button type="button" className="btn" onClick={() => save({ needs_review: false })}><Icon name="check" /> التفاصيل صحيحة</button>}
+        {c.needs_review && !ro && <button type="button" className="btn" onClick={() => save({ needs_review: false })}><Icon name="check" /> التفاصيل صحيحة</button>}
       </div>
 
       <div className="card">
         <div className="sub" style={{ marginBottom: 8 }}>وين وصلت القضية</div>
         <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
           {FLOW.map((s, i) => (
-            <button key={s} type="button" className={'chip' + (s === c.status ? ' on' : '')} style={{ opacity: i <= step || step < 0 ? 1 : 0.55, minHeight: 34 }}
+            <button key={s} type="button" disabled={ro} className={'chip' + (s === c.status ? ' on' : '')} style={{ opacity: i <= step || step < 0 ? 1 : 0.55, minHeight: 34 }}
               onClick={() => save({ status: s, closed_at: s === 'closed' ? new Date().toISOString() : null })}>{i < step ? '✓ ' : ''}{STATUS[s]}</button>
           ))}
         </div>
@@ -120,18 +121,19 @@ export default function LegalCase() {
       </div>
 
       {tab === 'notes' && <OwnerNotes id={id} me={me} notes={notes} owners={owners} reload={load} setErr={setErr} />}
-      {tab === 'council' && <Council a={analysis} busy={council} onMeet={meet} hasFiles={files.length > 0} />}
-      {tab === 'timeline' && <Timeline id={id} me={me} events={events} rems={rems} files={files} reload={load} setErr={setErr} />}
+      {tab === 'council' && <Council a={analysis} busy={council} onMeet={meet} hasFiles={files.length > 0} ro={ro} />}
+      {tab === 'timeline' && <Timeline id={id} me={me} events={events} rems={rems} files={files} reload={load} setErr={setErr} ro={ro} />}
       {tab === 'files' && (
         <div className="grid" style={{ gap: 12 }}>
-          <SmartUpload employeeId={me} caseId={id} onDone={load} />
-          {files.map((f) => <FileCard key={f.id} f={f} reload={load} setErr={setErr} />)}
+          {!ro && <SmartUpload employeeId={me} caseId={id} onDone={load} />}
+          {files.length === 0 && ro && <div className="sub">ما في أوراق لين الحين.</div>}
+          {files.map((f) => <FileCard key={f.id} f={f} reload={load} setErr={setErr} ro={ro} />)}
         </div>
       )}
-      {tab === 'talk' && <Comments id={id} me={me} comments={comments} names={names} files={files} reload={load} setErr={setErr} />}
-      {tab === 'money' && <Money id={id} me={me} c={c} pays={pays} save={save} reload={load} setErr={setErr} />}
+      {tab === 'talk' && <Comments id={id} me={me} comments={comments} names={names} files={files} reload={load} setErr={setErr} ro={ro} />}
+      {tab === 'money' && <Money id={id} me={me} c={c} pays={pays} save={save} reload={load} setErr={setErr} ro={ro} />}
 
-      {edit && <EditSheet lawyers={lawyers} c={c} onClose={() => setEdit(false)} onSave={async (p) => { await save(p); setEdit(false) }} />}
+      {edit && !ro && <EditSheet lawyers={lawyers} c={c} onClose={() => setEdit(false)} onSave={async (p) => { await save(p); setEdit(false) }} />}
     </div>
   )
 }
@@ -166,7 +168,7 @@ const Bullets = ({ title, list, copy }) => !list?.length ? null : (
   </div>
 )
 
-function Council({ a, busy, onMeet, hasFiles }) {
+function Council({ a, busy, onMeet, hasFiles, ro }) {
   const r = a?.result || {}, j = r.joint || {}
   return (
     <div className="grid" style={{ gap: 12 }}>
@@ -176,10 +178,10 @@ function Council({ a, busy, onMeet, hasFiles }) {
           <div className="sub">تجاري ووزارة التجارة والعدل · عمالي وشؤون موظفين · صحة وباقي الأمور. يقرأون كل الأوراق والمحادثات وملف الموظف ويطلعون رأي واحد.</div>
           {a && <div className="sub">آخر اجتماع: {fmtDate(a.created_at)} · قرأ {a.files_used} ورقة</div>}
         </div>
-        <button type="button" className="btn primary" disabled={!!busy || !hasFiles} onClick={onMeet}><Icon name="users" /> {a ? 'اجتماع جديد' : 'اجمع المجلس'}</button>
+        {!ro && <button type="button" className="btn primary" disabled={!!busy || !hasFiles} onClick={onMeet}><Icon name="users" /> {a ? 'اجتماع جديد' : 'اجمع المجلس'}</button>}
       </div>
       {busy && <div className="notice">{busy}</div>}
-      {!hasFiles && <div className="sub">ارفع أوراق القضية أول، بعدين اجمع المجلس.</div>}
+      {!hasFiles && !ro && <div className="sub">ارفع أوراق القضية أول، بعدين اجمع المجلس.</div>}
       {a && (
         <>
           <div className="card" style={{ borderInlineStart: `4px solid ${j.risk === 'high' ? 'var(--red)' : j.risk === 'medium' ? '#D97706' : 'var(--ok)'}` }}>
@@ -216,7 +218,7 @@ function Council({ a, busy, onMeet, hasFiles }) {
   )
 }
 
-function Timeline({ id, me, events, rems, files, reload, setErr }) {
+function Timeline({ id, me, events, rems, files, reload, setErr, ro }) {
   const [ev, setEv] = useState(null)
   const [rm, setRm] = useState(null)
   const fname = (fid) => files.find((f) => f.id === fid)?.file_name
@@ -225,7 +227,7 @@ function Timeline({ id, me, events, rems, files, reload, setErr }) {
   return (
     <div className="grid" style={{ gap: 12 }}>
       <div className="card">
-        <div className="row" style={{ marginBottom: 8 }}><b className="grow">التذكيرات</b><button type="button" className="chip" onClick={() => setRm({ due_date: '', title: '', remind_days_before: 2 })}><Icon name="plus" size={16} /> تذكير</button></div>
+        <div className="row" style={{ marginBottom: 8 }}><b className="grow">التذكيرات</b>{!ro && <button type="button" className="chip" onClick={() => setRm({ due_date: '', title: '', remind_days_before: 2 })}><Icon name="plus" size={16} /> تذكير</button>}</div>
         {rm && (
           <div className="grid" style={{ gap: 8, marginBottom: 10 }}>
             <input className="input" placeholder="مثلاً: جلسة الاستئناف / تسليم مذكرة / دفع الأتعاب" value={rm.title} onChange={(e) => setRm({ ...rm, title: e.target.value })} />
@@ -238,15 +240,15 @@ function Timeline({ id, me, events, rems, files, reload, setErr }) {
           <div className="list">{rems.map((r) => (
             <div key={r.id} className="list-item" style={{ opacity: r.done ? 0.5 : 1 }}>
               <span className="grow">{r.title}<div className="sub">{fmtDate(r.due_date)} · {r.remind_days_before ? `ينبّهكم قبل ${days(r.remind_days_before)}` : 'ينبّهكم نفس اليوم'}{r.from_ai ? ` · من ورقة: ${fname(r.source_file_id) || ''}` : ''}</div></span>
-              {!r.confirmed && !r.done && <button type="button" className="chip" onClick={() => upd('legal_reminders', r.id, { confirmed: true })}>أكّدته مع المحامي</button>}
-              <button type="button" className="chip" onClick={() => upd('legal_reminders', r.id, { done: !r.done })}>{r.done ? 'رجّعه' : 'خلص'}</button>
+              {!ro && !r.confirmed && !r.done && <button type="button" className="chip" onClick={() => upd('legal_reminders', r.id, { confirmed: true })}>أكّدته مع المحامي</button>}
+              {!ro && <button type="button" className="chip" onClick={() => upd('legal_reminders', r.id, { done: !r.done })}>{r.done ? 'رجّعه' : 'خلص'}</button>}
             </div>))}
           </div>
         )}
       </div>
 
       <div className="card">
-        <div className="row" style={{ marginBottom: 8 }}><b className="grow">مسار القضية</b><button type="button" className="chip" onClick={() => setEv({ event_date: '', kind: 'update', title: '' })}><Icon name="plus" size={16} /> حدث</button></div>
+        <div className="row" style={{ marginBottom: 8 }}><b className="grow">مسار القضية</b>{!ro && <button type="button" className="chip" onClick={() => setEv({ event_date: '', kind: 'update', title: '' })}><Icon name="plus" size={16} /> حدث</button>}</div>
         {ev && (
           <div className="grid" style={{ gap: 8, marginBottom: 10 }}>
             <div className="row"><select className="input" value={ev.kind} onChange={(e) => setEv({ ...ev, kind: e.target.value })}>{Object.entries(EVENT).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
@@ -255,7 +257,7 @@ function Timeline({ id, me, events, rems, files, reload, setErr }) {
             <div className="row"><button type="button" className="btn primary" disabled={!ev.title} onClick={async () => { await add('legal_events', { ...ev, event_date: ev.event_date || null }); setEv(null) }}>حفظ</button><button type="button" className="btn" onClick={() => setEv(null)}>إلغاء</button></div>
           </div>
         )}
-        {events.length === 0 ? <div className="sub">ما في أحداث لين الحين. ارفع الأوراق والنظام يطلعها.</div> : (
+        {events.length === 0 ? <div className="sub">ما في أحداث لين الحين. {ro ? '' : 'ارفع الأوراق والنظام يطلعها.'}</div> : (
           <div className="list">{events.map((e) => (
             <div key={e.id} className="list-item" style={{ alignItems: 'flex-start' }}>
               <span className="pill gray" style={{ minWidth: 70, textAlign: 'center' }}>{EVENT[e.kind]}</span>
@@ -264,7 +266,7 @@ function Timeline({ id, me, events, rems, files, reload, setErr }) {
                 <div className="sub">{e.event_date ? fmtDate(e.event_date) : 'بدون تاريخ'}{e.from_ai ? ` · قرأه الذكاء من: ${fname(e.source_file_id) || 'ورقة'}` : ''}</div>
                 {e.details && <div className="sub" style={{ whiteSpace: 'pre-wrap' }}>{e.details}</div>}
               </div>
-              {e.from_ai && !e.confirmed && <button type="button" className="chip" onClick={() => upd('legal_events', e.id, { confirmed: true })}>صحيح</button>}
+              {!ro && e.from_ai && !e.confirmed && <button type="button" className="chip" onClick={() => upd('legal_events', e.id, { confirmed: true })}>صحيح</button>}
             </div>))}
           </div>
         )}
@@ -273,7 +275,7 @@ function Timeline({ id, me, events, rems, files, reload, setErr }) {
   )
 }
 
-function FileCard({ f, reload, setErr }) {
+function FileCard({ f, reload, setErr, ro }) {
   const a = f.ai_data || {}
   const [busy, setBusy] = useState(false)
   const del = async () => {
@@ -291,7 +293,7 @@ function FileCard({ f, reload, setErr }) {
         <span className="grow" style={{ fontWeight: 500 }}>{f.file_name || 'ورقة'}</span>
         {f.doc_date && <span className="sub">{fmtDate(f.doc_date)}</span>}
         {f.path && <button type="button" className="chip" style={{ minHeight: 32 }} onClick={() => openLegalFile(f.path)}>فتح</button>}
-        <button type="button" className="chip" style={{ minHeight: 32, color: 'var(--red)' }} disabled={busy} onClick={del}>حذف الورقة</button>
+        {!ro && <button type="button" className="chip" style={{ minHeight: 32, color: 'var(--red)' }} disabled={busy} onClick={del}>حذف الورقة</button>}
       </div>
       {a.summary_ar && <div className="sub">{a.summary_ar}</div>}
       {f.ai_status === 'failed' && <div className="sub" style={{ color: 'var(--red)' }}>ما انقرت: {f.ai_error}</div>}
@@ -334,7 +336,7 @@ function OwnerNotes({ id, me, notes, owners, reload, setErr }) {
   )
 }
 
-function Comments({ id, me, comments, names, files, reload, setErr }) {
+function Comments({ id, me, comments, names, files, reload, setErr, ro }) {
   const [body, setBody] = useState('')
   const [fileId, setFileId] = useState('')
   const send = async () => {
@@ -353,22 +355,24 @@ function Comments({ id, me, comments, names, files, reload, setErr }) {
           <div style={{ whiteSpace: 'pre-wrap' }}>{m.body}</div>
         </div>
       ))}
+      {!ro && <>
       <textarea className="input" style={ta} rows={3} placeholder="اكتب تعليقك للشريك…" value={body} onChange={(e) => setBody(e.target.value)} />
       <div className="row">
         <select className="input" value={fileId} onChange={(e) => setFileId(e.target.value)}><option value="">على القضية كلها</option>{files.map((f) => <option key={f.id} value={f.id}>{f.file_name || KIND[f.kind]}</option>)}</select>
         <button type="button" className="btn primary" disabled={!body.trim()} onClick={send}>إرسال</button>
       </div>
+      </>}
     </div>
   )
 }
 
-function Money({ id, me, c, pays, save, reload, setErr }) {
+function Money({ id, me, c, pays, save, reload, setErr, ro }) {
   const [p, setP] = useState(null)
   const [lessons, setLessons] = useState(c.lessons || '')
   return (
     <div className="grid" style={{ gap: 12 }}>
       <div className="card">
-        <div className="row" style={{ marginBottom: 8 }}><b className="grow">أتعاب المحامي</b><button type="button" className="chip" onClick={() => setP({ amount: '', paid_on: '', note: '' })}><Icon name="plus" size={16} /> دفعة</button></div>
+        <div className="row" style={{ marginBottom: 8 }}><b className="grow">أتعاب المحامي</b>{!ro && <button type="button" className="chip" onClick={() => setP({ amount: '', paid_on: '', note: '' })}><Icon name="plus" size={16} /> دفعة</button>}</div>
         <div className="sub" style={{ marginBottom: 8 }}>المتفق عليه {kd(c.fees_total)} · المدفوع {kd(c.fees_paid)} · الباقي {kd(Number(c.fees_total || 0) - Number(c.fees_paid || 0))}</div>
         {p && (
           <div className="grid" style={{ gap: 8, marginBottom: 10 }}>
@@ -382,17 +386,18 @@ function Money({ id, me, c, pays, save, reload, setErr }) {
           </div>
         )}
         <div className="list">{pays.map((x) => <div key={x.id} className="list-item"><span className="grow">{kd(x.amount)}<div className="sub">{x.paid_on ? fmtDate(x.paid_on) : ''} {x.note || ''}</div></span>
-          <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} aria-label="حذف الدفعة" onClick={async () => {
+          {!ro && <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} aria-label="حذف الدفعة" onClick={async () => {
             if (!window.confirm(`تحذف دفعة ${kd(x.amount)}؟`)) return
             const { error } = await supabase.from('legal_payments').delete().eq('id', x.id)
             if (error) return setErr(errMsg(error))
             reload()
-          }}><Icon name="trash" size={14} /></button></div>)}</div>
+          }}><Icon name="trash" size={14} /></button>}</div>)}</div>
       </div>
       <div className="card grid" style={{ gap: 8 }}>
         <b>الدروس: وش نغيّر في HR عشان ما تتكرر؟</b>
+        {ro ? <div style={{ whiteSpace: 'pre-wrap' }} className={c.lessons ? '' : 'sub'}>{c.lessons || 'ما انكتبت دروس لين الحين.'}</div> : <>
         <textarea className="input" style={ta} rows={4} value={lessons} onChange={(e) => setLessons(e.target.value)} placeholder="مثلاً: كل موظف يوقّع على استلام لائحة الجزاءات من أول يوم." />
-        <button type="button" className="btn" onClick={() => save({ lessons })}>حفظ الدروس</button>
+        <button type="button" className="btn" onClick={() => save({ lessons })}>حفظ الدروس</button></>}
       </div>
     </div>
   )

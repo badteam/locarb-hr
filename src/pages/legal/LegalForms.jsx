@@ -8,7 +8,7 @@ const ta = { height: 'auto', padding: 12 }
 const EMP_COLS = 'id,full_name,name_ar,name_en,job_title,nationality,civil_id,passport_no,hire_date'
 
 // Forms library: pick a form, fill the boxes, check the legal minimums, print.
-export default function LegalForms({ me }) {
+export default function LegalForms({ me, ro }) {
   const [list, setList] = useState([])
   const [emps, setEmps] = useState([])
   const [company, setCompany] = useState(null)
@@ -40,7 +40,7 @@ export default function LegalForms({ me }) {
           </button>
         ))}
       </div>
-      <div className="row"><b className="grow">بيانات الشركة اللي تطلع في النماذج</b><button type="button" className="chip" onClick={() => setSettings(true)}><Icon name="gear" size={16} /> تعديل</button></div>
+      <div className="row"><b className="grow">بيانات الشركة اللي تطلع في النماذج</b>{!ro && <button type="button" className="chip" onClick={() => setSettings(true)}><Icon name="gear" size={16} /> تعديل</button>}</div>
       <div className="sub">{[company?.company_name_ar, company?.cr_number && `سجل ${company.cr_number}`, company?.signatory_name].filter(Boolean).join(' · ') || 'ما انكتبت لين الحين'}</div>
       {list.length > 0 && (
         <div className="card">
@@ -55,7 +55,7 @@ export default function LegalForms({ me }) {
           </div>
         </div>
       )}
-      {settings && <CompanySheet c={company || {}} onClose={() => setSettings(false)} onSaved={() => { setSettings(false); load() }} />}
+      {settings && !ro && <CompanySheet c={company || {}} onClose={() => setSettings(false)} onSaved={() => { setSettings(false); load() }} />}
     </div>
   )
 }
