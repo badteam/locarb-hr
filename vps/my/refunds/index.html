@@ -52,7 +52,7 @@
 <div class="wrap">
   <header>
     <a class="brand" href="/my/"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span>
-      <span><h1>المرتجعات</h1><p>Tap · خدمة العملاء تطلب، والمالك يوافق</p></span></a>
+      <span><h1>المرتجعات</h1><p>Tap · خدمة العملاء والملاك</p></span></a>
     <a class="pill" href="/my/">البوابة</a>
   </header>
   <main id="view"><p class="quiet">ثانية بنحمّل...</p></main>
@@ -133,9 +133,9 @@
     function formOf(c) { return '<div class="box" id="form" style="border-color:var(--orange);margin-top:8px"><h2>طلب مرتجع</h2>' +
       '<div class="row2"><input id="amt" inputmode="decimal" class="num" placeholder="المبلغ" value="' + esc(S.form.amt != null ? S.form.amt : leftOf(c).toFixed(3)) + '"></div>' +
       (isDeema(c) ? deemaAsk(c) : '') +
-      '<div style="margin-top:8px"><textarea id="why" rows="2" placeholder="السبب (يوصل للمالك اللي يوافق)">' + esc(S.form.why || '') + '</textarea></div>' +
-      '<div class="acts" style="margin-top:8px"><button class="btn" data-act="request"' + (isDeema(c) && S.form.fees !== 'yes' ? ' disabled style="cursor:default"' : '') + '>' + (S.data && S.data.owner ? 'رجّع المبلغ' : 'أرسل للموافقة') + '</button><button class="btn ghost" data-act="cancel">إلغاء</button></div>' +
-      '<p class="note" style="margin:8px 0 0">' + (S.data && S.data.owner ? 'إنت مالك: بعد التأكيد المبلغ يرجع للزبون على طول.' : 'الفلوس ما ترجع الحين. الطلب يروح للملاك، ويرجع المبلغ للزبون أول ما واحد منهم يوافق.') + '</p></div>'; }
+      '<div style="margin-top:8px"><textarea id="why" rows="2" placeholder="السبب (يوصل للملاك)">' + esc(S.form.why || '') + '</textarea></div>' +
+      '<div class="acts" style="margin-top:8px"><button class="btn" data-act="request"' + (isDeema(c) && S.form.fees !== 'yes' ? ' disabled style="cursor:default"' : '') + '>' + (S.data && S.data.owner ? 'رجّع المبلغ' : 'أرسل المرتجع') + '</button><button class="btn ghost" data-act="cancel">إلغاء</button></div>' +
+      '<p class="note" style="margin:8px 0 0">' + (S.data && S.data.owner ? 'إنت مالك: بعد التأكيد المبلغ يرجع للزبون على طول.' : 'بعد التأكيد ممكن المبلغ يرجع للزبون على طول وما ينلغى، فتأكد منه. ويوصل للملاك إشعار باسمك والمبلغ.') + '</p></div>'; }
     // Deema keeps a fee, so whoever makes the refund says it was taken off before the button works.
     function deemaAsk(c) {
       var f = S.form.fees;
