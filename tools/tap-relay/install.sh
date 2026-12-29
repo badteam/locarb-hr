@@ -39,7 +39,7 @@ if [ "${1:-}" = check ]; then
   echo "firewall: $(command -v ufw >/dev/null && ufw status | head -1 || echo none)"
   echo "already there: $(ls -d "$DIR" "$UNIT" "$SITE" 2>/dev/null | wc -l) files | disk free: $(df -h / | awk 'NR==2{print $4}') | memory free: $(free -m | awk '/Mem/{print $7}') MB"
   echo "relay: $(systemctl is-active tap-relay 2>/dev/null) | restarts: $(systemctl show tap-relay -p NRestarts --value 2>/dev/null)"
-  journalctl -u tap-relay -n 8 --no-pager -o short-iso 2>/dev/null | grep -E "list [0-9]|refused" | sed 's/^/relay log: /' || true
+  journalctl -u tap-relay -n 8 --no-pager -o short-iso 2>/dev/null | grep -E "(list|read|refund) [0-9]|refused" | sed 's/^/relay log: /' || true
   echo "Tap over IPv4: $(getent ahostsv4 api.tap.company | awk 'NR==1{print "resolves"}') | leaves from: $(ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')"
   exit 0
 fi
@@ -58,7 +58,11 @@ read -r CERT KEY < <(python3 "$HERE/find_cert.py" "$DOMAIN" <<<"$CONF") || true
 [ -f "${CERT:-}" ] && [ -f "${KEY:-}" ] || { echo "certificate of $DOMAIN not found, nothing done"; exit 1; }
 
 FRESH=1; [ -f "$UNIT" ] && FRESH=0
-trap 'echo "install failed at line $LINENO"; systemctl show tap-relay -p ActiveState,Result; journalctl -u tap-relay -n 15 --no-pager -o cat 2>/dev/null || true; if [ "$FRESH" = 1 ]; then remove_all; echo "everything added was removed"; fi' ERR
+trap 'echo "install failed at line $LINENO"; systemctl show tap-relay -p ActiveState,Result; journalctl -u tap-relay -n 15 --no-pager -o cat 2>/dev/null || true; if [ "$FRESH" = 1 ]; then remove_all; echo "everything added was removed"; else put_back; echo "the version before was put back"; fi' ERR
+# an update that fails leaves the version that worked
+OLD=$(mktemp -d)
+if [ "$FRESH" = 0 ]; then cp -p "$DIR/relay.py" "$DIR/token.sha256" "$UNIT" "$SITE" "$OLD/"; fi
+put_back() { cp -p "$OLD/relay.py" "$OLD/token.sha256" "$DIR/"; cp -p "$OLD/tap-relay.service" "$UNIT"; cp -p "$OLD/tap-relay.conf" "$SITE"; systemctl daemon-reload; systemctl restart tap-relay || true; nginx -t && systemctl reload nginx || true; }
 
 install -d -m 700 /root/locarb-deploy-backups
 tar czf "/root/locarb-deploy-backups/nginx-before-tap-relay-$(date -u +%Y%m%dT%H%M%SZ).tgz" -C /etc nginx
@@ -68,7 +72,7 @@ install -m 644 "$HERE/token.sha256" "$DIR/token.sha256"
 
 cat > "$UNIT" <<EOF
 [Unit]
-Description=LoCarb: Tap charge list through this server's fixed address
+Description=LoCarb: Tap list, reads and refunds through this server's fixed address
 After=network-online.target
 Wants=network-online.target
 
@@ -109,6 +113,17 @@ server {
         proxy_pass http://127.0.0.1:$LOCAL_PORT;
         proxy_read_timeout 35s;
     }
+    location = /v2/refunds {
+        limit_except POST { deny all; }
+        proxy_pass http://127.0.0.1:$LOCAL_PORT;
+        proxy_read_timeout 35s;
+        proxy_next_upstream off;
+    }
+    location ~ "^/v2/(charges/chg|refunds/re)_[A-Za-z0-9]+\$" {
+        limit_except GET { deny all; }
+        proxy_pass http://127.0.0.1:$LOCAL_PORT;
+        proxy_read_timeout 35s;
+    }
     location / { return 404; }
 }
 EOF
@@ -125,4 +140,5 @@ answers "http://127.0.0.1:$LOCAL_PORT/health"
 # -k: only checks that nginx reaches the relay; the workflow checks the certificate from outside
 answers --resolve "$DOMAIN:$PUBLIC_PORT:127.0.0.1" "https://$DOMAIN:$PUBLIC_PORT/health"
 trap - ERR
+rm -rf "$OLD"
 echo "tap-relay is on"
