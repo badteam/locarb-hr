@@ -76,7 +76,7 @@
   var ST = { pending: 'بانتظار موافقة', processing: 'بانتظار تأكيد Tap', done: 'تم الإرجاع', failed: 'فشل', rejected: 'مرفوض' };
   function outcomeMessage(j) {
     if (j.outcome === 'done' && j.tap_status === 'REFUNDED') return 'Tap أكد تنفيذ المرتجع ✓';
-    var why = { REFUSED: 'Tap ما قبلت الطلب، وما رجع شي للزبون. لا تعيد المحاولة، وبلّغ الإدارة.', NOT_SENT: 'الطلب ما وصل Tap، وما رجع شي للزبون. جرّب بعد شوي.',
+    var why = { REFUSED: 'Tap ما قبلت الطلب، وما رجع شي للزبون. إذا انرفض مرة ثانية بلّغ الإدارة.', NOT_SENT: 'الطلب ما وصل Tap، وما رجع شي للزبون. جرّب بعد شوي.',
       NOT_FOUND: 'ما في مرتجع على هذي الدفعة في Tap، يعني ما رجع شي للزبون.', ALREADY_REFUNDED: 'هذي الدفعة انرجعت قبل في Tap، فما انرسل مرتجع ثاني.' }[j.tap_status];
     if (j.outcome === 'failed' && why) return why;
     if (j.outcome === 'processing' && j.error) return j.error;
@@ -96,8 +96,17 @@
     var keysOn = (d.keys || []).filter(function (k) { return k.active; }).length;
     var pend = d.rows.filter(function (r) { return r.status === 'pending'; });
     var rest = d.rows.filter(function (r) { return r.status !== 'pending'; });
+    // Open or sent requests stop a second one; failed and rejected ones don't. What is left counts refunded money only.
+    function leftOf(c) { return Math.max(0, Number(c.amount) - Math.max(Number(c.refunded || 0), sumDone(c.charge_id))); }
+    function sumDone(cid) { return (S.history || []).filter(function (x) { return x.charge_id === cid && x.status === 'done'; }).reduce(function (a, x) { return a + Number(x.amount); }, 0); }
+    function whyNot(c) {
+      if ((S.history || []).some(function (x) { return x.charge_id === c.charge_id && (x.status === 'pending' || x.status === 'processing'); })) return 'في طلب مرتجع ما خلص على هذي الدفعة، فما ينفع طلب ثاني.';
+      if (c.status === 'REFUNDED' || leftOf(c) < 0.0005) return 'انرجعت كلها.';
+      return c.status === 'CAPTURED' ? '' : 'هذي الدفعة ما ينفع لها مرتجع من هني.';
+    }
     var res = S.results.map(function (c, i) {
-      return '<div class="res' + (S.sel === i ? ' sel' : '') + '" data-pick="' + i + '">' +
+      var no = whyNot(c), open = S.sel === i && !no;
+      return '<div class="res' + (open ? ' sel' : '') + '"' + (no || open ? '' : ' data-pick="' + i + '"') + '>' +
         '<div class="kv"><b>' + esc(c.name || 'بدون اسم') + '</b><b class="num">' + kd(c.amount) + '</b></div>' +
         '<div class="kv"><span>التلفون</span><span class="num">' + esc(c.phone || '—') + '</span></div>' +
         '<div class="kv"><span>التاريخ</span><span class="num">' + dt(c.at) + '</span></div>' +
@@ -110,14 +119,15 @@
         '<div class="kv"><span>الحساب</span><span>' + esc(c.account || c.slot) + ' · ' + esc(c.status) + '</span></div>' +
         (/deema/i.test(c.method || '') ? '<div class="note" style="padding:6px 10px">💳 مدفوعة بديمة: انتبه لعمولة ديمة (مصروفات بنكية وإدارية) قبل تحديد المبلغ.</div>' : '') +
         '<div class="kv"><span>العملية</span><span class="num" style="font-size:.75rem">' + esc(c.charge_id) + '</span></div>' +
-        histOf(c.charge_id) + '</div>';
+        histOf(c.charge_id) +
+        (no ? '<div class="quiet">' + no + '</div>' : open ? '' : '<div class="acts"><button class="btn" data-pick="' + i + '">رجّع من هذي الدفعة</button></div>') + '</div>' +
+        (open ? formOf(c) : '');
     }).join('');
-    var c = S.sel != null ? S.results[S.sel] : null;
-    var form = c ? '<div class="box" style="border-color:var(--orange)"><h2>طلب مرتجع</h2>' +
-      '<div class="row2"><input id="amt" inputmode="decimal" class="num" placeholder="المبلغ" value="' + Number(c.amount - (c.refunded || 0)).toFixed(3) + '"></div>' +
+    function formOf(c) { return '<div class="box" id="form" style="border-color:var(--orange);margin-top:8px"><h2>طلب مرتجع</h2>' +
+      '<div class="row2"><input id="amt" inputmode="decimal" class="num" placeholder="المبلغ" value="' + leftOf(c).toFixed(3) + '"></div>' +
       '<div style="margin-top:8px"><textarea id="why" rows="2" placeholder="السبب (يوصل للمالك اللي يوافق)"></textarea></div>' +
       '<div class="acts" style="margin-top:8px"><button class="btn" data-act="request">' + (S.data && S.data.owner ? 'رجّع المبلغ' : 'أرسل للموافقة') + '</button><button class="btn ghost" data-act="cancel">إلغاء</button></div>' +
-      '<p class="note" style="margin:8px 0 0">' + (S.data && S.data.owner ? 'إنت مالك: بعد التأكيد المبلغ يرجع للزبون على طول.' : 'الفلوس ما ترجع الحين. الطلب يروح للملاك، ويرجع المبلغ للزبون أول ما واحد منهم يوافق.') + '</p></div>' : '';
+      '<p class="note" style="margin:8px 0 0">' + (S.data && S.data.owner ? 'إنت مالك: بعد التأكيد المبلغ يرجع للزبون على طول.' : 'الفلوس ما ترجع الحين. الطلب يروح للملاك، ويرجع المبلغ للزبون أول ما واحد منهم يوافق.') + '</p></div>'; }
     function histOf(cid) {
       var h = (S.history || []).filter(function (x) { return x.charge_id === cid; });
       if (!h.length) return '<div class="quiet" style="font-size:.78rem">✓ ما في أي طلب مرتجع على هذي الدفعة عندنا.</div>';
@@ -154,7 +164,7 @@
         (S.msg ? '<p class="' + (S.msgErr ? 'err' : 'quiet') + '">' + esc(S.msg) + '</p>' : '') + res +
         (S.next && /^[0-9+ ]+$/.test(S.q || '') ? '<div class="acts" style="margin-top:8px"><button class="btn ghost" data-act="older">دوّر أقدم من ' + dt(S.next) + '</button></div>' : '') +
         (S.results.length && S.history.length ? '<p class="quiet" style="margin-top:10px">كل طلبات المرتجع لهذا الزبون: <b>' + S.history.length + '</b> · اللي انرجعت فعلاً: <b class="num">' + kd(S.history.filter(function (x) { return x.status === 'done'; }).reduce(function (a, x) { return a + Number(x.amount); }, 0)) + '</b></p>' : '') +
-        '</section>' + form +
+        '</section>' +
       '<section class="box"><h2>السجل (كل الطلبات)</h2><input id="flt" placeholder="فلتر بالاسم أو التلفون أو اسم الموظف" value="' + esc(S.filter) + '" style="margin-bottom:6px">' +
         (rest.filter(function (r) { var f = S.filter.trim().toLowerCase(); return !f || [r.customer_name, r.customer_phone, r.requested_by_name, r.decided_by_name, r.reason, r.charge_id].join(' ').toLowerCase().indexOf(f) >= 0; }).map(reqCard).join('') || '<p class="quiet">ما في مرتجعات.</p>') + '</section>';
   }
@@ -165,7 +175,7 @@
   }
   V.addEventListener('click', async function (e) {
     var t = e.target.closest('[data-pick],[data-act],[data-approve],[data-reject],[data-check]'); if (!t || S.busy) return;
-    if (t.hasAttribute('data-pick')) { S.sel = Number(t.getAttribute('data-pick')); render(); return; }
+    if (t.hasAttribute('data-pick')) { S.sel = Number(t.getAttribute('data-pick')); render(); var fm = document.getElementById('form'); if (fm) fm.scrollIntoView({ block: 'center' }); return; }
     var act = t.getAttribute('data-act');
     if (act === 'cancel') { S.sel = null; render(); return; }
     S.busy = true; t.disabled = true;
