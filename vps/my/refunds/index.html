@@ -38,6 +38,8 @@
   .num { font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; }
   .tag { font-size:.72rem; border-radius:999px; padding:2px 9px; font-weight:700; background:var(--sunk); color:var(--muted); }
   .t-pending { background:#FFE6CF; color:#8A3F00; } .t-done { background:var(--leaf-soft); color:#24572a; } .t-failed, .t-rejected { background:#F9DEDC; color:var(--danger); } .t-processing { background:#E3E8F7; color:#2A3F86; }
+  .pay { display:flex; align-items:center; gap:8px; font-size:.85rem; } .pay .tag { font-size:.85rem; padding:3px 12px; color:var(--ink); } .pay .deema { background:#E7DDF8; color:#4B2A8A; }
+  .ask { border:1px solid #C9B4EE; background:#F6F1FE; border-radius:14px; padding:12px; margin-top:8px; display:grid; gap:8px; } .btn[aria-pressed=true] { background:#4B2A8A; color:#fff; }
   .quiet { color:var(--muted); font-size:.85rem; } .err { color:var(--danger); font-size:.85rem; }
   .box,.res,.req,.kv > *, .row2 > input { min-width:0; overflow-wrap:anywhere; }
   .lookup-warn { padding:8px 10px; border-inline-start:4px solid var(--warn); background:#FFF3DD; border-radius:8px; }
@@ -50,7 +52,7 @@
 <div class="wrap">
   <header>
     <a class="brand" href="/my/"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span>
-      <span><h1>المرتجعات</h1><p>Tap · خدمة العملاء تطلب، والمالك يوافق</p></span></a>
+      <span><h1>المرتجعات</h1><p>Tap · خدمة العملاء والملاك</p></span></a>
     <a class="pill" href="/my/">البوابة</a>
   </header>
   <main id="view"><p class="quiet">ثانية بنحمّل...</p></main>
@@ -62,7 +64,7 @@
   var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
     { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
   var V = document.getElementById('view');
-  var S = { data: null, results: [], history: [], sel: null, msg: '', busy: false, filter: '' };
+  var S = { data: null, results: [], history: [], sel: null, form: {}, msg: '', busy: false, filter: '' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function lookupWarning(warn) {
     if (!warn) return '';
@@ -72,6 +74,11 @@
       '. إذا الدفعة مو ظاهرة، ابحث برقم العملية من إيصال Tap (chg_…).';
   }
   function kd(x) { return Number(x || 0).toFixed(3) + ' د.ك'; }
+  var PAY = { KNET: 'كي نت', VISA: 'فيزا', MASTERCARD: 'ماستركارد', AMEX: 'أمريكان إكسبرس', APPLE_PAY: 'أبل باي', GOOGLE_PAY: 'جوجل باي', SAMSUNG_PAY: 'سامسونج باي', DEEMA: 'ديما (أقساط)' };
+  // Tap names the method on the payment itself (live and in our copy). Account 68020530 takes Deema payments only.
+  function isDeema(c) { return c.slot === '68020530' || /deema|ديم[اةه]/i.test((c.method || '') + ' ' + (c.description || '')); }
+  function payName(c) { return isDeema(c) ? PAY.DEEMA : PAY[String(c.method || '').toUpperCase()] || c.method || 'ما بينها Tap'; }
+  function isWhole(c, amt) { return Number(amt) >= Number(c.amount) - 0.0005; }
   function dt(t) { return t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Kuwait', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; }
   var ST = { pending: 'بانتظار موافقة', processing: 'بانتظار تأكيد Tap', done: 'تم الإرجاع', failed: 'فشل', rejected: 'مرفوض' };
   function outcomeMessage(j) {
@@ -108,26 +115,35 @@
       var no = whyNot(c), open = S.sel === i && !no;
       return '<div class="res' + (open ? ' sel' : '') + '"' + (no || open ? '' : ' data-pick="' + i + '"') + '>' +
         '<div class="kv"><b>' + esc(c.name || 'بدون اسم') + '</b><b class="num">' + kd(c.amount) + '</b></div>' +
+        '<div class="pay"><span class="quiet">طريقة الدفع</span><span class="tag' + (isDeema(c) ? ' deema' : '') + '">' + esc(payName(c)) + '</span></div>' +
         '<div class="kv"><span>التلفون</span><span class="num">' + esc(c.phone || '—') + '</span></div>' +
         '<div class="kv"><span>التاريخ</span><span class="num">' + dt(c.at) + '</span></div>' +
         (c.description ? '<div class="kv"><span>الوصف</span><span>' + esc(c.description) + '</span></div>' : '') +
         (Number(c.refunded) > 0 ? '<div class="kv"><span>انرجع منها قبل</span><span class="num">' + kd(c.refunded) + '</span></div>' : '') +
-        (c.method || c.card ? '<div class="kv"><span>طريقة الدفع</span><span class="num">' + esc([c.method, c.card].filter(Boolean).join(' · ')) + '</span></div>' : '') +
+        (c.card ? '<div class="kv"><span>البطاقة</span><span class="num">' + esc(c.card) + '</span></div>' : '') +
         (c.order_ref ? '<div class="kv"><span>رقم الطلب</span><span class="num">' + esc(c.order_ref) + '</span></div>' : '') +
         (c.receipt ? '<div class="kv"><span>رقم الإيصال</span><span class="num">' + esc(c.receipt) + '</span></div>' : '') +
         (c.email ? '<div class="kv"><span>الإيميل</span><span class="num">' + esc(c.email) + '</span></div>' : '') +
         '<div class="kv"><span>الحساب</span><span>' + esc(c.account || c.slot) + ' · ' + esc(c.status) + '</span></div>' +
-        (/deema/i.test(c.method || '') ? '<div class="note" style="padding:6px 10px">💳 مدفوعة بديمة: انتبه لعمولة ديمة (مصروفات بنكية وإدارية) قبل تحديد المبلغ.</div>' : '') +
         '<div class="kv"><span>العملية</span><span class="num" style="font-size:.75rem">' + esc(c.charge_id) + '</span></div>' +
         histOf(c.charge_id) +
         (no ? '<div class="quiet">' + no + '</div>' : open ? '' : '<div class="acts"><button class="btn" data-pick="' + i + '">رجّع من هذي الدفعة</button></div>') + '</div>' +
         (open ? formOf(c) : '');
     }).join('');
     function formOf(c) { return '<div class="box" id="form" style="border-color:var(--orange);margin-top:8px"><h2>طلب مرتجع</h2>' +
-      '<div class="row2"><input id="amt" inputmode="decimal" class="num" placeholder="المبلغ" value="' + leftOf(c).toFixed(3) + '"></div>' +
-      '<div style="margin-top:8px"><textarea id="why" rows="2" placeholder="السبب (يوصل للمالك اللي يوافق)"></textarea></div>' +
-      '<div class="acts" style="margin-top:8px"><button class="btn" data-act="request">' + (S.data && S.data.owner ? 'رجّع المبلغ' : 'أرسل للموافقة') + '</button><button class="btn ghost" data-act="cancel">إلغاء</button></div>' +
-      '<p class="note" style="margin:8px 0 0">' + (S.data && S.data.owner ? 'إنت مالك: بعد التأكيد المبلغ يرجع للزبون على طول.' : 'الفلوس ما ترجع الحين. الطلب يروح للملاك، ويرجع المبلغ للزبون أول ما واحد منهم يوافق.') + '</p></div>'; }
+      '<div class="row2"><input id="amt" inputmode="decimal" class="num" placeholder="المبلغ" value="' + esc(S.form.amt != null ? S.form.amt : leftOf(c).toFixed(3)) + '"></div>' +
+      (isDeema(c) ? deemaAsk(c) : '') +
+      '<div style="margin-top:8px"><textarea id="why" rows="2" placeholder="السبب (يوصل للملاك)">' + esc(S.form.why || '') + '</textarea></div>' +
+      '<div class="acts" style="margin-top:8px"><button class="btn" data-act="request"' + (isDeema(c) && S.form.fees !== 'yes' ? ' disabled style="cursor:default"' : '') + '>' + (S.data && S.data.owner ? 'رجّع المبلغ' : 'أرسل المرتجع') + '</button><button class="btn ghost" data-act="cancel">إلغاء</button></div>' +
+      '<p class="note" style="margin:8px 0 0">' + (S.data && S.data.owner ? 'إنت مالك: بعد التأكيد المبلغ يرجع للزبون على طول.' : 'بعد التأكيد ممكن المبلغ يرجع للزبون على طول وما ينلغى، فتأكد منه. ويوصل للملاك إشعار باسمك والمبلغ.') + '</p></div>'; }
+    // Deema keeps a fee, so whoever makes the refund says it was taken off before the button works.
+    function deemaAsk(c) {
+      var f = S.form.fees;
+      return '<div class="ask"><b>هذي الدفعة بديما. هل خصمت مصاريف ديما من المبلغ؟</b>' +
+        '<div class="acts"><button class="btn ghost" data-fees="yes" aria-pressed="' + (f === 'yes') + '">إي، خصمتها</button><button class="btn ghost" data-fees="no" aria-pressed="' + (f === 'no') + '">لا، ما خصمتها</button></div>' +
+        (f === 'no' ? '<div class="err">اخصم مصاريف ديما من المبلغ فوق، وبعدها اضغط «إي، خصمتها».</div>' :
+          f === 'yes' ? '<div class="err" id="whole"' + (isWhole(c, S.form.amt != null ? S.form.amt : leftOf(c)) ? '' : ' hidden') + '>انتبه: المبلغ للحين كامل الدفعة، ' + kd(c.amount) + '.</div>' : '') + '</div>';
+    }
     function histOf(cid) {
       var h = (S.history || []).filter(function (x) { return x.charge_id === cid; });
       if (!h.length) return '<div class="quiet" style="font-size:.78rem">✓ ما في أي طلب مرتجع على هذي الدفعة عندنا.</div>';
@@ -174,10 +190,11 @@
     S.data = j; render();
   }
   V.addEventListener('click', async function (e) {
-    var t = e.target.closest('[data-pick],[data-act],[data-approve],[data-reject],[data-check]'); if (!t || S.busy) return;
-    if (t.hasAttribute('data-pick')) { S.sel = Number(t.getAttribute('data-pick')); render(); var fm = document.getElementById('form'); if (fm) fm.scrollIntoView({ block: 'center' }); return; }
+    var t = e.target.closest('[data-pick],[data-fees],[data-act],[data-approve],[data-reject],[data-check]'); if (!t || S.busy) return;
+    if (t.hasAttribute('data-fees')) { S.form.fees = t.getAttribute('data-fees'); render(); return; }
+    if (t.hasAttribute('data-pick')) { S.form = {}; S.sel = Number(t.getAttribute('data-pick')); render(); var fm = document.getElementById('form'); if (fm) fm.scrollIntoView({ block: 'center' }); return; }
     var act = t.getAttribute('data-act');
-    if (act === 'cancel') { S.sel = null; render(); return; }
+    if (act === 'cancel') { S.sel = null; S.form = {}; render(); return; }
     S.busy = true; t.disabled = true;
     try {
       if (act === 'lookup') {
@@ -195,9 +212,10 @@
       } else if (act === 'request') {
         var c = S.results[S.sel];
         var amtv = Number(document.getElementById('amt').value || 0).toFixed(3);
-        if (/deema|ديم/i.test((c.method || '') + ' ' + (c.description || '')) && !confirm('هذي الدفعة بديمة 💳\nهل قمت بحساب عمولة ديمة (المصروفات البنكية والإدارية) قبل لا تحدد المبلغ؟')) return;
+        if (isDeema(c) && S.form.fees !== 'yes') return;
+        var why = document.getElementById('why').value.trim();
         if (!S.data.owner && !confirm('هل انت متأكد من المبلغ؟\n' + amtv + ' د.ك\nهذا المبلغ الذي سوف يتم ايداعه في حساب العميل.')) return;
-        var j2 = await call({ action: 'request', charge_id: c.charge_id, amount: document.getElementById('amt').value, reason: document.getElementById('why').value });
+        var j2 = await call({ action: 'request', charge_id: c.charge_id, amount: document.getElementById('amt').value, reason: why.length >= 3 && isDeema(c) ? why + ' (ديما: ' + S.data.me + ' أكد خصم المصاريف)' : why });
         if (j2.error) { alert(j2.error); }
         else if (S.data.owner) {
           var go = confirm('إنت مالك: المبلغ ' + Number(document.getElementById('amt').value).toFixed(3) + ' د.ك بيرجع للزبون الحين وما ينلغى. أكمل؟');
@@ -223,6 +241,7 @@
     } finally { S.busy = false; t.disabled = false; render(); }
   });
   V.addEventListener('input', function (e) {
+    if (e.target.id === 'amt' || e.target.id === 'why') { S.form[e.target.id] = e.target.value; var wh = document.getElementById('whole'); if (wh) wh.hidden = !isWhole(S.results[S.sel], S.form.amt != null ? S.form.amt : 0); return; }
     if (e.target.id !== 'flt') return; S.filter = e.target.value; var pos = e.target.selectionStart; render();
     var f = document.getElementById('flt'); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch (x) {} }
   });
