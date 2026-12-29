@@ -1,7 +1,15 @@
 import { supabase } from './supabase'
 import { compressImage, ext } from './docs'
 
-// «الشؤون القانونية» — owners only (RLS private.is_owner()). Files go to the private bucket «legal», never to git.
+// «الشؤون القانونية» — owners write everything (RLS private.is_owner()). Files go to the private bucket «legal», never to git.
+// 29 Dec 2026: two permissions open it to a role: legal_view (read everything) and legal_forms (fill, save, print forms).
+export function legalAccess(access) {
+  const owner = !!access?.is_owner
+  const perms = access?.permissions || []
+  const view = owner || perms.includes('legal_view')
+  const forms = owner || perms.includes('legal_forms')
+  return { owner, view, forms, any: view || forms, readOnly: !owner }
+}
 export const AREA = {
   commercial: ['blue', 'تجاري وعدل'],
   labour: ['amber', 'عمالي وموظفين'],

@@ -230,7 +230,7 @@ function Shell() {
     { to: '/equipment', icon: 'print', label: tr('ستيكرات المعدات'), show: canStickers },
     { to: '/transactions', icon: 'list', label: tr('المعاملات الحكومية'), show: canTx },
     // owners only (21 Dec 2026): case files and lawyer chats, no permission key so nobody else can be given it
-    { to: '/legal', icon: 'shield', label: 'الشؤون القانونية', show: !!access.is_owner },
+    { to: '/legal', icon: 'shield', label: 'الشؤون القانونية', show: !!access.is_owner || can('legal_view') || can('legal_forms') },
     { to: '/employees', icon: 'users', label: tr('الموظفين'), show: can('view_employees') || can('manage_employees') },
     { to: '/branches', icon: 'branch', label: tr('الفروع'), show: can('manage_branches') },
     { to: '/branch-location', icon: 'pin', label: tr('موقع الفرع'), show: canLocation && !can('manage_branches') },
@@ -346,8 +346,8 @@ function Shell() {
           {(can('equipment_census') || canEquip) && <Route path="/equipment/census" element={<EquipmentCensus />} />}
           {canEquip && <Route path="/equipment/census-review" element={<CensusReview />} />}
           {canTx && <Route path="/transactions" element={<Transactions />} />}
-          {access.is_owner && <Route path="/legal" element={<Legal />} />}
-          {access.is_owner && <Route path="/legal/:id" element={<LegalCase />} />}
+          {(access.is_owner || can('legal_view') || can('legal_forms')) && <Route path="/legal" element={<Legal />} />}
+          {(access.is_owner || can('legal_view')) && <Route path="/legal/:id" element={<LegalCase />} />}
           {canSmart && <Route path="/smart-upload" element={<SmartUpload />} />}
           {canLocation && <Route path="/branch-location" element={<BranchLocation />} />}
           {(can('view_employees') || can('manage_employees')) && <Route path="/employees" element={<Employees />} />}

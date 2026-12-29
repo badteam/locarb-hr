@@ -6,9 +6,9 @@ import Icon from '../../components/Icon.jsx'
 import LegalForms from './LegalForms.jsx'
 import LegalResignations from './LegalResignations.jsx'
 import LegalLawyers from './LegalLawyers.jsx'
-import { BOX, STATUS, RISK, ROLE, kd, daysTo, days, uploadLegalFile, pasteLegalText, readLegalFile, aiError, unreadLegalFiles, sameLegalFiles } from '../../lib/legal'
+import { legalAccess, BOX, STATUS, RISK, ROLE, kd, daysTo, days, uploadLegalFile, pasteLegalText, readLegalFile, aiError, unreadLegalFiles, sameLegalFiles } from '../../lib/legal'
 
-// «الشؤون القانونية» — owners only. The list: totals, the next dates, the smart upload, one card per case.
+// «الشؤون القانونية» — owners write; legal_view reads, legal_forms fills and prints forms. The list: totals, the next dates, the smart upload, one card per case.
 export default function Legal() {
   const { access } = useAccess()
   const nav = useNavigate()
@@ -17,7 +17,9 @@ export default function Legal() {
   const [err, setErr] = useState('')
   const [filter, setFilter] = useState('')
   const [sp, setSp] = useSearchParams()
-  const tab = sp.get('tab') || 'cases'
+  const la = legalAccess(access)
+  const ro = la.readOnly
+  const tab = !la.view ? 'forms' : (sp.get('tab') || 'cases')
   const [pending, setPending] = useState(0)
   const load = useCallback(async () => {
     const [{ data, error }, { data: rem }] = await Promise.all([
@@ -52,26 +54,26 @@ export default function Legal() {
   const boxName = filter === 'closed' ? 'القضايا المقفلة' : filter === 'all' ? 'كل القضايا' : BOX[filter]
   const title = (id) => cases?.find((c) => c.id === id)?.title || 'قضية'
 
-  if (!access?.is_owner) return <div className="empty">هذا القسم للملاك بس.</div>
+  if (!la.any) return <div className="empty">هذا القسم ما هو ضمن صلاحياتك.</div>
 
   return (
     <div className="grid" style={{ gap: 16 }}>
       <div className="page-head">
         <div>
           <h1>الشؤون القانونية</h1>
-          <div className="sub">للملاك بس · كل قضية بملفاتها ومواعيدها وتحليل مجلس الخبراء. التحليل يساعد المحامي وما يغني عنه.</div>
+          <div className="sub">{ro ? 'مشاهدة وطباعة · التعديل للملاك' : 'للملاك ومن عنده الصلاحية'} · كل قضية بملفاتها ومواعيدها وتحليل مجلس الخبراء. التحليل يساعد المحامي وما يغني عنه.</div>
         </div>
       </div>
       {err && <div className="error">{err}</div>}
 
       <div className="seg no-print" role="tablist">
-        {[['cases', 'القضايا'], ['lawyers', 'المحامين'], ['forms', 'النماذج'], ['resign', 'الاستقالات']].map(([k, l]) => (
+        {[['cases', 'القضايا'], ['lawyers', 'المحامين'], ['forms', 'النماذج'], ['resign', 'الاستقالات']].filter(([k]) => (k === 'forms' ? la.forms : la.view)).map(([k, l]) => (
           <a key={k} href="#" className={tab === k ? 'on' : ''} onClick={(e) => { e.preventDefault(); setSp(k === 'cases' ? {} : { tab: k }) }}>{l}{k === 'resign' && pending ? <span className="badge">{pending}</span> : null}</a>
         ))}
       </div>
-      {tab === 'lawyers' && <LegalLawyers me={access.employee.id} />}
-      {tab === 'forms' && <LegalForms me={access.employee.id} />}
-      {tab === 'resign' && <LegalResignations me={access.employee.id} />}
+      {tab === 'lawyers' && <LegalLawyers me={access.employee.id} ro={ro} />}
+      {tab === 'forms' && la.forms && <LegalForms me={access.employee.id} ro={ro} />}
+      {tab === 'resign' && <LegalResignations me={access.employee.id} ro={ro} canForms={la.forms} />}
       {tab === 'cases' && <>
       <div className="grid stats">
         <div className="card stat primary"><div className="label">قضايا مفتوحة</div><div className="value">{totals.open}</div></div>
@@ -80,7 +82,7 @@ export default function Legal() {
         <div className="card stat"><div className="label">أتعاب مدفوعة</div><div className="value" style={{ fontSize: 22 }}>{kd(totals.fees)}</div></div>
       </div>
 
-      <SmartUpload employeeId={access.employee.id} onDone={load} caseTitle={title} />
+      {!ro && <SmartUpload employeeId={access.employee.id} onDone={load} caseTitle={title} />}
 
       {totals.review > 0 && <div className="warn"><Icon name="warn" /> {totals.review} قضية فتحها الذكاء من ورقة: افتحها وتأكد من تفاصيلها.</div>}
 
@@ -122,12 +124,12 @@ export default function Legal() {
 
       <div className="chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {filter !== 'all' && <button type="button" className="chip" onClick={() => setFilter('all')}>كل القضايا</button>}
-        <button type="button" className="chip" onClick={async () => {
+        {!ro && <button type="button" className="chip" onClick={async () => {
           const box = filter && !['all', 'closed'].includes(filter) ? filter : 'other'
           const { data, error } = await supabase.from('legal_cases').insert({ title: 'قضية جديدة', box, created_by: access.employee.id, status: 'pre' }).select('id').single()
           if (error) return setErr(errMsg(error))
           nav(`/legal/${data.id}?edit=1`)
-        }}><Icon name="plus" size={16} /> قضية يدوي</button>
+        }}><Icon name="plus" size={16} /> قضية يدوي</button>}
       </div>
 
       {filter !== '' && (cases === null ? <div className="center"><div className="spinner" /></div> : shown.length === 0 ? (
