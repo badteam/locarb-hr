@@ -265,7 +265,7 @@
       : esc([o.governorate, o.area, 'ق ' + (o.block || ''), 'ش ' + (o.street || ''), 'م ' + (o.house || '')].filter(Boolean).join(' · '));
     var h = head('طلب <span class="num">' + esc(o.no) + '</span>')
       + '<div class="sec"><div style="display:flex;gap:6px;flex-wrap:wrap">' + stChip(o.status) + payChip(o) + (o.pay_method && o.pay_status === 'paid' && !o.paid_method ? '<span class="chip">' + esc(PMN[o.pay_method] || o.pay_method) + '</span>' : '') + '</div>'
-      + (o.refund_needed ? '<div class="banner red">الطلب ملغي ومدفوع: يحتاج استرجاع المبلغ' + (o.charge_id && o.can_refund ? '. اضغط «طلب استرجاع» تحت، والطلب يروح صفحة المرتجعات وينتظر موافقة المالك.' : ' (المالك يرجّعه من Tap)') + '</div>' : '')
+      + (o.refund_needed ? '<div class="banner red">الطلب ملغي ومدفوع: يحتاج استرجاع المبلغ' + (o.charge_id && o.can_refund ? (o.refund_direct ? '. اضغط «استرجاع» تحت.' : '. اضغط «طلب استرجاع» تحت، والطلب يروح صفحة المرتجعات وينتظر موافقة المالك.') : ' (المالك يرجّعه من Tap)') + '</div>' : '')
       + '<div class="kv"><span>الزبون</span><b>' + esc(o.customer_name) + '</b></div><div class="kv"><span>الموبايل</span><b class="num">' + esc(o.phone) + '</b></div>'
       + '<div class="kv"><span>تاريخ الطلب</span><span>' + esc(dstr(o.created_at)) + '</span></div>'
       + '<div class="acts"><a class="btn dark" href="tel:+965' + esc(o.phone) + '">📞 اتصال</a>'
@@ -282,7 +282,7 @@
       + (c.contact ? '<button class="btn" type="button" id="ed">✏️ تعديل</button>' : '')
       + (c.cancel ? '<button class="btn red" type="button" id="cn">إلغاء الطلب</button>' : '')
       + (c.owner_request ? '<button class="btn ghost" type="button" id="orq">طلب تعديل للمالك</button>' : '')
-      + (o.charge_id && o.can_refund ? '<button class="btn ghost" type="button" id="rf">↩️ طلب استرجاع</button>' : '') + '</div>'
+      + (o.charge_id && o.can_refund ? '<button class="btn ghost" type="button" id="rf">↩️ ' + (o.refund_direct ? 'استرجاع' : 'طلب استرجاع') + '</button>' : '') + '</div>'
       + (o.pay_status === 'paid' && !o.charge_id && o.paid_method ? '<p class="muted" style="margin:0">مدفوع ' + esc(PMN[o.paid_method] || o.paid_method) + ' عند الاستلام: الاسترجاع يدوي، مو من Tap.</p>' : '')
       + (!c.contact ? '<p class="muted" style="margin:0">الطلب ' + esc(STN[o.status] || o.status) + '، ما يتعدل.</p>' : '') + '</div>'
       + '<div class="sec"><h3>سجل التغييرات</h3>' + logHtml(CUR) + '</div>';
@@ -492,19 +492,20 @@
       P.innerHTML = h + '<div class="sec"><div class="banner amber">' + why + '</div></div><div class="bar"><button class="btn ghost" type="button" id="xb">رجوع</button></div>';
       $('xb').addEventListener('click', renderDetail); return;
     }
-    var mode = 'full';
+    var mode = 'full', direct = !!o.refund_direct, GO = direct ? 'رجّع للزبون' : 'أرسل للموافقة';
     P.innerHTML = h + '<div class="sec"><div class="seg" role="group" aria-label="نوع الاسترجاع"><button type="button" data-m="full">كامل</button><button type="button" data-m="part">جزئي</button></div>'
       + '<label class="f" id="rfAw" hidden><span>المبلغ اللي ينرجع (د.ك)</span><input id="rfA" inputmode="decimal" dir="ltr" class="num" placeholder="مثال 5.000"></label>'
       + '<label class="f"><span>السبب (لازم، يوصل للمالك)</span><textarea id="rfR" maxlength="300" placeholder="مثال: وجبتين ناقصة من الطلب"></textarea></label>'
       + '<div class="banner amber" id="rfS"></div><p class="err" id="rfE" hidden></p></div>'
-      + '<div class="bar"><button class="btn ghost" type="button" id="rfB">رجوع</button><button class="btn" type="button" id="rfG">أرسل للموافقة</button></div>';
+      + '<div class="bar"><button class="btn ghost" type="button" id="rfB">رجوع</button><button class="btn" type="button" id="rfG">' + GO + '</button></div>';
     function amt() { return mode === 'full' ? left : Math.round(Number(String($('rfA').value).replace(/[^\d.]/g, '')) * 1000) / 1000; }
     function sync() {
       P.querySelectorAll('.seg button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === mode); b.setAttribute('aria-pressed', b.dataset.m === mode); });
       $('rfAw').hidden = mode === 'full';
       var a = amt();
-      $('rfS').textContent = a > 0 ? 'الفلوس ما ترجع الحين. الطلب (' + kd(a) + ' د.ك) يروح صفحة المرتجعات، ويرجع للزبون بس لما المالك يوافق.' : 'اكتب المبلغ.';
-      var g = $('rfG'); g.dataset.c = ''; g.textContent = 'أرسل للموافقة';
+      $('rfS').textContent = !(a > 0) ? 'اكتب المبلغ.' : direct ? kd(a) + ' د.ك ترجع للزبون من Tap أول ما تأكد، والملاك يوصلهم تنبيه فيه اسمك والمبلغ.'
+        : 'الفلوس ما ترجع الحين. الطلب (' + kd(a) + ' د.ك) يروح صفحة المرتجعات، ويرجع للزبون بس لما المالك يوافق.';
+      var g = $('rfG'); g.dataset.c = ''; g.textContent = GO;
     }
     P.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { mode = b.dataset.m; sync(); if (mode === 'part') $('rfA').focus(); }); });
     $('rfA').addEventListener('input', sync);
@@ -515,13 +516,16 @@
       if (a > left + 0.0005) { E.textContent = 'المبلغ أكبر من الباقي (' + kd(left) + ' د.ك)'; E.hidden = false; return; }
       if (mode === 'part' && a >= left) { E.textContent = 'هذا المبلغ كامل، اختار «كامل»'; E.hidden = false; return; }
       if (r.length < 3) { E.textContent = 'اكتب السبب'; E.hidden = false; $('rfR').focus(); return; }
-      if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'متأكد؟ ' + kd(a) + ' د.ك · اضغط مرة ثانية'; setTimeout(function () { if (b.isConnected && b.dataset.c === '1') { b.dataset.c = ''; b.textContent = 'أرسل للموافقة'; } }, 4000); return; }
+      if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'متأكد؟ ' + kd(a) + ' د.ك' + (direct ? ' ترجع الحين' : '') + ' · اضغط مرة ثانية'; setTimeout(function () { if (b.isConnected && b.dataset.c === '1') { b.dataset.c = ''; b.textContent = GO; } }, 4000); return; }
       b.disabled = true; b.textContent = 'يرسل…';
       try {
-        await rfCall({ action: 'request', charge_id: o.charge_id, amount: a.toFixed(3), reason: 'فاكيوم ' + o.no + ' · ' + (mode === 'full' ? 'استرجاع كامل' : 'استرجاع جزئي') + ': ' + r });
-        toast('انرسل طلب الاسترجاع ✓ ينتظر موافقة المالك');
+        var res = await rfCall({ action: 'request', charge_id: o.charge_id, amount: a.toFixed(3), reason: 'فاكيوم ' + o.no + ' · ' + (mode === 'full' ? 'استرجاع كامل' : 'استرجاع جزئي') + ': ' + r });
+        if (!res.direct) toast('انرسل طلب الاسترجاع ✓ ينتظر موافقة المالك');
+        else if (res.outcome === 'done') toast('رجع المبلغ للزبون ✓ Tap أكد');
+        else if (res.outcome === 'failed') toast('Tap ما رجّع المبلغ. لا تعيد المحاولة، كلّم المالك', true);
+        else toast('انرسل لـ Tap وينتظر تأكيده. لا تعيد المحاولة', true);
         openRefund();
-      } catch (e) { E.textContent = e.message === 'Failed to fetch' ? 'النت فاصل، جرّب مرة ثانية' : e.message; E.hidden = false; b.disabled = false; b.dataset.c = ''; b.textContent = 'أرسل للموافقة'; }
+      } catch (e) { E.textContent = e.message === 'Failed to fetch' ? 'النت فاصل، جرّب مرة ثانية' : e.message; E.hidden = false; b.disabled = false; b.dataset.c = ''; b.textContent = GO; }
     });
     sync();
   }

@@ -4,6 +4,8 @@
 -- request to the existing tap-refunds function (action "request"), which only inserts a pending row.
 --   charge_id  : the Tap charge, only when the order was paid online (not cash / KNET at the door)
 --   can_refund : the signed-in person is an owner or has the 'refunds' permission (same check tap-refunds makes)
+--   refund_direct : that person's request is paid back at once by tap-refunds (staff with 'refunds' while
+--                   private.app_secrets 'refund_direct' = 'on', Badr 23 Dec; owners get an alert). Owners' own requests always wait.
 CREATE OR REPLACE FUNCTION private.vs_row(o vacuum_orders)
  RETURNS jsonb
  LANGUAGE sql
@@ -22,4 +24,7 @@ AS $function$ select jsonb_build_object(
   'charge_id', case when o.pay_status = 'paid' and o.paid_method is null and o.tap_charge_id like 'chg\_%' then o.tap_charge_id end,
   'can_refund', exists (select 1 from employees e left join roles r on r.id = e.role_id
                         where e.user_id = auth.uid() and e.active and (e.app_role = 'admin' or 'refunds' = any(coalesce(r.permissions, '{}')))),
+  'refund_direct', exists (select 1 from employees e join roles r on r.id = e.role_id
+                        where e.user_id = auth.uid() and e.active and e.app_role is distinct from 'admin' and 'refunds' = any(coalesce(r.permissions, '{}')))
+                   and exists (select 1 from private.app_secrets s where s.key = 'refund_direct' and s.value = 'on'),
   'can', private.vs_can(o)) $function$;
