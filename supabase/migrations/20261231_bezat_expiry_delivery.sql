@@ -1,4 +1,4 @@
--- 20261224_bezat_expiry_delivery  ·  NOT APPLIED. Waits for Badr's yes to switch the expiry on (start date 1 Jan 2027, chosen by him 24 Dec).
+-- 20261231_bezat_expiry_delivery  ·  APPLIED 31 Dec 2026 (migration bezat_expiry_delivery) on Badr's yes: «شغّل الانتهاء والتنبيهات». Start date 1 Jan 2027.
 -- Why: the 15-day notice counted as «given» when Rabt accepted the WhatsApp message. In past campaigns about 1 in 5 of the checked messages failed at the customer.
 -- Now: it counts only when WhatsApp says delivered or read. Until then nothing expires.
 --   · Rabt refused or did not answer: the same message is handed over again, 3 times at most, same reference (no double message).
@@ -6,7 +6,7 @@
 --   · on its way for 10 days: counted as failed.
 --   · 40 new notices an hour, 10:00 to 20:59 only, so the last day written in the message is right.
 --   · a notice belongs to one month only: if the customer orders, an older notice never counts for the new month.
--- Needs on locarb-app first: db/pending/bezat_expiry_wa.sql (locarb-system): bezat_wa_campaign gives back chat + mid, and bezat_wa_status.
+-- Needs on locarb-app first (applied the same day): bezat_expiry_wa.sql (locarb-system): bezat_wa_campaign gives back chat + mid, and bezat_wa_status.
 -- This file sends nothing and switches nothing on.
 
 alter table private.bezat_expiry_notices
