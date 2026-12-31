@@ -102,6 +102,7 @@ select{width:100%;min-height:48px;border:1px solid #CDBDA8;border-radius:12px;ba
 <div id="toast" role="status" hidden></div>
 <div id="dock" hidden><nav id="nav"></nav></div>
 <input id="file" type="file" accept=".xlsx" hidden>
+<input id="phfile" type="file" accept="image/*" hidden>
 <script>
 (function () {
 'use strict';
@@ -327,7 +328,7 @@ function caseCard(no, c) {
     (c.events && c.events.length ? '<ol class="tl">' + c.events.map(function (e) { return '<li><span class="dim">' + esc(stamp(e.at)) + '</span>' + esc(e.what) + (e.private ? ' <span class="pv">من قروب الفرع، لك بس</span>' : '') + '</li>'; }).join('') + '</ol>' : '') +
     (c.photos && c.photos.length ? '<div class="phs">' + c.photos.map(function (f) { return '<figure><button class="b" data-photo="' + f.id + '">' + esc(f.what) + '</button><figcaption class="dim">' + esc(f.source || '') + (f.private ? '، لك بس' : '') + '</figcaption></figure>'; }).join('') + '</div>' : '') +
     (c.appeal_text ? '<p class="quote" style="margin-top:8px">' + esc(c.appeal_text) + '</p><div class="acts"><button class="b" data-copy="' + keep(c.appeal_text) + '">انسخ النص</button></div>' : '') + '</details>' +
-    '<div class="acts"><button class="b" data-copy="' + keep(caseText(no, c)) + '">انسخ</button></div></article>';
+    '<div class="acts"><button class="b" data-copy="' + keep(caseText(no, c)) + '">انسخ</button>' + (D.can_manage ? '<button class="b" data-addph="' + c.id + '">أضف صورة</button>' : '') + '</div></article>';
   return h;
 }
 function oldCard(no, c) {
@@ -407,6 +408,7 @@ document.addEventListener('click', async function (e) {
   if (d.go) { var g = d.go.split('|'); S.tab = g[0]; S.pf = g[1] || 'all'; S.seg = g[2] || 'decide'; S.more = 0; return up(); }
   if (d.copy) { try { await navigator.clipboard.writeText(copyText[d.copy]); toast('انتسخ'); } catch (x) { toast('ما قدرت أنسخ'); } return; }
   if (d.photo) return showPhoto(b);
+  if (d.addph) { S.ph = { id: +d.addph }; return $('phfile').click(); }
   if (d.cancel) { S.up = null; return render(); }
   if (d.file) return openFile(D.reports.filter(function (r) { return String(r.id) === d.file; })[0]);
   if (b.id === 'pick') return $('file').click();
@@ -415,6 +417,7 @@ document.addEventListener('click', async function (e) {
 });
 document.addEventListener('change', async function (e) {
   if (e.target.id === 'up-pf') { S.up.x.platform = e.target.value || null; return; }
+  if (e.target.id === 'phfile' && e.target.files[0] && S.ph) { var pf = e.target.files[0]; e.target.value = ''; return addPhoto(S.ph.id, pf); }
   if (e.target.id !== 'file' || !e.target.files[0]) return;
   var f = e.target.files[0]; e.target.value = ''; S.tab = 'files'; S.up = { file: f, busy: 'نقرا الملف...' }; render();
   try { if (f.size > 15e6) throw new Error('الملف كبير وايد'); S.up = { file: f, x: await window.PlatformReader.read(await f.arrayBuffer(), D.platforms) }; }
@@ -422,6 +425,24 @@ document.addEventListener('change', async function (e) {
   render();
 });
 var PH = {};
+function shrink(f) {   // a phone photo can be 5 MB: send a JPEG of at most 1000 px
+  return new Promise(function (ok, no) {
+    var img = new Image(), u = URL.createObjectURL(f);
+    img.onload = function () { var k = Math.min(1, 1000 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); ok(cv.toDataURL('image/jpeg', 0.8).split(',')[1]); };
+    img.onerror = function () { URL.revokeObjectURL(u); no(new Error('صورة ما تنقرا')); }; img.src = u;
+  });
+}
+async function addPhoto(id, f) {
+  var c = D.cases.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+  var what = 'صورة ' + (f.name || '').replace(/\.[^.]+$/, '').slice(0, 40);
+  var priv = D.can_private && /whatsapp|واتس|branch|فرع/i.test(f.name || '');
+  toast('نرفع الصورة...');
+  try { var b64 = await shrink(f); } catch (x) { return toast('ما قدرت أقرا الصورة'); }
+  var r = await sb.rpc('dp_case_save', { p: { platform: c.platform, ref: c.ref, branch: c.branch, photos: [{ what: what, source: priv ? 'الفرع' : 'رفعناها من الصفحة', private: priv, mime: 'image/jpeg', b64: b64 }] } });
+  if (r.error) return toast('ما انرفعت الصورة');
+  await load(); toast('انرفعت الصورة');
+}
 async function showPhoto(b) {
   var id = b.dataset.photo; b.disabled = true;
   if (!PH[id]) { var r = await sb.rpc('dp_case_photo', { p_id: +id }); if (r.error || !r.data) { b.disabled = false; return toast('ما قدرت أفتح الصورة'); } PH[id] = 'data:' + r.data.mime + ';base64,' + r.data.b64; }
