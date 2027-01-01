@@ -438,10 +438,10 @@
      It adds no permission: HR pages open through the same sign-on, and only apps the database returned are listed. */
   var staffOn = false;
   var ST = {
-    ar: { hi: ['صباح الخير', 'مساء الخير'], out: 'خروج', punch: 'البصمة والحضور', punchSub: 'سجّل حضورك وانصرافك', sched: 'جدولي', notes: 'إشعاراتي', leaves: 'إجازاتي', pay: 'رواتبي', docs: 'مستنداتي', bezat: 'بيزات', soon: 'قريباً', more: 'أنظمة ثانية', msgs: 'رسائل الإدارة', none: 'ما في رسائل جديدة.', ok: 'تمام' },
-    en: { hi: ['Good morning', 'Good evening'], out: 'Sign out', punch: 'Attendance', punchSub: 'Check in and check out', sched: 'My schedule', notes: 'Notifications', leaves: 'My leaves', pay: 'My salary', docs: 'My documents', bezat: 'Bezat', soon: 'Coming soon', more: 'Other systems', msgs: 'Messages from management', none: 'No new messages.', ok: 'OK' },
-    hi: { hi: ['सुप्रभात', 'शुभ संध्या'], out: 'बाहर निकलें', punch: 'हाज़िरी', punchSub: 'आना और जाना दर्ज करें', sched: 'मेरा शेड्यूल', notes: 'नोटिफिकेशन', leaves: 'मेरी छुट्टियाँ', pay: 'मेरी सैलरी', docs: 'मेरे दस्तावेज़', bezat: 'बेज़ात', soon: 'जल्द आ रहा है', more: 'दूसरे सिस्टम', msgs: 'मैनेजमेंट के संदेश', none: 'कोई नया संदेश नहीं।', ok: 'ठीक है' },
-    ne: { hi: ['शुभ बिहानी', 'शुभ साँझ'], out: 'बाहिर निस्कनुहोस्', punch: 'हाजिरी', punchSub: 'आउँदा र जाँदा दर्ता गर्नुहोस्', sched: 'मेरो तालिका', notes: 'सूचनाहरू', leaves: 'मेरो बिदा', pay: 'मेरो तलब', docs: 'मेरा कागजात', bezat: 'बेजात', soon: 'छिट्टै आउँदैछ', more: 'अरू सिस्टम', msgs: 'व्यवस्थापनका सन्देश', none: 'नयाँ सन्देश छैन।', ok: 'ठिक छ' }
+    ar: { hi: ['صباح الخير', 'مساء الخير'], out: 'خروج', punch: 'البصمة والحضور', punchSub: 'سجّل حضورك وانصرافك', sched: 'جدولي', notes: 'إشعاراتي', leaves: 'إجازاتي', pay: 'رواتبي', docs: 'مستنداتي', bezat: 'بيزات', rewards: 'مكافآتي', soon: 'قريباً', more: 'أنظمة ثانية', msgs: 'رسائل الإدارة', none: 'ما في رسائل جديدة.', ok: 'تمام' },
+    en: { hi: ['Good morning', 'Good evening'], out: 'Sign out', punch: 'Attendance', punchSub: 'Check in and check out', sched: 'My schedule', notes: 'Notifications', leaves: 'My leaves', pay: 'My salary', docs: 'My documents', bezat: 'Bezat', rewards: 'My rewards', soon: 'Coming soon', more: 'Other systems', msgs: 'Messages from management', none: 'No new messages.', ok: 'OK' },
+    hi: { hi: ['सुप्रभात', 'शुभ संध्या'], out: 'बाहर निकलें', punch: 'हाज़िरी', punchSub: 'आना और जाना दर्ज करें', sched: 'मेरा शेड्यूल', notes: 'नोटिफिकेशन', leaves: 'मेरी छुट्टियाँ', pay: 'मेरी सैलरी', docs: 'मेरे दस्तावेज़', bezat: 'बेज़ात', rewards: 'मेरे इनाम', soon: 'जल्द आ रहा है', more: 'दूसरे सिस्टम', msgs: 'मैनेजमेंट के संदेश', none: 'कोई नया संदेश नहीं।', ok: 'ठीक है' },
+    ne: { hi: ['शुभ बिहानी', 'शुभ साँझ'], out: 'बाहिर निस्कनुहोस्', punch: 'हाजिरी', punchSub: 'आउँदा र जाँदा दर्ता गर्नुहोस्', sched: 'मेरो तालिका', notes: 'सूचनाहरू', leaves: 'मेरो बिदा', pay: 'मेरो तलब', docs: 'मेरा कागजात', bezat: 'बेजात', rewards: 'मेरो इनाम', soon: 'छिट्टै आउँदैछ', more: 'अरू सिस्टम', msgs: 'व्यवस्थापनका सन्देश', none: 'नयाँ सन्देश छैन।', ok: 'ठिक छ' }
   };
   function stLang() { var l = me && me.language; return ST[l] ? l : (l === 'ar' ? 'ar' : (l ? 'en' : 'ar')); }
   function openStaff() {
@@ -460,7 +460,7 @@
     var Q = [['📅', t.sched, 'my-schedule'], ['🔔', t.notes, 'notifications', 'st-unread'], ['🌴', t.leaves, 'leaves'], ['💵', t.pay, 'payslips'], ['📄', t.docs, 'my-documents']];
     $('st-quick').innerHTML = (hr ? Q.map(function (q) {
       return '<a class="q" data-sso="hr" href="' + esc(hrUrl + q[2]) + '"><span class="qi">' + q[0] + '</span>' + esc(q[1]) + (q[3] ? '<span class="badge" id="' + q[3] + '" hidden></span>' : '') + '</a>';
-    }).join('') : '') + '<div class="q soon" aria-disabled="true"><span class="qi">🪙</span>' + esc(t.bezat) + '<small>' + esc(t.soon) + '</small></div>';
+    }).join('') : '') + '<a class="q" href="/my/rewards/"><span class="qi">🪙</span>' + esc(t.rewards) + '</a>'; // 1 Jan 2027: staff wallet (counter challenge); was Bezat «soon»
     var other = apps.filter(function (a) { return a.key !== 'hr'; });
     $('st-more-sec').hidden = !other.length; $('st-more-h').textContent = t.more;
     $('st-apps').innerHTML = other.map(function (a) {
@@ -629,7 +629,8 @@
   async function openSso(e) {
     e.preventDefault();
     var link = e.currentTarget, base = link.getAttribute('href'), key = link.dataset.sso;
-    var w = window.open('about:blank', '_blank');
+    // 1 Jan 2027 (Badr): no new window or pop-up; HR and inventory open in the same tab (back returns to the portal)
+    var w = null;
     try {
       var r = await sb.functions.invoke('portal-handoff', { body: { app: key } });
       var s = r.data;
@@ -639,7 +640,7 @@
       var dest = base.split('#')[0] + '#' + hash;
       if (w) { w.opener = null; w.location.replace(dest); } else { location.href = dest; }
     } catch (err) {
-      if (w) w.location.replace(base); else window.open(base, '_blank');
+      location.href = base;
       toast('ما قدرتش أدخلك تلقائي، سجّل دخول عادي', true);
     }
   }

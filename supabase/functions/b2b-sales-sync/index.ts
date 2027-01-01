@@ -95,6 +95,11 @@ Deno.serve(async (req) => {
     if (error) throw new Error(`DB: ${error.message}`);
     // dishes: same orders as above, one compact line per day and till: day|till|product:qty:fils,...
     const ids = [...kept.keys()], names: Record<string, string> = {}, sold = new Map<string, Map<number, [number, number]>>();
+    // 1 Jan 2027 (Badr): staff challenge. Counter orders only (hall, phone, car); delivery apps don't count.
+    const counterIds = new Set(orders.filter((o) => channel(o) === "counter").map((o) => o.id));
+    const chal = await db.from("staff_challenges").select("product_ids").eq("active", true).gte("ends_on", from);
+    const chalPids = new Set<number>(((chal.data as any[]) ?? []).flatMap((c) => c.product_ids ?? []));
+    const chalLines: { oid: number; pid: number; qty: number }[] = [];
     for (let i = 0; i < ids.length; i += 1000) {
       const lines: any[] = await odoo("object", "execute_kw", [B2B_DB, uid, key, "pos.order.line", "search_read",
         [[["order_id", "in", ids.slice(i, i + 1000)]]], { fields: ["order_id", "product_id", "qty", "price_subtotal_incl"], limit: 100000 }]);
@@ -103,14 +108,34 @@ Deno.serve(async (req) => {
         const pid = l.product_id[0]; names[pid] = String(l.product_id[1]).replace(/^\[[^\]]*\]\s*/, "");
         const k = kept.get(l.order_id[0])!; const m = sold.get(k) ?? sold.set(k, new Map()).get(k)!;
         const v = m.get(pid) ?? [0, 0]; v[0] += Number(l.qty) || 0; v[1] += Math.round((Number(l.price_subtotal_incl) || 0) * 1000); m.set(pid, v);
+        if (chalPids.has(pid) && counterIds.has(l.order_id[0])) chalLines.push({ oid: l.order_id[0], pid, qty: Number(l.qty) || 0 });
       }
     }
     let checkFils = 0; for (const m of sold.values()) for (const v of m.values()) checkFils += v[1];
     const dump = [...sold].map(([k, m]) => `${k}|` + [...m].map(([pid, v]) => `${pid}:${+v[0].toFixed(3)}:${v[1]}`).join(",")).join("\n");
     const prod = dump ? await db.rpc("b2b_apply_products", { p_dump: dump, p_names: names, p_from: from, p_to: to, p_check: checkFils / 1000 }) : { data: null, error: null };
     if (prod.error) throw new Error(`DB dishes: ${prod.error.message}`);
+    // challenge counts per cashier: kept apart so a problem here never stops the sales sync
+    let challenge: unknown = null;
+    if (chalPids.size) {
+      try {
+        const oids = [...new Set(chalLines.map((x) => x.oid))], emp = new Map<number, [number, string] | null>();
+        for (let i = 0; i < oids.length; i += 1000) {
+          const rs: any[] = await odoo("object", "execute_kw", [B2B_DB, uid, key, "pos.order", "read", [oids.slice(i, i + 1000)], { fields: ["employee_id", "date_order"] }]);
+          for (const r of rs) emp.set(r.id, Array.isArray(r.employee_id) ? [r.employee_id[0], String(r.employee_id[1])] : null);
+        }
+        const agg2: Record<string, any> = {};
+        for (const x of chalLines) {
+          const e = emp.get(x.oid); if (!e) continue;
+          const d = kept.get(x.oid)!.split("|")[0], k = `${d}|${e[0]}|${x.pid}`;
+          (agg2[k] ||= { d, bemp: e[0], bname: e[1], pid: x.pid, qty: 0 }).qty += x.qty;
+        }
+        const r2 = await db.rpc("b2b_apply_challenge", { p_rows: Object.values(agg2), p_from: from, p_to: to });
+        challenge = r2.error ? { error: r2.error.message } : r2.data;
+      } catch (e) { challenge = { error: String((e as Error).message || e).slice(0, 200) }; }
+    }
     await db.rpc("b2b_log", { p_ok: true, p_orders: orders.length, p_days: `${from}..${to}`, p_unknown: (data as any)?.unknown_tills ?? null, p_error: null });
-    return json({ ok: true, orders: orders.length, from, to, result: data, dishes: prod.data });
+    return json({ ok: true, orders: orders.length, from, to, result: data, dishes: prod.data, challenge });
   } catch (e) {
     const msg = String((e as Error).message || e);
     await db.rpc("b2b_log", { p_ok: false, p_orders: 0, p_days: null, p_unknown: null, p_error: msg });
