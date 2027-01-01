@@ -712,6 +712,50 @@ update public.shift_task_templates t set
          where x.code in ('c2', 'a1', 'a2')
            and x.branch_id in (select id from public.branches where name in ('صباح السالم', 'الجابرية', 'المهبولة', 'العارضيه', 'الجهراء'))) q
  where q.id = t.id;
+-- cleaning tasks from each branch's own equipment census: the task names the branch's own machines (the name on
+-- their sticker, the code that is on its QR sticker), and a task with nothing to clean in that branch is not made.
+-- (No branch lists a barista machine, so «clean the barista machine» becomes the branch's blenders and juicer.)
+with eq as (
+  select e.branch_id, e.code, coalesce(nullif(e.sticker_name, ''), e.name) as ar, coalesce(nullif(e.name_en, ''), e.name) as en,
+    case
+      when e.kind = 'chiller' then 'chiller'
+      when e.kind in ('grill', 'charcoal') and coalesce(e.name, '') !~ 'طباخ' and coalesce(e.name_en, '') !~* 'range|stove' then 'grill'
+      when coalesce(e.name, '') ~ 'طباخ' or coalesce(e.name_en, '') ~* 'range|stove' then 'stove'
+      when e.kind in ('oven', 'micro') or coalesce(e.name, '') ~ 'معكرونة' or coalesce(e.name_en, '') ~* 'pasta' then 'hot'
+      when coalesce(e.name, '') ~ 'خلاط|عصارة' or coalesce(e.name_en, '') ~* 'blender|juicer' then 'drink'
+      when coalesce(e.name, '') ~ 'ثلج|حشرات' or coalesce(e.name_en, '') ~* 'ice machine|insect' then 'iceinsect'
+    end as grp
+    from public.equipment e
+   where e.active and coalesce(e.status, '') not in ('retired', 'broken', 'scrapped', 'removed')
+     and e.branch_id in (select id from public.branches where name in ('صباح السالم', 'الجابرية', 'المهبولة', 'العارضيه', 'الجهراء'))),
+want(code, grps, p_ar, p_en, p_hi, p_ne) as (values
+  ('a5', array['grill'],          'نظّف بعد الشغل: ', 'Clean after use: ', 'काम के बाद साफ़ करें: ', 'कामपछि सफा गर्नुहोस्: '),
+  ('a6', array['stove', 'hot'],   'نظّف: ', 'Clean: ', 'साफ़ करें: ', 'सफा गर्नुहोस्: '),
+  ('c4', array['drink'],          'نظّف: ', 'Clean: ', 'साफ़ करें: ', 'सफा गर्नुहोस्: '),
+  ('n1', array['grill', 'stove'], 'إزالة الدهون: ', 'Degrease: ', 'चिकनाई साफ़ करें: ', 'चिल्लो सफा गर्नुहोस्: '),
+  ('n2', array['hot'],            'من الداخل: ', 'Inside: ', 'अंदर से: ', 'भित्रबाट: '),
+  ('n4', array['chiller'],        'تشيلر واحد من الداخل بالدور، كل ليلة واحد: ', 'One chiller inside, in turn, one each night: ', 'एक चिलर अंदर से, बारी से: ', 'एउटा चिलर भित्रबाट, पालैपालो: '),
+  ('n5', array['iceinsect'],      'نظّف: ', 'Clean: ', 'साफ़ करें: ', 'सफा गर्नुहोस्: ')),
+built as (
+  select t.id, w.*, (select string_agg(distinct q.ar, '، ') from eq q where q.branch_id = t.branch_id and q.grp = any(w.grps)) as ar,
+         (select string_agg(distinct q.en, ', ') from eq q where q.branch_id = t.branch_id and q.grp = any(w.grps)) as en,
+         (select jsonb_agg(q.code order by q.code) from eq q where q.branch_id = t.branch_id and q.grp = any(w.grps)) as codes
+    from public.shift_task_templates t join want w on w.code = t.code
+   where t.branch_id in (select id from public.branches where name in ('صباح السالم', 'الجابرية', 'المهبولة', 'العارضيه', 'الجهراء')))
+update public.shift_task_templates t set
+  title = case when b.ar is null then t.title else jsonb_build_object('ar', b.p_ar || b.ar, 'en', b.p_en || b.en, 'hi', b.p_hi || b.en, 'ne', b.p_ne || b.en) end,
+  cfg = t.cfg || jsonb_build_object('codes', coalesce(b.codes, '[]'::jsonb)),
+  active = b.ar is not null
+  from built b where b.id = t.id;
+-- the fridge lines carry their codes too, so a reading is matched to the sticker
+update public.shift_task_templates t set cfg = jsonb_set(t.cfg, '{eq}', (
+    select coalesce(jsonb_agg(x.e || coalesce((select jsonb_build_object('code', q.code) from public.equipment q
+                                                where q.branch_id = t.branch_id and q.active
+                                                  and coalesce(nullif(q.sticker_name, ''), q.name) = x.e->'n'->>'ar' limit 1), '{}'::jsonb)
+                              order by x.o), '[]'::jsonb)
+      from jsonb_array_elements(t.cfg->'eq') with ordinality x(e, o)))
+ where t.code in ('c2', 'a1', 'a2') and jsonb_typeof(t.cfg->'eq') = 'array';
+
 -- the drinks-fridge sticker check only where there is a cashier fridge
 update public.shift_task_templates t set active = c2.active
   from public.shift_task_templates c2

@@ -352,6 +352,7 @@ export function TaskCard({ r, t, n, tr, lang, me, active, reload, step, live }) 
   return (
     <div className={'st-task' + (r.done_at ? ' done' : '')} onClick={touch}>
       <div className="st-tt"><span className="st-num">{n}</span><span>{title}</span></div>
+      {t.cfg?.codes?.length > 0 && <div className="sub ltr" style={{ fontSize: 12 }}>{t.cfg.codes.join(' · ')}</div>}
       <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
         {t.role_key === 'n' && <span className="chip">{tr('تنظيف الليل')}</span>}
         {t.photo_rule === 'always' && <span className="chip">{tr('لازم صورة من الكاميرا')}</span>}
@@ -371,7 +372,7 @@ export function TaskCard({ r, t, n, tr, lang, me, active, reload, step, live }) 
           {r.carried && sel(d.carry, (v) => set('carry', v), listOpts('carryNote'), tr('اختر'))}
           {t.kind === 'temp' && eq.map((e, k) => (
             <div key={k}>
-              <label className="field"><span>{e.n?.[lang] || e.n?.ar} · {tr('المطلوب {r}', { r: e.ok_min <= -25 ? `≤ ${e.ok_max}°C` : `${e.ok_min} – ${e.ok_max}°C` })}</span>
+              <label className="field"><span>{e.n?.[lang] || e.n?.ar}{e.code ? ` (${e.code})` : ''} · {tr('المطلوب {r}', { r: e.ok_min <= -25 ? `≤ ${e.ok_max}°C` : `${e.ok_min} – ${e.ok_max}°C` })}</span>
                 {sel(d.temps?.[k], (v) => setAt('temps', k, v), nums(e.min, e.max, '°C'), tr('اختر'))}</label>
               {outOf(e, d.temps?.[k]) && <><p className="error">{tr('الحرارة برا الحد: اختر السبب وصوّر الجهاز.')}</p>{sel(d.why?.[k], (v) => setWhyAt(k, v), listOpts('tempBad'), tr('السبب'))}</>}
             </div>))}
