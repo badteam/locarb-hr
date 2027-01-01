@@ -1,0 +1,20 @@
+-- Takes «جولات المشرفين» (test) out: only its own tables, functions and storage policies. The bucket sv-rounds is removed by hand.
+drop function if exists public.sv_rounds_state(text, date, date);
+drop function if exists public.sv_rounds_arrive(text, uuid, double precision, double precision, int, text, boolean);
+drop function if exists public.sv_rounds_answer(text, uuid, int, boolean, text, text);
+drop function if exists public.sv_rounds_close(text, uuid, double precision, double precision, int, text, boolean, text);
+drop function if exists public.sv_rounds_check_late(text);
+drop function if exists public.sv_rounds_test_here(double precision, double precision, boolean);
+drop function if exists public.sv_rounds_test_reset(uuid);
+drop function if exists private.sv_check_place(public.sv_rounds, double precision, double precision, int, text);
+drop function if exists private.sv_dist(public.sv_rounds, double precision, double precision);
+drop function if exists private.sv_radius(public.sv_rounds);
+drop function if exists private.sv_place(public.sv_rounds);
+drop function if exists private.sv_who(uuid);
+drop function if exists private.sv_photo_ok(text);
+drop function if exists private.sv_guard(text);
+drop policy if exists "sv_rounds photos read" on storage.objects;
+drop policy if exists "sv_rounds photos add" on storage.objects;
+delete from public.notifications where link = '/supervisor-rounds';
+drop table if exists public.sv_round_alerts;
+drop table if exists public.sv_rounds;
