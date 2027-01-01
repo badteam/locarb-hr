@@ -629,7 +629,8 @@
   async function openSso(e) {
     e.preventDefault();
     var link = e.currentTarget, base = link.getAttribute('href'), key = link.dataset.sso;
-    var w = window.open('about:blank', '_blank');
+    // 1 Jan 2027 (Badr): no new window or pop-up; HR and inventory open in the same tab (back returns to the portal)
+    var w = null;
     try {
       var r = await sb.functions.invoke('portal-handoff', { body: { app: key } });
       var s = r.data;
@@ -639,7 +640,7 @@
       var dest = base.split('#')[0] + '#' + hash;
       if (w) { w.opener = null; w.location.replace(dest); } else { location.href = dest; }
     } catch (err) {
-      if (w) w.location.replace(base); else window.open(base, '_blank');
+      location.href = base;
       toast('ما قدرتش أدخلك تلقائي، سجّل دخول عادي', true);
     }
   }

@@ -1,4 +1,4 @@
--- 20270101_staff_rewards.sql  (PENDING: not applied. Apply only on Badr's yes.)
+-- 20270101_staff_rewards.sql  (applied 1 Jan 2027 on Badr's word «يلا نزلها»)
 -- 1 Jan 2027 (Badr, on a call): a staff wallet for counter upselling. Week-1 challenge: LoCarb's own Chocolate Muffin,
 -- 100 fils for every piece a cashier sells at the counter (hall, phone and car orders count; Talabat, Keeta, Deliveroo don't).
 -- Per cashier only, no teams yet. The page is /my/rewards/ in the portal. Nothing here pays anyone: it only counts.
@@ -45,7 +45,7 @@ alter table public.staff_challenge_sales enable row level security;
 -- no policies: staff read through my_rewards() only; owners through it and the SQL editor
 revoke all on public.staff_challenges, public.b2b_cashier_map, public.staff_challenge_sales from anon, authenticated;
 
--- week 1 (dates are the coordinator's pick; change before the group message goes out)
+-- week 1: Sun 3 Jan to Sat 9 Jan 2027, our own Muffin Cake (Muffin Choco), B2B product 1781
 insert into public.staff_challenges (title_ar, title_en, product_ids, fils_per_unit, starts_on, ends_on)
 select 'تحدي مافن الشوكولاتة', 'Chocolate Muffin challenge', '{1781}', 100, '2027-01-03', '2027-01-09'
 where not exists (select 1 from public.staff_challenges);
@@ -93,7 +93,7 @@ begin
     from staff_challenge_sales s join b2b_cashier_map m using (b2b_employee_id)
     where s.challenge_id = c.id and m.employee_id is not null group by 1
   ), cashiers as (
-    select e.id, split_part(coalesce(nullif(e.name_en, ''), e.full_name), ' ', 1) first, b.name branch,
+    select e.id, initcap(split_part(trim(coalesce(nullif(e.name_en, ''), e.full_name)), ' ', 1)) first, b.name branch, e.job_title = 'كاشير' cashier,
            coalesce(p.qty, 0) qty
     from employees e left join branches b on b.id = e.branch_id left join per p on p.employee_id = e.id
     where e.active and (e.job_title = 'كاشير' or e.id in (select employee_id from b2b_cashier_map where employee_id is not null) or e.id = me)
@@ -103,12 +103,12 @@ begin
   select jsonb_build_object(
     'challenge', jsonb_build_object('title_ar', c.title_ar, 'title_en', c.title_en, 'fils', c.fils_per_unit,
        'levels', to_jsonb(c.levels), 'starts_on', c.starts_on, 'ends_on', c.ends_on),
-    'me', (select jsonb_build_object('qty', qty, 'rank', rk, 'first', first,
+    'me', (select jsonb_build_object('qty', qty, 'rank', case when cashier or qty > 0 then rk end, 'first', first, 'cashier', cashier,
              'counted', exists (select 1 from b2b_cashier_map where employee_id = me)) from ranked where id = me),
     'board', (select jsonb_agg(jsonb_build_object('first', first, 'branch', branch, 'qty', qty, 'me', id = me) order by rk, first)
               from (select * from ranked where qty > 0 order by rk limit 5) t),
-    'others', (select jsonb_agg(qty order by qty desc) from ranked where id <> me),
-    'total', (select count(*) from ranked),
+    'others', (select jsonb_agg(qty order by qty desc) from ranked where id <> me and (cashier or qty > 0)),
+    'total', (select count(*) from ranked where cashier or qty > 0),
     'synced_at', (select max(synced_at) from staff_challenge_sales where challenge_id = c.id)
   ) into res;
   return res;
