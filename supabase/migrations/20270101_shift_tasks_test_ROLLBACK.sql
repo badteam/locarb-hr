@@ -1,0 +1,30 @@
+-- Undo 20270101_shift_tasks_test.sql and its seed. Removes only what they added (test data included).
+drop function if exists public.shift_tasks_state(text, uuid, date);
+drop function if exists public.shift_tasks_test_reset(uuid, date);
+drop function if exists public.shift_tasks_test_punch(text, uuid, date, timestamptz);
+drop function if exists public.shift_tasks_tick(text, uuid, text, jsonb, int, text, timestamptz);
+drop function if exists public.shift_tasks_checkout(text, text, date, int, timestamptz);
+drop function if exists public.shift_tasks_absence(text, uuid, date, text, timestamptz);
+drop function if exists public.shift_tasks_night(text, uuid, date);
+drop function if exists public.shift_tasks_inspect(text, uuid, boolean);
+drop function if exists private.st_rebalance(text, uuid, date, text);
+drop function if exists private.st_ensure(text, uuid, date, text);
+drop function if exists private.st_present(text, uuid, date, text, text);
+drop function if exists private.st_lock(text, uuid, date);
+drop function if exists private.st_random(uuid);
+drop function if exists private.st_reason(text, int);
+drop function if exists private.st_count(int);
+drop function if exists private.st_guard(text);
+drop function if exists private.st_admin();
+drop table if exists public.shift_task_alerts;
+drop table if exists public.shift_task_shifts;
+drop table if exists public.shift_task_runs;
+drop table if exists public.shift_task_punches;
+drop table if exists public.shift_task_people;
+drop table if exists public.shift_task_templates;
+drop policy if exists "shift_tasks photos read" on storage.objects;
+drop policy if exists "shift_tasks photos add" on storage.objects;
+-- the bucket is emptied by hand in the dashboard first (storage objects cannot be deleted with SQL), then:
+-- delete from storage.buckets where id = 'shift-tasks';
+update public.roles set permissions = array_remove(permissions, 'shift_tasks_inspect') where 'shift_tasks_inspect' = any(permissions);
+delete from public.permission_catalog where key = 'shift_tasks_inspect';
