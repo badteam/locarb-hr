@@ -14,7 +14,7 @@ const MODE = 'test'
 const BRANCH = '522f7515-f291-40cc-a7cc-c1d744cab02a' // صباح السالم
 const DAY = '2027-01-02'                               // the invented test day (a Saturday)
 const at = (hm, next) => `${next ? '2027-01-03' : DAY}T${hm}:00+03:00`
-const ROLE = { c: 'كاشير', a: 'مساعد شيف', f: 'شيف', s: 'مشرف', n: 'تنظيف الليل' }
+export const ROLE = { c: 'كاشير', a: 'مساعد شيف', f: 'شيف', s: 'مشرف', n: 'تنظيف الليل' }
 const CAP = 5
 // ?as=ravi&only=1 opens one person's phone alone, the way that person sees it (Badr, 1 Jan: «ابي اشوف صفحة كأني موظف كاشير»)
 const Q = new URLSearchParams(window.location.search)
@@ -22,7 +22,7 @@ const ONLY = Q.get('only') === '1'
 const AS = Q.get('as') || ''
 
 // reason lists: the index is what is saved; the server has the same Arabic words for its alerts
-const LISTS = {
+export const LISTS = {
   tempBad: ['الباب ما يتسكر زين', 'الثلاجة مليانة زيادة', 'توه انفتح وقت التحميل', 'الجهاز يحتاج صيانة'],
   prodBad: ['منتهي', 'لون الستيكر ما يطابق التاريخ', 'ما عليه ستيكر', 'مفتوح أو مو مغطى'],
   orderBad: ['ناقص صنف', 'الكمية أقل', 'صنف خربان'],
@@ -61,6 +61,13 @@ async function stamp(file, line) {
   x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, h - 40, w, 40); x.fillStyle = '#fff'; x.font = '20px sans-serif'; x.fillText(line, 10, h - 14)
   return await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.8))
 }
+// live photos go in the person's own folder (the storage rule allows only that)
+async function uploadLive(me, day, runId, blob) {
+  const path = `live/${me}/${day}/${runId}-${Date.now()}.jpg`
+  const { error } = await supabase.storage.from('shift-tasks').upload(path, blob, { contentType: 'image/jpeg', upsert: false })
+  if (error) throw error
+  return path
+}
 async function upload(runId, blob) {
   const path = `test/${DAY}/${runId}-${Date.now()}.jpg`
   const { error } = await supabase.storage.from('shift-tasks').upload(path, blob, { contentType: 'image/jpeg', upsert: false })
@@ -77,6 +84,7 @@ export default function ShiftTasks() {
   const [view, setView] = useState('phone')
   const [me, setMe] = useState(AS || 'anil')
   const [lang, setLang] = useState('ar')
+  const [real, setReal] = useState(!ONLY) // 2 Jan 2027: the real day first; the test day stays one tap away
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('shift_tasks_state', { p_mode: MODE, p_branch: BRANCH, p_date: DAY })
@@ -149,10 +157,11 @@ export default function ShiftTasks() {
     if (st && !auto.current && !st.punches.length) { auto.current = true; runTo(step) }
   }, [st, step, runTo])
 
+  if (real) return <LiveAdmin onTest={() => setReal(false)} />
   if (!st) return <div className="page"><div className="card">{err || 'جاري التحميل…'}</div></div>
   if (ONLY) return (
     <div className="page st-page">
-      <style>{CSS}</style>
+      <style>{ST_CSS}</style>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
         <a className="btn" href="?">رجوع للتجربة كاملة</a>
         <span className="sub">{busy || `نسخة تجربة، الأسماء مخترعة · الساعة ${STEPS[step].t}`}</span>
@@ -163,8 +172,9 @@ export default function ShiftTasks() {
   )
   return (
     <div className="page st-page">
-      <style>{CSS}</style>
+      <style>{ST_CSS}</style>
       <section className="card st-head">
+        <div className="row" style={{ gap: 6, marginBottom: 6 }}><button type="button" className="btn" onClick={() => setReal(true)}>اليوم الحقيقي في الفروع</button></div>
         <h1>مهام الشفت: يوم تجربة في صباح السالم</h1>
         <p className="sub">نسخة تجربة: الأسماء والبصمات مخترعة. ما يوصل شي لأي موظف، ولا يتغير شي في الحضور أو الرواتب.</p>
         <div className="st-steps" role="tablist" aria-label="خطوات اليوم">
@@ -284,7 +294,8 @@ function Phone({ st, me, setMe, lang, setLang, reload, step, only = false }) {
   )
 }
 
-function TaskCard({ r, t, n, tr, lang, me, active, reload, step }) {
+// One task on a phone. live = { day, branch } for the real staff page (/my-tasks); without it, the test day.
+export function TaskCard({ r, t, n, tr, lang, me, active, reload, step, live }) {
   const [d, setD] = useState({})
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -307,10 +318,10 @@ function TaskCard({ r, t, n, tr, lang, me, active, reload, step }) {
       else {
         if (!file) return
         if (Date.now() - file.lastModified > 3 * 60 * 1000) { setErr(tr('هذي صورة قديمة. صوّر الحين من الكاميرا.')); return }
-        blob = await stamp(await compressImage(file, 'photo'), `${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kuwait' })} · Sabah Al-Salem · ${me} · TEST`)
+        blob = await stamp(await compressImage(file, 'photo'), `${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kuwait' })} · ${live ? live.branch : 'Sabah Al-Salem'} · ${live ? live.name || '' : me}${live ? '' : ' · TEST'}`)
       }
       setBusy(true)
-      const path = await upload(r.id, blob)
+      const path = live ? await uploadLive(me, live.day, r.id, blob) : await upload(r.id, blob)
       set('photo', path)
     } catch (e) { setErr(errMsg(e)) } finally { setBusy(false) }
   }
@@ -324,7 +335,9 @@ function TaskCard({ r, t, n, tr, lang, me, active, reload, step }) {
     const { photo, ...data } = d
     setBusy(true)
     const secs = opened.current ? Math.round((Date.now() - opened.current) / 1000) : null
-    const { error } = await supabase.rpc('shift_tasks_tick', { p_mode: MODE, p_run: r.id, p_person: me, p_data: data, p_secs: secs, p_photo: photo || null, p_at: at(STEPS[step].t, step >= 5) })
+    const { error } = await supabase.rpc('shift_tasks_tick', live
+      ? { p_mode: 'live', p_run: r.id, p_person: null, p_data: data, p_secs: secs, p_photo: photo || null, p_at: null }
+      : { p_mode: MODE, p_run: r.id, p_person: me, p_data: data, p_secs: secs, p_photo: photo || null, p_at: at(STEPS[step].t, step >= 5) })
     setBusy(false)
     if (error) setErr(errMsg(error)); else reload()
   }
@@ -375,7 +388,7 @@ function TaskCard({ r, t, n, tr, lang, me, active, reload, step }) {
           {needPhoto && (
             <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
               <label className="btn primary">{tr('صوّر الحين')}<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; pick(f) }} /></label>
-              <button type="button" className="btn" onClick={() => pick(null, true)}>{tr('صورة تجربة')}</button>
+              {!live && <button type="button" className="btn" onClick={() => pick(null, true)}>{tr('صورة تجربة')}</button>}
               {d.photo && <span className="chip st-ok">{tr('صورة')}</span>}
             </div>)}
           <textarea className="input" rows={1} placeholder={tr('ملاحظة للشفت (لو فيه)')} value={d.note || ''} onChange={(e) => set('note', e.target.value)} />
@@ -387,8 +400,51 @@ function TaskCard({ r, t, n, tr, lang, me, active, reload, step }) {
   )
 }
 
+// ---------- the real day in the 5 restaurants (owners, Manar, Ahmed) ----------
+const LIVE_BRANCHES = [
+  ['522f7515-f291-40cc-a7cc-c1d744cab02a', 'صباح السالم'], ['95a306d3-c849-4da6-897c-582388b341cf', 'الجابرية'],
+  ['772c842c-9f91-45c9-9527-0730888646c4', 'المهبولة'], ['56323d02-ff09-4c9d-b72b-4b0259d82aa8', 'العارضيه'],
+  ['7eba4ec9-85ae-499c-877f-f8d054dfd869', 'الجهراء'],
+]
+const kuwaitDay = () => new Date(Date.now() + 3 * 3600000 - 4 * 3600000).toISOString().slice(0, 10) // a night past midnight stays on its day
+function LiveAdmin({ onTest }) {
+  const [branch, setBranch] = useState(LIVE_BRANCHES[0][0])
+  const [day, setDay] = useState(kuwaitDay)
+  const [view, setView] = useState('sup')
+  const [st, setSt] = useState(null)
+  const [err, setErr] = useState('')
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.rpc('shift_tasks_state', { p_mode: 'live', p_branch: branch, p_date: day })
+    if (error) { setErr(errMsg(error)); setSt(null) } else { setErr(''); setSt(data) }
+  }, [branch, day])
+  useEffect(() => { load(); const id = setInterval(load, 60000); return () => clearInterval(id) }, [load])
+  const name = LIVE_BRANCHES.find((b) => b[0] === branch)?.[1]
+  return (
+    <div className="page st-page">
+      <style>{ST_CSS}</style>
+      <section className="card st-head">
+        <div className="row" style={{ gap: 6, marginBottom: 6 }}><button type="button" className="btn" onClick={onTest}>يوم التجربة</button></div>
+        <h1>مهام الشفت: {name}</h1>
+        <p className="sub">المهام الحقيقية من بصمات الموظفين. {st?.live ? `شغالة من ${new Date(st.live.live_from).toLocaleString('en-GB', { timeZone: 'Asia/Kuwait', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : 'هذا الفرع مو شغال.'}</p>
+        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+          {LIVE_BRANCHES.map(([id, n]) => <button key={id} type="button" className={'btn' + (branch === id ? ' primary' : '')} onClick={() => setBranch(id)}>{n}</button>)}
+          <input className="input" type="date" value={day} onChange={(e) => setDay(e.target.value)} style={{ width: 'auto' }} aria-label="اليوم" />
+        </div>
+        {err && <p className="error">{err}</p>}
+      </section>
+      <nav className="st-tabs" role="tablist">
+        {[['sup', 'المشرف'], ['insp', 'المفتش: منار وأحمد']].map(([v, l]) => (
+          <button key={v} type="button" role="tab" aria-selected={view === v} className={'btn' + (view === v ? ' primary' : '')} onClick={() => setView(v)}>{l}</button>
+        ))}
+      </nav>
+      {st && view === 'sup' && <Supervisor st={st} branch={branch} live />}
+      {st && view === 'insp' && <Inspector st={st} reload={load} step={6} mode="live" live />}
+    </div>
+  )
+}
+
 // ---------- supervisor (Arabic) ----------
-function Supervisor({ st }) {
+function Supervisor({ st, branch = BRANCH, live = false }) {
   const tpl = Object.fromEntries(st.templates.map((t) => [t.id, t]))
   const name = (k) => st.people.find((p) => p.key === k)?.name || k
   const shift = st.punches.some((p) => p.shift_key === 'E') ? 'E' : 'M'
@@ -411,16 +467,16 @@ function Supervisor({ st }) {
         <h2>مين موجود الحين</h2>
         <table className="table"><thead><tr><th>الدور</th><th>بصم</th><th>الأسماء (خلص من عنده)</th></tr></thead><tbody>
           {['c', 'a', 'f', 's'].map((role) => {
-            const exp = st.people.filter((p) => p.branch_id === BRANCH && p.shift_key === shift && p.role_key === role && p.rostered).length
+            const exp = st.people.filter((p) => (live || p.branch_id === branch) && p.shift_key === shift && p.role_key === role && p.rostered).length
             const here = inNow.filter((p) => st.people.find((x) => x.key === p.person)?.role_key === role)
             return <tr key={role}><td>{ROLE[role]}</td><td>{here.length} من {exp}</td><td>{here.map((p) => {
               const all = st.runs.filter((r) => r.person === p.person); const dn = all.filter((r) => r.done_at).length
               const x = st.people.find((q) => q.key === p.person)
-              return <span key={p.person} className="chip">{name(p.person)}{x?.branch_id !== BRANCH ? ` (من ${x.home})` : ''} {dn}/{all.length}</span>
+              return <span key={p.person} className="chip">{name(p.person)}{x && x.branch_id !== branch ? ` (من ${x.home})` : ''} {dn}/{all.length}</span>
             })}</td></tr>
           })}
         </tbody></table>
-        <p className="sub">العدد المطلوب من روستر التجربة. في الحقيقي ياخذه من روستر HR، وروستر يناير ما انتشر للحين، فلين ينتشر التنبيه يطلع بالعدد بدون اسم.</p>
+        <p className="sub">{live ? 'العدد المطلوب من روستر HR لهذا اليوم. اللي ما بصم بعد 30 دقيقة من بداية دوامه يطلع في التنبيهات باسمه.' : 'العدد المطلوب من روستر التجربة.'}</p>
         <h3>مهام آخر الشفت أو اللي راحت للشفت الجاي</h3>
         <ul>{st.runs.filter((r) => r.closed).map((r) => <li key={r.id}>{tpl[r.template_id]?.title?.ar} · {name(r.left_by)} · {LISTS.leftWhy[r.left_reason]}</li>)}</ul>
       </section>
@@ -429,7 +485,7 @@ function Supervisor({ st }) {
 }
 
 // ---------- inspector: Manar and Ahmed (Arabic) ----------
-function Inspector({ st, reload, step }) {
+function Inspector({ st, reload, step, mode = MODE, live = false }) {
   const [urls, setUrls] = useState({})
   const tpl = Object.fromEntries(st.templates.map((t) => [t.id, t]))
   const name = (k) => st.people.find((p) => p.key === k)?.name || k || 'ما أحد'
@@ -447,8 +503,8 @@ function Inspector({ st, reload, step }) {
     supabase.storage.from('shift-tasks').createSignedUrls(paths, 3600).then(({ data }) => setUrls(Object.fromEntries((data || []).map((x) => [x.path, x.signedUrl]))))
   }, [paths.join('|')]) // eslint-disable-line react-hooks/exhaustive-deps
   const [err, setErr] = useState('')
-  const mark = async (id, ok) => { const { error } = await supabase.rpc('shift_tasks_inspect', { p_mode: MODE, p_run: id, p_ok: ok }); setErr(error ? errMsg(error) : ''); reload() }
-  if (step < 6) return <section className="card"><h2>الجولة لسه ما وصلت</h2><p>اختار خطوة «جولة منار وأحمد» فوق. الجولة تمر صباح السالم حوالي 4 الفجر.</p></section>
+  const mark = async (id, ok) => { const { error } = await supabase.rpc('shift_tasks_inspect', { p_mode: mode, p_run: id, p_ok: ok }); setErr(error ? errMsg(error) : ''); reload() }
+  if (!live && step < 6) return <section className="card"><h2>الجولة لسه ما وصلت</h2><p>اختار خطوة «جولة منار وأحمد» فوق. الجولة تمر صباح السالم حوالي 4 الفجر.</p></section>
   return (
     <section className="card">
       <h2>شيكوا على هذي بعيونكم أول</h2>
@@ -474,7 +530,7 @@ function Inspector({ st, reload, step }) {
   )
 }
 
-const CSS = `
+export const ST_CSS = `
 .st-page{display:grid;gap:12px}
 .st-head h1{font-size:clamp(22px,4vw,32px);line-height:1.15;margin:0 0 6px}
 .st-steps{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scroll-snap-type:x mandatory}

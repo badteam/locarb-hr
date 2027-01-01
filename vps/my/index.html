@@ -438,10 +438,10 @@
      It adds no permission: HR pages open through the same sign-on, and only apps the database returned are listed. */
   var staffOn = false;
   var ST = {
-    ar: { hi: ['صباح الخير', 'مساء الخير'], out: 'خروج', punch: 'البصمة والحضور', punchSub: 'سجّل حضورك وانصرافك', sched: 'جدولي', notes: 'إشعاراتي', leaves: 'إجازاتي', pay: 'رواتبي', docs: 'مستنداتي', bezat: 'بيزات', rewards: 'مكافآتي', soon: 'قريباً', more: 'أنظمة ثانية', msgs: 'رسائل الإدارة', none: 'ما في رسائل جديدة.', ok: 'تمام' },
-    en: { hi: ['Good morning', 'Good evening'], out: 'Sign out', punch: 'Attendance', punchSub: 'Check in and check out', sched: 'My schedule', notes: 'Notifications', leaves: 'My leaves', pay: 'My salary', docs: 'My documents', bezat: 'Bezat', rewards: 'My rewards', soon: 'Coming soon', more: 'Other systems', msgs: 'Messages from management', none: 'No new messages.', ok: 'OK' },
-    hi: { hi: ['सुप्रभात', 'शुभ संध्या'], out: 'बाहर निकलें', punch: 'हाज़िरी', punchSub: 'आना और जाना दर्ज करें', sched: 'मेरा शेड्यूल', notes: 'नोटिफिकेशन', leaves: 'मेरी छुट्टियाँ', pay: 'मेरी सैलरी', docs: 'मेरे दस्तावेज़', bezat: 'बेज़ात', rewards: 'मेरे इनाम', soon: 'जल्द आ रहा है', more: 'दूसरे सिस्टम', msgs: 'मैनेजमेंट के संदेश', none: 'कोई नया संदेश नहीं।', ok: 'ठीक है' },
-    ne: { hi: ['शुभ बिहानी', 'शुभ साँझ'], out: 'बाहिर निस्कनुहोस्', punch: 'हाजिरी', punchSub: 'आउँदा र जाँदा दर्ता गर्नुहोस्', sched: 'मेरो तालिका', notes: 'सूचनाहरू', leaves: 'मेरो बिदा', pay: 'मेरो तलब', docs: 'मेरा कागजात', bezat: 'बेजात', rewards: 'मेरो इनाम', soon: 'छिट्टै आउँदैछ', more: 'अरू सिस्टम', msgs: 'व्यवस्थापनका सन्देश', none: 'नयाँ सन्देश छैन।', ok: 'ठिक छ' }
+    ar: { hi: ['صباح الخير', 'مساء الخير'], out: 'خروج', punch: 'البصمة والحضور', punchSub: 'سجّل حضورك وانصرافك', sched: 'جدولي', notes: 'إشعاراتي', leaves: 'إجازاتي', pay: 'رواتبي', docs: 'مستنداتي', bezat: 'بيزات', rewards: 'مكافآتي', tasks: 'مهامي اليوم', soon: 'قريباً', more: 'أنظمة ثانية', msgs: 'رسائل الإدارة', none: 'ما في رسائل جديدة.', ok: 'تمام' },
+    en: { hi: ['Good morning', 'Good evening'], out: 'Sign out', punch: 'Attendance', punchSub: 'Check in and check out', sched: 'My schedule', notes: 'Notifications', leaves: 'My leaves', pay: 'My salary', docs: 'My documents', bezat: 'Bezat', rewards: 'My rewards', tasks: 'My tasks today', soon: 'Coming soon', more: 'Other systems', msgs: 'Messages from management', none: 'No new messages.', ok: 'OK' },
+    hi: { hi: ['सुप्रभात', 'शुभ संध्या'], out: 'बाहर निकलें', punch: 'हाज़िरी', punchSub: 'आना और जाना दर्ज करें', sched: 'मेरा शेड्यूल', notes: 'नोटिफिकेशन', leaves: 'मेरी छुट्टियाँ', pay: 'मेरी सैलरी', docs: 'मेरे दस्तावेज़', bezat: 'बेज़ात', rewards: 'मेरे इनाम', tasks: 'आज के मेरे काम', soon: 'जल्द आ रहा है', more: 'दूसरे सिस्टम', msgs: 'मैनेजमेंट के संदेश', none: 'कोई नया संदेश नहीं।', ok: 'ठीक है' },
+    ne: { hi: ['शुभ बिहानी', 'शुभ साँझ'], out: 'बाहिर निस्कनुहोस्', punch: 'हाजिरी', punchSub: 'आउँदा र जाँदा दर्ता गर्नुहोस्', sched: 'मेरो तालिका', notes: 'सूचनाहरू', leaves: 'मेरो बिदा', pay: 'मेरो तलब', docs: 'मेरा कागजात', bezat: 'बेजात', rewards: 'मेरो इनाम', tasks: 'आजका मेरा काम', soon: 'छिट्टै आउँदैछ', more: 'अरू सिस्टम', msgs: 'व्यवस्थापनका सन्देश', none: 'नयाँ सन्देश छैन।', ok: 'ठिक छ' }
   };
   function stLang() { var l = me && me.language; return ST[l] ? l : (l === 'ar' ? 'ar' : (l ? 'en' : 'ar')); }
   function openStaff() {
@@ -457,7 +457,8 @@
     var hrUrl = hr ? hr.url.replace(/\/?$/, '/') : '';
     $('st-punch').hidden = !hr;
     if (hr) { $('st-punch').href = hrUrl; $('st-punch-t').textContent = t.punch; $('st-punch-s').textContent = t.punchSub; }
-    var Q = [['📅', t.sched, 'my-schedule'], ['🔔', t.notes, 'notifications', 'st-unread'], ['🌴', t.leaves, 'leaves'], ['💵', t.pay, 'payslips'], ['📄', t.docs, 'my-documents']];
+    // 2 Jan 2027: the shift tasks after the punch (shown only where they are live, see shiftTasksTile below)
+    var Q = [['✅', t.tasks, 'my-tasks', 'st-tasks-n'], ['📅', t.sched, 'my-schedule'], ['🔔', t.notes, 'notifications', 'st-unread'], ['🌴', t.leaves, 'leaves'], ['💵', t.pay, 'payslips'], ['📄', t.docs, 'my-documents']];
     $('st-quick').innerHTML = (hr ? Q.map(function (q) {
       return '<a class="q" data-sso="hr" href="' + esc(hrUrl + q[2]) + '"><span class="qi">' + q[0] + '</span>' + esc(q[1]) + (q[3] ? '<span class="badge" id="' + q[3] + '" hidden></span>' : '') + '</a>';
     }).join('') : '') + '<a class="q" href="/my/rewards/"><span class="qi">🪙</span>' + esc(t.rewards) + '</a>'; // 1 Jan 2027: staff wallet (counter challenge); was Bezat «soon»
@@ -473,8 +474,20 @@
     loadAnn('st-ann');
     loadStaffMsgs();
     popNotice();
+    shiftTasksTile();
   }
   // own rows only: the database returns a person's own notifications; for_hr / permission-group rows are left out here
+  // «مهامي اليوم»: hide the tile where the tasks are not live; show how many are left
+  async function shiftTasksTile() {
+    var badge = $('st-tasks-n'); if (!badge) return;
+    var tile = badge.parentNode;
+    try {
+      var r = await sb.rpc('shift_tasks_badge');
+      var b = r.data || {};
+      tile.hidden = !b.on;
+      if (b.on && b.left > 0) { badge.textContent = String(b.left); badge.hidden = false; } else { badge.hidden = true; }
+    } catch (e) { tile.hidden = true; }
+  }
   function ownNotes(q) { return q.eq('for_hr', false).is('audience_perm', null).not('employee_id', 'is', null); }
   async function loadStaffMsgs() {
     var lang = stLang(), t = ST[lang];

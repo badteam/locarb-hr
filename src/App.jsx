@@ -70,6 +70,7 @@ import Cvs from './pages/Cvs.jsx'
 import VerifyCard from './pages/VerifyCard.jsx'
 import AppTest from './pages/AppTest.jsx'
 import ShiftTasks from './pages/ShiftTasks.jsx'
+import MyTasks from './pages/MyTasks.jsx'
 import Equipment, { EquipmentStickers, EquipmentReports, EquipmentReport, EquipmentUnit, EquipmentCensus, CensusReview, censusLabel } from './pages/equipment/Equipment.jsx'
 import { registerSW, refreshPushOwner } from './lib/push.js'
 import { openLink, resolveLink } from './lib/links.js'
@@ -214,7 +215,7 @@ function Shell() {
     { to: '/resignation', icon: 'doc', label: t('nav_resignation'), show: !access.is_owner },
     { to: '/equipment/census', icon: 'camera', label: censusLabel(lang), show: can('equipment_census') },
     { to: '/app-test', icon: 'check', label: tr('تجربة النظام الجديد'), show: access.is_owner || can('app_test') },
-    { to: '/shift-tasks', icon: 'check', label: 'مهام الشفت (تجربة)', show: access.is_owner || can('shift_tasks_inspect') },
+    { to: '/shift-tasks', icon: 'check', label: 'مهام الشفت', show: access.is_owner || can('shift_tasks_inspect') },
     { to: '/dashboard', icon: 'dash', label: tr('لوحة اليوم'), show: isManager, group: 'الإدارة' },
     { to: '/roster', icon: 'calendar', label: tr('دوام الموظفين'), show: can('manage_roster') },
     { to: '/messages', icon: 'chat', label: tr('رسائل للموظفين'), show: can('manage_roster') },
@@ -323,6 +324,7 @@ function Shell() {
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/leaves" element={<Leaves />} />
           <Route path="/my-schedule" element={<MySchedule />} />
+          <Route path="/my-tasks" element={<MyTasks />} />
           <Route path="/app-test" element={<AppTest />} />
           {(access.is_owner || can('shift_tasks_inspect')) && <Route path="/shift-tasks" element={<ShiftTasks />} />}
           {can('manage_roster') && <Route path="/roster" element={<Roster />} />}
