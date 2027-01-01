@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16190F">
 <meta name="robots" content="noindex, nofollow">
+<meta name="build" content="2027-01-02a">
 <title>My LoCarb</title>
 <link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
 <link rel="manifest" href="/my/manifest.webmanifest">
@@ -179,6 +180,11 @@
   .ann .btn { justify-self: start; }
 </style>
 <style>
+  /* login language switch (2 Jan 2027, Badr: staff can't read Arabic labels; English first) */
+  .lwrap { width: 100%; max-width: 380px; display: grid; gap: 14px; }
+  .langs { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .langs button { border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; min-height: 38px; font-size: .88rem; font-weight: 600; color: var(--fg-soft); background: var(--glass); }
+  .langs button[aria-pressed="true"] { background: var(--fg); color: var(--ink); border-color: var(--fg); }
   /* staff home (19 Dec 2026, Badr): every employee lands here; HR pages open already signed in */
   .staff { max-width: 560px; margin: 0 auto; display: grid; gap: 18px; }
   .staff[dir="ltr"] .hello small, .staff[dir="ltr"] .brand small { text-align: left; }
@@ -219,17 +225,20 @@
   <section class="gate" id="s-load"><p class="hint">جاري التحميل…</p></section>
 
   <section class="gate" id="s-login" hidden>
+    <div class="lwrap">
+    <div class="langs" id="login-langs" dir="ltr"><button type="button" data-llang="en">English</button><button type="button" data-llang="ar">العربية</button><button type="button" data-llang="ne">नेपाली</button></div>
     <form class="card" id="f-login" novalidate>
       <div class="brand"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span><span><b>LoCarb</b><small>locarbkw.com/my</small></span></div>
       <div>
-        <h1>بوابة لوكارب · LoCarb Portal</h1>
-        <p>ادخل بنفس رقم تليفونك وكلمة السر بتوع نظام الموظفين.<br><span dir="ltr">Use the same phone number and password as the staff system.</span></p>
+        <h1 id="login-h">LoCarb Portal</h1>
+        <p id="login-p">Use the same phone number and password as the staff system.</p>
       </div>
-      <div class="field"><label for="phone">رقم التليفون</label><input id="phone" class="input ltr" inputmode="tel" autocomplete="username" required></div>
-      <div class="field"><label for="pw">كلمة السر</label><input id="pw" class="input ltr" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="phone" id="l-phone">Phone number</label><input id="phone" class="input ltr" inputmode="tel" autocomplete="username" required></div>
+      <div class="field"><label for="pw" id="l-pw">Password</label><input id="pw" class="input ltr" type="password" autocomplete="current-password" required></div>
       <p class="err" id="login-err" hidden></p>
-      <button class="btn" id="login-btn" type="submit">دخول</button>
+      <button class="btn" id="login-btn" type="submit">Sign in</button>
     </form>
+    </div>
   </section>
 
   <section class="gate" id="s-denied" hidden>
@@ -254,7 +263,7 @@
   </section>
 
   <section class="staff" id="s-staff" hidden>
-    <div class="prev" id="st-prev" hidden><span>معاينة: هذا اللي يشوفه الموظف العادي</span><button class="chip" id="st-back" type="button">رجوع للديسكتوب</button></div>
+    <div class="prev" id="st-prev" hidden><span id="st-prev-t">معاينة: هذا اللي يشوفه الموظف العادي</span><button class="chip" id="st-back" type="button">رجوع للديسكتوب</button></div>
     <div class="bar">
       <div class="hello"><span class="mark"><img src="https://locarbkw.com/images/lor.png" alt=""></span><span><b id="st-hi"></b><small id="st-line"></small></span></div>
       <div class="bar-r"><button class="chip" id="st-out" type="button"></button></div>
@@ -315,6 +324,28 @@
   function toast(msg, bad) { var t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2800); }
   // same mapping the HR app uses: phone -> internal email
   function loginEmail(p) { return String(p).replace(/\D/g, '') + '@staff.locarb.local'; }
+  // 2 Jan 2027 (Badr): the sign-in page in English first, with Arabic and Nepali on top. The choice stays on the phone
+  // (portal-lang) and the staff home and «My rewards» use it too. Only texts change; signing in works as before.
+  var LT = {
+    en: { h: 'LoCarb Portal', p: 'Use the same phone number and password as the staff system.', phone: 'Phone number', pw: 'Password', btn: 'Sign in', wait: 'One moment…', empty: 'Enter your phone number and password.', bad: 'Wrong phone number or password. First time? Open the staff system first and change your password.' },
+    ar: { h: 'بوابة لوكارب', p: 'ادخل بنفس رقم تليفونك وكلمة السر بتوع نظام الموظفين.', phone: 'رقم التليفون', pw: 'كلمة السر', btn: 'دخول', wait: 'لحظة…', empty: 'اكتب رقم التليفون وكلمة السر.', bad: 'رقم التليفون أو كلمة السر غلط. لو أول مرة، ادخل نظام الموظفين الأول وغيّر كلمة السر.' },
+    ne: { h: 'लोकार्ब पोर्टल', p: 'स्टाफ सिस्टममा प्रयोग गर्ने उही फोन नम्बर र पासवर्ड प्रयोग गर्नुहोस्।', phone: 'फोन नम्बर', pw: 'पासवर्ड', btn: 'लग इन', wait: 'एक छिन…', empty: 'फोन नम्बर र पासवर्ड लेख्नुहोस्।', bad: 'फोन नम्बर वा पासवर्ड मिलेन। पहिलो पटक हो भने, पहिले स्टाफ सिस्टम खोलेर पासवर्ड बदल्नुहोस्।' }
+  };
+  function pickedLang() { try { var v = localStorage.getItem('portal-lang'); return LT[v] ? v : null; } catch (e) { return null; } }
+  function loginLang() { return pickedLang() || 'en'; }
+  function applyLogin() {
+    var l = loginLang(), t = LT[l], f = $('f-login');
+    f.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr'); f.setAttribute('lang', l);
+    $('login-h').textContent = t.h; $('login-p').textContent = t.p; $('l-phone').textContent = t.phone; $('l-pw').textContent = t.pw;
+    if (!$('login-btn').disabled) $('login-btn').textContent = t.btn;
+    $('login-langs').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.llang === l ? 'true' : 'false'); });
+  }
+  $('login-langs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-llang]'); if (!b) return;
+    try { localStorage.setItem('portal-lang', b.dataset.llang); } catch (x) {}
+    $('login-err').hidden = true; applyLogin();
+  });
+  applyLogin();
 
   var I = {
     hr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2a5 5 0 0 1 4.5 5"/></svg>',
@@ -378,7 +409,7 @@
     if (me.is_owner) html += '<button class="app" type="button" id="open-perm"><span class="tile t-perm pic"><img class="tico" src="' + PIC.perm + '" alt=""></span><b>الصلاحيات</b><small>roles</small></button>';
     $('apps').innerHTML = html || '<div class="empty">مفيش أنظمة مفتوحة ليك لسه. كلّم المسؤول.</div>';
     if (me.is_owner) $('open-perm').addEventListener('click', openPerm);
-    if ($('open-staff')) $('open-staff').addEventListener('click', openStaff);
+    if ($('open-staff')) $('open-staff').addEventListener('click', openRolePick);
     $('apps').querySelectorAll('a[data-sso]').forEach(function (a) { a.addEventListener('click', openSso); });
   }
 
@@ -443,14 +474,45 @@
     hi: { hi: ['सुप्रभात', 'शुभ संध्या'], out: 'बाहर निकलें', punch: 'हाज़िरी', punchSub: 'आना और जाना दर्ज करें', sched: 'मेरा शेड्यूल', notes: 'नोटिफिकेशन', leaves: 'मेरी छुट्टियाँ', pay: 'मेरी सैलरी', docs: 'मेरे दस्तावेज़', bezat: 'बेज़ात', rewards: 'मेरे इनाम', tasks: 'आज के मेरे काम', soon: 'जल्द आ रहा है', more: 'दूसरे सिस्टम', msgs: 'मैनेजमेंट के संदेश', none: 'कोई नया संदेश नहीं।', ok: 'ठीक है' },
     ne: { hi: ['शुभ बिहानी', 'शुभ साँझ'], out: 'बाहिर निस्कनुहोस्', punch: 'हाजिरी', punchSub: 'आउँदा र जाँदा दर्ता गर्नुहोस्', sched: 'मेरो तालिका', notes: 'सूचनाहरू', leaves: 'मेरो बिदा', pay: 'मेरो तलब', docs: 'मेरा कागजात', bezat: 'बेजात', rewards: 'मेरो इनाम', tasks: 'आजका मेरा काम', soon: 'छिट्टै आउँदैछ', more: 'अरू सिस्टम', msgs: 'व्यवस्थापनका सन्देश', none: 'नयाँ सन्देश छैन।', ok: 'ठिक छ' }
   };
-  function stLang() { var l = me && me.language; return ST[l] ? l : (l === 'ar' ? 'ar' : (l ? 'en' : 'ar')); }
+  function stLang() { var pk = pickedLang(); if (pk && ST[pk]) return pk; var l = me && me.language; return ST[l] ? l : (l === 'ar' ? 'ar' : (l ? 'en' : 'ar')); }
+  // 2 Jan 2027: app names in the staff home follow the chosen language (the database keeps them in Arabic)
+  var APPN = {
+    stock: { en: 'Stock & suppliers', ne: 'स्टक र सप्लायर' }, photocount: { en: 'Photo stock count', ne: 'फोटो स्टक गन्ती' },
+    meals: { en: 'Meal costs & calories', ne: 'खानाको लागत र क्यालोरी' }, taste: { en: 'Taste comparison', ne: 'स्वाद तुलना' },
+    pastry: { en: 'New recipes', ne: 'नयाँ रेसिपी' }, vacuum: { en: 'Vacuum orders', ne: 'भ्याकुम अर्डर' },
+    chef: { en: 'Cooking method', ne: 'पकाउने तरिका' }, claude: { en: 'My Claude access', ne: 'मेरो Claude पहुँच' }
+  };
+  function appName(a, lang) { return (lang !== 'ar' && APPN[a.key] && APPN[a.key][lang === 'ne' ? 'ne' : 'en']) || a.name; }
+  /* 2 Jan 2027 (Badr): owners pick a role and see the staff home exactly as that role sees it (portal_preview, owners only) */
+  var realMe = null;
+  async function openRolePick() {
+    var box = $('role-pick');
+    if (!box) { box = document.createElement('div'); box.id = 'role-pick'; box.className = 'notes'; box.setAttribute('role', 'dialog'); document.body.appendChild(box); }
+    box.innerHTML = '<p class="hint">لحظة…</p>'; box.hidden = false;
+    var r = await sb.rpc('portal_preview');
+    var list = (!r.error && r.data) || [];
+    box.innerHTML = '<div class="note-i"><b>شوفها كـ…</b></div>' + list.map(function (x) {
+      var jobs = (x.jobs || []).filter(function (j) { return j && j !== 'المالك'; }).slice(0, 6).join('، ');
+      return '<button type="button" class="note-i pick-r" data-id="' + esc(x.id) + '" style="display:block;width:100%;text-align:start"><b>' + esc(x.name) + '</b><small>' + esc(x.n) + ' موظف' + (jobs ? ' · ' + esc(jobs) : '') + '</small></button>';
+    }).join('') + '<button type="button" class="note-i" id="pick-x" style="display:block;width:100%;text-align:start"><small>إلغاء</small></button>';
+    box.querySelectorAll('.pick-r').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var v = await sb.rpc('portal_preview', { p_role: b.dataset.id });
+        box.hidden = true;
+        if (v.error || !v.data) return toast('ما قدرت أفتح المعاينة', true);
+        realMe = realMe || me; me = v.data; openStaff();
+      });
+    });
+    $('pick-x').addEventListener('click', function () { box.hidden = true; });
+  }
   function openStaff() {
     staffOn = true;
     var lang = stLang(), t = ST[lang], rtl = lang === 'ar';
     var sec = $('s-staff'); sec.setAttribute('dir', rtl ? 'rtl' : 'ltr'); sec.setAttribute('lang', lang);
-    $('st-prev').hidden = !me.is_owner;
-    $('st-hi').textContent = t.hi[new Date().getHours() < 12 ? 0 : 1] + (lang === 'ar' ? '، ' : ', ') + first(me.full_name);
-    $('st-line').textContent = me.branch_name || '';
+    $('st-prev').hidden = !(me.is_owner || me.preview);
+    $('st-prev-t').textContent = me.preview ? 'معاينة: هذا اللي يشوفه «' + me.role_name + '»' : 'معاينة: هذا اللي يشوفه الموظف العادي';
+    $('st-hi').textContent = t.hi[new Date().getHours() < 12 ? 0 : 1] + (lang === 'ar' ? '، ' : ', ') + (me.preview ? 'Sample' : first(me.full_name));
+    $('st-line').textContent = me.preview ? me.role_name : (me.branch_name || '');
     $('st-out').textContent = t.out;
     var apps = !me.is_owner ? (me.apps || []) : (me.apps || []).filter(function (a) { return (me.staff_keys || []).indexOf(a.key) > -1; });
     var hr = apps.filter(function (a) { return a.key === 'hr'; })[0];
@@ -466,14 +528,13 @@
     $('st-more-sec').hidden = !other.length; $('st-more-h').textContent = t.more;
     $('st-apps').innerHTML = other.map(function (a) {
       var sso = SSO_APPS.indexOf(a.key) > -1;
-      return '<a class="app" href="' + esc(a.url) + '" target="_blank" rel="noopener"' + (sso ? ' data-sso="' + esc(a.key) + '"' : '') + '><span class="tile ' + tileCls(a.icon) + (PIC[a.key] ? ' pic' : '') + '">' + (PIC[a.key] ? '<img class="tico" src="' + PIC[a.key] + '" alt="" decoding="async">' : (I[a.icon] || I.web)) + '</span><b>' + esc(a.name) + '</b></a>';
+      return '<a class="app" href="' + esc(a.url) + '" target="_blank" rel="noopener"' + (sso ? ' data-sso="' + esc(a.key) + '"' : '') + '><span class="tile ' + tileCls(a.icon) + (PIC[a.key] ? ' pic' : '') + '">' + (PIC[a.key] ? '<img class="tico" src="' + PIC[a.key] + '" alt="" decoding="async">' : (I[a.icon] || I.web)) + '</span><b>' + esc(appName(a, lang)) + '</b></a>';
     }).join('');
     $('s-staff').querySelectorAll('a[data-sso]').forEach(function (a) { a.addEventListener('click', openSso); });
     $('st-msg-h').textContent = t.msgs;
     show('s-staff');
     loadAnn('st-ann');
-    loadStaffMsgs();
-    popNotice();
+    if (me.preview) { $('st-msgs').innerHTML = '<p class="hint" style="text-align:start">' + esc(t.none) + '</p>'; } else { loadStaffMsgs(); popNotice(); }
     shiftTasksTile();
   }
   // own rows only: the database returns a person's own notifications; for_hr / permission-group rows are left out here
@@ -516,6 +577,7 @@
   $('st-out').addEventListener('click', function () { staffOn = false; logout(); });
   $('st-back').addEventListener('click', function () {
     staffOn = false;
+    if (realMe) { me = realMe; realMe = null; }
     if (/[?&]as=staff\b/.test(location.search)) history.replaceState(null, '', location.pathname);
     renderDesk(); show('s-desk'); loadAnn();
   });
@@ -662,13 +724,13 @@
     e.preventDefault();
     var phone = $('phone').value.trim(), pw = $('pw').value;
     $('login-err').hidden = true;
-    if (!phone || !pw) { $('login-err').textContent = 'اكتب رقم التليفون وكلمة السر.'; $('login-err').hidden = false; return; }
-    $('login-btn').disabled = true; $('login-btn').textContent = 'لحظة…';
+    if (!phone || !pw) { $('login-err').textContent = LT[loginLang()].empty; $('login-err').hidden = false; return; }
+    $('login-btn').disabled = true; $('login-btn').textContent = LT[loginLang()].wait;
     var email = phone.indexOf('@') > -1 ? phone : loginEmail(phone);
     var r = await sb.auth.signInWithPassword({ email: email, password: pw });
-    $('login-btn').disabled = false; $('login-btn').textContent = 'دخول';
+    $('login-btn').disabled = false; $('login-btn').textContent = LT[loginLang()].btn;
     if (r.error) {
-      $('login-err').textContent = 'رقم التليفون أو كلمة السر غلط. لو أول مرة، ادخل نظام الموظفين الأول وغيّر كلمة السر.';
+      $('login-err').textContent = LT[loginLang()].bad;
       $('login-err').hidden = false; return;
     }
     $('pw').value = '';
@@ -907,6 +969,26 @@
 })();
 </script>
 <!-- badges:end -->
+<script>
+/* 2 Jan 2027 (Badr saw the old «بيزات» box): an iPhone home-screen app can keep an old copy of this page open for days.
+   When the page comes back to the screen, check the live copy and reload once if it is newer. */
+(function () {
+  function mine() { var m = document.querySelector('meta[name="build"]'); return m ? m.content : ''; }
+  async function check() {
+    try {
+      var r = await fetch('/my/?fresh=' + Date.now(), { cache: 'no-store' });
+      var m = (await r.text()).match(/<meta name="build" content="([^"]+)"/);
+      if (!m || m[1] === mine()) return;
+      if (sessionStorage.getItem('portal-reloaded') === m[1]) return;
+      sessionStorage.setItem('portal-reloaded', m[1]);
+      location.reload();
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+  check();
+})();
+</script>
 <script src="/my/pw-eye.js" defer></script>
 <script src="/my/magic.js?v=1" defer></script>
 </body>

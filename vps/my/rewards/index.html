@@ -171,8 +171,8 @@
   function days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
   function dayName(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString(L === 'ar' ? 'ar-KW-u-nu-latn' : (L === 'ne' ? 'ne-NP-u-nu-latn' : 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); }
   function product(c) { if (t.product) return t.product; return (L === 'ar' ? c.title_ar : c.title_en).replace(/^تحدي\s+/, '').replace(/\s+challenge$/i, ''); }
-  function saved() { try { var v = localStorage.getItem('rewards-lang'); return T[v] ? v : null; } catch (e) { return null; } }
-  function setLang(v) { L = T[v] ? v : 'en'; t = T[L]; try { localStorage.setItem('rewards-lang', L); } catch (e) {} setDir(); render(); }
+  function saved() { try { var v = (localStorage.getItem('portal-lang') || localStorage.getItem('rewards-lang')); return T[v] ? v : null; } catch (e) { return null; } }
+  function setLang(v) { L = T[v] ? v : 'en'; t = T[L]; try { localStorage.setItem('portal-lang', L); } catch (e) {} setDir(); render(); }
   function setDir() { document.documentElement.lang = L; document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr'; document.title = t.title + ' · LoCarb'; }
 
   function head() {
