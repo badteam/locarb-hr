@@ -16,6 +16,10 @@ const DAY = '2027-01-02'                               // the invented test day 
 const at = (hm, next) => `${next ? '2027-01-03' : DAY}T${hm}:00+03:00`
 const ROLE = { c: 'كاشير', a: 'مساعد شيف', f: 'شيف', s: 'مشرف', n: 'تنظيف الليل' }
 const CAP = 5
+// ?as=ravi&only=1 opens one person's phone alone, the way that person sees it (Badr, 1 Jan: «ابي اشوف صفحة كأني موظف كاشير»)
+const Q = new URLSearchParams(window.location.search)
+const ONLY = Q.get('only') === '1'
+const AS = Q.get('as') || ''
 
 // reason lists: the index is what is saved; the server has the same Arabic words for its alerts
 const LISTS = {
@@ -71,7 +75,7 @@ export default function ShiftTasks() {
   const [four, setFour] = useState(false)
   const [busy, setBusy] = useState('')
   const [view, setView] = useState('phone')
-  const [me, setMe] = useState('anil')
+  const [me, setMe] = useState(AS || 'anil')
   const [lang, setLang] = useState('ar')
 
   const load = useCallback(async () => {
@@ -139,7 +143,24 @@ export default function ShiftTasks() {
     } catch (e) { setErr(errMsg(e)) } finally { setBusy('') }
   }, [four, load])
 
+  // a fresh test day (nobody punched yet): replay it to the current step first, so every phone has its tasks
+  const auto = useRef(false)
+  useEffect(() => {
+    if (st && !auto.current && !st.punches.length) { auto.current = true; runTo(step) }
+  }, [st, step, runTo])
+
   if (!st) return <div className="page"><div className="card">{err || 'جاري التحميل…'}</div></div>
+  if (ONLY) return (
+    <div className="page st-page">
+      <style>{CSS}</style>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+        <a className="btn" href="?">رجوع للتجربة كاملة</a>
+        <span className="sub">{busy || `نسخة تجربة، الأسماء مخترعة · الساعة ${STEPS[step].t}`}</span>
+      </div>
+      {err && <p className="error">{err}</p>}
+      <Phone key={me} st={st} me={me} setMe={setMe} lang={lang} setLang={setLang} reload={load} step={step} only />
+    </div>
+  )
   return (
     <div className="page st-page">
       <style>{CSS}</style>
@@ -173,7 +194,7 @@ export default function ShiftTasks() {
 }
 
 // ---------- the staff phone ----------
-function Phone({ st, me, setMe, lang, setLang, reload, step }) {
+function Phone({ st, me, setMe, lang, setLang, reload, step, only = false }) {
   // shadows the portal tr(): staff text in the language picked here (the checker reads these calls)
   const tr = useCallback((ar, p = {}) => String(lang === 'ar' ? ar : PHRASES[ar]?.[lang] ?? ar).replace(/\{(\w+)\}/g, (_, k) => (p[k] ?? '')), [lang])
   const tpl = useMemo(() => Object.fromEntries(st.templates.map((t) => [t.id, t])), [st.templates])
@@ -187,18 +208,37 @@ function Phone({ st, me, setMe, lang, setLang, reload, step }) {
   const [err, setErr] = useState('')
   const dir = LANGS.find((l) => l.code === lang)?.dir || 'rtl'
 
+  // the test punch from the person's own phone (the real page gets the punch from the fingerprint machine)
+  const punchIn = async () => {
+    const { error } = await supabase.rpc('shift_tasks_test_punch', { p_person: me, p_branch: BRANCH, p_date: DAY, p_at: at(STEPS[step].t, step >= 5) })
+    if (error) setErr(errMsg(error)); else { setErr(''); reload() }
+  }
   const checkout = async () => {
     if (left && why === '') { setErr(tr('اختر السبب أول')); return }
     const { error } = await supabase.rpc('shift_tasks_checkout', { p_mode: MODE, p_person: me, p_date: DAY, p_reason: left ? Number(why) : null, p_at: at(STEPS[step].t, step >= 5) })
     if (error) setErr(errMsg(error)); else { setErr(''); reload() }
   }
+  // «شوف كأنك كاشير»: the first person of that role who is in the branch now
+  const pickRole = (rk) => {
+    const here = st.punches.filter((p) => !p.out_at).map((p) => p.person)
+    const ppl = st.people.filter((p) => p.role_key === rk)
+    const k = (ppl.find((p) => here.includes(p.key)) || ppl[0])?.key
+    if (k) setMe(k)
+  }
   return (
-    <div className="st-grid">
+    <div className={'st-grid' + (only ? ' st-only' : '')}>
       <div>
+        {!only && (
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+            <span className="sub">شوف كأنك:</span>
+            {['c', 'a', 'f', 's'].map((rk) => <button key={rk} type="button" className={'btn' + (person?.role_key === rk ? ' primary' : '')} onClick={() => pickRole(rk)}>{ROLE[rk]}</button>)}
+            <a className="btn" href={`?as=${encodeURIComponent(me)}&only=1`}>افتح شاشة {person?.name} بس</a>
+          </div>
+        )}
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-          <select className="input" value={me} onChange={(e) => setMe(e.target.value)} aria-label="الموظف" style={{ width: 'auto' }}>
+          {!only && <select className="input" value={me} onChange={(e) => setMe(e.target.value)} aria-label="الموظف" style={{ width: 'auto' }}>
             {st.people.map((p) => <option key={p.key} value={p.key}>{p.name}: {ROLE[p.role_key]}، {p.shift_key === 'M' ? 'صبح' : 'ليل'}{p.home !== 'صباح السالم' ? '، من ' + p.home : ''}</option>)}
-          </select>
+          </select>}
           <div className="row" style={{ gap: 4 }} role="group" aria-label="اللغة">
             {LANGS.map((l) => <button key={l.code} type="button" className={'btn' + (lang === l.code ? ' primary' : '')} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.name}</button>)}
           </div>
@@ -211,7 +251,9 @@ function Phone({ st, me, setMe, lang, setLang, reload, step }) {
             <div className="st-prog"><i style={{ width: `${mine.length ? done / mine.length * 100 : 0}%` }} /></div>
           </div>
           <div className="st-ph-body">
-            {!punch ? <div className="st-cheer">{tr('ما بصمت للحين. المهام تطلع بعد البصمة.')}</div>
+            {!punch ? <div className="st-cheer">{tr('ما بصمت للحين. المهام تطلع بعد البصمة.')}
+                <div style={{ marginTop: 8 }}><button type="button" className="btn primary" onClick={punchIn}>{tr('ابصم الحين (بصمة تجربة)')}</button></div>
+                {err && <p className="error">{err}</p>}</div>
               : punch.out_at ? <div className="st-cheer">{tr('سجّلت خروج. شكراً على شغلك اليوم.')}</div>
               : <div className="st-cheer">{left === 0 ? tr('يعطيك العافية، خلصت كل مهامك.') : left === 1 ? tr('باقي لك مهمة وحدة بس.') : tr('باقي {n} مهام، كمّل.', { n: left })}</div>}
             {mine.map((r, i) => <TaskCard key={r.id} r={r} t={tpl[r.template_id]} n={i + 1} tr={tr} lang={lang} me={me} active={!!punch && !punch.out_at} reload={reload} step={step} />)}
@@ -227,7 +269,7 @@ function Phone({ st, me, setMe, lang, setLang, reload, step }) {
           </div>
         </div>
       </div>
-      <div className="card">
+      {!only && <div className="card">
         <h2>وش تشوف هنا</h2>
         <ul>
           <li><b>الحرارة</b> من قائمة أرقام والحد مكتوب. برا الحد لازم سبب وصورة.</li>
@@ -237,7 +279,7 @@ function Phone({ st, me, setMe, lang, setLang, reload, step }) {
           <li><b>سرعة التك</b> تنحسب، وما تبين للموظف. تشوفها منار وأحمد بس.</li>
         </ul>
         <p className="sub">الأسباب والأرقام والصور المطلوبة يتأكد منها النظام نفسه، مو الجوال بس. إن الصورة من الكاميرا الحين، ووقت التك، يتشيك في الجوال. على الكمبيوتر ما فيه كاميرا، فزر «صورة تجربة» يحط صورة بدالها، وهالزر ما يكون في النسخة الحقيقية. ترجمة الهندي والنيبالي تحتاج أحد من الشباب يتأكد منها.</p>
-      </div>
+      </div>}
     </div>
   )
 }
@@ -442,6 +484,7 @@ const CSS = `
 .st-tabs{display:flex;gap:6px;overflow-x:auto}
 .st-grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:860px){.st-grid{grid-template-columns:minmax(0,1fr)}}
+.st-only{grid-template-columns:minmax(0,440px);justify-content:center}
 .st-phone{border:10px solid #1b2420;border-radius:32px;overflow:hidden;background:var(--card);max-width:400px}
 .st-ph-top{background:var(--green);color:#fff;padding:12px}.st-ph-top .sub{color:#fff;opacity:.9}
 .st-prog{height:8px;background:#ffffff40;border-radius:8px;margin-top:8px;overflow:hidden}.st-prog i{display:block;height:100%;background:#fff}
