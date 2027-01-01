@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16190F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>مكافآتي · LoCarb</title>
+<link rel="icon" type="image/png" href="https://locarbkw.com/images/lor.png">
+<link rel="manifest" href="/my/manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  /* 1 Jan 2027 (Badr): the staff wallet for counter upselling. Same dark look as the staff home. */
+  :root {
+    --ink: #16190F; --ink-2: #20251A; --ink-3: #2C3224;
+    --orange: #FF7700; --orange-deep: #E86A00; --leaf: #3E8E41; --ok: #57C46B; --gold: #FFC94D;
+    --fg: #F4F6EE; --fg-soft: rgba(244,246,238,.70); --fg-faint: rgba(244,246,238,.44);
+    --line: rgba(244,246,238,.12); --glass: rgba(32,37,26,.80);
+    --display: 'Lalezar', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --body: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    --ease: cubic-bezier(.2,.8,.2,1);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; overflow-x: hidden; }
+  button, input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .wall { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .wall::before { content: ""; position: absolute; width: 560px; height: 560px; top: -280px; inset-inline-end: -240px; border-radius: 50%; background: radial-gradient(circle, rgba(255,119,0,.28), transparent 65%); }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 40px; display: grid; gap: 16px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .top { display: flex; align-items: center; gap: 12px; }
+  .back { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); display: grid; place-items: center; color: inherit; text-decoration: none; flex: none; }
+  .back svg { width: 18px; height: 18px; }
+  [dir="rtl"] .back svg { transform: scaleX(-1); }
+  .top h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.6rem; line-height: 1.1; }
+  .top p { margin: 0; color: var(--fg-soft); font-size: .82rem; }
+
+  .hero { position: relative; overflow: hidden; border-radius: 26px; padding: 22px 20px 20px; background: linear-gradient(160deg, #2B2416 0%, #1C1F14 60%); border: 1px solid rgba(255,119,0,.35); }
+  .hero .lbl { color: var(--fg-soft); font-size: .86rem; font-weight: 600; }
+  .bal { font-family: var(--display); font-weight: 400; font-size: 3.6rem; line-height: 1; margin: 6px 0 4px; color: var(--gold); letter-spacing: .5px; }
+  .bal small { font-size: 1.4rem; color: var(--fg); margin-inline-start: 6px; }
+  .sold { font-size: .95rem; font-weight: 600; }
+  .sold b { font-size: 1.15rem; }
+  .bar { position: relative; height: 12px; border-radius: 6px; background: rgba(244,246,238,.10); margin: 18px 0 8px; }
+  .bar i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 6px; background: linear-gradient(90deg, var(--orange), var(--gold)); transition: width 1s var(--ease); }
+  [dir="rtl"] .bar i { background: linear-gradient(270deg, var(--orange), var(--gold)); }
+  .ticks { display: flex; justify-content: space-between; font-size: .72rem; color: var(--fg-faint); }
+  .ticks span.on { color: var(--gold); font-weight: 700; }
+  .cheer { margin: 14px 0 0; font-size: 1rem; font-weight: 600; }
+
+  .card { border-radius: 22px; padding: 18px; background: var(--glass); border: 1px solid var(--line); }
+  .card h2 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
+  .card .sub { margin: 0; color: var(--fg-soft); font-size: .84rem; }
+
+  .try-out { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 14px 0 6px; }
+  .try-out .pcs { font-size: 1.05rem; font-weight: 600; }
+  .try-out .pcs b { font-family: var(--display); font-weight: 400; font-size: 2.2rem; color: var(--fg); }
+  .try-out .earn { text-align: end; }
+  .try-out .earn b { display: block; font-family: var(--display); font-weight: 400; font-size: 2.2rem; color: var(--gold); line-height: 1.1; }
+  .try-out .earn small { color: var(--fg-soft); font-size: .78rem; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--track, rgba(244,246,238,.12)); }
+  input[type=range]::-moz-range-track { height: 10px; border-radius: 5px; background: rgba(244,246,238,.12); }
+  input[type=range]::-moz-range-progress { height: 10px; border-radius: 5px; background: var(--orange); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -11px; border-radius: 50%; background: var(--orange); border: 4px solid var(--fg); box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+  input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--orange); border: 4px solid var(--fg); }
+  .where { margin: 6px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(87,196,107,.12); border: 1px solid rgba(87,196,107,.35); font-weight: 600; font-size: .92rem; }
+
+  .rankline { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+  .rankline b { font-family: var(--display); font-weight: 400; font-size: 2.3rem; line-height: 1; color: var(--orange); }
+  .rankline span { color: var(--fg-soft); font-size: .9rem; }
+  .row { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .row .p { font-weight: 700; color: var(--fg-faint); text-align: center; }
+  .row.g1 .p { color: var(--gold); }
+  .row .n { min-width: 0; }
+  .row .n b { display: block; font-size: .95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .n small { color: var(--fg-faint); font-size: .74rem; }
+  .row .mini { height: 5px; border-radius: 3px; background: rgba(244,246,238,.08); margin-top: 5px; overflow: hidden; }
+  .row .mini i { display: block; height: 100%; border-radius: 3px; background: var(--fg-faint); }
+  .row.me .mini i { background: var(--orange); }
+  .row.me .n b { color: var(--orange); }
+  .row .q { font-weight: 700; font-size: 1rem; }
+  .gap { margin: 10px 0 0; font-size: .88rem; color: var(--fg-soft); }
+
+  .rules { display: grid; gap: 6px; font-size: .84rem; color: var(--fg-soft); padding: 0 4px; }
+  .rules p { margin: 0; }
+  .rules .ok { color: var(--ok); }
+  .rules .no { color: var(--fg-faint); }
+  .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--fg-faint); font-size: .76rem; padding: 0 4px; }
+
+  .wait { text-align: center; padding: 28px 20px; }
+  .wait .big { font-family: var(--display); font-weight: 400; font-size: 2.4rem; color: var(--gold); line-height: 1.1; margin: 8px 0; }
+  .hint { color: var(--fg-faint); font-size: .84rem; text-align: center; margin: 24px 0; }
+  .btn { display: inline-block; padding: 12px 18px; border-radius: 14px; background: var(--orange); color: #fff; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wall"></div>
+<main id="app"><p class="hint" id="loading">…</p></main>
+<script>
+(function () {
+  'use strict';
+  // 1 Jan 2027 (Badr): «خليها شيء موتيفيشن»: a big balance, a scale the cashier drags to see "sell X = Y KD", where that puts
+  // them among the cashiers, and the next level. Counts come from public.my_rewards() (supabase/pending/20270101_staff_rewards.sql).
+  // Only counts are shown; nothing here pays anyone.
+  var T = {
+    ar: {
+      title: 'مكافآتي', sub: 'تحدي الأسبوع', bal: 'رصيدك هذا الأسبوع', pieces: 'حبة', per: 'لكل حبة',
+      levelLeft: 'باقي {n} {u} وتوصل {amt}', levelTop: 'وصلت أعلى مستوى. كل حبة زيادة تنضاف لرصيدك.',
+      c0: 'أول حبة تبيعها تفتح رصيدك.', c1: 'أنت الأول. خلك قدّامهم.', cNear: '{n} {u} بس وتعدّي اللي قبلك.', cGo: 'كل طلب في الكاونتر فرصة. اعرض المافن مع الطلب.',
+      tryH: 'جرّب بنفسك', trySub: 'حرّك المؤشر وشوف كم تكسب', ifSell: 'لو بعت', earn: 'تكسب', earnSub: 'هذا الأسبوع',
+      whereFirst: 'وتصير الأول بين الكاشيرية', whereRank: 'وتصير في المركز {r}', whereKeep: 'وتبقى في الصدارة',
+      rankH: 'الترتيب', of: 'من {n} كاشير', gapUp: 'الفرق عن اللي قبلك {n} {u}.', lead: 'قدّام الثاني بـ {n} {u}.',
+      ok: 'الصالة والتلفون والسيارات كلها محسوبة.', no: 'تطبيقات التوصيل (طلبات، كيتا، ديليفرو) ما تنحسب.',
+      left: 'باقي {n} يوم', lastDay: 'آخر يوم اليوم', upd: 'آخر تحديث {t}', noUpd: 'ما في مبيعات محسوبة للحين',
+      soonH: 'التحدي يبدأ', soonSub: 'كل حبة {p} تبيعها في الكاونتر = {f} لك.', endedH: 'التحدي خلص', endedSub: 'رصيدك النهائي',
+      noneH: 'ما في تحدي الحين', noneSub: 'بنبلغك أول ما يبدأ التحدي الجاي.',
+      notCounted: 'مبيعاتك ما تنحسب للحين. كلّم مديرك يربط اسمك في الكاشير.',
+      login: 'سجّل دخولك في البوابة أول.', open: 'افتح البوابة', err: 'ما قدرنا نحمّل. جرّب بعد شوي.', you: 'أنت',
+      fils: 'فلس', kd: 'د.ك'
+    },
+    en: {
+      title: 'My rewards', sub: 'Challenge of the week', bal: 'Your balance this week', pieces: 'pcs', per: 'per piece',
+      levelLeft: '{n} more to reach {amt}', levelTop: 'Top level reached. Every extra piece still adds up.',
+      c0: 'Your first piece starts your balance.', c1: 'You are number one. Stay ahead.', cNear: 'Just {n} more to pass the one above you.', cGo: 'Every counter order is a chance. Offer the muffin with it.',
+      tryH: 'Try it', trySub: 'Move the slider to see what you earn', ifSell: 'If you sell', earn: 'You earn', earnSub: 'this week',
+      whereFirst: 'and you become number one', whereRank: 'and you move to #{r}', whereKeep: 'and you stay on top',
+      rankH: 'Ranking', of: 'of {n} cashiers', gapUp: '{n} pieces behind the one above you.', lead: '{n} pieces ahead of #2.',
+      ok: 'Hall, phone and car orders all count.', no: 'Talabat, Keeta and Deliveroo orders don\u2019t count.',
+      left: '{n} days left', lastDay: 'Last day today', upd: 'Updated {t}', noUpd: 'No sales counted yet',
+      soonH: 'The challenge starts', soonSub: 'Every {p} you sell at the counter = {f} for you.', endedH: 'The challenge is over', endedSub: 'Your final balance',
+      noneH: 'No challenge right now', noneSub: 'We\u2019ll tell you when the next one starts.',
+      notCounted: 'Your sales aren\u2019t counted yet. Ask your manager to link your name in the cashier system.',
+      login: 'Sign in to the portal first.', open: 'Open the portal', err: 'Couldn\u2019t load. Try again shortly.', you: 'You',
+      fils: 'fils', kd: 'KD'
+    }
+  };
+  var L = 'ar', t = T.ar, D = null, app = document.getElementById('app');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function f(s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
+  function pcs(n) { return L === 'ar' && n >= 2 && n <= 10 ? 'حبات' : t.pieces; }
+  function n0(x) { return Math.round(Number(x) || 0); }
+  function money(fils) { fils = n0(fils); return fils < 1000 ? fils + ' ' + t.fils : (fils / 1000).toFixed(3) + ' ' + t.kd; }
+  function moneyParts(fils) { fils = n0(fils); return fils < 1000 ? [String(fils), t.fils] : [(fils / 1000).toFixed(3), t.kd]; }
+  function kwToday() { var d = new Date(Date.now() + 3 * 3600e3); return d.toISOString().slice(0, 10); }
+  function days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
+  function dayName(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString(L === 'ar' ? 'ar-KW-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); }
+  function product(c) { return (L === 'ar' ? c.title_ar : c.title_en).replace(/^تحدي\s+/, '').replace(/\s+challenge$/i, ''); }
+  function setDir() { document.documentElement.lang = L; document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr'; document.title = t.title + ' · LoCarb'; }
+
+  function head() {
+    return '<div class="top"><a class="back" href="/my/" aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>' +
+      '<div><h1>' + esc(t.title) + '</h1><p>' + esc(t.sub) + '</p></div></div>';
+  }
+  function rankAt(q) { var o = D.others || [], r = 1; for (var i = 0; i < o.length; i++) if (o[i] > q) r++; return r; }
+  function nextLevel(q, lv) { for (var i = 0; i < lv.length; i++) if (q < lv[i]) return lv[i]; return null; }
+
+  function render() {
+    var c = D && D.challenge;
+    if (!c) { app.innerHTML = head() + '<div class="card wait"><h2>' + esc(t.noneH) + '</h2><p class="sub">' + esc(t.noneSub) + '</p></div>'; return; }
+    var today = kwToday(), me = D.me || { qty: 0, rank: null, counted: false }, q = n0(me.qty), per = n0(c.fils), lv = c.levels || [10, 25, 50, 100];
+    var rules = '<div class="rules"><p class="ok">' + esc(t.ok) + '</p><p class="no">' + esc(t.no) + '</p></div>';
+    if (today < c.starts_on) {
+      app.innerHTML = head() + '<div class="hero wait"><div class="lbl">' + esc(t.soonH) + '</div><div class="big">' + esc(dayName(c.starts_on)) + '</div>' +
+        '<p class="cheer">' + esc(f(t.soonSub, { p: product(c), f: money(per) })) + '</p></div>' + tryCard(c, 0, per, lv) + rules;
+      bindTry(per); return;
+    }
+    if (today > c.ends_on) {
+      var mp0 = moneyParts(q * per);
+      app.innerHTML = head() + '<div class="hero"><div class="lbl">' + esc(t.endedH) + ' · ' + esc(t.endedSub) + '</div><div class="bal num">' + mp0[0] + '<small>' + esc(mp0[1]) + '</small></div>' +
+        '<div class="sold"><b class="num">' + q + '</b> ' + esc(pcs(q)) + ' ' + esc(product(c)) + '</div></div>' + board(q, me);
+      return;
+    }
+    var nl = nextLevel(q, lv), top = lv[lv.length - 1], mp = moneyParts(q * per);
+    var pct = Math.min(100, q / top * 100);
+    var ticks = '<div class="ticks num">' + lv.map(function (x) { return '<span class="' + (q >= x ? 'on' : '') + '">' + x + '</span>'; }).join('') + '</div>';
+    var o = D.others || [], above = o.filter(function (x) { return x > q; }), gapUp = above.length ? Math.min.apply(null, above) - q + 1 : 0;
+    var cheer = q === 0 ? t.c0 : (me.rank === 1 ? t.c1 : (gapUp && gapUp <= 5 ? f(t.cNear, { n: gapUp, u: pcs(gapUp) }) : t.cGo));
+    var left = days(today, c.ends_on);
+    var lvLine = nl ? f(t.levelLeft, { n: nl - q, u: pcs(nl - q), amt: money(nl * per) }) : t.levelTop;
+    app.innerHTML = head() +
+      '<div class="hero"><div class="lbl">' + esc(t.bal) + '</div>' +
+      '<div class="bal num" id="bal">' + mp[0] + '<small>' + esc(mp[1]) + '</small></div>' +
+      '<div class="sold"><b class="num">' + q + '</b> ' + esc(pcs(q)) + ' ' + esc(product(c)) + ' · ' + esc(money(per)) + ' ' + esc(t.per) + '</div>' +
+      '<div class="bar"><i style="width:0" id="prog"></i></div>' + ticks +
+      '<p class="sub" style="margin:10px 0 0;color:var(--fg-soft)">' + esc(lvLine) + '</p>' +
+      '<p class="cheer">' + esc(cheer) + '</p></div>' +
+      (me.counted === false ? '<div class="card"><p class="sub">' + esc(t.notCounted) + '</p></div>' : '') +
+      tryCard(c, q, per, lv) + board(q, me) + rules +
+      '<div class="meta"><span>' + esc(left === 0 ? t.lastDay : f(t.left, { n: left + 1 })) + '</span><span>' +
+      esc(D.synced_at ? f(t.upd, { t: new Date(D.synced_at).toLocaleString(L === 'ar' ? 'ar-KW-u-nu-latn' : 'en-GB', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) }) : t.noUpd) + '</span></div>';
+    requestAnimationFrame(function () { var p = document.getElementById('prog'); if (p) p.style.width = pct + '%'; });
+    bindTry(per);
+  }
+
+  function tryCard(c, q, per, lv) {
+    var max = Math.max(100, Math.ceil((Math.max(q, (D.others && D.others[0]) || 0) * 1.5) / 10) * 10);
+    var start = Math.min(max, Math.max(q + 10, lv[1] || 25));
+    return '<div class="card"><h2>' + esc(t.tryH) + '</h2><p class="sub">' + esc(t.trySub) + '</p>' +
+      '<div class="try-out"><div class="pcs">' + esc(t.ifSell) + '<br><b class="num" id="tp">' + start + '</b> <span id="tu"></span></div>' +
+      '<div class="earn"><small>' + esc(t.earn) + '</small><b class="num" id="te"></b><small>' + esc(t.earnSub) + '</small></div></div>' +
+      '<input type="range" id="tr" min="0" max="' + max + '" step="1" value="' + start + '" aria-label="' + esc(t.ifSell) + '">' +
+      '<p class="where" id="tw"></p></div>';
+  }
+  function bindTry(per) {
+    var r = document.getElementById('tr'); if (!r) return;
+    var rtl = L === 'ar';
+    function upd() {
+      var v = +r.value, pct = v / +r.max * 100;
+      document.getElementById('tp').textContent = v; document.getElementById('tu').textContent = pcs(v);
+      document.getElementById('te').textContent = money(v * per);
+      r.style.setProperty('--track', 'linear-gradient(' + (rtl ? 'to left' : 'to right') + ', var(--orange) ' + pct + '%, rgba(244,246,238,.12) ' + pct + '%)');
+      var w = document.getElementById('tw'), rk = rankAt(v);
+      if (!(D.others && D.others.length) || v === 0) { w.hidden = true; return; }
+      w.hidden = false;
+      w.textContent = rk === 1 ? ((D.me && D.me.rank === 1) ? t.whereKeep : t.whereFirst) : f(t.whereRank, { r: rk });
+    }
+    r.addEventListener('input', upd); upd();
+  }
+
+  function board(q, me) {
+    var b = D.board || [];
+    if (!b.length && !q) return '';
+    var max = Math.max(1, q, b.length ? b[0].qty : 0), inTop = b.some(function (x) { return x.me; });
+    var rows = b.map(function (x, i) { return row(x, i === 0 || x.qty === b[0].qty ? 1 : null, max, i); }).join('');
+    if (!inTop && me.rank) rows += row({ first: me.first, branch: '', qty: q, me: true }, me.rank, max, -1, me.rank);
+    var o = D.others || [], above = o.filter(function (x) { return x > q; }), below = o.filter(function (x) { return x <= q; });
+    var dl = q - (below[0] || 0), du = above.length ? Math.min.apply(null, above) - q : 0;
+    var line = me.rank === 1 && q > 0 ? f(t.lead, { n: dl, u: pcs(dl) }) : (du ? f(t.gapUp, { n: du, u: pcs(du) }) : '');
+    return '<div class="card"><h2>' + esc(t.rankH) + '</h2>' +
+      (me.rank ? '<div class="rankline"><b class="num">#' + me.rank + '</b><span>' + esc(f(t.of, { n: D.total || 0 })) + '</span></div>' : '') +
+      rows + (line ? '<p class="gap">' + esc(line) + '</p>' : '') + '</div>';
+  }
+  function row(x, g1, max, i, pos) {
+    var p = pos || (i + 1);
+    return '<div class="row' + (p === 1 ? ' g1' : '') + (x.me ? ' me' : '') + '"><span class="p num">' + p + '</span>' +
+      '<div class="n"><b>' + esc(x.me ? t.you : x.first) + '</b>' + (x.branch ? '<small>' + esc(x.branch) + '</small>' : '') +
+      '<div class="mini"><i style="width:' + Math.round(n0(x.qty) / max * 100) + '%"></i></div></div>' +
+      '<span class="q num">' + n0(x.qty) + '</span></div>';
+  }
+
+  // sample data only on a local test server, for screenshots before the database change is applied
+  var DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('demo');
+  if (DEMO) {
+    L = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ar'; t = T[L]; setDir();
+    var day = new URLSearchParams(location.search).get('day');
+    if (day) kwToday = function () { return day; };
+    D = { challenge: { title_ar: 'تحدي مافن الشوكولاتة', title_en: 'Chocolate Muffin challenge', fils: 100, levels: [10, 25, 50, 100], starts_on: '2027-01-03', ends_on: '2027-01-09' },
+      me: { qty: 23, rank: 4, first: 'Ram', counted: true },
+      board: [{ first: 'Anju', branch: L === 'ar' ? 'الجابرية' : 'Jabriya', qty: 41 }, { first: 'Sunil', branch: L === 'ar' ? 'صباح السالم' : 'Sabah Al-Salem', qty: 34 },
+        { first: 'Priya', branch: L === 'ar' ? 'الجهراء' : 'Jahra', qty: 26 }, { first: 'Ram', branch: L === 'ar' ? 'المهبولة' : 'Mahboula', qty: 23, me: true }, { first: 'Bikash', branch: L === 'ar' ? 'العارضية' : 'Ardiya', qty: 17 }],
+      others: [41, 34, 26, 17, 12, 9, 6, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], total: 28, synced_at: '2027-01-06T09:37:00Z' };
+    render(); return;
+  }
+
+  var sb = window.supabase.createClient('https://kuvccaqlyyskuvwoykbs.supabase.co', 'sb_publishable_u9vFCqjbA8EdduLuj_Smzw_ZjXRCly_',
+    { auth: { persistSession: true, storageKey: 'locarb-portal-auth' } });
+  (async function () {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { setDir(); app.innerHTML = head() + '<div class="card wait"><p>' + esc(t.login) + '</p><p><a class="btn" href="/my/">' + esc(t.open) + '</a></p></div>'; return; }
+    try {
+      var l = await sb.from('employees').select('language').eq('user_id', s.user.id).maybeSingle();
+      L = (l.data && l.data.language === 'ar') ? 'ar' : (l.data && l.data.language ? 'en' : 'ar');
+    } catch (e) {}
+    t = T[L]; setDir();
+    var r = await sb.rpc('my_rewards');
+    if (r.error) { app.innerHTML = head() + '<p class="hint">' + esc(t.err) + '</p>'; return; }
+    D = r.data || {}; render();
+  })();
+})();
+</script>
+</body>
+</html>
