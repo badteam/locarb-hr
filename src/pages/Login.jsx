@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { supabase, loginEmail } from '../lib/supabase'
+import { signInPhone } from '../lib/supabase'
 import { useLang, LangPicker } from '../lib/i18n.jsx'
 
 export default function Login() {
@@ -9,7 +9,7 @@ export default function Login() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const signIn = () => supabase.auth.signInWithPassword({ email: phone.includes('@') ? phone.trim() : loginEmail(phone), password })
+  const signIn = () => signInPhone(phone, password)
 
   const submit = async (e) => {
     e.preventDefault()

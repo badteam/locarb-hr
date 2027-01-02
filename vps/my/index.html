@@ -324,6 +324,20 @@
   function toast(msg, bad) { var t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2800); }
   // same mapping the HR app uses: phone -> internal email
   function loginEmail(p) { return String(p).replace(/\D/g, '') + '@staff.locarb.local'; }
+  // 2 Jan 2027: +965, 00965, Arabic or Hindi digits: try the ways the number may be saved
+  function phoneDigits(p) {
+    return String(p).replace(/[٠-٩۰-۹०-९০-৯]/g, function (c) {
+      var zs = [0x660, 0x6f0, 0x966, 0x9e6];
+      for (var i = 0; i < zs.length; i++) { var n = c.charCodeAt(0) - zs[i]; if (n >= 0 && n <= 9) return String(n); }
+      return c;
+    }).replace(/\D/g, '');
+  }
+  function loginEmails(p) {
+    var d = phoneDigits(p), l = [d];
+    if (d.indexOf('00') === 0) l.push(d.slice(2));
+    var k = d.replace(/^(00)?965/, ''); if (k.length === 8) l.push(k);
+    return l.filter(function (x, i) { return x && l.indexOf(x) === i; }).map(function (x) { return x + '@staff.locarb.local'; });
+  }
   // 2 Jan 2027 (Badr): the sign-in page in English first, with Arabic and Nepali on top. The choice stays on the phone
   // (portal-lang) and the staff home and «My rewards» use it too. Only texts change; signing in works as before.
   var LT = {
@@ -726,8 +740,8 @@
     $('login-err').hidden = true;
     if (!phone || !pw) { $('login-err').textContent = LT[loginLang()].empty; $('login-err').hidden = false; return; }
     $('login-btn').disabled = true; $('login-btn').textContent = LT[loginLang()].wait;
-    var email = phone.indexOf('@') > -1 ? phone : loginEmail(phone);
-    var r = await sb.auth.signInWithPassword({ email: email, password: pw });
+    var emails = phone.indexOf('@') > -1 ? [phone] : loginEmails(phone), r = { error: true };
+    for (var i = 0; i < emails.length; i++) { r = await sb.auth.signInWithPassword({ email: emails[i], password: pw }); if (!r.error) break; }
     $('login-btn').disabled = false; $('login-btn').textContent = LT[loginLang()].btn;
     if (r.error) {
       $('login-err').textContent = LT[loginLang()].bad;

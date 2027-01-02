@@ -103,3 +103,26 @@ export function MyTasksCard() {
     </Link>
   )
 }
+
+// 2 Jan 2027: many staff are signed in here but forgot their password, so the new portal (locarbkw.com/my) asks for one.
+// This opens the portal already signed in, with a new session of its own (portal-handoff, app 'portal').
+export function PortalCard() {
+  const { tr } = useLang()
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const go = async () => {
+    setBusy(true); setErr('')
+    try {
+      const { data: s, error } = await supabase.functions.invoke('portal-handoff', { body: { app: 'portal' } })
+      if (error || !s?.access_token) throw new Error('handoff')
+      const hash = `access_token=${encodeURIComponent(s.access_token)}&refresh_token=${encodeURIComponent(s.refresh_token)}&expires_in=${s.expires_in}&expires_at=${s.expires_at}&token_type=bearer&type=magiclink`
+      location.href = `https://locarbkw.com/my/#${hash}`
+    } catch { setErr(tr('ما قدرت أفتح البوابة. جرّب مرة ثانية.')); setBusy(false) }
+  }
+  return (
+    <div className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+      <div><b>{tr('بوابة لوكارب الجديدة')}</b><div className="sub">{err || tr('تدخل بدون كلمة سر من هنا.')}</div></div>
+      <button className="btn primary" disabled={busy} onClick={go}>{busy ? tr('لحظة…') : tr('افتح')}</button>
+    </div>
+  )
+}

@@ -4,6 +4,26 @@ export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.m
 
 // employees log in with their phone number; mapped to an internal email
 export const loginEmail = (phone) => `${String(phone).replace(/\D/g, '')}@staff.locarb.local`
+// 2 Jan 2027: staff type their number in many ways (+965, 00965, Arabic or Hindi digits). Try the ways it may be saved.
+const ZERO = { '٠': 0x660, '۰': 0x6f0, '०': 0x966, '০': 0x9e6 }
+export const phoneDigits = (p) => String(p).replace(/[٠-٩۰-۹०-९০-৯]/g, (c) => {
+  for (const z of Object.values(ZERO)) { const n = c.charCodeAt(0) - z; if (n >= 0 && n <= 9) return String(n) }
+  return c
+}).replace(/\D/g, '')
+export const loginEmails = (phone) => {
+  const d = phoneDigits(phone)
+  const list = [d]
+  if (d.startsWith('00')) list.push(d.slice(2))
+  const k = d.replace(/^(00)?965/, '')
+  if (k.length === 8) list.push(k)
+  return [...new Set(list)].filter(Boolean).map((x) => `${x}@staff.locarb.local`)
+}
+export const signInPhone = async (phone, password) => {
+  if (String(phone).includes('@')) return supabase.auth.signInWithPassword({ email: String(phone).trim(), password })
+  let r = { error: new Error('empty') }
+  for (const email of loginEmails(phone)) { r = await supabase.auth.signInWithPassword({ email, password }); if (!r.error) break }
+  return r
+}
 
 export const todayKuwait = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuwait' }).format(new Date())

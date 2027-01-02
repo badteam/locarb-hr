@@ -14,7 +14,7 @@ import SkillsCard from '../components/SkillsCard.jsx'
 import Avatar, { squarePhoto } from '../components/Avatar.jsx'
 import { MonthCard, ProfileCard, GrowCard } from '../components/HomeCards.jsx'
 import OwnerToday, { OwnerGreeting } from '../components/OwnerToday.jsx'
-import { MyTasksCard } from './MyTasks.jsx'
+import { MyTasksCard, PortalCard } from './MyTasks.jsx'
 
 // Owners don't punch: no punch button, punch code, month card or forgot-punch links for them.
 // Their home is the owners' «لوحة اليوم».
@@ -253,6 +253,7 @@ export default function Home() {
 
       {/* 2 Jan 2027: the shift tasks after the punch (live in the 5 restaurants) */}
       <MyTasksCard key={`${today?.check_in_at || ''}|${today?.check_out_at || ''}`} />
+      <PortalCard />
       <div className="grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))' }}>
         <div className="card stat" style={{ textAlign: 'center', padding: 12 }}><div className="label">{t('in_time')}</div><div style={{ fontSize: 17, fontWeight: 600 }}>{fmtTime(today?.check_in_at)}</div></div>
         <div className="card stat" style={{ textAlign: 'center', padding: 12 }}><div className="label">{t('out_time')}</div><div style={{ fontSize: 17, fontWeight: 600 }}>{fmtTime(today?.check_out_at)}</div></div>
